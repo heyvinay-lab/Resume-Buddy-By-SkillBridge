@@ -139,7 +139,7 @@ export function GuestUpgradeBanner() {
             </p>
             <form onSubmit={handleLinkEmail} className="space-y-3">
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
                   Email
                 </label>
                 <input
@@ -152,7 +152,7 @@ export function GuestUpgradeBanner() {
                 />
               </div>
               <div>
-                <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
                   Password
                 </label>
                 <input

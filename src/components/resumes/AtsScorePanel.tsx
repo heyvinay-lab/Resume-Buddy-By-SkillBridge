@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Check, Loader2, TrendingUp } from "lucide-react";
+import { AnimatedNumber } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
+import { EDITORIAL_TRANSITION } from "@/lib/motion";
 import type { MissingSkillItem, TailoredResume } from "@/types/resume";
 
 interface AtsScorePanelProps {
@@ -57,39 +60,47 @@ export function AtsScorePanel({
             </h3>
           </div>
           {delta > 0 ? (
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-800">
-              +{delta}% boost
+            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold tabular-nums text-emerald-800">
+              +<AnimatedNumber value={delta} suffix="% boost" />
             </span>
           ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-border bg-surface p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium text-ink-muted">
               Before
             </p>
-            <p className="mt-0.5 font-display text-2xl font-bold text-ink-muted">
-              {before}%
+            <p className="mt-0.5 font-display text-2xl font-bold tabular-nums text-ink-muted">
+              <AnimatedNumber value={before} suffix="%" />
             </p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
-              <div
+              <motion.div
                 className="h-full rounded-full bg-stone-400"
-                style={{ width: `${Math.min(100, Math.max(0, before))}%` }}
+                initial={{ width: 0 }}
+                animate={{
+                  width: `${Math.min(100, Math.max(0, before))}%`,
+                }}
+                transition={EDITORIAL_TRANSITION}
               />
             </div>
           </div>
 
           <div className="rounded-lg border border-accent/30 bg-surface p-3">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-accent">
+            <p className="text-xs font-semibold text-accent">
               After Tailoring
             </p>
-            <p className="mt-0.5 font-display text-2xl font-bold text-ink">
-              {after}%
+            <p className="mt-0.5 font-display text-2xl font-bold tabular-nums text-ink">
+              <AnimatedNumber from={before} value={after} suffix="%" />
             </p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-accent-soft">
-              <div
+              <motion.div
                 className="h-full rounded-full bg-accent"
-                style={{ width: `${Math.min(100, Math.max(0, after))}%` }}
+                initial={{ width: 0 }}
+                animate={{
+                  width: `${Math.min(100, Math.max(0, after))}%`,
+                }}
+                transition={EDITORIAL_TRANSITION}
               />
             </div>
           </div>
@@ -140,8 +151,8 @@ export function AtsScorePanel({
                       <span
                         className={
                           item.importance === "required"
-                            ? "rounded bg-amber-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-amber-800"
-                            : "rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[10px] uppercase text-ink-muted"
+                            ? "rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold capitalize text-amber-800"
+                            : "rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium capitalize text-ink-muted"
                         }
                       >
                         {item.importance}

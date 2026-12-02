@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { useState, type ChangeEvent, type DragEvent } from "react";
 import {
   AlertTriangle,
@@ -8,6 +9,7 @@ import {
   FileUp,
   X,
 } from "lucide-react";
+import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 
 export type ResumeInputTab = "paste" | "file";
 
@@ -68,6 +70,7 @@ interface ResumeSourceInputProps {
   rows?: number;
   pasteLabel?: string;
   pastePlaceholder?: string;
+  layoutIdPrefix?: string;
 }
 
 export function ResumeSourceInput({
@@ -84,6 +87,7 @@ export function ResumeSourceInput({
   rows = 8,
   pasteLabel = "Paste full resume, LinkedIn profile, or career notes",
   pastePlaceholder = "Paste your entire resume here (contact details, summary, experience, projects, education, technical skills, certifications)...",
+  layoutIdPrefix = "resume-source",
 }: ResumeSourceInputProps) {
   const [dragging, setDragging] = useState(false);
   const [localFileError, setLocalFileError] = useState<string | null>(null);
@@ -137,7 +141,7 @@ export function ResumeSourceInput({
       <div
         role="tablist"
         aria-label="Resume input format"
-        className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-canvas p-1"
+        className="relative grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-canvas p-1"
       >
         <button
           type="button"
@@ -148,16 +152,23 @@ export function ResumeSourceInput({
             setLocalFileError(null);
             onModeChange("paste");
           }}
-          className={
+          className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${
             mode === "paste"
-              ? "flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-2xs transition"
-              : "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink"
-          }
+              ? "font-semibold text-ink"
+              : "font-medium text-ink-muted hover:text-ink"
+          }`}
         >
+          {mode === "paste" ? (
+            <motion.span
+              layoutId={`${layoutIdPrefix}-mode-pill`}
+              transition={SNAPPY_SPRING}
+              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+            />
+          ) : null}
           <ClipboardPaste className="h-3.5 w-3.5 text-accent" />
           <span>Paste Everything</span>
           {recommendedPasteBadge ? (
-            <span className="hidden rounded-full bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-accent sm:inline-block">
+            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent sm:inline-block">
               Recommended
             </span>
           ) : null}
@@ -172,14 +183,21 @@ export function ResumeSourceInput({
             setLocalFileError(null);
             onModeChange("file");
           }}
-          className={
+          className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${
             mode === "file"
-              ? "flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-2xs transition"
-              : "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink"
-          }
+              ? "font-semibold text-ink"
+              : "font-medium text-ink-muted hover:text-ink"
+          }`}
         >
+          {mode === "file" ? (
+            <motion.span
+              layoutId={`${layoutIdPrefix}-mode-pill`}
+              transition={SNAPPY_SPRING}
+              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+            />
+          ) : null}
           <FileUp className="h-3.5 w-3.5 text-accent" />
-          <span>Upload .PDF / .DOCX</span>
+          <span>Upload PDF or Word (.docx)</span>
         </button>
       </div>
 
@@ -219,99 +237,131 @@ export function ResumeSourceInput({
       ) : null}
 
       {/* Tab Panel */}
-      {mode === "paste" ? (
-        <div>
-          <div className="mb-1.5 flex items-center justify-between gap-2">
-            <label className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              {pasteLabel}
-            </label>
-            <span
-              className={
-                nonWsCount >= MIN_PASTE_NON_WS_CHARS
-                  ? "font-mono text-[11px] font-semibold text-emerald-700"
-                  : "font-mono text-[11px] text-ink-muted"
-              }
-            >
-              {nonWsCount} / {MIN_PASTE_NON_WS_CHARS} min chars
-            </span>
-          </div>
-          <textarea
-            rows={rows}
-            disabled={disabled}
-            value={rawText}
-            onChange={(e) => {
-              onClearError422?.();
-              onRawTextChange(e.target.value);
-            }}
-            placeholder={pastePlaceholder}
-            className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-stone-400 focus:border-accent focus:outline-none disabled:bg-canvas"
-          />
-          <p className="mt-1.5 text-[11px] text-ink-muted">
-            Works cleanly with copied PDF/Word text, LinkedIn exports, or rough
-            bullet notes — AI will not invent missing metrics or dates.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-2.5">
-          <label
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${
-              dragging
-                ? "border-accent bg-accent-soft/40"
-                : "border-border bg-canvas/60 hover:border-accent/50 hover:bg-accent-soft/20"
-            } ${disabled ? "pointer-events-none opacity-60" : ""}`}
+      <AnimatePresence mode="wait" initial={false}>
+        {mode === "paste" ? (
+          <motion.div
+            key="paste-panel"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={EDITORIAL_TRANSITION}
           >
-            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
-              <FileUp className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-ink">
-                Drag &amp; drop a `.pdf` or `.docx` resume, or click to browse
-              </p>
-              <p className="mt-1 font-mono text-[11px] text-ink-muted">
-                Text-selectable PDF or Word DOCX (max 5 MB • no images / no OCR)
-              </p>
-            </div>
-            <input
-              type="file"
-              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-              disabled={disabled}
-              onChange={handleInputChange}
-              className="sr-only"
-            />
-          </label>
-
-          {selectedFile ? (
-            <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <FileCheck2 className="h-4 w-4 shrink-0 text-accent" />
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-ink">
-                    {selectedFile.name}
-                  </p>
-                  <p className="font-mono text-[10px] text-ink-muted">
-                    {Math.max(1, Math.round(selectedFile.size / 1024))} KB •{" "}
-                    {selectedFile.name.toLowerCase().endsWith(".docx")
-                      ? "Word (.docx)"
-                      : "PDF (.pdf)"}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                disabled={disabled}
-                onClick={() => onFileSelect(null)}
-                aria-label="Remove selected file"
-                className="rounded-lg p-1 text-ink-muted transition hover:bg-white/70 hover:text-ink"
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <label className="text-xs font-medium text-ink-muted">
+                {pasteLabel}
+              </label>
+              <span
+                className={
+                  nonWsCount >= MIN_PASTE_NON_WS_CHARS
+                    ? "text-xs font-semibold tabular-nums text-emerald-700"
+                    : "text-xs tabular-nums text-ink-muted"
+                }
               >
-                <X className="h-4 w-4" />
-              </button>
+                {nonWsCount} / {MIN_PASTE_NON_WS_CHARS} min chars
+              </span>
             </div>
-          ) : null}
-        </div>
-      )}
+            <textarea
+              rows={rows}
+              disabled={disabled}
+              value={rawText}
+              onChange={(e) => {
+                onClearError422?.();
+                onRawTextChange(e.target.value);
+              }}
+              placeholder={pastePlaceholder}
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-stone-400 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas"
+            />
+            <p className="mt-1.5 text-xs text-ink-muted">
+              Works cleanly with copied PDF/Word text, LinkedIn exports, or rough
+              bullet notes — AI will not invent missing metrics or dates.
+            </p>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="file-panel"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={EDITORIAL_TRANSITION}
+            className="space-y-2.5"
+          >
+            <motion.label
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              animate={
+                dragging
+                  ? {
+                      scale: 1.01,
+                      boxShadow: "0 0 0 4px rgba(127, 19, 236, 0.14)",
+                    }
+                  : { scale: 1, boxShadow: "0 0 0 0 rgba(127, 19, 236, 0)" }
+              }
+              transition={SNAPPY_SPRING}
+              className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
+                dragging
+                  ? "border-accent bg-accent-soft/45"
+                  : "border-border bg-canvas/60 hover:border-accent/55 hover:bg-accent-soft/20"
+              } ${disabled ? "pointer-events-none opacity-60" : ""}`}
+            >
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+                <FileUp className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-ink">
+                  Drag &amp; drop a PDF or Word (.docx) resume, or click to browse
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">
+                  Text-selectable PDF or Word DOCX (max 5 MB, no images or scanned PDFs)
+                </p>
+              </div>
+              <input
+                type="file"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                disabled={disabled}
+                onChange={handleInputChange}
+                className="sr-only"
+              />
+            </motion.label>
+
+            <AnimatePresence>
+              {selectedFile ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={SNAPPY_SPRING}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <FileCheck2 className="h-4 w-4 shrink-0 text-accent" />
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-ink">
+                        {selectedFile.name}
+                      </p>
+                      <p className="text-[11px] tabular-nums text-ink-muted">
+                        {Math.max(1, Math.round(selectedFile.size / 1024))} KB •{" "}
+                        {selectedFile.name.toLowerCase().endsWith(".docx")
+                          ? "Word (.docx)"
+                          : "PDF (.pdf)"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => onFileSelect(null)}
+                    aria-label="Remove selected file"
+                    className="rounded-lg p-1 text-ink-muted transition hover:bg-white/70 hover:text-ink"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

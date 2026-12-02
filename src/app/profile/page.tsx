@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUp,
@@ -30,6 +31,11 @@ import {
   mergeUniqueMasterBankItems,
   subscribeMasterBankUpdated,
 } from "@/lib/master-bank/events";
+import {
+  SNAPPY_SPRING,
+  staggerContainer,
+  staggerItem,
+} from "@/lib/motion";
 import { hasCompletedOnboarding } from "@/lib/resume/base-resume";
 import type {
   MasterBankItem,
@@ -69,6 +75,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (authLoading || !user) return;
+    const currentUser = user;
     let active = true;
 
     async function loadProfile() {
@@ -78,7 +85,13 @@ export default function ProfilePage() {
         );
         if (!active) return;
 
-        if (!hasCompletedOnboarding(res.profile, res.items)) {
+        const skipped =
+          typeof window !== "undefined" &&
+          window.sessionStorage.getItem(
+            `rb_onboarding_skipped_${currentUser.uid}`
+          ) === "1";
+
+        if (!hasCompletedOnboarding(res.profile, res.items) && !skipped) {
           router.replace("/onboarding");
           return;
         }
@@ -264,18 +277,25 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setActiveFilter("all")}
-              className={
+              className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 activeFilter === "all"
-                  ? "inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
-                  : "inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
-              }
+                  ? "text-white"
+                  : "border border-border bg-surface text-ink-muted hover:text-ink"
+              }`}
             >
+              {activeFilter === "all" ? (
+                <motion.span
+                  layoutId="profile-filter-pill"
+                  transition={SNAPPY_SPRING}
+                  className="absolute inset-0 -z-10 rounded-xl bg-ink shadow-xs"
+                />
+              ) : null}
               <span>All Sections</span>
               <span
                 className={
                   activeFilter === "all"
-                    ? "rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[10px]"
-                    : "rounded-full bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
+                    ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums"
+                    : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                 }
               >
                 {items.length}
@@ -289,18 +309,25 @@ export default function ProfilePage() {
                   key={sec.type}
                   type="button"
                   onClick={() => setActiveFilter(sec.type)}
-                  className={
+                  className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
-                      ? "inline-flex shrink-0 items-center gap-2 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white"
-                      : "inline-flex shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
-                  }
+                      ? "text-white"
+                      : "border border-border bg-surface text-ink-muted hover:text-ink"
+                  }`}
                 >
+                  {active ? (
+                    <motion.span
+                      layoutId="profile-filter-pill"
+                      transition={SNAPPY_SPRING}
+                      className="absolute inset-0 -z-10 rounded-xl bg-ink shadow-xs"
+                    />
+                  ) : null}
                   <span>{sec.label}</span>
                   <span
                     className={
                       active
-                        ? "rounded-full bg-white/20 px-1.5 py-0.5 font-mono text-[10px]"
-                        : "rounded-full bg-canvas px-1.5 py-0.5 font-mono text-[10px] text-ink-muted"
+                        ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums"
+                        : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                     }
                   >
                     {countsByType[sec.type]}
@@ -322,7 +349,7 @@ export default function ProfilePage() {
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-base font-bold text-ink">
                       {sec.label}{" "}
-                      <span className="font-mono text-xs font-normal text-ink-muted">
+                      <span className="text-xs font-normal tabular-nums text-ink-muted">
                         ({sectionItems.length})
                       </span>
                     </h2>
@@ -333,7 +360,7 @@ export default function ProfilePage() {
                         setModalDefaultType(sec.type);
                         setItemModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
+                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
                     >
                       <Plus className="h-3 w-3" />
                       Add {sec.label}
@@ -345,11 +372,17 @@ export default function ProfilePage() {
                       No {sec.label.toLowerCase()} added yet.
                     </div>
                   ) : (
-                    <div className="space-y-3">
+                    <motion.div
+                      variants={staggerContainer(0.04)}
+                      initial="hidden"
+                      animate="visible"
+                      className="space-y-3"
+                    >
                       {sectionItems.map((item, idx) => (
-                        <div
+                        <motion.div
                           key={item.id}
-                          className="rounded-2xl border border-border bg-surface p-5 shadow-2xs"
+                          variants={staggerItem}
+                          className="rounded-2xl border border-border bg-surface p-5 shadow-2xs transition-colors hover:border-accent/30"
                         >
                           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                             <div className="min-w-0 space-y-1">
@@ -373,7 +406,7 @@ export default function ProfilePage() {
                                 </p>
                               ) : null}
                               {item.metadata.gpa_or_score ? (
-                                <p className="font-mono text-[11px] text-ink-muted">
+                                <p className="text-xs text-ink-muted">
                                   {item.metadata.gpa_or_score}
                                 </p>
                               ) : null}
@@ -428,7 +461,7 @@ export default function ProfilePage() {
                               {item.tags.map((tag) => (
                                 <span
                                   key={tag}
-                                  className="rounded-md border border-border bg-canvas px-2 py-0.5 font-mono text-[11px] text-ink"
+                                  className="rounded-full border border-border bg-canvas px-2.5 py-0.5 text-xs font-medium text-ink"
                                 >
                                   {tag}
                                 </span>
@@ -443,9 +476,9 @@ export default function ProfilePage() {
                               ))}
                             </ul>
                           ) : null}
-                        </div>
+                        </motion.div>
                       ))}
-                    </div>
+                    </motion.div>
                   )}
                 </section>
               );

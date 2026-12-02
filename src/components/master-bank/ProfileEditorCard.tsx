@@ -92,7 +92,7 @@ export function ProfileEditorCard({
         className="flex w-full items-center justify-between px-5 py-4 text-left"
       >
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
+          <p className="text-xs font-semibold text-accent">
             Resume Header & Summary
           </p>
           <h2 className="font-display text-lg font-bold text-ink">
@@ -113,7 +113,7 @@ export function ProfileEditorCard({
         >
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 Full Name
               </label>
               <input
@@ -125,7 +125,7 @@ export function ProfileEditorCard({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 Email
               </label>
               <input
@@ -137,7 +137,7 @@ export function ProfileEditorCard({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 Phone
               </label>
               <input
@@ -149,7 +149,7 @@ export function ProfileEditorCard({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 Location
               </label>
               <input
@@ -164,7 +164,7 @@ export function ProfileEditorCard({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 Portfolio URL (also powers QR code)
               </label>
               <input
@@ -176,7 +176,7 @@ export function ProfileEditorCard({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 GitHub URL
               </label>
               <input
@@ -188,7 +188,7 @@ export function ProfileEditorCard({
               />
             </div>
             <div>
-              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
                 LinkedIn URL
               </label>
               <input
@@ -202,7 +202,7 @@ export function ProfileEditorCard({
           </div>
 
           <div>
-            <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+            <label className="mb-1 block text-xs font-medium text-ink-muted">
               Base Professional Summary
             </label>
             <textarea
@@ -216,7 +216,7 @@ export function ProfileEditorCard({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <span className="text-xs font-medium text-ink-muted">
                 Languages
               </span>
               <button

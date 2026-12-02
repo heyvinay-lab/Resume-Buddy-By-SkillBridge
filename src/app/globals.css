@@ -11,8 +11,8 @@
   --color-primary: #7f13ec;
 
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", monospace;
+  --font-sans: var(--font-inter), var(--font-plus-jakarta), "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 @layer base {
@@ -28,10 +28,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  .studio-desk-bg {
+    background-color: var(--color-canvas);
+    background-image: radial-gradient(#dbd5c9 1px, transparent 1px);
+    background-size: 18px 18px;
+  }
+
   @media print {
     @page {
       size: A4 portrait;
       margin: 0;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
     }
 
     html,
@@ -46,6 +59,11 @@
       -webkit-print-color-adjust: exact !important;
     }
 
+    .studio-desk-bg {
+      background: #ffffff !important;
+      background-image: none !important;
+    }
+
     .resume-container {
       width: 210mm !important;
       max-width: 210mm !important;
@@ -54,6 +72,8 @@
       border: none !important;
       box-shadow: none !important;
       background: #ffffff !important;
+      opacity: 1 !important;
+      transform: none !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }

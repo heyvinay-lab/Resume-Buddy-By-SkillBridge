@@ -155,7 +155,7 @@ export function InlineContentEditor({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2 rounded-xl border border-border bg-canvas p-3.5">
-        <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+        <p className="text-xs font-medium text-ink-muted">
           Header Contact &amp; QR Link
         </p>
         <input
@@ -169,7 +169,7 @@ export function InlineContentEditor({
             }));
           }}
           placeholder="Full Name"
-          className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink"
+          className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
         />
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <input
@@ -183,7 +183,7 @@ export function InlineContentEditor({
               }));
             }}
             placeholder="Location"
-            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
+            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
           />
           <input
             type="text"
@@ -196,7 +196,7 @@ export function InlineContentEditor({
               }));
             }}
             placeholder="Phone"
-            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
+            className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
           />
         </div>
         <input
@@ -210,12 +210,12 @@ export function InlineContentEditor({
             }));
           }}
           placeholder="QR Code Target URL"
-          className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
+          className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
         />
       </div>
 
       <div>
-        <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+        <label className="mb-1 block text-xs font-medium text-ink-muted">
           Summary
         </label>
         <textarea
@@ -225,14 +225,14 @@ export function InlineContentEditor({
             const val = e.target.value;
             commitDraft((prev) => ({ ...prev, summary: val }));
           }}
-          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs leading-relaxed text-ink"
+          className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs leading-relaxed text-ink focus:border-accent focus:outline-none"
         />
       </div>
 
       {/* Technical Skills Tags Editor */}
       {draft.skills.length > 0 ? (
         <div className="space-y-2.5">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+          <p className="text-xs font-medium text-ink-muted">
             Technical Skills
           </p>
           {draft.skills.map((skillCat, idx) => (
@@ -246,14 +246,14 @@ export function InlineContentEditor({
                 onChange={(e) =>
                   updateItemField("skills", idx, "title", e.target.value)
                 }
-                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink"
+                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink focus:border-accent focus:outline-none"
               />
               <input
                 type="text"
                 value={skillTagsInputs[idx] ?? ""}
                 onChange={(e) => updateSkillTagsText(idx, e.target.value)}
                 placeholder="Comma-separated skills"
-                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs text-ink"
+                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs text-ink focus:border-accent focus:outline-none"
               />
             </div>
           ))}
@@ -263,7 +263,7 @@ export function InlineContentEditor({
       {BULLET_SECTIONS.map((sec) =>
         draft[sec.key].length > 0 ? (
           <div key={sec.key} className="space-y-2.5">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            <p className="text-xs font-medium text-ink-muted">
               {sec.label}
             </p>
             {draft[sec.key].map((item, itemIdx) => (
@@ -277,7 +277,7 @@ export function InlineContentEditor({
                   onChange={(e) =>
                     updateItemField(sec.key, itemIdx, "title", e.target.value)
                   }
-                  className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink"
+                  className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink focus:border-accent focus:outline-none"
                 />
                 {item.bullets.map((bullet, bIdx) => (
                   <div key={bIdx} className="flex items-start gap-1.5">
@@ -287,7 +287,7 @@ export function InlineContentEditor({
                       onChange={(e) =>
                         updateBullet(sec.key, itemIdx, bIdx, e.target.value)
                       }
-                      className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-xs leading-snug text-ink"
+                      className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-xs leading-snug text-ink focus:border-accent focus:outline-none"
                     />
                     <button
                       type="button"
@@ -302,7 +302,7 @@ export function InlineContentEditor({
                 <button
                   type="button"
                   onClick={() => addBullet(sec.key, itemIdx)}
-                  className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-accent hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
                 >
                   <Plus className="h-3 w-3" />
                   Add bullet

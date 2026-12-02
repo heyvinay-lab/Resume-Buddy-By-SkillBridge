@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
+  Check,
   CheckCircle2,
+  Edit2,
   Loader2,
   Printer,
   Save,
@@ -21,9 +24,11 @@ import {
   type OverflowReport,
 } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { AnimatedCheckIcon } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import { applyDiffDecisionsToContent } from "@/lib/ai/verify-tailoring";
 import { fetchResumeById, patchResumeById } from "@/lib/api/client";
+import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 import type {
   DiffItem,
   ResumeTemplateId,
@@ -46,6 +51,8 @@ export default function ResumeStudioPage() {
   const [pendingManualContent, setPendingManualContent] =
     useState<TailoredResumeContent | null>(null);
   const [activeTab, setActiveTab] = useState<StudioTab>("diffs");
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [titleDraft, setTitleDraft] = useState("");
   const [overflow, setOverflow] = useState<OverflowReport>({
     overflows: false,
     heightMm: 297,
@@ -246,15 +253,48 @@ export default function ResumeStudioPage() {
     window.print();
   };
 
+  const startEditingTitle = () => {
+    if (!resume) return;
+    setTitleDraft(resume.title);
+    setEditingTitle(true);
+  };
+
+  const commitTitleEdit = async () => {
+    if (!resume) {
+      setEditingTitle(false);
+      return;
+    }
+    const trimmed = titleDraft.trim();
+    setEditingTitle(false);
+    if (!trimmed || trimmed === resume.title) return;
+
+    const prev = resume;
+    setResume({ ...resume, title: trimmed });
+    setSaving(true);
+    try {
+      const res = await patchResumeById(
+        resume.id,
+        { title: trimmed },
+        (msg) => showToast({ type: "error", message: msg })
+      );
+      setResume(res.resume);
+      showToast({ type: "success", message: "Resume title updated." });
+    } catch {
+      setResume(prev);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <AppShell
-      title={resume?.title ?? "Resume Editor"}
-      subtitle="Edit sections directly, review AI rewrites, tune 1-page A4 spacing, and download a selectable PDF."
+      title={resume?.title ?? "Resume Studio"}
+      subtitle="Edit sections directly, review AI suggestions, fine-tune 1-page A4 spacing, and export a selectable PDF."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Resumes
@@ -265,7 +305,7 @@ export default function ResumeStudioPage() {
                 type="button"
                 disabled={saving}
                 onClick={handleSaveResume}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft/70 px-4 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/35 bg-accent-soft/75 px-4 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -277,7 +317,7 @@ export default function ResumeStudioPage() {
               <button
                 type="button"
                 onClick={handlePrintPdf}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Download PDF
@@ -288,11 +328,11 @@ export default function ResumeStudioPage() {
       }
     >
       {loading ? (
-        <div className="flex h-72 items-center justify-center rounded-2xl border border-border bg-surface">
+        <div className="flex h-72 items-center justify-center rounded-3xl border border-border bg-surface">
           <Loader2 className="h-5 w-5 animate-spin text-accent" />
         </div>
       ) : !resume ? (
-        <div className="rounded-2xl border border-border bg-surface p-8 text-center">
+        <div className="rounded-3xl border border-border bg-surface p-8 text-center">
           <p className="text-sm font-semibold text-ink">
             Tailored resume not found.
           </p>
@@ -308,9 +348,51 @@ export default function ResumeStudioPage() {
           {/* Sticky Studio Controls Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-2xs print:hidden">
             <div className="flex flex-wrap items-center gap-3">
+              {/* Inline Title Rename */}
+              <div className="flex items-center gap-1.5 border-r border-border pr-3">
+                {editingTitle ? (
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="text"
+                      autoFocus
+                      value={titleDraft}
+                      onChange={(e) => setTitleDraft(e.target.value)}
+                      onBlur={commitTitleEdit}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          void commitTitleEdit();
+                        } else if (e.key === "Escape") {
+                          setEditingTitle(false);
+                        }
+                      }}
+                      className="w-52 rounded-lg border border-accent bg-surface px-2.5 py-1 text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void commitTitleEdit()}
+                      aria-label="Save title"
+                      className="rounded-lg bg-accent p-1 text-white"
+                    >
+                      <Check className="h-3 w-3" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={startEditingTitle}
+                    className="inline-flex max-w-[200px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent"
+                    title="Click to rename resume"
+                  >
+                    <span className="truncate">{resume.title}</span>
+                    <Edit2 className="h-3 w-3 shrink-0 text-ink-muted" />
+                  </button>
+                )}
+              </div>
+
               {/* Template Switcher */}
               <div className="flex items-center gap-2">
-                <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                <span className="text-xs font-medium text-ink-muted">
                   Template
                 </span>
                 <select
@@ -319,7 +401,7 @@ export default function ResumeStudioPage() {
                   onChange={(e) =>
                     handleSwitchTemplate(e.target.value as ResumeTemplateId)
                   }
-                  className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+                  className="rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
                 >
                   {TEMPLATE_REGISTRY.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
@@ -329,55 +411,89 @@ export default function ResumeStudioPage() {
                 </select>
               </div>
 
-              {/* Spacing Scale Toggle */}
-              <div className="flex items-center gap-1 rounded-lg border border-border bg-canvas p-0.5">
-                {(["compact", "standard", "relaxed"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    disabled={saving}
-                    onClick={() => handleSwitchSpacing(mode)}
-                    className={
-                      resume.spacing_mode === mode
-                        ? "rounded-md bg-surface px-2.5 py-1 font-mono text-[11px] font-semibold capitalize text-accent shadow-2xs"
-                        : "px-2.5 py-1 font-mono text-[11px] capitalize text-ink-muted hover:text-ink"
-                    }
-                  >
-                    {mode}
-                  </button>
-                ))}
+              {/* Sliding Spacing Scale Toggle */}
+              <div className="relative flex items-center gap-1 rounded-xl border border-border bg-canvas p-0.5">
+                {(["compact", "standard", "relaxed"] as const).map((mode) => {
+                  const active = resume.spacing_mode === mode;
+                  return (
+                    <button
+                      key={mode}
+                      type="button"
+                      disabled={saving}
+                      onClick={() => handleSwitchSpacing(mode)}
+                      className={`relative z-10 rounded-lg px-2.5 py-1 text-xs capitalize transition-colors ${
+                        active
+                          ? "font-semibold text-accent"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="studio-spacing-pill"
+                          transition={SNAPPY_SPRING}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                        />
+                      ) : null}
+                      {mode}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {/* Live Save Status & A4 Overflow Indicators */}
             <div className="flex flex-wrap items-center gap-2">
-              {saving ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft/60 px-3 py-1 font-mono text-[11px] font-semibold text-accent">
-                  <Loader2 className="h-3 w-3 animate-spin" />
-                  Saving...
-                </span>
-              ) : pendingManualContent !== null ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-[11px] font-semibold text-amber-900">
-                  Unsaved edits
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800">
-                  All changes saved ✓
-                </span>
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {saving ? (
+                  <motion.span
+                    key="saving"
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={EDITORIAL_TRANSITION}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft/60 px-3 py-1 text-xs font-semibold text-accent"
+                  >
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Saving...
+                  </motion.span>
+                ) : pendingManualContent !== null ? (
+                  <motion.span
+                    key="unsaved"
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={EDITORIAL_TRANSITION}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"
+                  >
+                    Unsaved edits
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="saved"
+                    initial={{ opacity: 0, y: 3 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -3 }}
+                    transition={EDITORIAL_TRANSITION}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+                  >
+                    <AnimatedCheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+                    All changes saved
+                  </motion.span>
+                )}
+              </AnimatePresence>
 
               {!overflow.isA4Width ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1 font-mono text-[11px] font-medium text-ink-muted">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-ink-muted">
                   Mobile View (A4 checked at &ge;768px)
                 </span>
               ) : overflow.overflows ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 font-mono text-[11px] font-semibold text-amber-900">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold tabular-nums text-amber-900">
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
                   Overflows A4 ({overflow.heightMm}mm) — switch to Compact or
                   trim a bullet
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-semibold text-emerald-800">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-800">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                   Fits 1 A4 Page ({overflow.heightMm}mm / 297mm)
                 </span>
@@ -388,67 +504,88 @@ export default function ResumeStudioPage() {
           {/* Main 2-Pane Workbench */}
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12 print:block">
             {/* Left Studio Panel */}
-            <section className="rounded-2xl border border-border bg-surface p-4 shadow-2xs xl:col-span-5 print:hidden">
-              <div className="mb-4 flex rounded-xl border border-border bg-canvas p-1 text-xs font-semibold">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("diffs")}
-                  className={
-                    activeTab === "diffs"
-                      ? "flex-1 rounded-lg bg-surface py-2 text-ink shadow-2xs"
-                      : "flex-1 py-2 text-ink-muted hover:text-ink"
-                  }
-                >
-                  AI Edits ({resume.diff_items.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("edit")}
-                  className={
-                    activeTab === "edit"
-                      ? "flex-1 rounded-lg bg-surface py-2 text-ink shadow-2xs"
-                      : "flex-1 py-2 text-ink-muted hover:text-ink"
-                  }
-                >
-                  Manual Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("ats")}
-                  className={
-                    activeTab === "ats"
-                      ? "flex-1 rounded-lg bg-surface py-2 text-ink shadow-2xs"
-                      : "flex-1 py-2 text-ink-muted hover:text-ink"
-                  }
-                >
-                  ATS &amp; Gaps
-                </button>
+            <section className="rounded-3xl border border-border bg-surface p-4 shadow-2xs xl:col-span-5 print:hidden">
+              <div className="relative mb-4 grid grid-cols-3 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold">
+                {(
+                  [
+                    { id: "diffs", label: `AI Edits (${resume.diff_items.length})` },
+                    { id: "edit", label: "Manual Edit" },
+                    { id: "ats", label: "ATS & Gaps" },
+                  ] as const
+                ).map((tab) => {
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`relative z-10 rounded-lg py-2 transition-colors ${
+                        active ? "text-ink" : "text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {active ? (
+                        <motion.span
+                          layoutId="studio-panel-tab"
+                          transition={SNAPPY_SPRING}
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                        />
+                      ) : null}
+                      {tab.label}
+                    </button>
+                  );
+                })}
               </div>
 
-              {activeTab === "diffs" ? (
-                <DiffStudioPanel
-                  diffItems={resume.diff_items}
-                  saving={saving}
-                  onUpdateDiffs={handleUpdateDiffs}
-                />
-              ) : activeTab === "ats" ? (
-                <AtsScorePanel
-                  resume={resume}
-                  onAddSkillsToResume={handleAddSkillsToResume}
-                />
-              ) : (
-                <InlineContentEditor
-                  key={resume.updated_at}
-                  content={pendingManualContent ?? resume.tailored_content}
-                  saving={saving}
-                  onSaveContent={handleSaveManualContent}
-                  onPendingDraftChange={setPendingManualContent}
-                />
-              )}
+              <AnimatePresence mode="wait" initial={false}>
+                {activeTab === "diffs" ? (
+                  <motion.div
+                    key="tab-diffs"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={EDITORIAL_TRANSITION}
+                  >
+                    <DiffStudioPanel
+                      diffItems={resume.diff_items}
+                      saving={saving}
+                      onUpdateDiffs={handleUpdateDiffs}
+                    />
+                  </motion.div>
+                ) : activeTab === "ats" ? (
+                  <motion.div
+                    key="tab-ats"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={EDITORIAL_TRANSITION}
+                  >
+                    <AtsScorePanel
+                      resume={resume}
+                      onAddSkillsToResume={handleAddSkillsToResume}
+                    />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="tab-edit"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={EDITORIAL_TRANSITION}
+                  >
+                    <InlineContentEditor
+                      key={resume.updated_at}
+                      content={pendingManualContent ?? resume.tailored_content}
+                      saving={saving}
+                      onSaveContent={handleSaveManualContent}
+                      onPendingDraftChange={setPendingManualContent}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </section>
 
             {/* Right Live A4 Preview */}
-            <section className="xl:col-span-7 print:w-full">
+            <section className="studio-desk-bg rounded-3xl border border-border p-3 shadow-sm sm:p-5 xl:col-span-7 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
               <ResumeRenderer
                 templateId={resume.template_id}
                 spacingMode={resume.spacing_mode}

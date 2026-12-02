@@ -97,7 +97,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                       dismissToast(toast.id);
                       toast.onAction?.();
                     }}
-                    className="inline-flex items-center font-mono text-[11px] font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
+                    className="inline-flex items-center text-xs font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
                   >
                     {toast.actionLabel}
                   </button>

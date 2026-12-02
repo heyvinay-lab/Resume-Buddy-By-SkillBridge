@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   CheckCircle2,
   ExternalLink,
   LayoutTemplate,
@@ -16,14 +18,48 @@ import { AppShell } from "@/components/layout/AppShell";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import { useToast } from "@/components/ui/ToastProvider";
 import { fetchMasterBank, tailorResume } from "@/lib/api/client";
+import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 import { hasCompletedOnboarding } from "@/lib/resume/base-resume";
 import type { MasterBankItem, ResumeTemplateId } from "@/types/resume";
 
 const TAILOR_STEPS = [
   "Detecting company name, role title, and key requirements...",
-  "Selecting best-matching items from your permanent Profile...",
-  "Drafting grounded 1-page A4 rewrites and saving tailored resume...",
+  "Matching your strongest projects and experience...",
+  "Fitting cleanly onto 1 A4 page and saving...",
 ] as const;
+
+function TemplateMiniWireframe({ columns }: { columns: number }) {
+  if (columns === 2) {
+    return (
+      <div className="flex h-12 w-10 shrink-0 gap-1 rounded-md border border-border bg-surface p-1 shadow-2xs">
+        <div className="flex w-3.5 flex-col gap-1 border-r border-border/70 pr-1">
+          <div className="h-2 w-full rounded-xs bg-accent/25" />
+          <div className="h-1 w-full rounded-xs bg-stone-200" />
+          <div className="h-1 w-4/5 rounded-xs bg-stone-200" />
+          <div className="h-1 w-full rounded-xs bg-stone-200" />
+        </div>
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="h-1.5 w-3/4 rounded-xs bg-ink/70" />
+          <div className="h-1 w-full rounded-xs bg-stone-200" />
+          <div className="h-1 w-5/6 rounded-xs bg-stone-200" />
+          <div className="h-1 w-full rounded-xs bg-stone-200" />
+          <div className="h-1 w-4/6 rounded-xs bg-stone-200" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-12 w-10 shrink-0 flex-col gap-1 rounded-md border border-border bg-surface p-1.5 shadow-2xs">
+      <div className="mx-auto h-1.5 w-3/4 rounded-xs bg-ink/70" />
+      <div className="h-px w-full bg-border" />
+      <div className="h-1 w-full rounded-xs bg-stone-200" />
+      <div className="h-1 w-5/6 rounded-xs bg-stone-200" />
+      <div className="h-1 w-full rounded-xs bg-stone-200" />
+      <div className="h-1 w-3/4 rounded-xs bg-stone-200" />
+    </div>
+  );
+}
 
 export default function TailorPage() {
   const router = useRouter();
@@ -41,6 +77,7 @@ export default function TailorPage() {
 
   useEffect(() => {
     if (authLoading || !user) return;
+    const currentUser = user;
     let active = true;
 
     async function loadProfile() {
@@ -50,7 +87,14 @@ export default function TailorPage() {
         );
         if (!active) return;
 
-        if (!hasCompletedOnboarding(res.profile, res.items)) {
+        const isDone = hasCompletedOnboarding(res.profile, res.items);
+        const skipped =
+          typeof window !== "undefined" &&
+          window.sessionStorage.getItem(
+            `rb_onboarding_skipped_${currentUser.uid}`
+          ) === "1";
+
+        if (!isDone && !skipped) {
           router.replace("/onboarding");
           return;
         }
@@ -74,7 +118,7 @@ export default function TailorPage() {
       setProgressStep((prev) =>
         prev < TAILOR_STEPS.length - 1 ? prev + 1 : prev
       );
-    }, 1700);
+    }, 1500);
     return () => window.clearInterval(timer);
   }, [submitting]);
 
@@ -84,7 +128,8 @@ export default function TailorPage() {
     if (bankItems.length === 0) {
       showToast({
         type: "error",
-        message: "Add at least one career entry on your Profile before creating a tailored resume.",
+        message:
+          "Add at least one career entry on your Profile before creating a tailored resume.",
       });
       return;
     }
@@ -110,7 +155,7 @@ export default function TailorPage() {
 
       showToast({
         type: "success",
-        message: `Tailored resume created via ${res.provider_used}. Opening Studio...`,
+        message: `Tailored resume ready via ${res.provider_used}. Opening Studio...`,
       });
       router.push(`/resumes/${res.resume.id}`);
     } catch {
@@ -121,40 +166,45 @@ export default function TailorPage() {
   return (
     <AppShell
       title="Create Tailored Resume"
-      subtitle="Paste an entire job listing in one box. AI detects the company and role and formats your permanent Profile into a 1-page A4 resume."
+      subtitle="Paste a complete job listing below. AI detects the company and role and formats your permanent Profile into a grounded 1-page A4 resume."
     >
       {loadingProfile ? (
-        <div className="flex h-60 items-center justify-center rounded-2xl border border-border bg-surface">
-          <Loader2 className="h-5 w-5 animate-spin text-accent" />
-        </div>
+        <div className="mx-auto h-96 max-w-3xl animate-pulse rounded-3xl border border-border bg-surface/80" />
       ) : (
-        <form
+        <motion.form
           onSubmit={handleSubmit}
-          className="mx-auto max-w-3xl space-y-6 rounded-2xl border border-border bg-surface p-6 shadow-xs"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={EDITORIAL_TRANSITION}
+          className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.08)] sm:p-7"
         >
           {bankItems.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
               <span>
-                Your Profile has a summary saved, but no experience/project/skill
-                entries yet. Add at least one entry first so AI can build a
-                grounded resume.
+                Your Profile has no experience, project, or skill entries yet.
+                Add at least one entry first so AI can tailor truthfully.
               </span>
               <Link
                 href="/profile"
-                className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white"
+                className="rounded-xl bg-amber-900 px-3.5 py-1.5 font-semibold text-white transition hover:bg-amber-950"
               >
                 Open Profile
               </Link>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas/70 px-4 py-2.5 text-xs text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/90 bg-canvas/75 px-4 py-3 text-xs text-ink-muted">
               <span className="inline-flex items-center gap-2">
-                <Lock className="h-3.5 w-3.5 text-accent" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-accent" />
                 <span>
                   Tailoring reads{" "}
-                  <strong className="text-ink">{bankItems.length} item(s)</strong>{" "}
+                  <strong className="text-ink">
+                    {bankItems.length} item(s)
+                  </strong>{" "}
                   from your permanent{" "}
-                  <Link href="/profile" className="text-accent underline">
+                  <Link
+                    href="/profile"
+                    className="font-semibold text-accent underline underline-offset-2"
+                  >
                     Profile
                   </Link>{" "}
                   without modifying it.
@@ -163,50 +213,50 @@ export default function TailorPage() {
             </div>
           )}
 
-          {/* Single Paste Box */}
+          {/* Single Clean Job Paste Box */}
           <div>
-            <div className="mb-1.5 flex items-center justify-between">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <label
                 htmlFor="tailor-jd"
-                className="font-mono text-[11px] uppercase tracking-wider text-ink-muted"
+                className="text-xs font-semibold text-ink"
               >
-                Paste Complete Job Listing / Description *
+                Job Listing / Description *
               </label>
-              <span className="font-mono text-[11px] text-ink-muted">
-                {jobDescription.trim().length} chars (min 40)
+              <span className="text-xs tabular-nums text-ink-muted">
+                {jobDescription.trim().length} / 40 min chars
               </span>
             </div>
             <textarea
               id="tailor-jd"
-              rows={12}
+              rows={11}
               required
               minLength={40}
               disabled={submitting}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Paste the entire job post here — company description, role title, responsibilities, required tech stack, and qualifications all together. AI will detect the company and role automatically..."
-              className="w-full rounded-xl border border-border px-4 py-3 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none disabled:bg-canvas"
+              placeholder="Paste the entire job post here — role title, company description, responsibilities, tech stack, and qualifications all together..."
+              className="w-full rounded-2xl border border-border bg-canvas/35 px-4 py-3.5 text-sm leading-relaxed text-ink placeholder:text-stone-400 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-4 focus:ring-accent/10 disabled:bg-canvas"
             />
           </div>
 
-          {/* Template Selector */}
-          <div className="space-y-2.5">
+          {/* Visual Template Selector Cards */}
+          <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
                 <LayoutTemplate className="h-3.5 w-3.5 text-accent" />
-                Resume Template
+                Choose Resume Layout
               </span>
               <Link
                 href="/preview"
                 target="_blank"
-                className="inline-flex items-center gap-1 font-mono text-[11px] text-accent hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
               >
                 Preview Templates
                 <ExternalLink className="h-3 w-3" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {TEMPLATE_REGISTRY.map((tpl) => {
                 const selected = templateId === tpl.id;
                 return (
@@ -215,69 +265,98 @@ export default function TailorPage() {
                     type="button"
                     disabled={submitting}
                     onClick={() => setTemplateId(tpl.id)}
-                    className={
+                    className={`relative flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-colors ${
                       selected
-                        ? "rounded-xl border-2 border-accent bg-accent-soft/40 p-4 text-left transition"
-                        : "rounded-xl border border-border bg-canvas/50 p-4 text-left transition hover:border-accent/40"
-                    }
+                        ? "border-accent bg-accent-soft/30"
+                        : "border-border bg-canvas/45 hover:border-accent/40 hover:bg-canvas"
+                    }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-ink">
-                        {tpl.name}
-                      </span>
-                      <span className="rounded-full bg-surface px-2 py-0.5 font-mono text-[10px] font-semibold text-ink-muted">
-                        {tpl.columns} col • A4
-                      </span>
+                    {selected ? (
+                      <motion.span
+                        layoutId="tailor-template-ring"
+                        transition={SNAPPY_SPRING}
+                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-accent"
+                      />
+                    ) : null}
+
+                    <TemplateMiniWireframe columns={tpl.columns} />
+
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-sm font-bold text-ink">
+                          {tpl.name}
+                        </span>
+                        <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-muted ring-1 ring-border">
+                          {tpl.columns} col
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                        {tpl.description}
+                      </p>
                     </div>
-                    <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-                      {tpl.description}
-                    </p>
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {submitting ? (
-            <div className="space-y-2.5 rounded-xl border border-accent/30 bg-accent-soft/40 p-4">
-              {TAILOR_STEPS.map((stepText, idx) => {
-                const done = idx < progressStep;
-                const active = idx === progressStep;
-                return (
-                  <div
-                    key={stepText}
-                    className="flex items-center gap-2.5 text-xs font-medium"
-                  >
-                    {done ? (
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-                    ) : active ? (
-                      <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
-                    ) : (
-                      <span className="h-2 w-2 rounded-full bg-stone-300" />
-                    )}
-                    <span
-                      className={active ? "font-semibold text-ink" : "text-ink-muted"}
-                    >
-                      {stepText}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          ) : null}
+          {/* Kinetic Generation Progress */}
+          <AnimatePresence>
+            {submitting ? (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={EDITORIAL_TRANSITION}
+                className="overflow-hidden"
+              >
+                <div className="space-y-2.5 rounded-2xl border border-accent/30 bg-accent-soft/45 p-4">
+                  {TAILOR_STEPS.map((stepText, idx) => {
+                    const done = idx < progressStep;
+                    const active = idx === progressStep;
+                    return (
+                      <div
+                        key={stepText}
+                        className="flex items-center gap-2.5 text-xs font-medium"
+                      >
+                        {done ? (
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                        ) : active ? (
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
+                        ) : (
+                          <span className="h-2 w-2 rounded-full bg-stone-300" />
+                        )}
+                        <span
+                          className={
+                            active ? "font-semibold text-ink" : "text-ink-muted"
+                          }
+                        >
+                          {stepText}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
-          <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-4">
             <Link
               href="/dashboard"
-              className="text-xs font-semibold text-ink-muted hover:text-ink"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-ink"
             >
-              ← Back to Resumes
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Resumes
             </Link>
 
-            <button
+            <motion.button
               type="submit"
               disabled={submitting || bankItems.length === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+              whileHover={submitting || bankItems.length === 0 ? undefined : { y: -1 }}
+              whileTap={submitting || bankItems.length === 0 ? undefined : { scale: 0.99 }}
+              transition={SNAPPY_SPRING}
+              className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -287,9 +366,9 @@ export default function TailorPage() {
               {submitting
                 ? "Generating Tailored Resume..."
                 : "Generate Tailored Resume"}
-            </button>
+            </motion.button>
           </div>
-        </form>
+        </motion.form>
       )}
     </AppShell>
   );

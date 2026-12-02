@@ -1,26 +1,38 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
+  Award,
+  Briefcase,
   CheckCircle2,
+  ChevronDown,
+  FileText,
+  FolderGit2,
+  GraduationCap,
   Loader2,
   Plus,
   Sparkles,
   Trash2,
   UserCheck,
+  UserRound,
   Wand2,
+  Wrench,
 } from "lucide-react";
+import { AuthCard } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { AppShell } from "@/components/layout/AppShell";
 import {
   countNonWhitespaceChars,
   MIN_PASTE_NON_WS_CHARS,
   ResumeSourceInput,
   type ResumeInputTab,
 } from "@/components/resume/ResumeSourceInput";
+import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   ApiClientError,
@@ -29,9 +41,21 @@ import {
   submitOnboarding,
   type MasterBankItemInput,
 } from "@/lib/api/client";
+import {
+  EDITORIAL_TRANSITION,
+  SNAPPY_SPRING,
+  staggerContainer,
+  staggerItem,
+} from "@/lib/motion";
+import {
+  buildBaseResumeContent,
+  hasCompletedOnboarding,
+} from "@/lib/resume/base-resume";
 import type {
   LanguageEntry,
+  MasterBankItem,
   MasterBankItemType,
+  Profile,
   ResumeTemplateId,
 } from "@/types/resume";
 
@@ -69,8 +93,10 @@ interface SectionConfig {
   showYearMeta?: boolean;
 }
 
-const CAREER_SECTIONS: ReadonlyArray<SectionConfig> = [
-  {
+type AccordionKey = "basics" | "summary" | "work" | "credentials";
+
+const CAREER_SECTION_MAP: Record<MasterBankItemType, SectionConfig> = {
+  experience: {
     type: "experience",
     heading: "Work Experience",
     addLabel: "Add Experience",
@@ -83,41 +109,41 @@ const CAREER_SECTIONS: ReadonlyArray<SectionConfig> = [
     showBullets: true,
     showTags: true,
   },
-  {
+  project: {
     type: "project",
     heading: "Projects",
     addLabel: "Add Project",
     titleLabel: "Project Name *",
     titlePlaceholder: "e.g., SwipePix",
-    subtitleLabel: "Tagline / Tech Stack Summary",
+    subtitleLabel: "Tagline / Tech Summary",
     subtitlePlaceholder: "e.g., Offline Android Media Manager",
     showDates: true,
     showBullets: true,
     showTags: true,
     showProjectLinks: true,
   },
-  {
+  education: {
     type: "education",
     heading: "Education",
     addLabel: "Add Education",
     titleLabel: "Degree / Program *",
     titlePlaceholder: "e.g., B.Tech in Computer Science",
     subtitleLabel: "University / Institution",
-    subtitlePlaceholder: "e.g., MAKAUT / Heritage Institute",
+    subtitlePlaceholder: "e.g., Heritage Institute of Technology",
     showLocation: true,
     showDates: true,
     showAcademicMeta: true,
     showBullets: true,
   },
-  {
+  skill: {
     type: "skill",
     heading: "Technical Skills",
-    addLabel: "Add Skill Category",
+    addLabel: "Add Skill Group",
     titleLabel: "Category Name *",
     titlePlaceholder: "e.g., Languages & Frameworks",
     showTags: true,
   },
-  {
+  certification: {
     type: "certification",
     heading: "Certifications",
     addLabel: "Add Certification",
@@ -127,7 +153,7 @@ const CAREER_SECTIONS: ReadonlyArray<SectionConfig> = [
     subtitlePlaceholder: "e.g., Amazon Web Services",
     showYearMeta: true,
   },
-  {
+  achievement: {
     type: "achievement",
     heading: "Achievements",
     addLabel: "Add Achievement",
@@ -138,7 +164,13 @@ const CAREER_SECTIONS: ReadonlyArray<SectionConfig> = [
     showYearMeta: true,
     showBullets: true,
   },
-];
+};
+
+const EXTRACTION_STAGES = [
+  "Reading your resume structure...",
+  "Organizing roles, projects, education & skills...",
+  "Preparing your live 1-page A4 preview...",
+] as const;
 
 function makeLocalId(): string {
   return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
@@ -184,7 +216,10 @@ function toEditableEntry(item: MasterBankItemInput): EditableCareerEntry {
   };
 }
 
-function toApiItem(entry: EditableCareerEntry, sortOrder: number): MasterBankItemInput | null {
+function toApiItem(
+  entry: EditableCareerEntry,
+  sortOrder: number
+): MasterBankItemInput | null {
   const title = entry.title.trim();
   if (!title) return null;
 
@@ -209,7 +244,9 @@ function toApiItem(entry: EditableCareerEntry, sortOrder: number): MasterBankIte
     tags,
     metadata: {
       ...(entry.live_url.trim() ? { live_url: entry.live_url.trim() } : {}),
-      ...(entry.github_url.trim() ? { github_url: entry.github_url.trim() } : {}),
+      ...(entry.github_url.trim()
+        ? { github_url: entry.github_url.trim() }
+        : {}),
       ...(entry.gpa_or_score.trim()
         ? { gpa_or_score: entry.gpa_or_score.trim() }
         : {}),
@@ -227,16 +264,19 @@ export default function OnboardingPage() {
   const { showToast } = useToast();
 
   const [initializing, setInitializing] = useState(true);
+  const [step, setStep] = useState<1 | 2>(1);
   const [autofilledFromAccount, setAutofilledFromAccount] = useState(false);
 
-  // Top Auto-Fill From Resume Bar State
-  const [resumeMode, setResumeMode] = useState<ResumeInputTab>("file");
+  // Step 1: Import / Auto-Fill
+  const [resumeMode, setResumeMode] = useState<ResumeInputTab>("paste");
   const [rawResumeText, setRawResumeText] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
+  const [extractStage, setExtractStage] = useState(0);
   const [error422, setError422] = useState<string | null>(null);
 
-  // Form Fields
+  // Step 2: Review Accordions & Form State
+  const [openSection, setOpenSection] = useState<AccordionKey>("basics");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -249,11 +289,11 @@ export default function OnboardingPage() {
   const [entries, setEntries] = useState<EditableCareerEntry[]>([]);
   const [baseTemplateId, setBaseTemplateId] =
     useState<ResumeTemplateId>("portfolio-v1");
-
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     if (authLoading || !user) return;
+
     const currentUser = user;
     let active = true;
 
@@ -287,8 +327,11 @@ export default function OnboardingPage() {
         setSummary(p.summary ?? "");
         setLanguages(p.languages ?? []);
         setEntries(bank.items.map((item) => toEditableEntry(item)));
+
+        if (hasCompletedOnboarding(p, bank.items)) {
+          setStep(2);
+        }
       } catch {
-        // Fallback directly to Firebase Auth metadata if fetch errors
         if (!active) return;
         setFullName(currentUser.displayName ?? "");
         setEmail(currentUser.email ?? "");
@@ -302,6 +345,21 @@ export default function OnboardingPage() {
       active = false;
     };
   }, [authLoading, user, showToast]);
+
+  useEffect(() => {
+    if (!extracting) return;
+    const timer = window.setInterval(() => {
+      setExtractStage((prev) => Math.min(prev + 1, EXTRACTION_STAGES.length - 1));
+    }, 1050);
+    return () => window.clearInterval(timer);
+  }, [extracting]);
+
+  const handleSkip = () => {
+    if (typeof window !== "undefined" && user?.uid) {
+      window.sessionStorage.setItem(`rb_onboarding_skipped_${user.uid}`, "1");
+    }
+    router.push("/dashboard");
+  };
 
   const handleAutoFillFromResume = async () => {
     setError422(null);
@@ -325,6 +383,7 @@ export default function OnboardingPage() {
       return;
     }
 
+    setExtractStage(0);
     setExtracting(true);
     try {
       const res = await ingestResume(
@@ -353,8 +412,10 @@ export default function OnboardingPage() {
 
       showToast({
         type: "success",
-        message: `Populated form with ${parsedItems.length} item(s) via ${res.provider_used}. Review below and click Save Profile & Continue.`,
+        message: `Extracted ${parsedItems.length} career item(s). Review everything next to your live preview.`,
       });
+      setOpenSection(parsedItems.length > 0 ? "work" : "basics");
+      setStep(2);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {
         setError422(err.message);
@@ -395,9 +456,10 @@ export default function OnboardingPage() {
     e.preventDefault();
 
     if (!fullName.trim()) {
+      setOpenSection("basics");
       showToast({
         type: "error",
-        message: "Full Name is required to build your base resume.",
+        message: "Full Name is required to build your Main Resume.",
       });
       return;
     }
@@ -407,10 +469,11 @@ export default function OnboardingPage() {
       .filter((item): item is MasterBankItemInput => item !== null);
 
     if (validItems.length === 0 && !summary.trim()) {
+      setOpenSection("summary");
       showToast({
         type: "error",
         message:
-          "Add a Professional Summary or at least one career entry (or auto-fill from your resume above).",
+          "Add a Professional Summary or at least one career entry before continuing.",
       });
       return;
     }
@@ -443,6 +506,10 @@ export default function OnboardingPage() {
         (msg) => showToast({ type: "error", message: msg })
       );
 
+      if (typeof window !== "undefined" && user?.uid) {
+        window.sessionStorage.removeItem(`rb_onboarding_skipped_${user.uid}`);
+      }
+
       showToast({
         type: "success",
         message: "Profile saved and your Main Resume (Base) is ready!",
@@ -453,611 +520,1192 @@ export default function OnboardingPage() {
     }
   };
 
+  // Readiness meter
+  const readiness = useMemo(() => {
+    let score = 0;
+    if (fullName.trim()) score += 25;
+    if (email.trim() || phone.trim() || location.trim()) score += 10;
+    if (summary.trim().length >= 20) score += 25;
+    if (
+      entries.some(
+        (e) =>
+          (e.item_type === "experience" || e.item_type === "project") &&
+          e.title.trim().length > 0
+      )
+    ) {
+      score += 25;
+    }
+    if (
+      entries.some(
+        (e) =>
+          (e.item_type === "education" ||
+            e.item_type === "skill" ||
+            e.item_type === "certification" ||
+            e.item_type === "achievement") &&
+          e.title.trim().length > 0
+      )
+    ) {
+      score += 15;
+    }
+    return Math.min(100, score);
+  }, [fullName, email, phone, location, summary, entries]);
+
+  // Live scaled A4 preview content computed directly from form state
+  const livePreviewContent = useMemo(() => {
+    const nowIso = "2026-01-01T00:00:00.000Z";
+    const previewProfile: Profile = {
+      id: user?.uid ?? "preview",
+      full_name: fullName.trim() || "Your Name",
+      email: email.trim() || null,
+      phone: phone.trim() || null,
+      location: location.trim() || null,
+      github_url: githubUrl.trim() || null,
+      linkedin_url: linkedinUrl.trim() || null,
+      portfolio_url: portfolioUrl.trim() || null,
+      summary:
+        summary.trim() ||
+        "Add a concise professional summary or career objective to see how it anchors the top of your resume.",
+      languages: languages.filter((l) => l.name.trim().length > 0),
+      is_guest: false,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+
+    const previewItems: MasterBankItem[] = entries
+      .map((entry, idx) => {
+        const apiItem = toApiItem(entry, idx);
+        if (!apiItem) return null;
+        return {
+          id: entry.localId,
+          user_id: user?.uid ?? "preview",
+          item_type: apiItem.item_type,
+          title: apiItem.title,
+          subtitle: apiItem.subtitle ?? null,
+          location: apiItem.location ?? null,
+          start_date: apiItem.start_date ?? null,
+          end_date: apiItem.end_date ?? null,
+          is_current: Boolean(apiItem.is_current),
+          bullets: apiItem.bullets ?? [],
+          tags: apiItem.tags ?? [],
+          metadata: apiItem.metadata ?? {},
+          sort_order: idx,
+          created_at: nowIso,
+          updated_at: nowIso,
+        } satisfies MasterBankItem;
+      })
+      .filter((item): item is MasterBankItem => item !== null);
+
+    return buildBaseResumeContent(previewProfile, previewItems);
+  }, [
+    user?.uid,
+    fullName,
+    email,
+    phone,
+    location,
+    githubUrl,
+    linkedinUrl,
+    portfolioUrl,
+    summary,
+    languages,
+    entries,
+  ]);
+
+  const firstName =
+    fullName.trim().split(/\s+/)[0] ||
+    user?.displayName?.trim().split(/\s+/)[0] ||
+    "there";
+
   const autoFillReady =
     resumeMode === "file"
       ? selectedFile !== null
       : countNonWhitespaceChars(rawResumeText) >= MIN_PASTE_NON_WS_CHARS;
 
-  return (
-    <AppShell
-      title="Set Up Your Profile"
-      subtitle="Auto-fill from an existing resume or complete your details manually. This builds your permanent Profile and Main Base Resume."
-    >
-      {initializing ? (
-        <div className="flex h-64 items-center justify-center rounded-2xl border border-border bg-surface">
-          <Loader2 className="h-5 w-5 animate-spin text-accent" />
+  const renderEntryCard = (entry: EditableCareerEntry, index: number) => {
+    const config = CAREER_SECTION_MAP[entry.item_type];
+    const parsedTags = entry.tagsText
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+
+    return (
+      <motion.div
+        key={entry.localId}
+        layout
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.98 }}
+        transition={EDITORIAL_TRANSITION}
+        className="space-y-3 rounded-2xl border border-border bg-canvas/55 p-4"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+              {config.heading}
+            </span>
+            <span className="text-xs font-medium text-ink-muted">
+              #{index + 1}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => removeEntry(entry.localId)}
+            aria-label="Remove entry"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition hover:bg-red-50 hover:text-red-600"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+            Remove
+          </button>
         </div>
-      ) : (
-        <div className="mx-auto max-w-4xl space-y-6">
-          {/* Top Bar: Auto-Fill From Current Resume */}
-          <section className="space-y-4 rounded-2xl border border-accent/35 bg-surface p-5 shadow-xs sm:p-6">
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-soft px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
-                  <Wand2 className="h-3 w-3" />
-                  Fast Track
-                </span>
-                <h2 className="mt-1 font-display text-lg font-bold text-ink">
-                  Auto-Fill From Current Resume
-                </h2>
-                <p className="text-xs text-ink-muted">
-                  Upload a `.pdf` / `.docx` or paste your resume text to
-                  auto-populate every field below for review.
-                </p>
-              </div>
-              {autofilledFromAccount ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-mono text-[11px] font-medium text-emerald-800">
-                  <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                  Name &amp; email pre-filled from account
-                </span>
-              ) : null}
-            </div>
 
-            <ResumeSourceInput
-              mode={resumeMode}
-              onModeChange={setResumeMode}
-              rawText={rawResumeText}
-              onRawTextChange={setRawResumeText}
-              selectedFile={selectedFile}
-              onFileSelect={setSelectedFile}
-              disabled={extracting || submitting}
-              error422={error422}
-              onClearError422={() => setError422(null)}
-              recommendedPasteBadge={false}
-              rows={5}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className={config.subtitleLabel ? "" : "sm:col-span-2"}>
+            <label className="mb-1 block text-xs font-medium text-ink-muted">
+              {config.titleLabel}
+            </label>
+            <input
+              type="text"
+              value={entry.title}
+              onChange={(e) =>
+                updateEntry(entry.localId, { title: e.target.value })
+              }
+              placeholder={config.titlePlaceholder}
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
             />
+          </div>
 
-            <div className="flex items-center justify-end">
-              <button
-                type="button"
-                disabled={extracting || submitting || !autoFillReady}
-                onClick={handleAutoFillFromResume}
-                className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {extracting ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5 text-purple-300" />
-                )}
-                {extracting ? "Populating Form Fields..." : "Auto-Fill Form Fields"}
-              </button>
+          {config.subtitleLabel ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                {config.subtitleLabel}
+              </label>
+              <input
+                type="text"
+                value={entry.subtitle}
+                onChange={(e) =>
+                  updateEntry(entry.localId, { subtitle: e.target.value })
+                }
+                placeholder={config.subtitlePlaceholder}
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+              />
             </div>
-          </section>
+          ) : null}
 
-          {/* Main Editable Onboarding Form */}
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Personal & Contact Card */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6">
+          {config.showLocation ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                Location
+              </label>
+              <input
+                type="text"
+                value={entry.location}
+                onChange={(e) =>
+                  updateEntry(entry.localId, { location: e.target.value })
+                }
+                placeholder="City, Country or Remote"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+              />
+            </div>
+          ) : null}
+
+          {config.showDates ? (
+            <div className="grid grid-cols-2 gap-2">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
-                  Step 1 • Personal Info &amp; Links
-                </p>
-                <h2 className="font-display text-lg font-bold text-ink">
-                  Contact, Portfolio Links &amp; Summary
-                </h2>
-              </div>
-
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="ob-name"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    Full Name *
-                  </label>
-                  <input
-                    id="ob-name"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Vinay Kumar"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ob-email"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    Email
-                  </label>
-                  <input
-                    id="ob-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ob-phone"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    Phone
-                  </label>
-                  <input
-                    id="ob-phone"
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 9876543210"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ob-location"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    Location
-                  </label>
-                  <input
-                    id="ob-location"
-                    type="text"
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Bengaluru, India"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ob-github"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    GitHub URL
-                  </label>
-                  <input
-                    id="ob-github"
-                    type="url"
-                    value={githubUrl}
-                    onChange={(e) => setGithubUrl(e.target.value)}
-                    placeholder="https://github.com/username"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="ob-linkedin"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    LinkedIn URL
-                  </label>
-                  <input
-                    id="ob-linkedin"
-                    type="url"
-                    value={linkedinUrl}
-                    onChange={(e) => setLinkedinUrl(e.target.value)}
-                    placeholder="https://linkedin.com/in/username"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label
-                    htmlFor="ob-portfolio"
-                    className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                  >
-                    Portfolio / Website URL
-                  </label>
-                  <input
-                    id="ob-portfolio"
-                    type="url"
-                    value={portfolioUrl}
-                    onChange={(e) => setPortfolioUrl(e.target.value)}
-                    placeholder="https://yourportfolio.dev"
-                    className="w-full rounded-xl border border-border px-3.5 py-2 text-sm text-ink focus:border-accent focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="ob-summary"
-                  className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted"
-                >
-                  Professional Summary
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                  Start Date
                 </label>
-                <textarea
-                  id="ob-summary"
-                  rows={3}
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  placeholder="Concise summary of your engineering background, focus stack, and standout projects..."
-                  className="w-full rounded-xl border border-border px-3.5 py-2.5 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
+                <input
+                  type="text"
+                  value={entry.start_date}
+                  onChange={(e) =>
+                    updateEntry(entry.localId, { start_date: e.target.value })
+                  }
+                  placeholder="e.g., May 2024"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
                 />
               </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                  End Date
+                </label>
+                <input
+                  type="text"
+                  disabled={entry.is_current}
+                  value={entry.is_current ? "Present" : entry.end_date}
+                  onChange={(e) =>
+                    updateEntry(entry.localId, { end_date: e.target.value })
+                  }
+                  placeholder="Present / 2026"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none disabled:bg-canvas"
+                />
+              </div>
+              <label className="col-span-2 inline-flex items-center gap-2 text-xs text-ink-muted">
+                <input
+                  type="checkbox"
+                  checked={entry.is_current}
+                  onChange={(e) =>
+                    updateEntry(entry.localId, { is_current: e.target.checked })
+                  }
+                  className="rounded border-border text-accent focus:ring-accent"
+                />
+                Currently active here
+              </label>
+            </div>
+          ) : null}
 
-              {/* Languages */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                    Languages
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLanguages((prev) => [
-                        ...prev,
-                        { name: "", proficiency: "Professional" },
-                      ])
-                    }
-                    className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent"
+          {config.showAcademicMeta ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                CGPA / Score
+              </label>
+              <input
+                type="text"
+                value={entry.gpa_or_score}
+                onChange={(e) =>
+                  updateEntry(entry.localId, { gpa_or_score: e.target.value })
+                }
+                placeholder="e.g., 8.9 CGPA"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+          ) : null}
+
+          {config.showYearMeta ? (
+            <div>
+              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                Year
+              </label>
+              <input
+                type="text"
+                value={entry.year_label}
+                onChange={(e) =>
+                  updateEntry(entry.localId, { year_label: e.target.value })
+                }
+                placeholder="e.g., 2025"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+          ) : null}
+
+          {config.showProjectLinks ? (
+            <>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                  GitHub URL
+                </label>
+                <input
+                  type="url"
+                  value={entry.github_url}
+                  onChange={(e) =>
+                    updateEntry(entry.localId, { github_url: e.target.value })
+                  }
+                  placeholder="https://github.com/..."
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                  Live Demo URL
+                </label>
+                <input
+                  type="url"
+                  value={entry.live_url}
+                  onChange={(e) =>
+                    updateEntry(entry.localId, { live_url: e.target.value })
+                  }
+                  placeholder="https://..."
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                />
+              </div>
+            </>
+          ) : null}
+        </div>
+
+        {config.showTags ? (
+          <div className="space-y-2">
+            <label className="block text-xs font-medium text-ink-muted">
+              Skills / Tech Tags (comma separated)
+            </label>
+            <input
+              type="text"
+              value={entry.tagsText}
+              onChange={(e) =>
+                updateEntry(entry.localId, { tagsText: e.target.value })
+              }
+              placeholder="TypeScript, React, Next.js, PostgreSQL"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+            />
+            {parsedTags.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {parsedTags.map((tag, tagIdx) => (
+                  <motion.span
+                    key={`${entry.localId}-tag-${tag}-${tagIdx}`}
+                    initial={{ scale: 0.9, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={SNAPPY_SPRING}
+                    className="rounded-full border border-accent/20 bg-accent-soft/75 px-2.5 py-0.5 text-[11px] font-medium text-accent"
                   >
-                    <Plus className="h-3 w-3" />
-                    Add Language
-                  </button>
+                    {tag}
+                  </motion.span>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {config.showBullets ? (
+          <div>
+            <label className="mb-1 block text-xs font-medium text-ink-muted">
+              Highlights / Bullet Points (one per line)
+            </label>
+            <textarea
+              rows={3}
+              value={entry.bulletsText}
+              onChange={(e) =>
+                updateEntry(entry.localId, { bulletsText: e.target.value })
+              }
+              placeholder="Built end-to-end authentication flow..."
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs leading-relaxed text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
+        ) : null}
+      </motion.div>
+    );
+  };
+
+  if (authLoading || (Boolean(user) && initializing)) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-ink">
+        <BrandMark size={38} />
+        <p className="text-xs font-medium text-ink-muted">
+          Preparing your onboarding studio...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-canvas text-ink">
+        <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+          <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <BrandMark size={30} />
+              <span className="font-display text-lg font-bold tracking-tight text-ink">
+                Resume Buddy
+              </span>
+              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
+                by SkillBridge
+              </span>
+            </div>
+          </div>
+        </header>
+        <main className="mx-auto flex max-w-md flex-col items-center px-4 py-14">
+          <div className="mb-6 text-center">
+            <h1 className="font-display text-2xl font-bold text-ink">
+              Sign in to build your profile
+            </h1>
+            <p className="mt-1.5 text-sm text-ink-muted">
+              Sign in with Google, Email, or try in Guest mode to set up your
+              permanent resume foundation.
+            </p>
+          </div>
+          <div className="w-full">
+            <AuthCard />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const workEntries = entries.filter(
+    (e) => e.item_type === "experience" || e.item_type === "project"
+  );
+  const credentialEntries = entries.filter(
+    (e) =>
+      e.item_type === "education" ||
+      e.item_type === "skill" ||
+      e.item_type === "certification" ||
+      e.item_type === "achievement"
+  );
+
+  return (
+    <div className="min-h-screen bg-canvas text-ink">
+      {/* Distraction-free Studio Header */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={30} />
+            <div className="flex items-baseline gap-2">
+              <span className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
+                Resume Buddy
+              </span>
+              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
+                by SkillBridge
+              </span>
+            </div>
+          </div>
+
+          {/* 2-Step Animated Progress Pill */}
+          <div className="hidden items-center gap-2 rounded-full border border-border bg-canvas px-2 py-1 sm:flex">
+            <button
+              type="button"
+              onClick={() => setStep(1)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                step === 1
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              1. Import or Start
+            </button>
+            <div className="relative h-1 w-8 overflow-hidden rounded-full bg-border">
+              <motion.div
+                className="h-full rounded-full bg-accent"
+                animate={{ width: step === 2 ? "100%" : "25%" }}
+                transition={EDITORIAL_TRANSITION}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                step === 2
+                  ? "bg-accent text-white shadow-xs"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              2. Review &amp; Live Preview
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink"
+          >
+            Skip for now
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <AnimatePresence mode="wait" initial={false}>
+          {step === 1 ? (
+            <motion.div
+              key="onboarding-step-1"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={EDITORIAL_TRANSITION}
+              className="mx-auto max-w-2xl space-y-6 py-4"
+            >
+              <div className="space-y-2.5 text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft/80 px-3 py-1 text-xs font-semibold text-accent">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Step 1 of 2 · Permanent Profile Setup
+                </span>
+                <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                  Hi {firstName}, let&apos;s build your base profile
+                </h1>
+                <p className="mx-auto max-w-xl text-sm leading-relaxed text-ink-muted">
+                  Drop in an existing PDF or Word resume—or paste raw career
+                  text—and AI will organize your details for quick editing next
+                  to your live resume preview.
+                </p>
+              </div>
+
+              {extracting ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.98 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="space-y-6 rounded-3xl border border-accent/25 bg-surface p-8 text-center shadow-[0_16px_48px_-14px_rgba(127,19,236,0.16)]"
+                >
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                    <Loader2 className="h-6 w-6 animate-spin" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <h2 className="font-display text-lg font-bold text-ink">
+                      Structuring your career foundation
+                    </h2>
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={extractStage}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={EDITORIAL_TRANSITION}
+                        className="text-sm font-medium text-accent"
+                      >
+                        {EXTRACTION_STAGES[extractStage]}
+                      </motion.p>
+                    </AnimatePresence>
+                  </div>
+                  <div className="mx-auto max-w-xs space-y-2 text-left">
+                    {EXTRACTION_STAGES.map((label, idx) => (
+                      <div
+                        key={label}
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors ${
+                          idx <= extractStage
+                            ? "bg-accent-soft/60 font-semibold text-ink"
+                            : "text-ink-muted"
+                        }`}
+                      >
+                        <CheckCircle2
+                          className={`h-4 w-4 shrink-0 ${
+                            idx <= extractStage
+                              ? "text-accent"
+                              : "text-stone-300"
+                          }`}
+                        />
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+              ) : (
+                <div className="space-y-5 rounded-3xl border border-border bg-surface p-5 shadow-[0_16px_44px_-14px_rgba(20,20,19,0.08)] sm:p-7">
+                  <ResumeSourceInput
+                    mode={resumeMode}
+                    onModeChange={setResumeMode}
+                    rawText={rawResumeText}
+                    onRawTextChange={setRawResumeText}
+                    selectedFile={selectedFile}
+                    onFileSelect={setSelectedFile}
+                    disabled={extracting || submitting}
+                    error422={error422}
+                    onClearError422={() => setError422(null)}
+                    recommendedPasteBadge
+                    rows={8}
+                    layoutIdPrefix="onboarding-import"
+                    pasteLabel="Paste your resume, LinkedIn text, or career highlights"
+                  />
+
+                  <div className="flex flex-col items-stretch justify-between gap-3 border-t border-border/80 pt-4 sm:flex-row sm:items-center">
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-accent"
+                    >
+                      <span>Don&apos;t have a resume handy? Fill in manually</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+
+                    <motion.button
+                      type="button"
+                      onClick={handleAutoFillFromResume}
+                      disabled={!autoFillReady || extracting}
+                      whileHover={!autoFillReady || extracting ? undefined : { y: -1 }}
+                      whileTap={!autoFillReady || extracting ? undefined : { scale: 0.99 }}
+                      transition={SNAPPY_SPRING}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Wand2 className="h-4 w-4" />
+                      <span>Extract &amp; Auto-Fill Profile</span>
+                    </motion.button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          ) : (
+            <motion.form
+              key="onboarding-step-2"
+              onSubmit={handleSubmit}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={EDITORIAL_TRANSITION}
+              className="space-y-6 pb-24"
+            >
+              {/* Step 2 Header + Profile Readiness Meter */}
+              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:flex-row sm:items-center">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                      Step 2 of 2
+                    </span>
+                    {autofilledFromAccount ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                        <UserCheck className="h-3.5 w-3.5" />
+                        Name &amp; email pre-filled from account
+                      </span>
+                    ) : null}
+                  </div>
+                  <h1 className="font-display text-xl font-bold text-ink sm:text-2xl">
+                    Review your profile &amp; live Main Resume preview
+                  </h1>
                 </div>
 
-                {languages.map((lang, idx) => (
-                  <div key={idx} className="grid grid-cols-1 gap-2 sm:grid-cols-12">
-                    <input
-                      type="text"
-                      value={lang.name}
-                      onChange={(e) =>
-                        setLanguages((prev) =>
-                          prev.map((l, i) =>
-                            i === idx ? { ...l, name: e.target.value } : l
-                          )
-                        )
-                      }
-                      placeholder="Language (e.g., English)"
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs text-ink sm:col-span-5"
+                <div className="w-full max-w-xs space-y-1.5">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="text-ink-muted">Profile Readiness</span>
+                    <span className="tabular-nums text-accent">{readiness}%</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-border">
+                    <motion.div
+                      className="h-full rounded-full bg-accent"
+                      animate={{ width: `${readiness}%` }}
+                      transition={EDITORIAL_TRANSITION}
                     />
-                    <input
-                      type="text"
-                      value={lang.proficiency}
-                      onChange={(e) =>
-                        setLanguages((prev) =>
-                          prev.map((l, i) =>
-                            i === idx ? { ...l, proficiency: e.target.value } : l
-                          )
-                        )
-                      }
-                      placeholder="Proficiency (e.g., Fluent)"
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs text-ink sm:col-span-6"
-                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+                {/* Left 55%: 4 Smooth Expanding Accordions */}
+                <motion.div
+                  variants={staggerContainer(0.05)}
+                  initial="hidden"
+                  animate="visible"
+                  className="space-y-3.5 lg:col-span-7"
+                >
+                  {/* Accordion 1: Basics & Links */}
+                  <motion.section
+                    variants={staggerItem}
+                    className="overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs"
+                  >
                     <button
                       type="button"
                       onClick={() =>
-                        setLanguages((prev) => prev.filter((_, i) => i !== idx))
+                        setOpenSection(openSection === "basics" ? "summary" : "basics")
                       }
-                      aria-label="Remove language"
-                      className="inline-flex items-center justify-center rounded-lg border border-border p-1.5 text-ink-muted hover:text-red-700"
+                      className="flex w-full items-center justify-between px-5 py-4 text-left"
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <UserRound className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <h2 className="font-display text-sm font-bold text-ink">
+                            1. Basics &amp; Links
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            {fullName.trim() || "Name, contact details, GitHub & LinkedIn"}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 text-ink-muted transition-transform ${
+                          openSection === "basics" ? "rotate-180 text-accent" : ""
+                        }`}
+                      />
                     </button>
-                  </div>
-                ))}
-              </div>
-            </section>
 
-            {/* Career Sections */}
-            {CAREER_SECTIONS.map((section) => {
-              const sectionEntries = entries.filter(
-                (entry) => entry.item_type === section.type
-              );
-              return (
-                <section
-                  key={section.type}
-                  className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:p-6"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h3 className="font-display text-base font-bold text-ink">
-                        {section.heading}
-                      </h3>
-                      <p className="font-mono text-[11px] text-ink-muted">
-                        {sectionEntries.length} item(s)
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => addEntry(section.type)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      {section.addLabel}
-                    </button>
-                  </div>
-
-                  {sectionEntries.length === 0 ? (
-                    <p className="rounded-xl border border-dashed border-border bg-canvas/50 px-4 py-4 text-xs text-ink-muted">
-                      No {section.heading.toLowerCase()} entries yet. Click{" "}
-                      <strong>{section.addLabel}</strong> or use Auto-Fill above.
-                    </p>
-                  ) : (
-                    <div className="space-y-4">
-                      {sectionEntries.map((entry) => (
-                        <div
-                          key={entry.localId}
-                          className="space-y-3 rounded-xl border border-border bg-canvas/50 p-4"
+                    <AnimatePresence initial={false}>
+                      {openSection === "basics" ? (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={EDITORIAL_TRANSITION}
+                          className="overflow-hidden border-t border-border/80"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
-                              <div>
-                                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                                  {section.titleLabel}
-                                </label>
-                                <input
-                                  type="text"
-                                  value={entry.title}
-                                  onChange={(e) =>
-                                    updateEntry(entry.localId, {
-                                      title: e.target.value,
-                                    })
-                                  }
-                                  placeholder={section.titlePlaceholder}
-                                  className="w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
-                                />
-                              </div>
-
-                              {section.subtitleLabel ? (
-                                <div>
-                                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                                    {section.subtitleLabel}
-                                  </label>
-                                  <input
-                                    type="text"
-                                    value={entry.subtitle}
-                                    onChange={(e) =>
-                                      updateEntry(entry.localId, {
-                                        subtitle: e.target.value,
-                                      })
-                                    }
-                                    placeholder={section.subtitlePlaceholder}
-                                    className="w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
-                                  />
-                                </div>
-                              ) : null}
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() => removeEntry(entry.localId)}
-                              aria-label="Remove entry"
-                              className="mt-5 rounded-lg border border-border bg-surface p-1.5 text-ink-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-
-                          {section.showLocation || section.showDates ? (
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                              {section.showLocation ? (
-                                <input
-                                  type="text"
-                                  value={entry.location}
-                                  onChange={(e) =>
-                                    updateEntry(entry.localId, {
-                                      location: e.target.value,
-                                    })
-                                  }
-                                  placeholder="Location (optional)"
-                                  className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                                />
-                              ) : null}
-                              {section.showDates ? (
-                                <>
-                                  <input
-                                    type="text"
-                                    value={entry.start_date}
-                                    onChange={(e) =>
-                                      updateEntry(entry.localId, {
-                                        start_date: e.target.value,
-                                      })
-                                    }
-                                    placeholder="Start (e.g., Jan 2025)"
-                                    className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                                  />
-                                  <div className="flex items-center gap-2">
-                                    <input
-                                      type="text"
-                                      disabled={entry.is_current}
-                                      value={
-                                        entry.is_current ? "Present" : entry.end_date
-                                      }
-                                      onChange={(e) =>
-                                        updateEntry(entry.localId, {
-                                          end_date: e.target.value,
-                                        })
-                                      }
-                                      placeholder="End (e.g., 2026)"
-                                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink disabled:bg-canvas"
-                                    />
-                                    <label className="flex shrink-0 items-center gap-1 text-[11px] font-medium text-ink-muted">
-                                      <input
-                                        type="checkbox"
-                                        checked={entry.is_current}
-                                        onChange={(e) =>
-                                          updateEntry(entry.localId, {
-                                            is_current: e.target.checked,
-                                          })
-                                        }
-                                        className="accent-accent"
-                                      />
-                                      Current
-                                    </label>
-                                  </div>
-                                </>
-                              ) : null}
-                            </div>
-                          ) : null}
-
-                          {section.showProjectLinks ? (
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                              <input
-                                type="url"
-                                value={entry.live_url}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    live_url: e.target.value,
-                                  })
-                                }
-                                placeholder="Live Demo URL (optional)"
-                                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                              />
-                              <input
-                                type="url"
-                                value={entry.github_url}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    github_url: e.target.value,
-                                  })
-                                }
-                                placeholder="GitHub Repo URL (optional)"
-                                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                              />
-                            </div>
-                          ) : null}
-
-                          {section.showAcademicMeta ? (
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                              <input
-                                type="text"
-                                value={entry.gpa_or_score}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    gpa_or_score: e.target.value,
-                                  })
-                                }
-                                placeholder="GPA / Percentage (optional)"
-                                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                              />
-                              <input
-                                type="text"
-                                value={entry.year_label}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    year_label: e.target.value,
-                                  })
-                                }
-                                placeholder="Display Year Label (e.g., 2023 – 2027)"
-                                className="rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
-                              />
-                            </div>
-                          ) : null}
-
-                          {section.showYearMeta ? (
-                            <input
-                              type="text"
-                              value={entry.year_label}
-                              onChange={(e) =>
-                                updateEntry(entry.localId, {
-                                  year_label: e.target.value,
-                                })
-                              }
-                              placeholder="Year / Date Label (e.g., 2026)"
-                              className="w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink sm:w-1/2"
-                            />
-                          ) : null}
-
-                          {section.showTags ? (
+                          <div className="grid grid-cols-1 gap-3.5 p-5 sm:grid-cols-2">
                             <div>
-                              <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                                Skills / Tech Tags (comma-separated)
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Full Name *
                               </label>
                               <input
                                 type="text"
-                                value={entry.tagsText}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    tagsText: e.target.value,
-                                  })
-                                }
-                                placeholder="TypeScript, React, Next.js, PostgreSQL"
-                                className="w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-xs text-ink"
+                                required
+                                value={fullName}
+                                onChange={(e) => setFullName(e.target.value)}
+                                placeholder="e.g., Vinay Kumar"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
                               />
                             </div>
-                          ) : null}
-
-                          {section.showBullets ? (
                             <div>
-                              <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                                Highlights / Bullet Points (one per line)
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Email Address
+                              </label>
+                              <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="you@example.com"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Phone Number
+                              </label>
+                              <input
+                                type="text"
+                                value={phone}
+                                onChange={(e) => setPhone(e.target.value)}
+                                placeholder="+91 98765 43210"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Location
+                              </label>
+                              <input
+                                type="text"
+                                value={location}
+                                onChange={(e) => setLocation(e.target.value)}
+                                placeholder="Bengaluru, India"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                GitHub URL
+                              </label>
+                              <input
+                                type="url"
+                                value={githubUrl}
+                                onChange={(e) => setGithubUrl(e.target.value)}
+                                placeholder="https://github.com/username"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                              />
+                            </div>
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                LinkedIn URL
+                              </label>
+                              <input
+                                type="url"
+                                value={linkedinUrl}
+                                onChange={(e) => setLinkedinUrl(e.target.value)}
+                                placeholder="https://linkedin.com/in/username"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                              />
+                            </div>
+                            <div className="sm:col-span-2">
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Portfolio / Personal Website
+                              </label>
+                              <input
+                                type="url"
+                                value={portfolioUrl}
+                                onChange={(e) => setPortfolioUrl(e.target.value)}
+                                placeholder="https://yourportfolio.dev"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                              />
+                            </div>
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </motion.section>
+
+                  {/* Accordion 2: Professional Summary & Languages */}
+                  <motion.section
+                    variants={staggerItem}
+                    className="overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenSection(openSection === "summary" ? "work" : "summary")
+                      }
+                      className="flex w-full items-center justify-between px-5 py-4 text-left"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <FileText className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <h2 className="font-display text-sm font-bold text-ink">
+                            2. Professional Summary &amp; Languages
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            {summary.trim()
+                              ? `${summary.trim().slice(0, 56)}${summary.trim().length > 56 ? "..." : ""}`
+                              : "Concise headline pitch + spoken languages"}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 text-ink-muted transition-transform ${
+                          openSection === "summary" ? "rotate-180 text-accent" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {openSection === "summary" ? (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={EDITORIAL_TRANSITION}
+                          className="overflow-hidden border-t border-border/80"
+                        >
+                          <div className="space-y-4 p-5">
+                            <div>
+                              <label className="mb-1 block text-xs font-medium text-ink-muted">
+                                Professional Summary
                               </label>
                               <textarea
                                 rows={3}
-                                value={entry.bulletsText}
-                                onChange={(e) =>
-                                  updateEntry(entry.localId, {
-                                    bulletsText: e.target.value,
-                                  })
-                                }
-                                placeholder="Built end-to-end authentication flow..."
-                                className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-xs leading-relaxed text-ink"
+                                value={summary}
+                                onChange={(e) => setSummary(e.target.value)}
+                                placeholder="Full-stack developer building reliable web and AI applications with clean user experiences..."
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2.5 text-sm leading-relaxed text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
                               />
                             </div>
-                          ) : null}
+
+                            <div className="space-y-2 border-t border-border/80 pt-3">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-medium text-ink-muted">
+                                  Spoken Languages
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setLanguages((prev) => [
+                                      ...prev,
+                                      { name: "", proficiency: "Fluent" },
+                                    ])
+                                  }
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                                >
+                                  <Plus className="h-3.5 w-3.5" />
+                                  Add Language
+                                </button>
+                              </div>
+                              {languages.length > 0 ? (
+                                <div className="space-y-2">
+                                  {languages.map((lang, idx) => (
+                                    <div key={idx} className="flex items-center gap-2">
+                                      <input
+                                        type="text"
+                                        value={lang.name}
+                                        onChange={(e) =>
+                                          setLanguages((prev) =>
+                                            prev.map((l, i) =>
+                                              i === idx
+                                                ? { ...l, name: e.target.value }
+                                                : l
+                                            )
+                                          )
+                                        }
+                                        placeholder="English"
+                                        className="flex-1 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink"
+                                      />
+                                      <input
+                                        type="text"
+                                        value={lang.proficiency}
+                                        onChange={(e) =>
+                                          setLanguages((prev) =>
+                                            prev.map((l, i) =>
+                                              i === idx
+                                                ? {
+                                                    ...l,
+                                                    proficiency: e.target.value,
+                                                  }
+                                                : l
+                                            )
+                                          )
+                                        }
+                                        placeholder="Fluent"
+                                        className="w-32 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setLanguages((prev) =>
+                                            prev.filter((_, i) => i !== idx)
+                                          )
+                                        }
+                                        className="rounded-lg p-1.5 text-ink-muted hover:text-red-600"
+                                      >
+                                        <Trash2 className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </motion.section>
+
+                  {/* Accordion 3: Projects & Experience */}
+                  <motion.section
+                    variants={staggerItem}
+                    className="overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenSection(
+                          openSection === "work" ? "credentials" : "work"
+                        )
+                      }
+                      className="flex w-full items-center justify-between px-5 py-4 text-left"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <Briefcase className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <h2 className="font-display text-sm font-bold text-ink">
+                            3. Projects &amp; Work Experience ({workEntries.length})
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            Roles, internships, side projects, and impact highlights
+                          </p>
                         </div>
-                      ))}
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 text-ink-muted transition-transform ${
+                          openSection === "work" ? "rotate-180 text-accent" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {openSection === "work" ? (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={EDITORIAL_TRANSITION}
+                          className="overflow-hidden border-t border-border/80"
+                        >
+                          <div className="space-y-4 p-5">
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => addEntry("experience")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                              >
+                                <Briefcase className="h-3.5 w-3.5" />
+                                Add Experience
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addEntry("project")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                              >
+                                <FolderGit2 className="h-3.5 w-3.5" />
+                                Add Project
+                              </button>
+                            </div>
+
+                            {workEntries.length === 0 ? (
+                              <p className="rounded-xl border border-dashed border-border bg-canvas/40 px-4 py-4 text-xs text-ink-muted">
+                                No work experience or projects yet. Add one above so AI
+                                has concrete bullets to tailor.
+                              </p>
+                            ) : (
+                              <div className="space-y-3">
+                                {workEntries.map((entry, idx) =>
+                                  renderEntryCard(entry, idx)
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </motion.section>
+
+                  {/* Accordion 4: Education, Skills & Certifications */}
+                  <motion.section
+                    variants={staggerItem}
+                    className="overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenSection(
+                          openSection === "credentials" ? "basics" : "credentials"
+                        )
+                      }
+                      className="flex w-full items-center justify-between px-5 py-4 text-left"
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                          <GraduationCap className="h-4 w-4" />
+                        </span>
+                        <div>
+                          <h2 className="font-display text-sm font-bold text-ink">
+                            4. Education, Skills &amp; Certifications (
+                            {credentialEntries.length})
+                          </h2>
+                          <p className="text-xs text-ink-muted">
+                            Degrees, skill groups, certifications, and awards
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        className={`h-4 w-4 text-ink-muted transition-transform ${
+                          openSection === "credentials"
+                            ? "rotate-180 text-accent"
+                            : ""
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {openSection === "credentials" ? (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={EDITORIAL_TRANSITION}
+                          className="overflow-hidden border-t border-border/80"
+                        >
+                          <div className="space-y-4 p-5">
+                            <div className="flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={() => addEntry("education")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                              >
+                                <GraduationCap className="h-3.5 w-3.5" />
+                                Add Education
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addEntry("skill")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                              >
+                                <Wrench className="h-3.5 w-3.5" />
+                                Add Skill Group
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addEntry("certification")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                              >
+                                <Award className="h-3.5 w-3.5" />
+                                Add Certification
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => addEntry("achievement")}
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                              >
+                                <Sparkles className="h-3.5 w-3.5" />
+                                Add Achievement
+                              </button>
+                            </div>
+
+                            {credentialEntries.length === 0 ? (
+                              <p className="rounded-xl border border-dashed border-border bg-canvas/40 px-4 py-4 text-xs text-ink-muted">
+                                Add your education and skill groups above so
+                                every tailored resume stays grounded in your real
+                                background.
+                              </p>
+                            ) : (
+                              <div className="space-y-3">
+                                {credentialEntries.map((entry, idx) =>
+                                  renderEntryCard(entry, idx)
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </motion.div>
+                      ) : null}
+                    </AnimatePresence>
+                  </motion.section>
+                </motion.div>
+
+                {/* Right 45%: Sticky Live Scaled A4 Preview Desk */}
+                <aside className="lg:sticky lg:top-24 lg:col-span-5">
+                  <div className="studio-desk-bg space-y-3 rounded-3xl border border-border p-4 shadow-sm sm:p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-xs font-semibold text-accent">
+                          Live Main Resume Preview
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          Updates live as you edit your profile
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink">
+                        A4 Sheet
+                      </span>
                     </div>
-                  )}
-                </section>
-              );
-            })}
 
-            {/* Base Resume Template Choice + Submit */}
-            <section className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6">
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                  <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
-                    Final Step • Main Resume (Base)
-                  </p>
-                  <h3 className="font-display text-base font-bold text-ink">
-                    Default Template for Your Base Resume
-                  </h3>
-                  <p className="text-xs text-ink-muted">
-                    Submitting saves your permanent Profile and immediately
-                    creates your Main Resume (Base) on your home screen.
-                  </p>
+                    <div className="mx-auto max-w-[380px]">
+                      <ResumeThumbnail
+                        templateId={baseTemplateId}
+                        spacingMode="standard"
+                        content={livePreviewContent}
+                      />
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              {/* Sticky Bottom Action Bar */}
+              <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-surface/90 backdrop-blur-md">
+                <div className="mx-auto flex max-w-7xl flex-col items-stretch justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6">
+                  <button
+                    type="button"
+                    onClick={() => setStep(1)}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    <span>Back to Import</span>
+                  </button>
+
+                  <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                    <div className="inline-flex rounded-xl border border-border bg-canvas p-1 text-xs font-medium">
+                      {TEMPLATE_REGISTRY.map((tpl) => {
+                        const active = baseTemplateId === tpl.id;
+                        return (
+                          <button
+                            key={tpl.id}
+                            type="button"
+                            onClick={() => setBaseTemplateId(tpl.id)}
+                            className={`relative z-10 rounded-lg px-3 py-1.5 transition-colors ${
+                              active
+                                ? "font-semibold text-ink"
+                                : "text-ink-muted hover:text-ink"
+                            }`}
+                          >
+                            {active ? (
+                              <motion.span
+                                layoutId="onboarding-template-pill"
+                                transition={SNAPPY_SPRING}
+                                className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                              />
+                            ) : null}
+                            {tpl.id === "portfolio-v1"
+                              ? "Portfolio 2-Col"
+                              : "Classic ATS 1-Col"}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <motion.button
+                      type="submit"
+                      disabled={submitting || extracting}
+                      whileHover={submitting || extracting ? undefined : { y: -1 }}
+                      whileTap={submitting || extracting ? undefined : { scale: 0.99 }}
+                      transition={SNAPPY_SPRING}
+                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {submitting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <CheckCircle2 className="h-4 w-4" />
+                      )}
+                      <span>
+                        {submitting
+                          ? "Creating Main Resume..."
+                          : "Save Profile & Create My Main Resume"}
+                      </span>
+                      {!submitting ? <ArrowRight className="h-4 w-4" /> : null}
+                    </motion.button>
+                  </div>
                 </div>
-
-                <select
-                  aria-label="Base resume template"
-                  value={baseTemplateId}
-                  onChange={(e) =>
-                    setBaseTemplateId(e.target.value as ResumeTemplateId)
-                  }
-                  className="rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
-                >
-                  {TEMPLATE_REGISTRY.map((tpl) => (
-                    <option key={tpl.id} value={tpl.id}>
-                      {tpl.name}
-                    </option>
-                  ))}
-                </select>
               </div>
-
-              <div className="flex items-center justify-end border-t border-border pt-4">
-                <button
-                  type="submit"
-                  disabled={submitting || extracting}
-                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {submitting ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" />
-                  )}
-                  {submitting
-                    ? "Saving Profile & Creating Base Resume..."
-                    : "Save Profile & Continue"}
-                  {!submitting ? <ArrowRight className="h-4 w-4" /> : null}
-                </button>
-              </div>
-            </section>
-          </form>
-        </div>
-      )}
-    </AppShell>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </main>
+    </div>
   );
 }

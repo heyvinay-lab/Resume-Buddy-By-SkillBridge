@@ -59,7 +59,7 @@ export function DiffStudioPanel({
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-canvas px-3.5 py-2.5">
-        <span className="font-mono text-[11px] text-ink-muted">
+        <span className="text-xs font-medium tabular-nums text-ink-muted">
           {diffItems.length} proposal(s) • {pendingCount} pending
         </span>
 
@@ -99,14 +99,14 @@ export function DiffStudioPanel({
                 className="space-y-2.5 rounded-xl border border-border bg-surface p-4 shadow-2xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
                     {diff.section}
                     {diff.bullet_index !== null
                       ? ` • Bullet #${diff.bullet_index + 1}`
                       : ""}
                   </span>
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${STATUS_BADGE[diff.status]}`}
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${STATUS_BADGE[diff.status]}`}
                   >
                     {diff.status}
                   </span>
@@ -164,7 +164,7 @@ export function DiffStudioPanel({
                     {diff.matched_keywords.map((kw) => (
                       <span
                         key={kw}
-                        className="rounded bg-accent-soft/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent"
+                        className="rounded-md bg-accent-soft/75 px-2 py-0.5 text-[11px] font-medium text-accent"
                       >
                         {kw}
                       </span>
