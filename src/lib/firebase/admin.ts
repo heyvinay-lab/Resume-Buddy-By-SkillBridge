@@ -1,7 +1,7 @@
 import "server-only";
 
-import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth, type Auth, type DecodedIdToken } from "firebase-admin/auth";
+import type { App } from "firebase-admin/app";
+import type { Auth, DecodedIdToken } from "firebase-admin/auth";
 import { getFirebaseAdminEnv } from "@/lib/config/env";
 
 export class FirebaseAdminConfigError extends Error {
@@ -11,7 +11,8 @@ export class FirebaseAdminConfigError extends Error {
   }
 }
 
-function getFirebaseAdminApp(): App {
+async function getFirebaseAdminApp(): Promise<App> {
+  const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   const existingApps = getApps();
   if (existingApps.length > 0) {
     return existingApps[0];
@@ -33,13 +34,17 @@ function getFirebaseAdminApp(): App {
   });
 }
 
-export function getFirebaseAdminAuth(): Auth {
-  return getAuth(getFirebaseAdminApp());
+export async function getFirebaseAdminAuth(): Promise<Auth> {
+  const [{ getAuth }, app] = await Promise.all([
+    import("firebase-admin/auth"),
+    getFirebaseAdminApp(),
+  ]);
+  return getAuth(app);
 }
 
 export async function verifyFirebaseIdToken(
   idToken: string
 ): Promise<DecodedIdToken> {
-  const auth = getFirebaseAdminAuth();
+  const auth = await getFirebaseAdminAuth();
   return auth.verifyIdToken(idToken, true);
 }
