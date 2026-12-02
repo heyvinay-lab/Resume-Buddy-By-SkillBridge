@@ -49,8 +49,8 @@ Follow these five steps in order to deploy Resume Buddy completely on free tiers
 
 ## 3. Free AI API Keys
 
-1. **Primary (Required for PDF structuring & tailoring):** Generate a free key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` (defaults to `gemini-2.5-flash` via `GEMINI_MODEL`).
-2. **Fallback (Optional, Recommended):** Generate a free key in [Groq Console](https://console.groq.com/keys) and set `GROQ_API_KEY` (defaults to `llama-3.3-70b-versatile` via `GROQ_MODEL`). If Gemini returns a rate limit or transient failure, `src/lib/ai/provider.ts` fails over automatically.
+1. **Primary (Required for PDF structuring & tailoring):** Generate a free key in [Google AI Studio](https://aistudio.google.com/apikey) and set `GEMINI_API_KEY` (defaults to `gemini-3.5-flash-lite` via `GEMINI_MODEL`).
+2. **Fallback (Optional, Recommended):** Generate a free key in [Groq Console](https://console.groq.com/keys) and set `GROQ_API_KEY` (defaults to `openai/gpt-oss-120b` via `GROQ_MODEL`). If Gemini returns a rate limit or transient failure, `src/lib/ai/provider.ts` fails over automatically.
 
 ---
 

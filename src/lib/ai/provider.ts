@@ -62,7 +62,7 @@ async function callGeminiStructured<T>(
     throw new AIProviderConfigError("GEMINI_API_KEY is not configured.");
   }
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const ai = new GoogleGenAI({ apiKey });
 
   const response = await ai.models.generateContent({
@@ -93,7 +93,7 @@ async function callGroqStructured<T>(
     throw new AIProviderConfigError("GROQ_API_KEY is not configured.");
   }
 
-  const model = process.env.GROQ_MODEL?.trim() || "llama-3.3-70b-versatile";
+  const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
