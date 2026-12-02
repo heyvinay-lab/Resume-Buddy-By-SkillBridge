@@ -13,13 +13,13 @@ import {
   Sparkles,
   UserRound,
 } from "lucide-react";
-import { AuthCard } from "@/components/auth/AuthCard";
+import { AuthGateView } from "@/components/auth/AuthGateView";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GuestUpgradeBanner } from "@/components/auth/GuestUpgradeBanner";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
-import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
+import { SNAPPY_SPRING } from "@/lib/motion";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Resumes", icon: FileText },
@@ -136,44 +136,7 @@ export function AppShell({
   }
 
   if (!user) {
-    return (
-      <div className="relative min-h-screen overflow-hidden bg-canvas px-4 py-12 text-ink">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
-        />
-        <div className="mx-auto mb-4 flex max-w-md justify-end">
-          <ThemeSwitcher layoutId="authgate-theme-pill" />
-        </div>
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={EDITORIAL_TRANSITION}
-          className="relative mx-auto max-w-md space-y-6"
-        >
-          <div className="flex flex-col items-center space-y-2 text-center">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5 transition hover:opacity-90"
-            >
-              <BrandMark size={36} />
-              <div className="flex items-baseline gap-1.5 text-left">
-                <span className="font-display text-2xl font-bold tracking-tight text-ink">
-                  Resume Buddy
-                </span>
-                <span className="text-xs font-medium text-ink-muted">
-                  by SkillBridge
-                </span>
-              </div>
-            </Link>
-            <p className="text-sm text-ink-muted">
-              Sign in to access your resumes and permanent profile
-            </p>
-          </div>
-          <AuthCard />
-        </motion.div>
-      </div>
-    );
+    return <AuthGateView themeLayoutId="authgate-theme-pill" />;
   }
 
   const displayIdentity = isGuest

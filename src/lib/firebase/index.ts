@@ -3,6 +3,7 @@ export {
   getFirebaseClientAuth,
   getFirebaseIdToken,
   isFirebaseClientConfigured,
+  sendPasswordReset,
   signInAsGuest,
   signInWithEmail,
   signInWithGoogle,

@@ -22,7 +22,7 @@ import {
   Wand2,
   Wrench,
 } from "lucide-react";
-import { AuthCard } from "@/components/auth/AuthCard";
+import { AuthGateView } from "@/components/auth/AuthGateView";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
   countNonWhitespaceChars,
@@ -890,38 +890,7 @@ export default function OnboardingPage() {
   }
 
   if (!user) {
-    return (
-      <div className="min-h-screen bg-canvas text-ink">
-        <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85">
-          <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2.5">
-              <BrandMark size={30} />
-              <span className="font-display text-lg font-bold tracking-tight text-ink">
-                Resume Buddy
-              </span>
-              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
-                by SkillBridge
-              </span>
-            </div>
-            <ThemeSwitcher layoutId="onboarding-gate-theme-pill" />
-          </div>
-        </header>
-        <main className="mx-auto flex max-w-md flex-col items-center px-4 py-14">
-          <div className="mb-6 text-center">
-            <h1 className="font-display text-2xl font-bold text-ink">
-              Sign in to build your profile
-            </h1>
-            <p className="mt-1.5 text-sm text-ink-muted">
-              Sign in with Google, Email, or try in Guest mode to set up your
-              permanent resume foundation.
-            </p>
-          </div>
-          <div className="w-full">
-            <AuthCard />
-          </div>
-        </main>
-      </div>
-    );
+    return <AuthGateView themeLayoutId="onboarding-gate-theme-pill" />;
   }
 
   const workEntries = entries.filter(

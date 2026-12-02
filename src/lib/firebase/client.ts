@@ -9,6 +9,7 @@ import {
   linkWithCredential,
   linkWithPopup,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInAnonymously,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -71,6 +72,11 @@ export async function signUpWithEmail(
 ): Promise<UserCredential> {
   const auth = getFirebaseClientAuth();
   return createUserWithEmailAndPassword(auth, email, password);
+}
+
+export async function sendPasswordReset(email: string): Promise<void> {
+  const auth = getFirebaseClientAuth();
+  await sendPasswordResetEmail(auth, email);
 }
 
 export async function signInAsGuest(): Promise<UserCredential> {

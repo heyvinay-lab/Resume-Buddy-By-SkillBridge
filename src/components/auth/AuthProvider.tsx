@@ -13,6 +13,7 @@ import type { User } from "firebase/auth";
 import {
   getFirebaseIdToken,
   isFirebaseClientConfigured,
+  sendPasswordReset,
   signInAsGuest,
   signInWithEmail,
   signInWithGoogle,
@@ -32,6 +33,7 @@ export interface AuthContextValue {
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (email: string, password: string) => Promise<void>;
   signInGuest: () => Promise<void>;
+  resetPassword: (email: string) => Promise<void>;
   linkGoogle: () => Promise<void>;
   linkEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -74,6 +76,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signInAsGuest();
   }, []);
 
+  const resetPassword = useCallback(async (email: string) => {
+    await sendPasswordReset(email);
+  }, []);
+
   const linkGoogle = useCallback(async () => {
     const cred = await upgradeGuestWithGoogle();
     setUser(cred.user);
@@ -104,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInEmail,
       signUpEmail,
       signInGuest,
+      resetPassword,
       linkGoogle,
       linkEmail,
       logout,
@@ -117,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInEmail,
       signUpEmail,
       signInGuest,
+      resetPassword,
       linkGoogle,
       linkEmail,
       logout,
