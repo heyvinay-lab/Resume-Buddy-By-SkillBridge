@@ -52,6 +52,7 @@ import {
   buildBaseResumeContent,
   hasCompletedOnboarding,
 } from "@/lib/resume/base-resume";
+import { recordAutoSpacingPreference } from "@/lib/resume/spacing-preference";
 import type {
   LanguageEntry,
   MasterBankItem,
@@ -488,7 +489,7 @@ export default function OnboardingPage() {
         }))
         .filter((l) => l.name.length > 0);
 
-      await submitOnboarding(
+      const res = await submitOnboarding(
         {
           profile: {
             full_name: fullName.trim(),
@@ -506,6 +507,10 @@ export default function OnboardingPage() {
         },
         (msg) => showToast({ type: "error", message: msg })
       );
+
+      if (res.base_resume?.id) {
+        recordAutoSpacingPreference(res.base_resume.id);
+      }
 
       if (typeof window !== "undefined" && user?.uid) {
         window.sessionStorage.removeItem(`rb_onboarding_skipped_${user.uid}`);

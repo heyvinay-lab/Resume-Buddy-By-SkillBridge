@@ -37,7 +37,18 @@ import {
   buildBaseResumeContent,
   hasCompletedOnboarding,
 } from "@/lib/resume/base-resume";
-import type { MasterBankItem, Profile, TailorAIResponse } from "@/types/resume";
+import { solveAndApplyAutoFit } from "@/lib/resume/auto-fit";
+import {
+  recordAutoSpacingPreference,
+  recordManualSpacingPreference,
+  resolveEffectiveSpacing,
+} from "@/lib/resume/spacing-preference";
+import type {
+  MasterBankItem,
+  Profile,
+  TailorAIResponse,
+  TailoredResume,
+} from "@/types/resume";
 
 const MOCK_PROFILE: Profile = {
   id: "firebase-uid-123",
@@ -476,5 +487,93 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
     const body = (await res.json()) as { status: string; timestamp: string };
     expect(body.status).toBe("ok");
     expect(typeof body.timestamp).toBe("string");
+  });
+
+  it("Auto Fit expands short resumes proportionally without exceeding fontScale 1.08", () => {
+    const vars = new Map<string, string>();
+    const mockEl = {
+      clientWidth: 794,
+      style: {
+        minHeight: "1123px",
+        setProperty: (k: string, v: string) => vars.set(k, v),
+        removeProperty: (k: string) => vars.delete(k),
+      },
+      get scrollHeight() {
+        const padY = Number.parseFloat((vars.get("--rb-page-pad") ?? "26px").split(" ")[0]);
+        const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "14px");
+        const itemGap = Number.parseFloat(vars.get("--rb-item-gap") ?? "10px");
+        const bulletGap = Number.parseFloat(vars.get("--rb-bullet-gap") ?? "2px");
+        const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.44");
+        const fontScale = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
+        // Model a shorter 1-project + 2-edu resume starting ~680px at baseline tokens
+        return Math.round(
+          680 +
+            (padY - 26) * 2 +
+            (sectionGap - 14) * 3.5 +
+            (itemGap - 10) * 3 +
+            (bulletGap - 2) * 4 +
+            (lineHeight - 1.44) * 180 +
+            (fontScale - 1) * 550
+        );
+      },
+    } as unknown as HTMLElement;
+
+    const finalHeight = solveAndApplyAutoFit(mockEl);
+    const fontScale = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
+    const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "14");
+    const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.44");
+
+    expect(fontScale).toBeLessThanOrEqual(1.08);
+    expect(fontScale).toBeGreaterThan(1);
+    expect(sectionGap).toBeGreaterThan(28);
+    expect(lineHeight).toBeGreaterThan(1.6);
+    expect(finalHeight).toBeGreaterThanOrEqual(1050);
+    expect(finalHeight).toBeLessThanOrEqual(1114);
+  });
+
+  it("resolveEffectiveSpacing applies Auto Fit on pre-migration standard rows unless manually overridden", () => {
+    const store = new Map<string, string>();
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = {
+      localStorage: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => store.set(k, v),
+        removeItem: (k: string) => store.delete(k),
+      },
+    };
+
+    try {
+      const baseResume: TailoredResume = {
+        id: "res-spacing-1",
+        user_id: MOCK_PROFILE.id,
+        title: "Product Management Associate",
+        template_id: "portfolio-v1",
+        spacing_mode: "standard",
+        tailored_content: buildBaseResumeContent(MOCK_PROFILE, MOCK_ITEMS),
+        diff_items: [],
+        ats_score_before: 65,
+        ats_score_after: 82,
+        missing_skills: [],
+        created_at: "2026-12-02T00:00:00.000Z",
+        updated_at: "2026-12-02T00:00:00.000Z",
+      };
+
+      expect(resolveEffectiveSpacing(baseResume).spacing_mode).toBe("auto");
+
+      recordManualSpacingPreference(baseResume.id, "standard");
+      expect(resolveEffectiveSpacing(baseResume).spacing_mode).toBe("standard");
+
+      recordAutoSpacingPreference(baseResume.id);
+      expect(resolveEffectiveSpacing(baseResume).spacing_mode).toBe("auto");
+
+      const compactResume: TailoredResume = {
+        ...baseResume,
+        id: "res-spacing-2",
+        spacing_mode: "compact",
+      };
+      expect(resolveEffectiveSpacing(compactResume).spacing_mode).toBe("compact");
+    } finally {
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
   });
 });

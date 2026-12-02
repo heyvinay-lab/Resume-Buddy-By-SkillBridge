@@ -21,21 +21,27 @@ const SPACING_TOKENS: Record<
     headingMargin: string;
     bodyText: string;
     itemSpace: string;
+    bulletSpace: string;
+    chipWrapGap: string;
+    linkGap: string;
     chipText: string;
   }
 > = {
   auto: {
     containerPad: "",
     headerPad:
-      "gap-3 pb-[calc(10px*var(--rb-font-scale,1))] mb-[var(--rb-section-gap,14px)]",
+      "gap-3 pb-[var(--rb-header-pad,10px)] mb-[var(--rb-section-gap,14px)]",
     nameSize:
       "[font-size:calc(2.15rem*var(--rb-font-scale,1))] mb-[calc(6px*var(--rb-font-scale,1))]",
     colGap: "gap-6",
     sectionGap: "gap-[var(--rb-section-gap,14px)]",
-    headingMargin: "pb-1 mb-[calc(8px*var(--rb-font-scale,1))]",
+    headingMargin: "pb-1 mb-[var(--rb-heading-gap,8px)]",
     bodyText:
       "[font-size:calc(9.4pt*var(--rb-font-scale,1))] [line-height:var(--rb-line-height,1.44)]",
-    itemSpace: "mb-[var(--rb-item-gap,10px)]",
+    itemSpace: "mb-[var(--rb-item-gap,10px)] last:mb-0",
+    bulletSpace: "space-y-[var(--rb-bullet-gap,2px)]",
+    chipWrapGap: "gap-x-1.5 gap-y-[var(--rb-bullet-gap,6px)]",
+    linkGap: "gap-[var(--rb-bullet-gap,4px)]",
     chipText:
       "[font-size:calc(9pt*var(--rb-font-scale,1))] px-2 py-0.5",
   },
@@ -48,6 +54,9 @@ const SPACING_TOKENS: Record<
     headingMargin: "pb-0.5 mb-1.5",
     bodyText: "text-[8.75pt] leading-snug",
     itemSpace: "mb-2",
+    bulletSpace: "space-y-0.5",
+    chipWrapGap: "gap-1.5",
+    linkGap: "gap-1",
     chipText: "text-[8.5pt] px-1.5 py-0.5",
   },
   standard: {
@@ -59,6 +68,9 @@ const SPACING_TOKENS: Record<
     headingMargin: "pb-1 mb-2.5",
     bodyText: "text-[9.5pt] leading-relaxed",
     itemSpace: "mb-3",
+    bulletSpace: "space-y-0.5",
+    chipWrapGap: "gap-1.5",
+    linkGap: "gap-1",
     chipText: "text-[9.5pt] px-2 py-0.5",
   },
   relaxed: {
@@ -70,6 +82,9 @@ const SPACING_TOKENS: Record<
     headingMargin: "pb-1 mb-3",
     bodyText: "text-[10pt] leading-relaxed",
     itemSpace: "mb-4",
+    bulletSpace: "space-y-0.5",
+    chipWrapGap: "gap-1.5",
+    linkGap: "gap-1",
     chipText: "text-[9.5pt] px-2.5 py-0.5",
   },
 };
@@ -99,9 +114,24 @@ export function PortfolioV1Template({
   const qrUrl =
     content.qr_target_url || contact.portfolio_url || contact.linkedin_url;
 
+  const autoSectionHeadingStyle: CSSProperties | undefined =
+    spacingMode === "auto"
+      ? { fontSize: "calc(9.5pt * var(--rb-font-scale, 1))" }
+      : undefined;
+  const autoExpHeadingStyle: CSSProperties | undefined =
+    spacingMode === "auto"
+      ? { fontSize: "calc(10.5pt * var(--rb-font-scale, 1))" }
+      : undefined;
   const autoSubheadingStyle: CSSProperties | undefined =
     spacingMode === "auto"
       ? { fontSize: "calc(10pt * var(--rb-font-scale, 1))" }
+      : undefined;
+  const autoMetaStyle: CSSProperties | undefined =
+    spacingMode === "auto"
+      ? {
+          fontSize: "calc(9.1pt * var(--rb-font-scale, 1))",
+          lineHeight: "var(--rb-line-height, 1.44)",
+        }
       : undefined;
 
   return (
@@ -119,7 +149,10 @@ export function PortfolioV1Template({
           >
             {contact.full_name || "Your Name"}
           </h1>
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-slate-600">
+          <div
+            style={autoMetaStyle}
+            className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-slate-600"
+          >
             {contact.location ? (
               <div className="flex items-center gap-1.5">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -163,6 +196,7 @@ export function PortfolioV1Template({
           {content.summary ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Professional Summary
@@ -176,6 +210,7 @@ export function PortfolioV1Template({
           {content.experience.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Professional Experience
@@ -189,12 +224,15 @@ export function PortfolioV1Template({
                 return (
                   <div key={job.id} className={t.itemSpace}>
                     <h3
-                      style={autoSubheadingStyle}
+                      style={autoExpHeadingStyle}
                       className="text-[10.5pt] font-bold text-black"
                     >
                       {job.title}
                     </h3>
-                    <div className="mb-1 flex justify-between text-[9.5pt] font-medium text-slate-500">
+                    <div
+                      style={autoMetaStyle}
+                      className="mb-1 flex justify-between text-[9.5pt] font-medium text-slate-500"
+                    >
                       <span>
                         {[job.subtitle, job.location].filter(Boolean).join(" • ")}
                       </span>
@@ -202,7 +240,7 @@ export function PortfolioV1Template({
                     </div>
                     {job.bullets.length > 0 ? (
                       <ul
-                        className={`ml-4 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                        className={`ml-4 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
                       >
                         {job.bullets.map((point, idx) => (
                           <li key={idx}>{point}</li>
@@ -218,6 +256,7 @@ export function PortfolioV1Template({
           {content.projects.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Projects
@@ -245,13 +284,16 @@ export function PortfolioV1Template({
                     ) : null}
                   </h3>
                   {proj.tags.length > 0 ? (
-                    <p className="mb-1 text-[8.75pt] font-medium text-slate-600">
+                    <p
+                      style={autoMetaStyle}
+                      className="mb-1 text-[8.75pt] font-medium text-slate-600"
+                    >
                       {proj.tags.join(", ")}
                     </p>
                   ) : null}
                   {proj.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                      className={`ml-4 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
                     >
                       {proj.bullets.map((bullet, idx) => (
                         <li key={idx}>{bullet}</li>
@@ -266,6 +308,7 @@ export function PortfolioV1Template({
           {content.education.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Education
@@ -284,17 +327,26 @@ export function PortfolioV1Template({
                       {edu.title}
                     </h3>
                     {edu.subtitle ? (
-                      <div className="text-[9.5pt] font-semibold text-slate-800">
+                      <div
+                        style={autoMetaStyle}
+                        className="text-[9.5pt] font-semibold text-slate-800"
+                      >
                         {edu.subtitle}
                       </div>
                     ) : null}
                     {detailLine ? (
-                      <div className="text-[9pt] text-slate-600">
+                      <div
+                        style={autoMetaStyle}
+                        className="text-[9pt] text-slate-600"
+                      >
                         {detailLine}
                       </div>
                     ) : null}
                     {yearText ? (
-                      <div className="text-[8.75pt] italic text-slate-500">
+                      <div
+                        style={autoMetaStyle}
+                        className="text-[8.75pt] italic text-slate-500"
+                      >
                         {yearText}
                       </div>
                     ) : null}
@@ -310,16 +362,20 @@ export function PortfolioV1Template({
           {content.skills.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Technical Skills
               </h2>
               {content.skills.map((cat) => (
                 <div key={cat.id} className={t.itemSpace}>
-                  <span className="mb-1 block text-[9.5pt] font-bold text-primary">
+                  <span
+                    style={autoMetaStyle}
+                    className="mb-1 block text-[9.5pt] font-bold text-primary"
+                  >
                     {cat.title}
                   </span>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className={`flex flex-wrap ${t.chipWrapGap}`}>
                     {cat.tags.map((skill) => (
                       <span
                         key={skill}
@@ -337,6 +393,7 @@ export function PortfolioV1Template({
           {content.certifications.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Certifications
@@ -350,13 +407,16 @@ export function PortfolioV1Template({
                     {cert.title}
                   </h3>
                   {cert.subtitle ? (
-                    <div className="text-[9.5pt] font-semibold text-slate-800">
+                    <div
+                      style={autoMetaStyle}
+                      className="text-[9.5pt] font-semibold text-slate-800"
+                    >
                       {cert.subtitle}
                     </div>
                   ) : null}
                   {cert.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 mt-1 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                      className={`ml-4 mt-1 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
                     >
                       {cert.bullets.map((b, idx) => (
                         <li key={idx}>{b}</li>
@@ -371,6 +431,7 @@ export function PortfolioV1Template({
           {content.achievements.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Achievements
@@ -384,13 +445,16 @@ export function PortfolioV1Template({
                     {ach.title}
                   </h3>
                   {ach.subtitle ? (
-                    <div className="text-[8.75pt] text-slate-600">
+                    <div
+                      style={autoMetaStyle}
+                      className="text-[8.75pt] text-slate-600"
+                    >
                       {ach.subtitle}
                     </div>
                   ) : null}
                   {ach.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 mt-0.5 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                      className={`ml-4 mt-0.5 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
                     >
                       {ach.bullets.map((b, idx) => (
                         <li key={idx}>{b}</li>
@@ -405,11 +469,12 @@ export function PortfolioV1Template({
           {content.languages.length > 0 ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Languages
               </h2>
-              <div className="flex flex-wrap gap-1.5">
+              <div className={`flex flex-wrap ${t.chipWrapGap}`}>
                 {content.languages.map((lang, idx) => (
                   <span
                     key={`${lang.name}-${idx}`}
@@ -425,11 +490,15 @@ export function PortfolioV1Template({
           {contact.portfolio_url || contact.github_url || contact.linkedin_url ? (
             <section>
               <h2
+                style={autoSectionHeadingStyle}
                 className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
               >
                 Links
               </h2>
-              <div className="flex flex-col gap-1 text-[9.25pt]">
+              <div
+                style={autoMetaStyle}
+                className={`flex flex-col text-[9.25pt] ${t.linkGap}`}
+              >
                 {contact.portfolio_url ? (
                   interactiveLinks ? (
                     <a

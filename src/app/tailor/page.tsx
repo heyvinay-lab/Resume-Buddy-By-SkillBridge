@@ -20,6 +20,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { fetchMasterBank, tailorResume } from "@/lib/api/client";
 import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 import { hasCompletedOnboarding } from "@/lib/resume/base-resume";
+import { recordAutoSpacingPreference } from "@/lib/resume/spacing-preference";
 import type { MasterBankItem, ResumeTemplateId } from "@/types/resume";
 
 const TAILOR_STEPS = [
@@ -152,6 +153,8 @@ export default function TailorPage() {
         },
         (msg) => showToast({ type: "error", message: msg })
       );
+
+      recordAutoSpacingPreference(res.resume.id);
 
       showToast({
         type: "success",

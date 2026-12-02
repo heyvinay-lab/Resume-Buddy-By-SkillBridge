@@ -30,6 +30,11 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { applyDiffDecisionsToContent } from "@/lib/ai/verify-tailoring";
 import { fetchResumeById, patchResumeById } from "@/lib/api/client";
 import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
+import {
+  recordAutoSpacingPreference,
+  recordManualSpacingPreference,
+  resolveEffectiveSpacing,
+} from "@/lib/resume/spacing-preference";
 import type {
   DiffItem,
   ResumeTemplateId,
@@ -40,26 +45,6 @@ import type {
 
 type StudioTab = "diffs" | "ats" | "edit";
 type MobileStudioTab = "preview" | StudioTab;
-
-function preserveEffectiveSpacing(serverResume: TailoredResume): TailoredResume {
-  const autoKey = `rb_auto_spacing_${serverResume.id}`;
-  if (serverResume.spacing_mode === "auto") {
-    try {
-      window.localStorage.removeItem(autoKey);
-    } catch {
-      // Ignore storage failures
-    }
-    return serverResume;
-  }
-  try {
-    if (window.localStorage.getItem(autoKey) === "1") {
-      return { ...serverResume, spacing_mode: "auto" };
-    }
-  } catch {
-    // Ignore storage failures
-  }
-  return serverResume;
-}
 
 export default function ResumeStudioPage() {
   const params = useParams<{ id: string }>();
@@ -94,7 +79,7 @@ export default function ResumeStudioPage() {
           showToast({ type: "error", message: msg })
         );
         if (active) {
-          const loaded = preserveEffectiveSpacing(res.resume);
+          const loaded = resolveEffectiveSpacing(res.resume);
           setResume(loaded);
           if (loaded.diff_items.length === 0) {
             setActiveTab("edit");
@@ -143,7 +128,7 @@ export default function ResumeStudioPage() {
         { diff_items: nextDiffs },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(preserveEffectiveSpacing(res.resume));
+      setResume(resolveEffectiveSpacing(res.resume));
     } catch {
       setResume(prevResume);
     } finally {
@@ -162,7 +147,7 @@ export default function ResumeStudioPage() {
         { template_id: templateId },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(preserveEffectiveSpacing(res.resume));
+      setResume(resolveEffectiveSpacing(res.resume));
     } catch {
       setResume(prev);
     } finally {
@@ -175,7 +160,6 @@ export default function ResumeStudioPage() {
     const prev = resume;
     setResume({ ...resume, spacing_mode: spacingMode });
     setSaving(true);
-    const autoKey = `rb_auto_spacing_${resume.id}`;
     try {
       const res = await patchResumeById(
         resume.id,
@@ -183,11 +167,7 @@ export default function ResumeStudioPage() {
         (msg) => showToast({ type: "error", message: msg })
       );
       if (spacingMode === "auto" && res.spacing_fallback) {
-        try {
-          window.localStorage.setItem(autoKey, "1");
-        } catch {
-          // Ignore storage failures
-        }
+        recordAutoSpacingPreference(resume.id);
         setResume({ ...res.resume, spacing_mode: "auto" });
         showToast({
           type: "info",
@@ -195,12 +175,8 @@ export default function ResumeStudioPage() {
             "Auto Fit active in Studio (run supabase/migrations/002_auto_spacing_mode.sql in Supabase SQL Editor to persist Auto mode).",
         });
       } else {
-        try {
-          window.localStorage.removeItem(autoKey);
-        } catch {
-          // Ignore storage failures
-        }
-        setResume(res.resume);
+        recordManualSpacingPreference(resume.id, spacingMode);
+        setResume(resolveEffectiveSpacing(res.resume));
       }
     } catch {
       setResume(prev);
@@ -218,7 +194,7 @@ export default function ResumeStudioPage() {
         { tailored_content: nextContent },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(preserveEffectiveSpacing(res.resume));
+      setResume(resolveEffectiveSpacing(res.resume));
       setPendingManualContent(null);
       showToast({
         type: "success",
@@ -247,7 +223,7 @@ export default function ResumeStudioPage() {
         },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(preserveEffectiveSpacing(res.resume));
+      setResume(resolveEffectiveSpacing(res.resume));
       setPendingManualContent(null);
       showToast({
         type: "success",
@@ -321,7 +297,7 @@ export default function ResumeStudioPage() {
         { title: trimmed },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(preserveEffectiveSpacing(res.resume));
+      setResume(resolveEffectiveSpacing(res.resume));
       showToast({ type: "success", message: "Resume title updated." });
     } catch {
       setResume(prev);

@@ -39,6 +39,10 @@ import {
   BASE_RESUME_TITLE,
   hasCompletedOnboarding,
 } from "@/lib/resume/base-resume";
+import {
+  recordAutoSpacingPreference,
+  resolveEffectiveSpacing,
+} from "@/lib/resume/spacing-preference";
 import type { Profile, TailoredResume } from "@/types/resume";
 
 type DashboardFilter = "all" | "base" | "tailored";
@@ -130,7 +134,7 @@ export default function ResumesHomePage() {
         }
 
         setProfile(bankRes.profile);
-        setResumes(resumesRes.resumes);
+        setResumes(resumesRes.resumes.map(resolveEffectiveSpacing));
       } catch {
         // Error toast already shown
       } finally {
@@ -166,9 +170,11 @@ export default function ResumesHomePage() {
         { template_id: "portfolio-v1", spacing_mode: "auto" },
         (msg) => showToast({ type: "error", message: msg })
       );
+      recordAutoSpacingPreference(res.resume.id);
+      const resolved = resolveEffectiveSpacing(res.resume);
       setResumes((prev) => [
-        res.resume,
-        ...prev.filter((item) => item.id !== res.resume.id),
+        resolved,
+        ...prev.filter((item) => item.id !== resolved.id),
       ]);
       showToast({
         type: "success",
@@ -332,19 +338,20 @@ export default function ResumesHomePage() {
                     variants={staggerItem}
                     whileHover={{ y: -4 }}
                     transition={SNAPPY_SPRING}
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-accent/45 bg-surface shadow-sm ring-1 ring-accent/20 transition-colors hover:border-accent/70 hover:shadow-[0_14px_34px_-12px_rgba(127,19,236,0.2)] dark:border-purple-400/40 dark:ring-purple-400/20 dark:hover:border-purple-400/70"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl border border-accent/45 bg-surface shadow-sm ring-1 ring-accent/20 transition-colors hover:border-accent/70 hover:shadow-[0_14px_34px_-12px_rgba(127,19,236,0.2)] dark:border-purple-400/40 dark:ring-purple-400/20 dark:hover:border-purple-400/70"
                   >
                     <button
                       type="button"
                       onClick={() => router.push(`/resumes/${mainResume.id}`)}
                       aria-label="Open Main Resume"
-                      className="studio-desk-bg relative block w-full border-b border-border/80 p-3.5 sm:p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="studio-desk-bg relative block w-full shrink-0 border-b border-border/80 p-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-4"
                     >
-                      <div className="w-full overflow-hidden rounded-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+                      <div className="aspect-[210/297] w-full overflow-hidden rounded-lg bg-white shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
                         <ResumeThumbnail
                           templateId={mainResume.template_id}
                           spacingMode={mainResume.spacing_mode}
                           content={mainResume.tailored_content}
+                          className="h-full w-full"
                           paperClassName="rounded-lg shadow-xs"
                         />
                       </div>
@@ -355,7 +362,7 @@ export default function ResumesHomePage() {
                         <div className="flex items-start justify-between gap-2">
                           <Link
                             href={`/resumes/${mainResume.id}`}
-                            className="line-clamp-1 font-display text-base font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
+                            className="line-clamp-1 font-display text-base font-bold text-slate-900 transition-colors group-hover:text-accent dark:text-[#F4F4F6] dark:group-hover:text-purple-300"
                           >
                             Main Resume
                           </Link>
@@ -373,20 +380,20 @@ export default function ResumesHomePage() {
                         </p>
                       </div>
 
-                      <div className="mt-4 flex items-center gap-2 border-t border-border/80 pt-3.5">
+                      <div className="mt-4 flex min-h-[36px] items-center gap-2 border-t border-border/80 pt-3.5">
                         <Link
                           href={`/resumes/${mainResume.id}`}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700"
+                          className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-accent px-3.5 text-sm font-semibold text-white shadow-xs transition hover:bg-purple-700"
                         >
-                          <Edit3 className="h-3.5 w-3.5" />
+                          <Edit3 className="h-3.5 w-3.5 shrink-0" />
                           Open &amp; Edit
                         </Link>
                         <button
                           type="button"
                           onClick={() => handleDownloadPdf(mainResume)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                          className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-3.5 text-sm font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                         >
-                          <Printer className="h-3.5 w-3.5" />
+                          <Printer className="h-3.5 w-3.5 shrink-0" />
                           Download PDF
                         </button>
                       </div>
@@ -396,13 +403,13 @@ export default function ResumesHomePage() {
                   <motion.div
                     key="generate-base-slot"
                     variants={staggerItem}
-                    className="flex flex-col justify-between rounded-2xl border-2 border-dashed border-accent/35 bg-accent-soft/20 p-6 text-center dark:border-purple-400/35 dark:bg-purple-500/10"
+                    className="flex h-full flex-col justify-between rounded-2xl border-2 border-dashed border-accent/35 bg-accent-soft/20 p-6 text-center dark:border-purple-400/35 dark:bg-purple-500/10"
                   >
                     <div className="my-auto space-y-2.5 py-6">
                       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300">
                         <FileText className="h-5 w-5" />
                       </div>
-                      <h2 className="font-display text-base font-bold text-ink">
+                      <h2 className="font-display text-base font-bold text-slate-900 dark:text-[#F4F4F6]">
                         Create Main Resume
                       </h2>
                       <p className="text-xs leading-relaxed text-ink-muted">
@@ -414,7 +421,7 @@ export default function ResumesHomePage() {
                       type="button"
                       disabled={creatingBase}
                       onClick={handleGenerateBaseResume}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
+                      className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
                     >
                       {creatingBase ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -446,20 +453,21 @@ export default function ResumesHomePage() {
                         variants={staggerItem}
                         whileHover={{ y: -4 }}
                         transition={SNAPPY_SPRING}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-colors hover:border-accent/40 hover:shadow-[0_14px_34px_-12px_rgba(20,20,19,0.12)] dark:hover:border-purple-400/40 dark:hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]"
+                        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-colors hover:border-accent/40 hover:shadow-[0_14px_34px_-12px_rgba(20,20,19,0.12)] dark:hover:border-purple-400/40 dark:hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]"
                       >
                         {/* Top Scaled Document Thumbnail (non-link container avoids nested <a>) */}
                         <button
                           type="button"
                           onClick={() => router.push(`/resumes/${resume.id}`)}
                           aria-label={`Open ${resume.title}`}
-                          className="studio-desk-bg relative block w-full border-b border-border/80 p-3.5 sm:p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          className="studio-desk-bg relative block w-full shrink-0 border-b border-border/80 p-3.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:p-4"
                         >
-                          <div className="w-full overflow-hidden rounded-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+                          <div className="aspect-[210/297] w-full overflow-hidden rounded-lg bg-white shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
                             <ResumeThumbnail
                               templateId={resume.template_id}
                               spacingMode={resume.spacing_mode}
                               content={resume.tailored_content}
+                              className="h-full w-full"
                               paperClassName="rounded-lg shadow-xs"
                             />
                           </div>
@@ -471,7 +479,7 @@ export default function ResumesHomePage() {
                             <div className="flex items-start justify-between gap-2">
                               <Link
                                 href={`/resumes/${resume.id}`}
-                                className="line-clamp-2 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
+                                className="line-clamp-2 font-display text-base font-bold leading-snug text-slate-900 transition-colors group-hover:text-accent dark:text-[#F4F4F6] dark:group-hover:text-purple-300"
                               >
                                 {role}
                               </Link>
@@ -503,7 +511,7 @@ export default function ResumesHomePage() {
                           </div>
 
                           {/* Card Footer Actions */}
-                          <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/80 pt-3.5">
+                          <div className="mt-4 flex min-h-[36px] items-center justify-between gap-2 border-t border-border/80 pt-3.5">
                             <AnimatePresence mode="wait" initial={false}>
                               {isConfirming ? (
                                 <motion.div
@@ -522,21 +530,21 @@ export default function ResumesHomePage() {
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
                                       disabled={deletingId === resume.id}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink transition hover:bg-surface dark:bg-elevated"
+                                      className="inline-flex h-9 items-center gap-1 rounded-xl border border-border bg-canvas px-3 text-xs font-medium text-ink transition hover:bg-surface dark:bg-elevated"
                                     >
-                                      <X className="h-3 w-3" />
+                                      <X className="h-3.5 w-3.5" />
                                       Cancel
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteResume(resume.id)}
                                       disabled={deletingId === resume.id}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
+                                      className="inline-flex h-9 items-center gap-1 rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
                                     >
                                       {deletingId === resume.id ? (
-                                        <Loader2 className="h-3 w-3 animate-spin" />
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
                                       ) : (
-                                        <Check className="h-3 w-3" />
+                                        <Check className="h-3.5 w-3.5" />
                                       )}
                                       Confirm
                                     </button>
@@ -554,17 +562,17 @@ export default function ResumesHomePage() {
                                   <div className="flex items-center gap-2">
                                     <Link
                                       href={`/resumes/${resume.id}`}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-3.5 text-sm font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                                     >
-                                      <Edit3 className="h-3 w-3" />
+                                      <Edit3 className="h-3.5 w-3.5 shrink-0" />
                                       Edit
                                     </Link>
                                     <button
                                       type="button"
                                       onClick={() => handleDownloadPdf(resume)}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border bg-canvas px-3.5 text-sm font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                                     >
-                                      <Printer className="h-3 w-3" />
+                                      <Printer className="h-3.5 w-3.5 shrink-0" />
                                       PDF
                                     </button>
                                   </div>
@@ -573,9 +581,9 @@ export default function ResumesHomePage() {
                                     type="button"
                                     onClick={() => setConfirmDeleteId(resume.id)}
                                     aria-label={`Delete ${resume.title}`}
-                                    className="rounded-lg border border-border p-1.5 text-ink-muted transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-500/35 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+                                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-ink-muted transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-500/35 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                                   >
-                                    <Trash2 className="h-3.5 w-3.5" />
+                                    <Trash2 className="h-4 w-4" />
                                   </button>
                                 </motion.div>
                               )}
@@ -589,16 +597,16 @@ export default function ResumesHomePage() {
 
               {/* Final Slot: Ghost Action Card */}
               {showGhostSlot ? (
-                <motion.div variants={staggerItem} className="flex">
+                <motion.div variants={staggerItem} className="flex h-full">
                   <Link
                     href="/tailor"
-                    className="group flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface/50 p-6 text-center transition hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-surface/40 dark:hover:border-purple-400/55 dark:hover:bg-purple-500/10"
+                    className="group flex h-full min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface/50 p-6 text-center transition hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-surface/40 dark:hover:border-purple-400/55 dark:hover:bg-purple-500/10"
                   >
                     <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105 dark:border-purple-400/30 dark:bg-purple-500/20 dark:text-purple-300">
                       <Plus className="h-5 w-5" />
                     </span>
                     <div className="space-y-1">
-                      <p className="font-display text-sm font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300">
+                      <p className="font-display text-sm font-bold text-slate-900 transition-colors group-hover:text-accent dark:text-[#F4F4F6] dark:group-hover:text-purple-300">
                         + Tailor for a New Job
                       </p>
                       <p className="mx-auto max-w-[220px] text-xs leading-relaxed text-ink-muted">

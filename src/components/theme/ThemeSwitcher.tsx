@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { SNAPPY_SPRING } from "@/lib/motion";
@@ -47,20 +47,18 @@ export function ThemeSwitcher({
         onClick={() => setTheme(nextOption.value)}
         title={`Theme: ${currentOption.label} (tap for ${nextOption.label})`}
         aria-label={`Theme: ${currentOption.label}. Switch to ${nextOption.label}`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-canvas text-ink-muted transition-colors hover:border-accent/40 hover:text-ink dark:border-white/[0.08] dark:bg-surface sm:hidden"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-canvas text-ink transition-colors hover:border-accent/40 hover:text-accent dark:border-white/[0.12] dark:bg-surface dark:text-[#F4F4F6] dark:hover:text-purple-300 sm:hidden"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={currentOption.value}
-            initial={{ opacity: 0, rotate: -25, scale: 0.78 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 25, scale: 0.78 }}
-            transition={{ duration: 0.16 }}
-            className="inline-flex items-center justify-center"
-          >
-            <ActiveIcon className="h-4 w-4" />
-          </motion.span>
-        </AnimatePresence>
+        <motion.span
+          key={currentOption.value}
+          initial={false}
+          animate={{ rotate: 0, scale: 1 }}
+          whileTap={{ scale: 0.9, rotate: 15 }}
+          transition={SNAPPY_SPRING}
+          className="inline-flex items-center justify-center"
+        >
+          <ActiveIcon className="h-4 w-4" />
+        </motion.span>
       </button>
 
       <div
