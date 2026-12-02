@@ -203,10 +203,13 @@ export default function ResumesHomePage() {
     (resume) => resume.id !== mainResume?.id
   );
 
-  const firstName =
+  const rawFirstName =
     profile?.full_name?.trim().split(/\s+/)[0] ||
     user?.displayName?.trim().split(/\s+/)[0] ||
     "";
+  const firstName = rawFirstName
+    ? rawFirstName.charAt(0).toUpperCase() + rawFirstName.slice(1).toLowerCase()
+    : "";
   const welcomeSubtitle = firstName
     ? `Welcome back, ${firstName}`
     : "Welcome back";
@@ -335,33 +338,32 @@ export default function ResumesHomePage() {
                       type="button"
                       onClick={() => router.push(`/resumes/${mainResume.id}`)}
                       aria-label="Open Main Resume"
-                      className="studio-desk-bg relative block w-full border-b border-border/80 px-4 pt-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      className="studio-desk-bg relative block w-full border-b border-border/80 p-3.5 sm:p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      <div className="mb-2.5 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent-soft/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent shadow-xs dark:border-purple-400/35 dark:bg-[#1B1B24]/95 dark:text-purple-300">
-                          <Pin className="h-3 w-3" />
-                          BASE RESUME
-                        </span>
-                      </div>
-
-                      <div className="aspect-[210/165] w-full overflow-hidden rounded-t-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                      <div className="w-full overflow-hidden rounded-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
                         <ResumeThumbnail
                           templateId={mainResume.template_id}
                           spacingMode={mainResume.spacing_mode}
                           content={mainResume.tailored_content}
-                          paperClassName="rounded-t-md shadow-xs"
+                          paperClassName="rounded-lg shadow-xs"
                         />
                       </div>
                     </button>
 
                     <div className="flex flex-1 flex-col justify-between p-5">
                       <div className="space-y-1.5">
-                        <Link
-                          href={`/resumes/${mainResume.id}`}
-                          className="line-clamp-1 font-display text-base font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
-                        >
-                          Main Resume
-                        </Link>
+                        <div className="flex items-start justify-between gap-2">
+                          <Link
+                            href={`/resumes/${mainResume.id}`}
+                            className="line-clamp-1 font-display text-base font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
+                          >
+                            Main Resume
+                          </Link>
+                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent dark:border-purple-400/35 dark:bg-purple-500/20 dark:text-purple-300">
+                            <Pin className="h-3 w-3" />
+                            BASE RESUME
+                          </span>
+                        </div>
                         <p className="line-clamp-1 text-xs font-medium text-ink-muted">
                           Synced from your permanent Profile
                         </p>
@@ -451,45 +453,44 @@ export default function ResumesHomePage() {
                           type="button"
                           onClick={() => router.push(`/resumes/${resume.id}`)}
                           aria-label={`Open ${resume.title}`}
-                          className="studio-desk-bg relative block w-full border-b border-border/80 px-4 pt-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          className="studio-desk-bg relative block w-full border-b border-border/80 p-3.5 sm:p-4 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
-                          <div className="mb-2.5 flex min-h-[22px] items-center justify-end gap-2">
-                            {hasScore ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/95 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 shadow-xs dark:border-emerald-500/30 dark:bg-[#0F1E19]/95 dark:text-emerald-300">
-                                {delta > 0 ? (
-                                  <>
-                                    <span>+</span>
-                                    <AnimatedNumber value={delta} suffix="% ATS" />
-                                  </>
-                                ) : (
-                                  <AnimatedNumber
-                                    value={resume.ats_score_after ?? 0}
-                                    suffix="% ATS"
-                                  />
-                                )}
-                              </span>
-                            ) : null}
-                          </div>
-
-                          <div className="aspect-[210/165] w-full overflow-hidden rounded-t-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                          <div className="w-full overflow-hidden rounded-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.02]">
                             <ResumeThumbnail
                               templateId={resume.template_id}
                               spacingMode={resume.spacing_mode}
                               content={resume.tailored_content}
-                              paperClassName="rounded-t-md shadow-xs"
+                              paperClassName="rounded-lg shadow-xs"
                             />
                           </div>
                         </button>
 
-                        {/* Body: Clamped Role & Company */}
+                        {/* Body: Clamped Role, ATS Badge & Company */}
                         <div className="flex flex-1 flex-col justify-between p-5">
                           <div className="space-y-1">
-                            <Link
-                              href={`/resumes/${resume.id}`}
-                              className="line-clamp-2 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
-                            >
-                              {role}
-                            </Link>
+                            <div className="flex items-start justify-between gap-2">
+                              <Link
+                                href={`/resumes/${resume.id}`}
+                                className="line-clamp-2 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
+                              >
+                                {role}
+                              </Link>
+                              {hasScore ? (
+                                <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+                                  {delta > 0 ? (
+                                    <>
+                                      <span>+</span>
+                                      <AnimatedNumber value={delta} suffix="% ATS" />
+                                    </>
+                                  ) : (
+                                    <AnimatedNumber
+                                      value={resume.ats_score_after ?? 0}
+                                      suffix="% ATS"
+                                    />
+                                  )}
+                                </span>
+                              ) : null}
+                            </div>
                             {company ? (
                               <p className="line-clamp-1 text-xs font-medium text-ink-muted">
                                 {company}

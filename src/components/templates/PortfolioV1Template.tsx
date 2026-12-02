@@ -25,11 +25,11 @@ const SPACING_TOKENS: Record<
   }
 > = {
   auto: {
-    containerPad: "p-4",
+    containerPad: "",
     headerPad:
       "gap-3 pb-[calc(10px*var(--rb-font-scale,1))] mb-[var(--rb-section-gap,14px)]",
     nameSize:
-      "text-2xl md:[font-size:calc(2.15rem*var(--rb-font-scale,1))] mb-[calc(6px*var(--rb-font-scale,1))]",
+      "[font-size:calc(2.15rem*var(--rb-font-scale,1))] mb-[calc(6px*var(--rb-font-scale,1))]",
     colGap: "gap-6",
     sectionGap: "gap-[var(--rb-section-gap,14px)]",
     headingMargin: "pb-1 mb-[calc(8px*var(--rb-font-scale,1))]",
@@ -40,10 +40,9 @@ const SPACING_TOKENS: Record<
       "[font-size:calc(9pt*var(--rb-font-scale,1))] px-2 py-0.5",
   },
   compact: {
-    containerPad:
-      "p-4 md:px-[28px] md:py-[18px] print:pt-[14px] print:px-[22px] print:pb-[8px]",
+    containerPad: "px-[28px] py-[18px] print:pt-[14px] print:px-[22px] print:pb-[8px]",
     headerPad: "pb-2 mb-3 gap-2",
-    nameSize: "text-2xl md:text-3xl mb-1.5",
+    nameSize: "text-3xl mb-1.5",
     colGap: "gap-4",
     sectionGap: "gap-2.5",
     headingMargin: "pb-0.5 mb-1.5",
@@ -52,10 +51,9 @@ const SPACING_TOKENS: Record<
     chipText: "text-[8.5pt] px-1.5 py-0.5",
   },
   standard: {
-    containerPad:
-      "p-4 md:p-[28px_36px] print:pt-[20px] print:px-[26px] print:pb-0",
+    containerPad: "p-[28px_36px] print:pt-[20px] print:px-[26px] print:pb-0",
     headerPad: "pb-3 mb-4 gap-3",
-    nameSize: "text-3xl md:text-4xl mb-2",
+    nameSize: "text-4xl mb-2",
     colGap: "gap-6",
     sectionGap: "gap-4",
     headingMargin: "pb-1 mb-2.5",
@@ -64,10 +62,9 @@ const SPACING_TOKENS: Record<
     chipText: "text-[9.5pt] px-2 py-0.5",
   },
   relaxed: {
-    containerPad:
-      "p-5 md:px-[40px] md:py-[32px] print:pt-[24px] print:px-[30px] print:pb-0",
+    containerPad: "px-[40px] py-[32px] print:pt-[24px] print:px-[30px] print:pb-0",
     headerPad: "pb-4 mb-5 gap-4",
-    nameSize: "text-3xl md:text-4xl mb-2.5",
+    nameSize: "text-4xl mb-2.5",
     colGap: "gap-7",
     sectionGap: "gap-5",
     headingMargin: "pb-1 mb-3",
@@ -110,13 +107,13 @@ export function PortfolioV1Template({
   return (
     <article
       data-spacing={spacingMode}
-      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-display text-gray-800 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:shadow-none ${t.containerPad}`}
+      className={`resume-container w-[794px] min-h-[1123px] shrink-0 bg-white font-display text-left text-gray-800 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-[297mm] print:shadow-none ${t.containerPad}`}
     >
       {/* Header */}
       <header
-        className={`flex flex-col items-start justify-between border-b-2 border-slate-800 md:flex-row print:flex-row print:items-start ${t.headerPad}`}
+        className={`flex flex-row items-start justify-between border-b-2 border-slate-800 ${t.headerPad}`}
       >
-        <div className="w-full flex-1">
+        <div className="min-w-0 flex-1">
           <h1
             className={`font-bold uppercase tracking-wider text-slate-800 ${t.nameSize}`}
           >
@@ -145,7 +142,7 @@ export function PortfolioV1Template({
         </div>
 
         {qrUrl ? (
-          <div className="ml-0 h-[76px] w-[76px] shrink-0 border border-primary/20 bg-white p-1 md:ml-4 print:ml-4 print:h-[60px] print:w-[60px]">
+          <div className="ml-4 h-[76px] w-[76px] shrink-0 border border-primary/20 bg-white p-1 print:h-[60px] print:w-[60px]">
             <QRCodeSVG
               value={qrUrl}
               size={68}
@@ -159,12 +156,10 @@ export function PortfolioV1Template({
         ) : null}
       </header>
 
-      {/* Two-Column Body (63% Left / 37% Right) */}
-      <div className={`flex flex-col md:flex-row print:flex-row ${t.colGap}`}>
+      {/* Two-Column Body (63% Left / 37% Right Locked) */}
+      <div className={`grid grid-cols-[minmax(0,63fr)_minmax(0,37fr)] ${t.colGap}`}>
         {/* Left Column (63%) */}
-        <div
-          className={`flex w-full flex-col md:w-[63%] print:w-[63%] ${t.sectionGap}`}
-        >
+        <div className={`flex min-w-0 flex-col ${t.sectionGap}`}>
           {content.summary ? (
             <section>
               <h2
@@ -172,7 +167,7 @@ export function PortfolioV1Template({
               >
                 Professional Summary
               </h2>
-              <p className={`text-justify text-gray-700 ${t.bodyText}`}>
+              <p className={`text-left text-gray-700 ${t.bodyText}`}>
                 {content.summary}
               </p>
             </section>
@@ -311,9 +306,7 @@ export function PortfolioV1Template({
         </div>
 
         {/* Right Column (37%) */}
-        <div
-          className={`flex w-full flex-col md:w-[37%] print:w-[37%] ${t.sectionGap}`}
-        >
+        <div className={`flex min-w-0 flex-col ${t.sectionGap}`}>
           {content.skills.length > 0 ? (
             <section>
               <h2

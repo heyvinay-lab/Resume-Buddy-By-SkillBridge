@@ -388,11 +388,12 @@ export function AppShell({
       {/* Mobile Bottom Frosted Glass Dock (< 768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 items-center gap-1 rounded-2xl border border-border/80 bg-surface/90 p-1.5 shadow-xl backdrop-blur-lg dark:border-white/[0.08] dark:bg-[#14141B]/90 md:hidden print:hidden"
+        style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom, 0px))" }}
+        className="fixed inset-x-3 z-40 grid h-14 grid-cols-3 items-center gap-1 rounded-2xl border border-border/80 bg-surface/90 px-1.5 py-1 shadow-xl backdrop-blur-lg dark:border-white/[0.08] dark:bg-[#14141B]/90 md:hidden print:hidden"
       >
         <Link
           href="/dashboard"
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold transition ${
+          className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold leading-none transition ${
             isNavItemActive("/dashboard", pathname) &&
             pathname !== "/tailor" &&
             pathname !== "/create"
@@ -406,7 +407,7 @@ export function AppShell({
 
         <Link
           href="/tailor"
-          className="flex flex-col items-center justify-center gap-0.5 rounded-xl bg-accent py-2 text-[11px] font-semibold text-white shadow-xs transition active:scale-95"
+          className="flex h-full flex-col items-center justify-center gap-0.5 rounded-xl bg-accent py-1 text-[11px] font-semibold leading-none text-white shadow-xs transition active:scale-95"
         >
           <Plus className="h-4 w-4" />
           <span>Create</span>
@@ -414,7 +415,7 @@ export function AppShell({
 
         <Link
           href="/profile"
-          className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold transition ${
+          className={`flex h-full flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold leading-none transition ${
             isNavItemActive("/profile", pathname)
               ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
               : "text-ink-muted hover:text-ink"

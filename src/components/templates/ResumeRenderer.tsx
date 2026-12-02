@@ -29,27 +29,33 @@ interface ResumeRendererProps {
   spacingMode: SpacingMode;
   content: TailoredResumeContent;
   onOverflowChange?: (report: OverflowReport) => void;
+  interactiveLinks?: boolean;
+  className?: string;
 }
 
-interface DesktopScaleState {
-  isDesktopA4: boolean;
+interface ScaleLayoutState {
   scale: number;
-  stageWidth: number;
   sheetHeightPx: number;
 }
 
+/**
+ * Shared proportional A4 zoom-to-fit renderer used across Studio, Preview,
+ * Onboarding, and Dashboard cards. Internally renders a locked 794px A4
+ * sheet and proportionally scales it with `transform-origin: top left`
+ * whenever the host container is narrower than 794px.
+ */
 export function ResumeRenderer({
   templateId,
   spacingMode,
   content,
   onOverflowChange,
+  interactiveLinks = true,
+  className = "",
 }: ResumeRendererProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
-  const [layout, setLayout] = useState<DesktopScaleState>({
-    isDesktopA4: true,
+  const [layout, setLayout] = useState<ScaleLayoutState>({
     scale: 1,
-    stageWidth: A4_RENDER_WIDTH_PX,
     sheetHeightPx: 1123,
   });
 
@@ -62,14 +68,8 @@ export function ResumeRenderer({
     let rafId = 0;
 
     const recompute = () => {
-      const stageWidth = stage.clientWidth;
-      const isDesktopA4 = window.innerWidth >= 768;
-
-      if (isDesktopA4) {
-        paper.style.width = `${A4_RENDER_WIDTH_PX}px`;
-      } else {
-        paper.style.width = "";
-      }
+      const containerWidth = stage.clientWidth;
+      if (containerWidth <= 0) return;
 
       const naturalHeightPx =
         spacingMode === "auto"
@@ -81,33 +81,28 @@ export function ResumeRenderer({
 
       const sheetHeightPx = container.offsetHeight;
       const nextScale =
-        isDesktopA4 && stageWidth > 0 && stageWidth < A4_RENDER_WIDTH_PX
-          ? stageWidth / A4_RENDER_WIDTH_PX
+        containerWidth < A4_RENDER_WIDTH_PX
+          ? containerWidth / A4_RENDER_WIDTH_PX
           : 1;
 
       if (onOverflowChange) {
-        const isA4Width = container.clientWidth >= 700;
         const heightMm = Math.round((naturalHeightPx * 25.4) / 96);
         onOverflowChange({
-          overflows: isA4Width && naturalHeightPx > A4_MAX_HEIGHT_PX,
+          overflows: naturalHeightPx > A4_MAX_HEIGHT_PX,
           heightMm,
-          isA4Width,
+          isA4Width: true,
         });
       }
 
       setLayout((prev) => {
         if (
-          prev.isDesktopA4 === isDesktopA4 &&
           Math.abs(prev.scale - nextScale) < 0.002 &&
-          Math.abs(prev.stageWidth - stageWidth) < 1 &&
           Math.abs(prev.sheetHeightPx - sheetHeightPx) < 1
         ) {
           return prev;
         }
         return {
-          isDesktopA4,
           scale: nextScale,
-          stageWidth,
           sheetHeightPx,
         };
       });
@@ -130,43 +125,45 @@ export function ResumeRenderer({
   }, [onOverflowChange, templateId, spacingMode, content]);
 
   const scaledHeight =
-    layout.isDesktopA4 && layout.scale < 1
+    layout.scale < 1
       ? Math.ceil(layout.sheetHeightPx * layout.scale)
       : undefined;
 
-  const horizontalOffset =
-    layout.isDesktopA4 && layout.scale < 1
-      ? Math.max(0, (layout.stageWidth - A4_RENDER_WIDTH_PX * layout.scale) / 2)
-      : undefined;
-
   return (
-    <div ref={stageRef} className="w-full print:w-auto">
+    <div ref={stageRef} className={`w-full print:w-auto ${className}`}>
       <div
         style={scaledHeight ? { height: `${scaledHeight}px` } : undefined}
-        className="w-full overflow-x-auto print:!h-auto print:overflow-visible"
+        className="relative w-full overflow-hidden print:!static print:!h-auto print:overflow-visible"
       >
         <div
           ref={paperRef}
-          style={
-            layout.isDesktopA4
-              ? {
-                  width: `${A4_RENDER_WIDTH_PX}px`,
-                  transform:
-                    layout.scale < 1 ? `scale(${layout.scale})` : undefined,
-                  transformOrigin: "top left",
-                  marginLeft:
-                    horizontalOffset !== undefined && layout.scale < 1
-                      ? `${horizontalOffset}px`
-                      : undefined,
-                }
-              : undefined
+          style={{
+            width: `${A4_RENDER_WIDTH_PX}px`,
+            transform:
+              layout.scale < 1
+                ? `scale3d(${layout.scale}, ${layout.scale}, 1)`
+                : undefined,
+            transformOrigin: "top left",
+            backfaceVisibility: layout.scale < 1 ? "hidden" : undefined,
+          }}
+          className={
+            layout.scale < 1
+              ? "resume-paper-layer absolute top-0 left-0 isolate will-change-transform print:!static print:!mx-auto print:!w-[210mm] print:!transform-none"
+              : "resume-paper-layer mx-auto print:!mx-auto print:!w-[210mm] print:!transform-none"
           }
-          className="mx-auto print:!ml-0 print:!w-full print:!transform-none"
         >
           {templateId === "classic-ats" ? (
-            <ClassicAtsTemplate content={content} spacingMode={spacingMode} />
+            <ClassicAtsTemplate
+              content={content}
+              spacingMode={spacingMode}
+              interactiveLinks={interactiveLinks}
+            />
           ) : (
-            <PortfolioV1Template content={content} spacingMode={spacingMode} />
+            <PortfolioV1Template
+              content={content}
+              spacingMode={spacingMode}
+              interactiveLinks={interactiveLinks}
+            />
           )}
         </div>
       </div>

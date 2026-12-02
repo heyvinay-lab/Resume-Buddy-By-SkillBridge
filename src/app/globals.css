@@ -92,6 +92,17 @@
       background-image: none !important;
     }
 
+    .resume-paper-layer {
+      position: static !important;
+      width: 210mm !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      transform: none !important;
+      will-change: auto !important;
+      backface-visibility: visible !important;
+      isolation: auto !important;
+    }
+
     .resume-container {
       width: 210mm !important;
       max-width: 210mm !important;
@@ -109,8 +120,6 @@
   }
 }
 
-@media (min-width: 768px), print {
-  .resume-container[data-spacing="auto"] {
-    padding: var(--rb-page-pad, 26px 34px);
-  }
+.resume-container[data-spacing="auto"] {
+  padding: var(--rb-page-pad, 26px 34px);
 }

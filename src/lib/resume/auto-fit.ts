@@ -10,7 +10,6 @@ export interface AutoFitTokens {
 const A4_TARGET_MAX_PX = 1122;
 const A4_UNDERFILL_THRESHOLD_PX = 1040;
 const A4_FILL_CEILING_PX = 1114;
-const A4_MIN_DESKTOP_WIDTH_PX = 700;
 
 const BASELINE_TOKENS: AutoFitTokens = {
   fontScale: 1,
@@ -55,8 +54,7 @@ export function measureNaturalContainerHeight(el: HTMLElement): number {
  * Returns the final measured natural height in CSS pixels.
  */
 export function solveAndApplyAutoFit(el: HTMLElement): number {
-  if (el.clientWidth < A4_MIN_DESKTOP_WIDTH_PX) {
-    clearAutoFitVars(el);
+  if (el.clientWidth <= 0) {
     return measureNaturalContainerHeight(el);
   }
 

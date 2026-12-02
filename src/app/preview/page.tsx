@@ -112,11 +112,7 @@ export default function TemplatePreviewPage() {
               )}
             </div>
 
-            {!overflow.isA4Width ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink-muted">
-                Mobile View (A4 1-page on print)
-              </span>
-            ) : overflow.overflows ? (
+            {overflow.overflows ? (
               <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold tabular-nums text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
                 <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                 {overflow.heightMm}mm (&gt;297mm)

@@ -39,6 +39,7 @@ import type {
 } from "@/types/resume";
 
 type StudioTab = "diffs" | "ats" | "edit";
+type MobileStudioTab = "preview" | StudioTab;
 
 function preserveEffectiveSpacing(serverResume: TailoredResume): TailoredResume {
   const autoKey = `rb_auto_spacing_${serverResume.id}`;
@@ -72,6 +73,7 @@ export default function ResumeStudioPage() {
   const [pendingManualContent, setPendingManualContent] =
     useState<TailoredResumeContent | null>(null);
   const [activeTab, setActiveTab] = useState<StudioTab>("diffs");
+  const [mobileTab, setMobileTab] = useState<MobileStudioTab>("preview");
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState("");
   const [overflow, setOverflow] = useState<OverflowReport>({
@@ -343,7 +345,7 @@ export default function ResumeStudioPage() {
             Resumes
           </Link>
           {resume ? (
-            <>
+            <div className="hidden items-center gap-2 lg:flex">
               <button
                 type="button"
                 disabled={saving}
@@ -365,7 +367,7 @@ export default function ResumeStudioPage() {
                 <Printer className="h-3.5 w-3.5" />
                 Download PDF
               </button>
-            </>
+            </div>
           ) : null}
         </div>
       }
@@ -388,8 +390,142 @@ export default function ResumeStudioPage() {
         </div>
       ) : (
         <div className="space-y-4 print:space-y-0">
-          {/* Sticky Studio Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-2xs print:hidden">
+          {/* Mobile Metadata Row (Template + Status < 1024px) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-3.5 py-2.5 shadow-2xs lg:hidden print:hidden">
+            <select
+              aria-label="Template selector"
+              value={resume.template_id}
+              disabled={saving}
+              onChange={(e) =>
+                handleSwitchTemplate(e.target.value as ResumeTemplateId)
+              }
+              className="min-w-0 flex-1 rounded-xl border border-border bg-canvas px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] sm:max-w-[235px]"
+            >
+              {TEMPLATE_REGISTRY.map((tpl) => (
+                <option key={tpl.id} value={tpl.id}>
+                  {tpl.name}
+                </option>
+              ))}
+            </select>
+
+            <div className="flex items-center gap-1.5">
+              {saving ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-accent/30 bg-accent-soft/60 px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                  Saving...
+                </span>
+              ) : pendingManualContent !== null ? (
+                <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+                  Unsaved
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <Check className="h-3 w-3" />
+                  Saved
+                </span>
+              )}
+
+              {overflow.overflows ? (
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-amber-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+                  <AlertTriangle className="h-3 w-3" />
+                  {overflow.heightMm}mm
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3 w-3" />
+                  {overflow.heightMm}mm
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Mobile Sticky Action Strip + 4-Tab Bar (< 1024px) */}
+          <div className="sticky top-16 z-30 -mx-4 space-y-2 border-b border-border/80 bg-canvas/95 px-4 py-2.5 backdrop-blur-md dark:border-white/[0.08] sm:-mx-6 sm:px-6 lg:hidden print:hidden">
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={handleSaveResume}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-accent/35 bg-accent-soft/80 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50 dark:border-purple-400/35 dark:text-purple-300"
+              >
+                {saving ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Save className="h-3.5 w-3.5" />
+                )}
+                <span>{saving ? "Saving" : "Save"}</span>
+              </button>
+
+              <div className="flex min-w-0 flex-1 items-center justify-center gap-1.5">
+                {resume.spacing_mode === "auto" ? (
+                  <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300 sm:inline" />
+                ) : null}
+                <select
+                  aria-label="Spacing density mode (mobile)"
+                  value={resume.spacing_mode}
+                  disabled={saving}
+                  onChange={(e) =>
+                    handleSwitchSpacing(e.target.value as SpacingMode)
+                  }
+                  className="w-full max-w-[140px] rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#14141B]"
+                >
+                  <option value="auto">Auto Fit</option>
+                  <option value="compact">Compact</option>
+                  <option value="standard">Standard</option>
+                  <option value="relaxed">Relaxed</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                onClick={handlePrintPdf}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3 py-1.5 text-xs font-semibold text-canvas transition hover:opacity-90"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>PDF</span>
+              </button>
+            </div>
+
+            <div className="relative grid grid-cols-4 rounded-xl border border-border bg-surface p-1 text-[11px] font-semibold dark:border-white/[0.08] dark:bg-[#14141B]">
+              {(
+                [
+                  { id: "preview", label: "Preview" },
+                  { id: "diffs", label: `AI (${resume.diff_items.length})` },
+                  { id: "edit", label: "Edit" },
+                  { id: "ats", label: "ATS" },
+                ] as const
+              ).map((tab) => {
+                const active = mobileTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setMobileTab(tab.id);
+                      if (tab.id !== "preview") {
+                        setActiveTab(tab.id);
+                      }
+                    }}
+                    className={`relative z-10 rounded-lg py-1.5 text-center transition-colors ${
+                      active ? "text-ink" : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="mobile-studio-tab"
+                        transition={SNAPPY_SPRING}
+                        className="absolute inset-0 -z-10 rounded-lg bg-accent-soft/80 shadow-2xs ring-1 ring-accent/25 dark:bg-purple-500/20 dark:ring-purple-400/30"
+                      />
+                    ) : null}
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Desktop Studio Controls Bar (>= 1024px) */}
+          <div className="hidden flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-2xs lg:flex print:hidden">
             <div className="flex flex-wrap items-center gap-3">
               {/* Inline Title Rename */}
               <div className="flex items-center gap-1.5 border-r border-border pr-3">
@@ -520,11 +656,7 @@ export default function ResumeStudioPage() {
                 )}
               </AnimatePresence>
 
-              {!overflow.isA4Width ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-ink-muted">
-                  Mobile View (A4 checked at &ge;768px)
-                </span>
-              ) : overflow.overflows ? (
+              {overflow.overflows ? (
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold tabular-nums text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
                   <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                   Overflows A4 ({overflow.heightMm}mm) — switch to Compact or
@@ -540,10 +672,14 @@ export default function ResumeStudioPage() {
           </div>
 
           {/* Main 2-Pane Workbench */}
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12 print:block">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12 print:block">
             {/* Left Studio Panel */}
-            <section className="rounded-3xl border border-border bg-surface p-4 shadow-2xs xl:col-span-5 print:hidden">
-              <div className="relative mb-4 grid grid-cols-3 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold dark:border-white/[0.08] dark:bg-[#0B0B0F]">
+            <section
+              className={`${
+                mobileTab === "preview" ? "hidden lg:block" : "block"
+              } rounded-3xl border border-border bg-surface p-4 shadow-2xs lg:col-span-5 print:hidden`}
+            >
+              <div className="relative mb-4 hidden grid-cols-3 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold dark:border-white/[0.08] dark:bg-[#0B0B0F] lg:grid">
                 {(
                   [
                     { id: "diffs", label: `AI Edits (${resume.diff_items.length})` },
@@ -556,7 +692,10 @@ export default function ResumeStudioPage() {
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => {
+                        setActiveTab(tab.id);
+                        setMobileTab(tab.id);
+                      }}
                       className={`relative z-10 rounded-lg py-2 transition-colors ${
                         active ? "text-ink" : "text-ink-muted hover:text-ink"
                       }`}
@@ -623,7 +762,11 @@ export default function ResumeStudioPage() {
             </section>
 
             {/* Right Live A4 Preview */}
-            <section className="studio-desk-bg rounded-3xl border border-border p-3 shadow-sm sm:p-5 xl:col-span-7 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none">
+            <section
+              className={`${
+                mobileTab === "preview" ? "block" : "hidden lg:block"
+              } studio-desk-bg rounded-3xl border border-border p-3 shadow-sm sm:p-5 lg:col-span-7 print:!block print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none`}
+            >
               <ResumeRenderer
                 templateId={resume.template_id}
                 spacingMode={resume.spacing_mode}

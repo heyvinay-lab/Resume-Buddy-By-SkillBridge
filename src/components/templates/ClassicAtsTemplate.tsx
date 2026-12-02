@@ -19,28 +19,28 @@ const CLASSIC_SPACING: Record<
   }
 > = {
   auto: {
-    pad: "p-5",
+    pad: "",
     gap: "flex flex-col gap-[var(--rb-section-gap,14px)]",
     body: "[font-size:calc(9.6pt*var(--rb-font-scale,1))] [line-height:var(--rb-line-height,1.44)]",
     name: "[font-size:calc(1.875rem*var(--rb-font-scale,1))]",
     itemSpace: "space-y-[var(--rb-item-gap,8px)]",
   },
   compact: {
-    pad: "p-5 md:px-[28px] md:py-[20px] print:px-[22px] print:py-[16px]",
+    pad: "px-[28px] py-[20px] print:px-[22px] print:py-[16px]",
     gap: "space-y-2.5",
     body: "text-[9pt] leading-snug",
     name: "text-2xl",
     itemSpace: "space-y-2",
   },
   standard: {
-    pad: "p-6 md:px-[36px] md:py-[28px] print:px-[26px] print:py-[22px]",
+    pad: "px-[36px] py-[28px] print:px-[26px] print:py-[22px]",
     gap: "space-y-4",
     body: "text-[9.75pt] leading-relaxed",
     name: "text-3xl",
     itemSpace: "space-y-2.5",
   },
   relaxed: {
-    pad: "p-7 md:px-[42px] md:py-[34px] print:px-[30px] print:py-[26px]",
+    pad: "px-[42px] py-[34px] print:px-[30px] print:py-[26px]",
     gap: "space-y-5",
     body: "text-[10.25pt] leading-relaxed",
     name: "text-3xl",
@@ -74,7 +74,7 @@ export function ClassicAtsTemplate({
   return (
     <article
       data-spacing={spacingMode}
-      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-sans text-slate-900 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:shadow-none ${t.pad} ${t.gap}`}
+      className={`resume-container w-[794px] min-h-[1123px] shrink-0 bg-white font-sans text-left text-slate-900 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-[297mm] print:shadow-none ${t.pad} ${t.gap}`}
     >
       <header className="border-b-2 border-slate-900 pb-2.5 text-center">
         <h1 className={`font-bold tracking-tight text-slate-950 ${t.name}`}>
