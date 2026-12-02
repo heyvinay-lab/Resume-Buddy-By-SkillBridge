@@ -8,6 +8,7 @@ import {
   verifyAuthenticatedRequest,
 } from "@/lib/auth/verify";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -93,13 +94,26 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
 
-    const { data: updated, error: updateError } = await supabase
-      .from("tailored_resumes")
-      .update(updates)
-      .eq("id", resumeId)
-      .eq("user_id", authUser.uid)
-      .select("*")
-      .single<TailoredResume>();
+    const {
+      data: updated,
+      error: updateError,
+      fellBack,
+    } = await withSpacingModeFallback(
+      updates.spacing_mode,
+      async (effectiveMode) =>
+        supabase
+          .from("tailored_resumes")
+          .update({
+            ...updates,
+            ...(updates.spacing_mode !== undefined
+              ? { spacing_mode: effectiveMode }
+              : {}),
+          })
+          .eq("id", resumeId)
+          .eq("user_id", authUser.uid)
+          .select("*")
+          .single<TailoredResume>()
+    );
 
     if (updateError || !updated) {
       throw new Error(
@@ -107,7 +121,11 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
 
-    return NextResponse.json({ status: "ok", resume: updated });
+    return NextResponse.json({
+      status: "ok",
+      resume: updated,
+      spacing_fallback: fellBack,
+    });
   } catch (error) {
     return apiErrorResponse(error);
   }

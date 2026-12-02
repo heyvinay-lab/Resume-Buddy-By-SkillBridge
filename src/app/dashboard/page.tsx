@@ -9,6 +9,8 @@ import {
   Edit3,
   FileText,
   Loader2,
+  Pin,
+  Plus,
   Printer,
   Sparkles,
   Trash2,
@@ -39,6 +41,8 @@ import {
 } from "@/lib/resume/base-resume";
 import type { Profile, TailoredResume } from "@/types/resume";
 
+type DashboardFilter = "all" | "base" | "tailored";
+
 function formatShortDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -55,11 +59,10 @@ function getTemplateLabel(templateId: TailoredResume["template_id"]): string {
   );
 }
 
-function formatSpacingLabel(mode: TailoredResume["spacing_mode"]): string {
-  return mode.charAt(0).toUpperCase() + mode.slice(1);
-}
-
-function splitTitleCompany(title: string): { role: string; company: string | null } {
+function splitTitleCompany(title: string): {
+  role: string;
+  company: string | null;
+} {
   const emDashParts = title.split(/\s+[—–]\s+/);
   if (emDashParts.length >= 2) {
     return {
@@ -93,6 +96,7 @@ export default function ResumesHomePage() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [onboarded, setOnboarded] = useState(true);
   const [resumes, setResumes] = useState<TailoredResume[]>([]);
+  const [filter, setFilter] = useState<DashboardFilter>("all");
   const [creatingBase, setCreatingBase] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -159,7 +163,7 @@ export default function ResumesHomePage() {
     setCreatingBase(true);
     try {
       const res = await createBaseResume(
-        { template_id: "portfolio-v1", spacing_mode: "standard" },
+        { template_id: "portfolio-v1", spacing_mode: "auto" },
         (msg) => showToast({ type: "error", message: msg })
       );
       setResumes((prev) => [
@@ -168,7 +172,7 @@ export default function ResumesHomePage() {
       ]);
       showToast({
         type: "success",
-        message: "Main Resume (Base) created from your Profile.",
+        message: "Main Resume created from your Profile.",
       });
     } catch {
       // Handled via toast
@@ -199,44 +203,60 @@ export default function ResumesHomePage() {
     (resume) => resume.id !== mainResume?.id
   );
 
+  const firstName =
+    profile?.full_name?.trim().split(/\s+/)[0] ||
+    user?.displayName?.trim().split(/\s+/)[0] ||
+    "";
+  const welcomeSubtitle = firstName
+    ? `Welcome back, ${firstName}`
+    : "Welcome back";
+
+  const showBaseSlot = filter === "all" || filter === "base";
+  const showTailoredSlots = filter === "all" || filter === "tailored";
+  const showGhostSlot = filter !== "base";
+
+  const totalCount = (mainResume ? 1 : 0) + tailoredResumes.length;
+  const filterTabs: ReadonlyArray<{
+    id: DashboardFilter;
+    label: string;
+    count: number;
+  }> = [
+    { id: "all", label: "All", count: totalCount },
+    { id: "base", label: "Base", count: mainResume ? 1 : 0 },
+    { id: "tailored", label: "Tailored", count: tailoredResumes.length },
+  ];
+
   return (
-    <AppShell
-      title="My Resumes"
-      subtitle={
-        profile?.full_name
-          ? `${profile.full_name} · Your permanent base resume and tailored 1-page A4 versions.`
-          : "Your Main Base Resume and job-specific tailored versions."
-      }
-    >
+    <AppShell title="My Resumes" subtitle={welcomeSubtitle}>
       <div className={printTarget ? "print:hidden" : undefined}>
         {loading ? (
-          <div className="space-y-6">
-            <div className="h-52 animate-pulse rounded-3xl border border-border bg-surface/80" />
+          <div className="space-y-5">
+            <div className="h-9 w-56 animate-pulse rounded-xl border border-border bg-surface/80" />
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {[0, 1, 2].map((item) => (
                 <div
                   key={item}
-                  className="h-80 animate-pulse rounded-2xl border border-border bg-surface/80"
+                  className="h-96 animate-pulse rounded-2xl border border-border bg-surface/80"
                 />
               ))}
             </div>
           </div>
         ) : (
-          <div className="space-y-10">
+          <div className="space-y-5">
             {!onboarded ? (
               <motion.div
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={EDITORIAL_TRANSITION}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-accent/25 bg-accent-soft/50 px-5 py-4 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-accent/25 bg-accent-soft/60 px-5 py-3.5 sm:flex-row sm:items-center dark:border-purple-400/25 dark:bg-purple-500/15"
               >
                 <div>
                   <p className="text-sm font-semibold text-ink">
                     Finish setting up your permanent profile
                   </p>
                   <p className="text-xs text-ink-muted">
-                    Upload an existing resume or add a few details so AI can
-                    tailor grounded resumes for any job.
+                    Upload a resume or add career entries so AI can tailor
+                    grounded resumes for any job.
                   </p>
                 </div>
                 <Link
@@ -249,156 +269,165 @@ export default function ResumesHomePage() {
               </motion.div>
             ) : null}
 
-            {/* Spotlight Main / Base Resume Card */}
-            <section className="space-y-3">
-              <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-                Main Resume
-              </h2>
-
-              {mainResume ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={EDITORIAL_TRANSITION}
-                  className="group rounded-3xl border border-accent/25 bg-gradient-to-br from-surface via-surface to-accent-soft/20 p-5 shadow-[0_14px_40px_-14px_rgba(127,19,236,0.12)] sm:p-6"
-                >
-                  <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                    {/* Left A4 Scaled Miniature */}
-                    <Link
-                      href={`/resumes/${mainResume.id}`}
-                      aria-label={`Open ${mainResume.title}`}
-                      className="studio-desk-bg relative block w-full shrink-0 overflow-hidden rounded-2xl border border-border/90 p-3 sm:w-44"
+            {/* Compact Filter Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Filter resumes"
+                className="relative inline-flex items-center gap-1 rounded-2xl border border-border bg-surface p-1 dark:border-white/[0.08]"
+              >
+                {filterTabs.map((tab) => {
+                  const active = filter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setFilter(tab.id)}
+                      className={`relative z-10 inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? "text-accent dark:text-purple-300"
+                          : "text-ink-muted hover:text-ink"
+                      }`}
                     >
-                      <div className="aspect-[210/200] overflow-hidden rounded-lg transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                      {active ? (
+                        <motion.span
+                          layoutId="dashboard-filter-pill"
+                          transition={SNAPPY_SPRING}
+                          className="absolute inset-0 -z-10 rounded-xl border border-accent/20 bg-accent-soft shadow-2xs dark:border-purple-400/30 dark:bg-purple-500/20"
+                        />
+                      ) : null}
+                      <span>{tab.label}</span>
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] tabular-nums ${
+                          active
+                            ? "bg-white/75 text-accent dark:bg-purple-400/20 dark:text-purple-200"
+                            : "bg-canvas text-ink-muted"
+                        }`}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Unified Responsive Grid (Slot 1: Main Resume, Slots 2+: Tailored Resumes, Final: Ghost Card) */}
+            <motion.div
+              variants={staggerContainer(0.05)}
+              initial="hidden"
+              animate="visible"
+              className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {/* Slot 1: Pinned Base / Main Resume Card */}
+              {showBaseSlot ? (
+                mainResume ? (
+                  <motion.article
+                    key={mainResume.id}
+                    variants={staggerItem}
+                    whileHover={{ y: -4 }}
+                    transition={SNAPPY_SPRING}
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-accent/45 bg-surface shadow-sm ring-1 ring-accent/20 transition-colors hover:border-accent/70 hover:shadow-[0_14px_34px_-12px_rgba(127,19,236,0.2)] dark:border-purple-400/40 dark:ring-purple-400/20 dark:hover:border-purple-400/70"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/resumes/${mainResume.id}`)}
+                      aria-label="Open Main Resume"
+                      className="studio-desk-bg relative block w-full border-b border-border/80 px-4 pt-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    >
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent-soft/95 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent shadow-xs dark:border-purple-400/35 dark:bg-[#1B1B24]/95 dark:text-purple-300">
+                          <Pin className="h-3 w-3" />
+                          BASE RESUME
+                        </span>
+                      </div>
+
+                      <div className="aspect-[210/165] w-full overflow-hidden rounded-t-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.03]">
                         <ResumeThumbnail
                           templateId={mainResume.template_id}
                           spacingMode={mainResume.spacing_mode}
                           content={mainResume.tailored_content}
+                          paperClassName="rounded-t-md shadow-xs"
                         />
                       </div>
-                    </Link>
+                    </button>
 
-                    {/* Middle Metadata & Title */}
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-accent">
-                          Base Resume
-                        </span>
-                        <span className="text-xs text-ink-muted">
-                          Updated {formatShortDate(mainResume.updated_at)}
-                        </span>
-                      </div>
-                      <h3 className="truncate font-display text-xl font-bold text-ink sm:text-2xl">
-                        {mainResume.title}
-                      </h3>
-                      <p className="text-xs leading-relaxed text-ink-muted">
-                        Synced from your Profile — safe to tweak anytime without
-                        affecting your job-tailored resumes.
-                      </p>
-                      <p className="text-xs font-medium text-ink-muted">
-                        {getTemplateLabel(mainResume.template_id)} ·{" "}
-                        {formatSpacingLabel(mainResume.spacing_mode)} spacing
-                      </p>
-                    </div>
-
-                    {/* Right Primary Actions */}
-                    <div className="flex shrink-0 flex-wrap items-center gap-2.5 sm:flex-col sm:items-stretch">
-                      <motion.div whileHover={{ y: -1 }} transition={SNAPPY_SPRING}>
+                    <div className="flex flex-1 flex-col justify-between p-5">
+                      <div className="space-y-1.5">
                         <Link
                           href={`/resumes/${mainResume.id}`}
-                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white shadow-sm shadow-accent/20 transition hover:bg-purple-700"
+                          className="line-clamp-1 font-display text-base font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
+                        >
+                          Main Resume
+                        </Link>
+                        <p className="line-clamp-1 text-xs font-medium text-ink-muted">
+                          Synced from your permanent Profile
+                        </p>
+                        <p className="pt-0.5 text-xs text-ink-muted">
+                          {getTemplateLabel(mainResume.template_id)} · Updated{" "}
+                          {formatShortDate(mainResume.updated_at)}
+                        </p>
+                      </div>
+
+                      <div className="mt-4 flex items-center gap-2 border-t border-border/80 pt-3.5">
+                        <Link
+                          href={`/resumes/${mainResume.id}`}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                           Open &amp; Edit
                         </Link>
-                      </motion.div>
-                      <button
-                        type="button"
-                        onClick={() => handleDownloadPdf(mainResume)}
-                        className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
-                      >
-                        <Printer className="h-3.5 w-3.5" />
-                        Download PDF
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadPdf(mainResume)}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                        >
+                          <Printer className="h-3.5 w-3.5" />
+                          Download PDF
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                </motion.div>
-              ) : (
-                <div className="flex flex-col justify-between gap-4 rounded-3xl border border-dashed border-accent/35 bg-accent-soft/20 p-6 sm:flex-row sm:items-center">
-                  <div className="space-y-1">
-                    <h3 className="font-display text-base font-bold text-ink">
-                      Generate Your Main Resume (Base)
-                    </h3>
-                    <p className="text-xs text-ink-muted">
-                      Build your default 1-page A4 base resume straight from your
-                      saved Profile.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={creatingBase}
-                    onClick={handleGenerateBaseResume}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
-                  >
-                    {creatingBase ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <FileText className="h-3.5 w-3.5" />
-                    )}
-                    Create Base Resume
-                  </button>
-                </div>
-              )}
-            </section>
-
-            {/* Job-Specific Tailored Resumes Visual Gallery */}
-            <section className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-ink">
-                  Tailored Resumes ({tailoredResumes.length})
-                </h2>
-              </div>
-
-              {tailoredResumes.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={EDITORIAL_TRANSITION}
-                  className="rounded-3xl border-2 border-dashed border-border bg-surface/80 p-10 text-center"
-                >
-                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-                    <Sparkles className="h-5 w-5" />
-                  </div>
-                  <p className="font-display text-base font-bold text-ink">
-                    No job-tailored resumes yet
-                  </p>
-                  <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-ink-muted">
-                    Paste any job listing into one box and AI will highlight
-                    relevant experience from your profile onto a crisp 1-page A4
-                    sheet.
-                  </p>
+                  </motion.article>
+                ) : (
                   <motion.div
-                    whileHover={{ y: -1.5 }}
-                    transition={SNAPPY_SPRING}
-                    className="mt-5 inline-block"
+                    key="generate-base-slot"
+                    variants={staggerItem}
+                    className="flex flex-col justify-between rounded-2xl border-2 border-dashed border-accent/35 bg-accent-soft/20 p-6 text-center dark:border-purple-400/35 dark:bg-purple-500/10"
                   >
-                    <Link
-                      href="/tailor"
-                      className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-xs font-semibold text-white shadow-sm shadow-accent/20 transition hover:bg-purple-700"
+                    <div className="my-auto space-y-2.5 py-6">
+                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <h2 className="font-display text-base font-bold text-ink">
+                        Create Main Resume
+                      </h2>
+                      <p className="text-xs leading-relaxed text-ink-muted">
+                        Build your pinned 1-page A4 base resume straight from
+                        your Profile.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={creatingBase}
+                      onClick={handleGenerateBaseResume}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50"
                     >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      + Tailor your first job resume
-                    </Link>
+                      {creatingBase ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <FileText className="h-3.5 w-3.5" />
+                      )}
+                      Create Base Resume
+                    </button>
                   </motion.div>
-                </motion.div>
-              ) : (
-                <motion.div
-                  variants={staggerContainer(0.06)}
-                  initial="hidden"
-                  animate="visible"
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-                >
-                  {tailoredResumes.map((resume) => {
+                )
+              ) : null}
+
+              {/* Slots 2+: Job-Specific Tailored Resume Cards */}
+              {showTailoredSlots
+                ? tailoredResumes.map((resume) => {
                     const { role, company } = splitTitleCompany(resume.title);
                     const hasScore =
                       resume.ats_score_before !== null &&
@@ -415,31 +444,34 @@ export default function ResumesHomePage() {
                         variants={staggerItem}
                         whileHover={{ y: -4 }}
                         transition={SNAPPY_SPRING}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-colors hover:border-accent/40 hover:shadow-[0_14px_34px_-12px_rgba(20,20,19,0.1)]"
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-2xs transition-colors hover:border-accent/40 hover:shadow-[0_14px_34px_-12px_rgba(20,20,19,0.12)] dark:hover:border-purple-400/40 dark:hover:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.65)]"
                       >
-                        {/* Top Scaled Document Thumbnail Frame */}
-                        <Link
-                          href={`/resumes/${resume.id}`}
+                        {/* Top Scaled Document Thumbnail (non-link container avoids nested <a>) */}
+                        <button
+                          type="button"
+                          onClick={() => router.push(`/resumes/${resume.id}`)}
                           aria-label={`Open ${resume.title}`}
-                          className="studio-desk-bg relative block border-b border-border/80 px-5 pt-5"
+                          className="studio-desk-bg relative block w-full border-b border-border/80 px-4 pt-3 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                         >
-                          {hasScore ? (
-                            <div className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/95 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 shadow-xs backdrop-blur-xs">
-                              {delta > 0 ? (
-                                <>
-                                  <span>+</span>
-                                  <AnimatedNumber value={delta} suffix="% ATS" />
-                                </>
-                              ) : (
-                                <AnimatedNumber
-                                  value={resume.ats_score_after ?? 0}
-                                  suffix="% ATS"
-                                />
-                              )}
-                            </div>
-                          ) : null}
+                          <div className="mb-2.5 flex min-h-[22px] items-center justify-end gap-2">
+                            {hasScore ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50/95 px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800 shadow-xs dark:border-emerald-500/30 dark:bg-[#0F1E19]/95 dark:text-emerald-300">
+                                {delta > 0 ? (
+                                  <>
+                                    <span>+</span>
+                                    <AnimatedNumber value={delta} suffix="% ATS" />
+                                  </>
+                                ) : (
+                                  <AnimatedNumber
+                                    value={resume.ats_score_after ?? 0}
+                                    suffix="% ATS"
+                                  />
+                                )}
+                              </span>
+                            ) : null}
+                          </div>
 
-                          <div className="aspect-[210/165] overflow-hidden rounded-t-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+                          <div className="aspect-[210/165] w-full overflow-hidden rounded-t-lg shadow-sm transition-transform duration-300 ease-out group-hover:scale-[1.03]">
                             <ResumeThumbnail
                               templateId={resume.template_id}
                               spacingMode={resume.spacing_mode}
@@ -447,14 +479,14 @@ export default function ResumesHomePage() {
                               paperClassName="rounded-t-md shadow-xs"
                             />
                           </div>
-                        </Link>
+                        </button>
 
                         {/* Body: Clamped Role & Company */}
                         <div className="flex flex-1 flex-col justify-between p-5">
-                          <div className="space-y-1.5">
+                          <div className="space-y-1">
                             <Link
                               href={`/resumes/${resume.id}`}
-                              className="line-clamp-2 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent"
+                              className="line-clamp-2 font-display text-base font-bold leading-snug text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300"
                             >
                               {role}
                             </Link>
@@ -481,15 +513,15 @@ export default function ResumesHomePage() {
                                   transition={EDITORIAL_TRANSITION}
                                   className="flex w-full items-center justify-between gap-2"
                                 >
-                                  <span className="text-xs font-medium text-red-700">
-                                    Delete this resume?
+                                  <span className="text-xs font-medium text-rose-700 dark:text-rose-300">
+                                    Delete resume?
                                   </span>
                                   <div className="flex items-center gap-1.5">
                                     <button
                                       type="button"
                                       onClick={() => setConfirmDeleteId(null)}
                                       disabled={deletingId === resume.id}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink transition hover:bg-surface"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink transition hover:bg-surface dark:bg-elevated"
                                     >
                                       <X className="h-3 w-3" />
                                       Cancel
@@ -498,7 +530,7 @@ export default function ResumesHomePage() {
                                       type="button"
                                       onClick={() => handleDeleteResume(resume.id)}
                                       disabled={deletingId === resume.id}
-                                      className="inline-flex items-center gap-1 rounded-lg bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                                      className="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
                                     >
                                       {deletingId === resume.id ? (
                                         <Loader2 className="h-3 w-3 animate-spin" />
@@ -521,7 +553,7 @@ export default function ResumesHomePage() {
                                   <div className="flex items-center gap-2">
                                     <Link
                                       href={`/resumes/${resume.id}`}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                                     >
                                       <Edit3 className="h-3 w-3" />
                                       Edit
@@ -529,7 +561,7 @@ export default function ResumesHomePage() {
                                     <button
                                       type="button"
                                       onClick={() => handleDownloadPdf(resume)}
-                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
+                                      className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                                     >
                                       <Printer className="h-3 w-3" />
                                       PDF
@@ -540,7 +572,7 @@ export default function ResumesHomePage() {
                                     type="button"
                                     onClick={() => setConfirmDeleteId(resume.id)}
                                     aria-label={`Delete ${resume.title}`}
-                                    className="rounded-lg border border-border p-1.5 text-ink-muted transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                    className="rounded-lg border border-border p-1.5 text-ink-muted transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-500/35 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                                   >
                                     <Trash2 className="h-3.5 w-3.5" />
                                   </button>
@@ -551,10 +583,32 @@ export default function ResumesHomePage() {
                         </div>
                       </motion.article>
                     );
-                  })}
+                  })
+                : null}
+
+              {/* Final Slot: Ghost Action Card */}
+              {showGhostSlot ? (
+                <motion.div variants={staggerItem} className="flex">
+                  <Link
+                    href="/tailor"
+                    className="group flex min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface/50 p-6 text-center transition hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-surface/40 dark:hover:border-purple-400/55 dark:hover:bg-purple-500/10"
+                  >
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft text-accent transition-transform duration-200 group-hover:scale-105 dark:border-purple-400/30 dark:bg-purple-500/20 dark:text-purple-300">
+                      <Plus className="h-5 w-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <p className="font-display text-sm font-bold text-ink transition-colors group-hover:text-accent dark:group-hover:text-purple-300">
+                        + Tailor for a New Job
+                      </p>
+                      <p className="mx-auto max-w-[220px] text-xs leading-relaxed text-ink-muted">
+                        Paste a job listing and generate a grounded 1-page A4
+                        resume in seconds.
+                      </p>
+                    </div>
+                  </Link>
                 </motion.div>
-              )}
-            </section>
+              ) : null}
+            </motion.div>
           </div>
         )}
       </div>

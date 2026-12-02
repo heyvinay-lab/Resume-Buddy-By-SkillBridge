@@ -31,32 +31,32 @@ const TAILOR_STEPS = [
 function TemplateMiniWireframe({ columns }: { columns: number }) {
   if (columns === 2) {
     return (
-      <div className="flex h-12 w-10 shrink-0 gap-1 rounded-md border border-border bg-surface p-1 shadow-2xs">
+      <div className="flex h-12 w-10 shrink-0 gap-1 rounded-md border border-border bg-surface p-1 shadow-2xs dark:bg-[#0B0B0F]">
         <div className="flex w-3.5 flex-col gap-1 border-r border-border/70 pr-1">
-          <div className="h-2 w-full rounded-xs bg-accent/25" />
-          <div className="h-1 w-full rounded-xs bg-stone-200" />
-          <div className="h-1 w-4/5 rounded-xs bg-stone-200" />
-          <div className="h-1 w-full rounded-xs bg-stone-200" />
+          <div className="h-2 w-full rounded-xs bg-accent/35 dark:bg-purple-400/35" />
+          <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
+          <div className="h-1 w-4/5 rounded-xs bg-border dark:bg-white/15" />
+          <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
         </div>
         <div className="flex flex-1 flex-col gap-1">
           <div className="h-1.5 w-3/4 rounded-xs bg-ink/70" />
-          <div className="h-1 w-full rounded-xs bg-stone-200" />
-          <div className="h-1 w-5/6 rounded-xs bg-stone-200" />
-          <div className="h-1 w-full rounded-xs bg-stone-200" />
-          <div className="h-1 w-4/6 rounded-xs bg-stone-200" />
+          <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
+          <div className="h-1 w-5/6 rounded-xs bg-border dark:bg-white/15" />
+          <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
+          <div className="h-1 w-4/6 rounded-xs bg-border dark:bg-white/15" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-12 w-10 shrink-0 flex-col gap-1 rounded-md border border-border bg-surface p-1.5 shadow-2xs">
+    <div className="flex h-12 w-10 shrink-0 flex-col gap-1 rounded-md border border-border bg-surface p-1.5 shadow-2xs dark:bg-[#0B0B0F]">
       <div className="mx-auto h-1.5 w-3/4 rounded-xs bg-ink/70" />
       <div className="h-px w-full bg-border" />
-      <div className="h-1 w-full rounded-xs bg-stone-200" />
-      <div className="h-1 w-5/6 rounded-xs bg-stone-200" />
-      <div className="h-1 w-full rounded-xs bg-stone-200" />
-      <div className="h-1 w-3/4 rounded-xs bg-stone-200" />
+      <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
+      <div className="h-1 w-5/6 rounded-xs bg-border dark:bg-white/15" />
+      <div className="h-1 w-full rounded-xs bg-border dark:bg-white/15" />
+      <div className="h-1 w-3/4 rounded-xs bg-border dark:bg-white/15" />
     </div>
   );
 }
@@ -176,25 +176,25 @@ export default function TailorPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={EDITORIAL_TRANSITION}
-          className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.08)] sm:p-7"
+          className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-border bg-surface p-6 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.08)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-7"
         >
           {bankItems.length === 0 ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
               <span>
                 Your Profile has no experience, project, or skill entries yet.
                 Add at least one entry first so AI can tailor truthfully.
               </span>
               <Link
                 href="/profile"
-                className="rounded-xl bg-amber-900 px-3.5 py-1.5 font-semibold text-white transition hover:bg-amber-950"
+                className="rounded-xl bg-amber-900 px-3.5 py-1.5 font-semibold text-white transition hover:bg-amber-950 dark:bg-amber-500/30 dark:text-amber-100"
               >
                 Open Profile
               </Link>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/90 bg-canvas/75 px-4 py-3 text-xs text-ink-muted">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-border/90 bg-canvas/75 px-4 py-3 text-xs text-ink-muted dark:bg-[#0B0B0F]">
               <span className="inline-flex items-center gap-2">
-                <Lock className="h-3.5 w-3.5 shrink-0 text-accent" />
+                <Lock className="h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300" />
                 <span>
                   Tailoring reads{" "}
                   <strong className="text-ink">
@@ -203,11 +203,13 @@ export default function TailorPage() {
                   from your permanent{" "}
                   <Link
                     href="/profile"
-                    className="font-semibold text-accent underline underline-offset-2"
+                    className="font-semibold text-accent underline underline-offset-2 dark:text-purple-300"
                   >
                     Profile
                   </Link>{" "}
-                  without modifying it.
+                  without modifying it — and uses{" "}
+                  <strong className="text-ink">Auto Fit</strong> to fit cleanly
+                  on 1 A4 page.
                 </span>
               </span>
             </div>
@@ -235,7 +237,7 @@ export default function TailorPage() {
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
               placeholder="Paste the entire job post here — role title, company description, responsibilities, tech stack, and qualifications all together..."
-              className="w-full rounded-2xl border border-border bg-canvas/35 px-4 py-3.5 text-sm leading-relaxed text-ink placeholder:text-stone-400 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-4 focus:ring-accent/10 disabled:bg-canvas"
+              className="w-full rounded-2xl border border-border bg-canvas/35 px-4 py-3.5 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
             />
           </div>
 
@@ -243,13 +245,13 @@ export default function TailorPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink">
-                <LayoutTemplate className="h-3.5 w-3.5 text-accent" />
+                <LayoutTemplate className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
                 Choose Resume Layout
               </span>
               <Link
                 href="/preview"
                 target="_blank"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline dark:text-purple-300"
               >
                 Preview Templates
                 <ExternalLink className="h-3 w-3" />
@@ -267,15 +269,15 @@ export default function TailorPage() {
                     onClick={() => setTemplateId(tpl.id)}
                     className={`relative flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-colors ${
                       selected
-                        ? "border-accent bg-accent-soft/30"
-                        : "border-border bg-canvas/45 hover:border-accent/40 hover:bg-canvas"
+                        ? "border-accent bg-accent-soft/30 dark:border-purple-400/50 dark:bg-purple-500/15"
+                        : "border-border bg-canvas/45 hover:border-accent/40 hover:bg-canvas dark:bg-[#0B0B0F]/70 dark:hover:border-purple-400/40"
                     }`}
                   >
                     {selected ? (
                       <motion.span
                         layoutId="tailor-template-ring"
                         transition={SNAPPY_SPRING}
-                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-accent"
+                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-accent dark:ring-purple-400"
                       />
                     ) : null}
 
@@ -286,7 +288,7 @@ export default function TailorPage() {
                         <span className="font-display text-sm font-bold text-ink">
                           {tpl.name}
                         </span>
-                        <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-muted ring-1 ring-border">
+                        <span className="rounded-full bg-surface px-2 py-0.5 text-[10px] font-semibold text-ink-muted ring-1 ring-border dark:bg-elevated">
                           {tpl.columns} col
                         </span>
                       </div>
@@ -310,7 +312,7 @@ export default function TailorPage() {
                 transition={EDITORIAL_TRANSITION}
                 className="overflow-hidden"
               >
-                <div className="space-y-2.5 rounded-2xl border border-accent/30 bg-accent-soft/45 p-4">
+                <div className="space-y-2.5 rounded-2xl border border-accent/30 bg-accent-soft/45 p-4 dark:border-purple-400/30 dark:bg-purple-500/15">
                   {TAILOR_STEPS.map((stepText, idx) => {
                     const done = idx < progressStep;
                     const active = idx === progressStep;
@@ -320,11 +322,11 @@ export default function TailorPage() {
                         className="flex items-center gap-2.5 text-xs font-medium"
                       >
                         {done ? (
-                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         ) : active ? (
-                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent" />
+                          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-accent dark:text-purple-300" />
                         ) : (
-                          <span className="h-2 w-2 rounded-full bg-stone-300" />
+                          <span className="h-2 w-2 rounded-full bg-border dark:bg-white/20" />
                         )}
                         <span
                           className={

@@ -16,6 +16,7 @@ import {
 import { AuthCard } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GuestUpgradeBanner } from "@/components/auth/GuestUpgradeBanner";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
@@ -52,12 +53,14 @@ export function AppShell({
   subtitle,
   actions,
   hidePageHeader = false,
+  maxWidth = "6xl",
   children,
 }: {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
   hidePageHeader?: boolean;
+  maxWidth?: "6xl" | "7xl";
   children: ReactNode;
 }) {
   const pathname = usePathname();
@@ -139,6 +142,9 @@ export function AppShell({
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"
         />
+        <div className="mx-auto mb-4 flex max-w-md justify-end">
+          <ThemeSwitcher layoutId="authgate-theme-pill" />
+        </div>
         <motion.div
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
@@ -184,7 +190,7 @@ export function AppShell({
       <GuestUpgradeBanner />
 
       {/* Sticky 64px Frosted Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-white/80 backdrop-blur-md print:hidden">
+      <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85 print:hidden">
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Left: Geometric Brand Mark + Title */}
           <Link
@@ -205,7 +211,7 @@ export function AppShell({
           {/* Center: Segmented Navigation with Sliding Lavender Pill */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 rounded-2xl border border-border/80 bg-canvas/80 p-1 md:flex"
+            className="hidden items-center gap-1 rounded-2xl border border-border/80 bg-canvas/80 p-1 dark:border-white/[0.08] dark:bg-[#0B0B0F]/80 md:flex"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -216,14 +222,16 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   className={`relative flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
-                    active ? "text-accent" : "text-ink-muted hover:text-ink"
+                    active
+                      ? "text-accent dark:text-purple-300"
+                      : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   {active ? (
                     <motion.span
                       layoutId="nav-active-pill"
                       transition={SNAPPY_SPRING}
-                      className="absolute inset-0 rounded-xl border border-accent/20 bg-accent-soft shadow-2xs"
+                      className="absolute inset-0 rounded-xl border border-accent/20 bg-accent-soft shadow-2xs dark:border-purple-400/25 dark:bg-purple-500/20"
                     />
                   ) : null}
                   <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
@@ -233,8 +241,10 @@ export function AppShell({
             })}
           </nav>
 
-          {/* Right: Single Primary + Create Resume CTA + User Avatar Popover */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right: Theme Switcher + Primary + Create Resume CTA + User Avatar Popover */}
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <ThemeSwitcher layoutId="app-theme-pill" />
+
             <motion.div whileTap={{ scale: 0.98 }} className="hidden md:block">
               <Link
                 href="/tailor"
@@ -257,7 +267,7 @@ export function AppShell({
                 onClick={() => setMenuOpen((prev) => !prev)}
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-2.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/40"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-2.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/40 dark:border-white/[0.08] dark:bg-elevated dark:hover:border-purple-400/45"
               >
                 {showPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -269,7 +279,7 @@ export function AppShell({
                     className="h-7 w-7 rounded-full object-cover"
                   />
                 ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent dark:bg-purple-500/20 dark:text-purple-300">
                     {initials}
                   </span>
                 )}
@@ -291,7 +301,7 @@ export function AppShell({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 4, scale: 0.96 }}
                     transition={SNAPPY_SPRING}
-                    className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-border bg-surface p-2 shadow-xl"
+                    className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/10 dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
                   >
                     <div className="border-b border-border/80 px-3 py-2.5">
                       <p className="truncate text-sm font-semibold text-ink">
@@ -309,7 +319,7 @@ export function AppShell({
                         href="/profile"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:bg-white/[0.05] dark:hover:text-purple-300"
                       >
                         <UserRound className="h-3.5 w-3.5 text-ink-muted" />
                         Permanent Profile
@@ -321,7 +331,7 @@ export function AppShell({
                           role="menuitem"
                           disabled={upgradingGuest}
                           onClick={handleQuickGuestUpgrade}
-                          className="flex w-full items-center gap-2.5 rounded-xl bg-accent-soft/60 px-3 py-2 text-left text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-60"
+                          className="flex w-full items-center gap-2.5 rounded-xl bg-accent-soft/60 px-3 py-2 text-left text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-60 dark:bg-purple-500/15 dark:text-purple-300 dark:hover:bg-purple-500/25"
                         >
                           {upgradingGuest ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -336,7 +346,7 @@ export function AppShell({
                         type="button"
                         role="menuitem"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-red-700 transition hover:bg-red-50"
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-700 transition hover:bg-rose-50 dark:text-rose-300 dark:hover:bg-rose-500/15"
                       >
                         <LogOut className="h-3.5 w-3.5" />
                         Sign Out
@@ -351,15 +361,19 @@ export function AppShell({
       </header>
 
       {/* Main Content */}
-      <div className="mx-auto w-full max-w-6xl px-4 py-8 pb-28 sm:px-6 md:pb-8 lg:px-8 print:max-w-none print:p-0">
+      <div
+        className={`mx-auto w-full px-4 py-6 pb-28 sm:px-6 md:pb-8 lg:px-8 print:max-w-none print:p-0 ${
+          maxWidth === "7xl" ? "max-w-7xl" : "max-w-6xl"
+        }`}
+      >
         {!hidePageHeader ? (
-          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end print:hidden">
+          <div className="mb-5 flex flex-col justify-between gap-4 sm:flex-row sm:items-end print:hidden">
             <div>
               <h1 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                 {title}
               </h1>
               {subtitle ? (
-                <p className="mt-1.5 text-sm text-ink-muted">{subtitle}</p>
+                <p className="mt-1 text-sm text-ink-muted">{subtitle}</p>
               ) : null}
             </div>
             {actions ? (
@@ -374,7 +388,7 @@ export function AppShell({
       {/* Mobile Bottom Frosted Glass Dock (< 768px) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 items-center gap-1 rounded-2xl border border-border/80 bg-white/85 p-1.5 shadow-xl backdrop-blur-lg md:hidden print:hidden"
+        className="fixed inset-x-3 bottom-3 z-40 grid grid-cols-3 items-center gap-1 rounded-2xl border border-border/80 bg-surface/90 p-1.5 shadow-xl backdrop-blur-lg dark:border-white/[0.08] dark:bg-[#14141B]/90 md:hidden print:hidden"
       >
         <Link
           href="/dashboard"
@@ -382,7 +396,7 @@ export function AppShell({
             isNavItemActive("/dashboard", pathname) &&
             pathname !== "/tailor" &&
             pathname !== "/create"
-              ? "bg-accent-soft text-accent"
+              ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
               : "text-ink-muted hover:text-ink"
           }`}
         >
@@ -402,7 +416,7 @@ export function AppShell({
           href="/profile"
           className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold transition ${
             isNavItemActive("/profile", pathname)
-              ? "bg-accent-soft text-accent"
+              ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
               : "text-ink-muted hover:text-ink"
           }`}
         >

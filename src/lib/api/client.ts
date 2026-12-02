@@ -348,7 +348,11 @@ export function patchResumeById(
   },
   onErrorToast?: (msg: string) => void
 ) {
-  return apiFetch<{ status: string; resume: TailoredResume }>(
+  return apiFetch<{
+    status: string;
+    resume: TailoredResume;
+    spacing_fallback?: boolean;
+  }>(
     `/api/resumes/${encodeURIComponent(id)}`,
     {
       method: "PATCH",

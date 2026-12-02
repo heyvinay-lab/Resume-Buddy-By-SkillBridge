@@ -1,6 +1,6 @@
 export type ResumeTemplateId = "portfolio-v1" | "classic-ats";
 
-export type SpacingMode = "compact" | "standard" | "relaxed";
+export type SpacingMode = "auto" | "compact" | "standard" | "relaxed";
 
 export type MasterBankItemType =
   | "education"

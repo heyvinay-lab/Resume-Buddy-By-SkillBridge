@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatProjectHeading } from "@/components/templates/formatters";
@@ -6,6 +7,7 @@ import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 interface PortfolioV1TemplateProps {
   content: TailoredResumeContent;
   spacingMode: SpacingMode;
+  interactiveLinks?: boolean;
 }
 
 const SPACING_TOKENS: Record<
@@ -22,6 +24,21 @@ const SPACING_TOKENS: Record<
     chipText: string;
   }
 > = {
+  auto: {
+    containerPad: "p-4",
+    headerPad:
+      "gap-3 pb-[calc(10px*var(--rb-font-scale,1))] mb-[var(--rb-section-gap,14px)]",
+    nameSize:
+      "text-2xl md:[font-size:calc(2.15rem*var(--rb-font-scale,1))] mb-[calc(6px*var(--rb-font-scale,1))]",
+    colGap: "gap-6",
+    sectionGap: "gap-[var(--rb-section-gap,14px)]",
+    headingMargin: "pb-1 mb-[calc(8px*var(--rb-font-scale,1))]",
+    bodyText:
+      "[font-size:calc(9.4pt*var(--rb-font-scale,1))] [line-height:var(--rb-line-height,1.44)]",
+    itemSpace: "mb-[var(--rb-item-gap,10px)]",
+    chipText:
+      "[font-size:calc(9pt*var(--rb-font-scale,1))] px-2 py-0.5",
+  },
   compact: {
     containerPad:
       "p-4 md:px-[28px] md:py-[18px] print:pt-[14px] print:px-[22px] print:pb-[8px]",
@@ -78,15 +95,22 @@ function formatDateRange(
 export function PortfolioV1Template({
   content,
   spacingMode,
+  interactiveLinks = true,
 }: PortfolioV1TemplateProps) {
   const t = SPACING_TOKENS[spacingMode];
   const { contact } = content;
   const qrUrl =
     content.qr_target_url || contact.portfolio_url || contact.linkedin_url;
 
+  const autoSubheadingStyle: CSSProperties | undefined =
+    spacingMode === "auto"
+      ? { fontSize: "calc(10pt * var(--rb-font-scale, 1))" }
+      : undefined;
+
   return (
     <article
-      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-display text-gray-800 shadow-2xl print:shadow-none ${t.containerPad}`}
+      data-spacing={spacingMode}
+      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-display text-gray-800 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:shadow-none ${t.containerPad}`}
     >
       {/* Header */}
       <header
@@ -169,7 +193,10 @@ export function PortfolioV1Template({
                 );
                 return (
                   <div key={job.id} className={t.itemSpace}>
-                    <h3 className="text-[10.5pt] font-bold text-black">
+                    <h3
+                      style={autoSubheadingStyle}
+                      className="text-[10.5pt] font-bold text-black"
+                    >
                       {job.title}
                     </h3>
                     <div className="mb-1 flex justify-between text-[9.5pt] font-medium text-slate-500">
@@ -202,17 +229,24 @@ export function PortfolioV1Template({
               </h2>
               {content.projects.map((proj) => (
                 <div key={proj.id} className={t.itemSpace}>
-                  <h3 className="text-[10pt] font-bold text-black">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[10pt] font-bold text-black"
+                  >
                     {formatProjectHeading(proj.title, proj.subtitle)}
                     {proj.metadata.live_url ? (
-                      <a
-                        href={proj.metadata.live_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="ml-1.5 text-xs text-primary no-underline"
-                      >
-                        ↗
-                      </a>
+                      interactiveLinks ? (
+                        <a
+                          href={proj.metadata.live_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="ml-1.5 text-xs text-primary no-underline"
+                        >
+                          ↗
+                        </a>
+                      ) : (
+                        <span className="ml-1.5 text-xs text-primary">↗</span>
+                      )
                     ) : null}
                   </h3>
                   {proj.tags.length > 0 ? (
@@ -248,7 +282,10 @@ export function PortfolioV1Template({
                 const detailLine = edu.metadata.gpa_or_score || edu.bullets[0];
                 return (
                   <div key={edu.id} className={t.itemSpace}>
-                    <h3 className="text-[10pt] font-bold text-black">
+                    <h3
+                      style={autoSubheadingStyle}
+                      className="text-[10pt] font-bold text-black"
+                    >
                       {edu.title}
                     </h3>
                     {edu.subtitle ? (
@@ -313,7 +350,10 @@ export function PortfolioV1Template({
               </h2>
               {content.certifications.map((cert) => (
                 <div key={cert.id} className={t.itemSpace}>
-                  <h3 className="text-[10pt] font-bold text-black">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[10pt] font-bold text-black"
+                  >
                     {cert.title}
                   </h3>
                   {cert.subtitle ? (
@@ -344,7 +384,10 @@ export function PortfolioV1Template({
               </h2>
               {content.achievements.map((ach) => (
                 <div key={ach.id} className={t.itemSpace}>
-                  <h3 className="text-[9.5pt] font-bold text-black">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[9.5pt] font-bold text-black"
+                  >
                     {ach.title}
                   </h3>
                   {ach.subtitle ? (
@@ -395,34 +438,52 @@ export function PortfolioV1Template({
               </h2>
               <div className="flex flex-col gap-1 text-[9.25pt]">
                 {contact.portfolio_url ? (
-                  <a
-                    href={contact.portfolio_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                  >
-                    {stripProtocol(contact.portfolio_url)}
-                  </a>
+                  interactiveLinks ? (
+                    <a
+                      href={contact.portfolio_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                    >
+                      {stripProtocol(contact.portfolio_url)}
+                    </a>
+                  ) : (
+                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
+                      {stripProtocol(contact.portfolio_url)}
+                    </span>
+                  )
                 ) : null}
                 {contact.github_url ? (
-                  <a
-                    href={contact.github_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                  >
-                    {stripProtocol(contact.github_url)}
-                  </a>
+                  interactiveLinks ? (
+                    <a
+                      href={contact.github_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                    >
+                      {stripProtocol(contact.github_url)}
+                    </a>
+                  ) : (
+                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
+                      {stripProtocol(contact.github_url)}
+                    </span>
+                  )
                 ) : null}
                 {contact.linkedin_url ? (
-                  <a
-                    href={contact.linkedin_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                  >
-                    {stripProtocol(contact.linkedin_url)}
-                  </a>
+                  interactiveLinks ? (
+                    <a
+                      href={contact.linkedin_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                    >
+                      {stripProtocol(contact.linkedin_url)}
+                    </a>
+                  ) : (
+                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
+                      {stripProtocol(contact.linkedin_url)}
+                    </span>
+                  )
                 ) : null}
               </div>
             </section>

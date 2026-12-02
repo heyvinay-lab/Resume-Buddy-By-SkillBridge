@@ -72,10 +72,10 @@ export function GuestUpgradeBanner() {
 
   return (
     <>
-      <div className="border-b border-amber-200 bg-amber-50/90 px-4 py-2.5 text-amber-950 print:hidden">
+      <div className="border-b border-amber-200 bg-amber-50/90 px-4 py-2.5 text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200 print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <span>
               <strong>Guest mode active.</strong> Link Google or Email anytime to
               keep your profile and tailored resumes across devices without
@@ -88,7 +88,7 @@ export function GuestUpgradeBanner() {
               type="button"
               onClick={handleLinkGoogle}
               disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-[#1B1B24] dark:text-amber-200 dark:hover:bg-amber-500/20"
             >
               {busy === "google" ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -101,7 +101,7 @@ export function GuestUpgradeBanner() {
               type="button"
               onClick={() => setShowEmailModal(true)}
               disabled={busy !== null}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/30 dark:bg-[#1B1B24] dark:text-amber-200 dark:hover:bg-amber-500/20"
             >
               <Mail className="h-3.5 w-3.5" />
               Link Email
@@ -110,7 +110,7 @@ export function GuestUpgradeBanner() {
               type="button"
               onClick={() => setDismissed(true)}
               aria-label="Dismiss guest banner"
-              className="rounded p-1 text-amber-800/70 hover:bg-amber-200/50 hover:text-amber-950"
+              className="rounded p-1 text-amber-800/70 hover:bg-amber-200/50 hover:text-amber-950 dark:text-amber-300/75 dark:hover:bg-amber-500/20 dark:hover:text-amber-100"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -119,8 +119,8 @@ export function GuestUpgradeBanner() {
       </div>
 
       {showEmailModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs print:hidden">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs print:hidden">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-elevated p-6 shadow-xl dark:border-white/10">
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-ink">
                 Upgrade Guest Account

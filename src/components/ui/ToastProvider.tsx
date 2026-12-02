@@ -68,23 +68,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => {
           const styles =
             toast.type === "error"
-              ? "border-red-300 bg-red-50 text-red-900"
+              ? "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-500/30 dark:bg-[#231418] dark:text-rose-200"
               : toast.type === "success"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-950"
-                : "border-border bg-surface text-ink";
+                ? "border-emerald-300 bg-emerald-50 text-emerald-950 dark:border-emerald-500/30 dark:bg-[#10201A] dark:text-emerald-200"
+                : "border-border bg-elevated text-ink dark:border-white/10";
 
           return (
             <div
               key={toast.id}
               role="status"
-              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg ${styles}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg dark:shadow-black/60 ${styles}`}
             >
               {toast.type === "error" ? (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
               ) : toast.type === "success" ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
               )}
               <div className="flex-1 space-y-1">
                 <p className="text-xs leading-relaxed font-medium">

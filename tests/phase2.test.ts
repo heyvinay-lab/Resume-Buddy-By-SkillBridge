@@ -13,6 +13,7 @@ import { parseJsonWithZod } from "@/lib/ai/provider";
 import {
   BaseResumeCreateSchema,
   OnboardingSubmitSchema,
+  SpacingModeSchema,
   TailorAIResponseSchema,
   TailorRequestSchema,
 } from "@/lib/ai/schemas";
@@ -251,6 +252,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
     );
 
     expect(grounded.tailored_content.experience).toHaveLength(0);
+    expect(grounded.spacing_mode).toBe("auto");
     expect(grounded.tailored_content.projects).toHaveLength(1);
     expect(grounded.tailored_content.skills[0].tags).toEqual([
       "TypeScript",
@@ -289,6 +291,8 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
         "We are hiring a Full-Stack Engineer at Acme Cloud to build Next.js, TypeScript, and PostgreSQL web applications.",
     });
     expect(singleBoxRequest.template_id).toBe("portfolio-v1");
+    expect(singleBoxRequest.spacing_mode).toBe("auto");
+    expect(SpacingModeSchema.parse("auto")).toBe("auto");
     expect(singleBoxRequest.company_name).toBeUndefined();
     expect(singleBoxRequest.role_title).toBeUndefined();
 
@@ -314,7 +318,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
     expect(onboardingValid.template_id).toBe("portfolio-v1");
 
     const baseReq = BaseResumeCreateSchema.parse({});
-    expect(baseReq.spacing_mode).toBe("standard");
+    expect(baseReq.spacing_mode).toBe("auto");
 
     expect(
       formatProjectHeading("SwipePix", "Android Media Management App")

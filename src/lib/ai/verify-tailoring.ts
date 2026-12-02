@@ -231,7 +231,7 @@ export function enforceGroundedTailoring(
   };
 
   return {
-    spacing_mode: preferredSpacingMode ?? ai.recommended_spacing_mode,
+    spacing_mode: preferredSpacingMode ?? "auto",
     tailored_content: tailoredContent,
     diff_items: diffItems,
     ats_score_before: ai.ats_score_before,

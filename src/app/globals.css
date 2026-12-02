@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --color-canvas: #f7f6f2;
   --color-surface: #ffffff;
+  --color-elevated: #ffffff;
   --color-ink: #141413;
   --color-ink-muted: #57534e;
   --color-border: #e4e1d8;
@@ -16,6 +19,25 @@
 }
 
 @layer base {
+  :root {
+    --desk-bg: #f7f6f2;
+    --desk-dot: #dbd5c9;
+    color-scheme: light;
+  }
+
+  .dark {
+    --color-canvas: #0b0b0f;
+    --color-surface: #14141b;
+    --color-elevated: #1b1b24;
+    --color-ink: #f4f4f6;
+    --color-ink-muted: #a1a1b0;
+    --color-border: rgba(255, 255, 255, 0.08);
+    --color-accent-soft: rgba(168, 85, 247, 0.16);
+    --desk-bg: #111118;
+    --desk-dot: rgba(255, 255, 255, 0.06);
+    color-scheme: dark;
+  }
+
   html {
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -28,9 +50,14 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  select option {
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+  }
+
   .studio-desk-bg {
-    background-color: var(--color-canvas);
-    background-image: radial-gradient(#dbd5c9 1px, transparent 1px);
+    background-color: var(--desk-bg);
+    background-image: radial-gradient(var(--desk-dot) 1px, transparent 1px);
     background-size: 18px 18px;
   }
 
@@ -55,6 +82,7 @@
       padding: 0 !important;
       background: #ffffff !important;
       color: #111827 !important;
+      color-scheme: light !important;
       print-color-adjust: exact !important;
       -webkit-print-color-adjust: exact !important;
     }
@@ -72,10 +100,17 @@
       border: none !important;
       box-shadow: none !important;
       background: #ffffff !important;
+      color: #111827 !important;
       opacity: 1 !important;
       transform: none !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }
+  }
+}
+
+@media (min-width: 768px), print {
+  .resume-container[data-spacing="auto"] {
+    padding: var(--rb-page-pad, 26px 34px);
   }
 }

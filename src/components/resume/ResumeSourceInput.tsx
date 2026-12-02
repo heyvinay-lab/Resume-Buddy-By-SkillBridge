@@ -141,7 +141,7 @@ export function ResumeSourceInput({
       <div
         role="tablist"
         aria-label="Resume input format"
-        className="relative grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-canvas p-1"
+        className="relative grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-canvas p-1 dark:border-white/[0.08]"
       >
         <button
           type="button"
@@ -162,13 +162,13 @@ export function ResumeSourceInput({
             <motion.span
               layoutId={`${layoutIdPrefix}-mode-pill`}
               transition={SNAPPY_SPRING}
-              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
             />
           ) : null}
-          <ClipboardPaste className="h-3.5 w-3.5 text-accent" />
+          <ClipboardPaste className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
           <span>Paste Everything</span>
           {recommendedPasteBadge ? (
-            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent sm:inline-block">
+            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent dark:text-purple-300 sm:inline-block">
               Recommended
             </span>
           ) : null}
@@ -193,19 +193,19 @@ export function ResumeSourceInput({
             <motion.span
               layoutId={`${layoutIdPrefix}-mode-pill`}
               transition={SNAPPY_SPRING}
-              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
             />
           ) : null}
-          <FileUp className="h-3.5 w-3.5 text-accent" />
+          <FileUp className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
           <span>Upload PDF or Word (.docx)</span>
         </button>
       </div>
 
       {/* Inline Rejection / Scanned File Callout */}
       {activeError ? (
-        <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+        <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400" />
             <p className="leading-relaxed font-medium">{activeError}</p>
           </div>
           {mode === "file" ? (
@@ -217,7 +217,7 @@ export function ResumeSourceInput({
                   onClearError422?.();
                   onModeChange("paste");
                 }}
-                className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white hover:bg-amber-950"
+                className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white hover:bg-amber-950 dark:bg-amber-500/30 dark:text-amber-100 dark:hover:bg-amber-500/40"
               >
                 Switch to Paste Text
               </button>
@@ -227,7 +227,7 @@ export function ResumeSourceInput({
                   setLocalFileError(null);
                   onClearError422?.();
                 }}
-                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-950"
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-950 dark:border-amber-500/30 dark:bg-[#1B1B24] dark:text-amber-200"
               >
                 Dismiss
               </button>
@@ -253,7 +253,7 @@ export function ResumeSourceInput({
               <span
                 className={
                   nonWsCount >= MIN_PASTE_NON_WS_CHARS
-                    ? "text-xs font-semibold tabular-nums text-emerald-700"
+                    ? "text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-300"
                     : "text-xs tabular-nums text-ink-muted"
                 }
               >
@@ -269,7 +269,7 @@ export function ResumeSourceInput({
                 onRawTextChange(e.target.value);
               }}
               placeholder={pastePlaceholder}
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-stone-400 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-canvas"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
             />
             <p className="mt-1.5 text-xs text-ink-muted">
               Works cleanly with copied PDF/Word text, LinkedIn exports, or rough
@@ -300,11 +300,11 @@ export function ResumeSourceInput({
               transition={SNAPPY_SPRING}
               className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
                 dragging
-                  ? "border-accent bg-accent-soft/45"
-                  : "border-border bg-canvas/60 hover:border-accent/55 hover:bg-accent-soft/20"
+                  ? "border-accent bg-accent-soft/45 dark:border-purple-400 dark:bg-purple-500/15"
+                  : "border-border bg-canvas/60 hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-[#0B0B0F]/65 dark:hover:border-purple-400/50 dark:hover:bg-purple-500/10"
               } ${disabled ? "pointer-events-none opacity-60" : ""}`}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300">
                 <FileUp className="h-5 w-5" />
               </div>
               <div>
@@ -331,10 +331,10 @@ export function ResumeSourceInput({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={SNAPPY_SPRING}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5 dark:border-purple-400/30 dark:bg-purple-500/15"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <FileCheck2 className="h-4 w-4 shrink-0 text-accent" />
+                    <FileCheck2 className="h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-ink">
                         {selectedFile.name}
@@ -352,7 +352,7 @@ export function ResumeSourceInput({
                     disabled={disabled}
                     onClick={() => onFileSelect(null)}
                     aria-label="Remove selected file"
-                    className="rounded-lg p-1 text-ink-muted transition hover:bg-white/70 hover:text-ink"
+                    className="rounded-lg p-1 text-ink-muted transition hover:bg-black/5 hover:text-ink dark:hover:bg-white/10"
                   >
                     <X className="h-4 w-4" />
                   </button>

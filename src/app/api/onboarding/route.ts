@@ -68,7 +68,7 @@ export async function POST(request: Request) {
       profile: persisted.profile,
       items: persisted.items as MasterBankItem[],
       templateId: parsed.template_id,
-      spacingMode: "standard",
+      spacingMode: "auto",
     });
 
     return NextResponse.json(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Check,
   FileText,
@@ -60,16 +60,14 @@ export function ResumeImportModal({
   const [importProfile, setImportProfile] = useState(true);
   const [rows, setRows] = useState<DraftItemRow[]>([]);
 
-  if (!open) return null;
-
-  const resetAll = () => {
+  const resetAll = useCallback(() => {
     setDraft(null);
     setRows([]);
     setError422(null);
     setImportProfile(true);
     setRawText("");
     setSelectedFile(null);
-  };
+  }, []);
 
   const resetDraftOnly = () => {
     setDraft(null);
@@ -78,11 +76,24 @@ export function ResumeImportModal({
     setImportProfile(true);
   };
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     if (busyAction !== null) return;
     resetAll();
     onClose();
-  };
+  }, [busyAction, resetAll, onClose]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && busyAction === null) {
+        handleClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, busyAction, handleClose]);
+
+  if (!open) return null;
 
   const isSourceReady =
     mode === "paste"
@@ -256,10 +267,10 @@ export function ResumeImportModal({
       aria-labelledby="resume-import-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-elevated shadow-xl dark:border-white/10">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
-            <p className="text-xs font-semibold text-accent">
+            <p className="text-xs font-semibold text-accent dark:text-purple-300">
               PDF · Word (.docx) · Pasted Text
             </p>
             <h2
@@ -332,7 +343,7 @@ export function ResumeImportModal({
                   type="button"
                   disabled={isBusy}
                   onClick={resetDraftOnly}
-                  className="text-xs font-semibold text-accent hover:underline"
+                  className="text-xs font-semibold text-accent hover:underline dark:text-purple-300"
                 >
                   Change Source
                 </button>
@@ -358,14 +369,14 @@ export function ResumeImportModal({
                       />
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase text-accent">
+                          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase text-accent dark:text-purple-300">
                             {row.item.item_type}
                           </span>
                           <input
                             type="text"
                             value={row.item.title}
                             onChange={(e) => updateRowTitle(idx, e.target.value)}
-                            className="min-w-0 flex-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+                            className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                           />
                         </div>
                         {row.item.subtitle ? (
@@ -439,12 +450,12 @@ export function ResumeImportModal({
                   type="button"
                   onClick={() => runIngestion(false)}
                   disabled={isBusy || !isSourceReady}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:border-purple-400/50 dark:hover:text-purple-300"
                 >
                   {busyAction === "preview" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent dark:text-purple-300" />
                   ) : (
-                    <ListChecks className="h-3.5 w-3.5 text-accent" />
+                    <ListChecks className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
                   )}
                   Preview Checklist
                 </button>

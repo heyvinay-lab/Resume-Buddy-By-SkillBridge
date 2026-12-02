@@ -32,6 +32,7 @@ import {
 } from "@/components/resume/ResumeSourceInput";
 import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
@@ -639,7 +640,7 @@ export default function OnboardingPage() {
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent">
+            <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:text-purple-300">
               {config.heading}
             </span>
             <span className="text-xs font-medium text-ink-muted">
@@ -650,7 +651,7 @@ export default function OnboardingPage() {
             type="button"
             onClick={() => removeEntry(entry.localId)}
             aria-label="Remove entry"
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition hover:bg-red-50 hover:text-red-600"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-ink-muted transition hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
           >
             <Trash2 className="h-3.5 w-3.5" />
             Remove
@@ -669,7 +670,7 @@ export default function OnboardingPage() {
                 updateEntry(entry.localId, { title: e.target.value })
               }
               placeholder={config.titlePlaceholder}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F]"
             />
           </div>
 
@@ -685,7 +686,7 @@ export default function OnboardingPage() {
                   updateEntry(entry.localId, { subtitle: e.target.value })
                 }
                 placeholder={config.subtitlePlaceholder}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           ) : null}
@@ -702,7 +703,7 @@ export default function OnboardingPage() {
                   updateEntry(entry.localId, { location: e.target.value })
                 }
                 placeholder="City, Country or Remote"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           ) : null}
@@ -720,7 +721,7 @@ export default function OnboardingPage() {
                     updateEntry(entry.localId, { start_date: e.target.value })
                   }
                   placeholder="e.g., May 2024"
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
               <div>
@@ -764,7 +765,7 @@ export default function OnboardingPage() {
                   updateEntry(entry.localId, { gpa_or_score: e.target.value })
                 }
                 placeholder="e.g., 8.9 CGPA"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           ) : null}
@@ -781,7 +782,7 @@ export default function OnboardingPage() {
                   updateEntry(entry.localId, { year_label: e.target.value })
                 }
                 placeholder="e.g., 2025"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           ) : null}
@@ -799,7 +800,7 @@ export default function OnboardingPage() {
                     updateEntry(entry.localId, { github_url: e.target.value })
                   }
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
               <div>
@@ -813,7 +814,7 @@ export default function OnboardingPage() {
                     updateEntry(entry.localId, { live_url: e.target.value })
                   }
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
             </>
@@ -832,7 +833,7 @@ export default function OnboardingPage() {
                 updateEntry(entry.localId, { tagsText: e.target.value })
               }
               placeholder="TypeScript, React, Next.js, PostgreSQL"
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
             />
             {parsedTags.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
@@ -842,7 +843,7 @@ export default function OnboardingPage() {
                     initial={{ scale: 0.9, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={SNAPPY_SPRING}
-                    className="rounded-full border border-accent/20 bg-accent-soft/75 px-2.5 py-0.5 text-[11px] font-medium text-accent"
+                    className="rounded-full border border-accent/20 bg-accent-soft/75 px-2.5 py-0.5 text-[11px] font-medium text-accent dark:border-purple-400/25 dark:text-purple-200"
                   >
                     {tag}
                   </motion.span>
@@ -886,7 +887,7 @@ export default function OnboardingPage() {
   if (!user) {
     return (
       <div className="min-h-screen bg-canvas text-ink">
-        <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+        <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85">
           <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-2.5">
               <BrandMark size={30} />
@@ -897,6 +898,7 @@ export default function OnboardingPage() {
                 by SkillBridge
               </span>
             </div>
+            <ThemeSwitcher layoutId="onboarding-gate-theme-pill" />
           </div>
         </header>
         <main className="mx-auto flex max-w-md flex-col items-center px-4 py-14">
@@ -931,7 +933,7 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink">
       {/* Distraction-free Studio Header */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-2.5">
             <BrandMark size={30} />
@@ -946,7 +948,7 @@ export default function OnboardingPage() {
           </div>
 
           {/* 2-Step Animated Progress Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-border bg-canvas px-2 py-1 sm:flex">
+          <div className="hidden items-center gap-2 rounded-full border border-border bg-canvas px-2 py-1 dark:border-white/[0.08] dark:bg-[#0B0B0F] sm:flex">
             <button
               type="button"
               onClick={() => setStep(1)}
@@ -958,7 +960,7 @@ export default function OnboardingPage() {
             >
               1. Import or Start
             </button>
-            <div className="relative h-1 w-8 overflow-hidden rounded-full bg-border">
+            <div className="relative h-1 w-8 overflow-hidden rounded-full bg-border dark:bg-white/15">
               <motion.div
                 className="h-full rounded-full bg-accent"
                 animate={{ width: step === 2 ? "100%" : "25%" }}
@@ -978,13 +980,16 @@ export default function OnboardingPage() {
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink"
-          >
-            Skip for now
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher layoutId="onboarding-theme-pill" />
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink dark:border-white/10"
+            >
+              Skip for now
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1000,7 +1005,7 @@ export default function OnboardingPage() {
               className="mx-auto max-w-2xl space-y-6 py-4"
             >
               <div className="space-y-2.5 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft/80 px-3 py-1 text-xs font-semibold text-accent">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft/80 px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
                   <Sparkles className="h-3.5 w-3.5" />
                   Step 1 of 2 · Permanent Profile Setup
                 </span>
@@ -1020,7 +1025,7 @@ export default function OnboardingPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   className="space-y-6 rounded-3xl border border-accent/25 bg-surface p-8 text-center shadow-[0_16px_48px_-14px_rgba(127,19,236,0.16)]"
                 >
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:text-purple-300">
                     <Loader2 className="h-6 w-6 animate-spin" />
                   </div>
                   <div className="space-y-1.5">
@@ -1034,7 +1039,7 @@ export default function OnboardingPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -4 }}
                         transition={EDITORIAL_TRANSITION}
-                        className="text-sm font-medium text-accent"
+                        className="text-sm font-medium text-accent dark:text-purple-300"
                       >
                         {EXTRACTION_STAGES[extractStage]}
                       </motion.p>
@@ -1053,8 +1058,8 @@ export default function OnboardingPage() {
                         <CheckCircle2
                           className={`h-4 w-4 shrink-0 ${
                             idx <= extractStage
-                              ? "text-accent"
-                              : "text-stone-300"
+                              ? "text-accent dark:text-purple-300"
+                              : "text-border dark:text-white/20"
                           }`}
                         />
                         <span>{label}</span>
@@ -1084,7 +1089,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={() => setStep(2)}
-                      className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-accent"
+                      className="inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-ink-muted transition hover:text-accent dark:hover:text-purple-300"
                     >
                       <span>Don&apos;t have a resume handy? Fill in manually</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -1120,11 +1125,11 @@ export default function OnboardingPage() {
               <div className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 shadow-2xs sm:flex-row sm:items-center">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
+                    <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent dark:text-purple-300">
                       Step 2 of 2
                     </span>
                     {autofilledFromAccount ? (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800">
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                         <UserCheck className="h-3.5 w-3.5" />
                         Name &amp; email pre-filled from account
                       </span>
@@ -1138,7 +1143,7 @@ export default function OnboardingPage() {
                 <div className="w-full max-w-xs space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="text-ink-muted">Profile Readiness</span>
-                    <span className="tabular-nums text-accent">{readiness}%</span>
+                    <span className="tabular-nums text-accent dark:text-purple-300">{readiness}%</span>
                   </div>
                   <div className="h-2 overflow-hidden rounded-full bg-canvas ring-1 ring-border">
                     <motion.div
@@ -1171,7 +1176,7 @@ export default function OnboardingPage() {
                       className="flex w-full items-center justify-between px-5 py-4 text-left"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent dark:text-purple-300">
                           <UserRound className="h-4 w-4" />
                         </span>
                         <div>
@@ -1185,7 +1190,7 @@ export default function OnboardingPage() {
                       </div>
                       <ChevronDown
                         className={`h-4 w-4 text-ink-muted transition-transform ${
-                          openSection === "basics" ? "rotate-180 text-accent" : ""
+                          openSection === "basics" ? "rotate-180 text-accent dark:text-purple-300" : ""
                         }`}
                       />
                     </button>
@@ -1210,7 +1215,7 @@ export default function OnboardingPage() {
                                 value={fullName}
                                 onChange={(e) => setFullName(e.target.value)}
                                 placeholder="e.g., Vinay Kumar"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div>
@@ -1222,7 +1227,7 @@ export default function OnboardingPage() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 placeholder="you@example.com"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div>
@@ -1234,7 +1239,7 @@ export default function OnboardingPage() {
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
                                 placeholder="+91 98765 43210"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div>
@@ -1246,7 +1251,7 @@ export default function OnboardingPage() {
                                 value={location}
                                 onChange={(e) => setLocation(e.target.value)}
                                 placeholder="Bengaluru, India"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div>
@@ -1258,7 +1263,7 @@ export default function OnboardingPage() {
                                 value={githubUrl}
                                 onChange={(e) => setGithubUrl(e.target.value)}
                                 placeholder="https://github.com/username"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div>
@@ -1270,7 +1275,7 @@ export default function OnboardingPage() {
                                 value={linkedinUrl}
                                 onChange={(e) => setLinkedinUrl(e.target.value)}
                                 placeholder="https://linkedin.com/in/username"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                             <div className="sm:col-span-2">
@@ -1282,7 +1287,7 @@ export default function OnboardingPage() {
                                 value={portfolioUrl}
                                 onChange={(e) => setPortfolioUrl(e.target.value)}
                                 placeholder="https://yourportfolio.dev"
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2 text-sm text-ink focus:border-accent focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
                           </div>
@@ -1304,7 +1309,7 @@ export default function OnboardingPage() {
                       className="flex w-full items-center justify-between px-5 py-4 text-left"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent dark:text-purple-300">
                           <FileText className="h-4 w-4" />
                         </span>
                         <div>
@@ -1320,7 +1325,7 @@ export default function OnboardingPage() {
                       </div>
                       <ChevronDown
                         className={`h-4 w-4 text-ink-muted transition-transform ${
-                          openSection === "summary" ? "rotate-180 text-accent" : ""
+                          openSection === "summary" ? "rotate-180 text-accent dark:text-purple-300" : ""
                         }`}
                       />
                     </button>
@@ -1344,7 +1349,7 @@ export default function OnboardingPage() {
                                 value={summary}
                                 onChange={(e) => setSummary(e.target.value)}
                                 placeholder="Full-stack developer building reliable web and AI applications with clean user experiences..."
-                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2.5 text-sm leading-relaxed text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15"
+                                className="w-full rounded-xl border border-border bg-canvas/40 px-3.5 py-2.5 text-sm leading-relaxed text-ink focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/15 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]"
                               />
                             </div>
 
@@ -1361,7 +1366,7 @@ export default function OnboardingPage() {
                                       { name: "", proficiency: "Fluent" },
                                     ])
                                   }
-                                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline"
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline dark:text-purple-300"
                                 >
                                   <Plus className="h-3.5 w-3.5" />
                                   Add Language
@@ -1411,7 +1416,7 @@ export default function OnboardingPage() {
                                             prev.filter((_, i) => i !== idx)
                                           )
                                         }
-                                        className="rounded-lg p-1.5 text-ink-muted hover:text-red-600"
+                                        className="rounded-lg p-1.5 text-ink-muted hover:text-rose-600 dark:hover:text-rose-300"
                                       >
                                         <Trash2 className="h-3.5 w-3.5" />
                                       </button>
@@ -1441,7 +1446,7 @@ export default function OnboardingPage() {
                       className="flex w-full items-center justify-between px-5 py-4 text-left"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent dark:text-purple-300">
                           <Briefcase className="h-4 w-4" />
                         </span>
                         <div>
@@ -1455,7 +1460,7 @@ export default function OnboardingPage() {
                       </div>
                       <ChevronDown
                         className={`h-4 w-4 text-ink-muted transition-transform ${
-                          openSection === "work" ? "rotate-180 text-accent" : ""
+                          openSection === "work" ? "rotate-180 text-accent dark:text-purple-300" : ""
                         }`}
                       />
                     </button>
@@ -1474,7 +1479,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("experience")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
                               >
                                 <Briefcase className="h-3.5 w-3.5" />
                                 Add Experience
@@ -1482,7 +1487,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("project")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
                               >
                                 <FolderGit2 className="h-3.5 w-3.5" />
                                 Add Project
@@ -1522,7 +1527,7 @@ export default function OnboardingPage() {
                       className="flex w-full items-center justify-between px-5 py-4 text-left"
                     >
                       <div className="flex items-center gap-2.5">
-                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent dark:text-purple-300">
                           <GraduationCap className="h-4 w-4" />
                         </span>
                         <div>
@@ -1538,7 +1543,7 @@ export default function OnboardingPage() {
                       <ChevronDown
                         className={`h-4 w-4 text-ink-muted transition-transform ${
                           openSection === "credentials"
-                            ? "rotate-180 text-accent"
+                            ? "rotate-180 text-accent dark:text-purple-300"
                             : ""
                         }`}
                       />
@@ -1558,7 +1563,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("education")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
                               >
                                 <GraduationCap className="h-3.5 w-3.5" />
                                 Add Education
@@ -1566,7 +1571,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("skill")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/30 bg-accent-soft/60 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
                               >
                                 <Wrench className="h-3.5 w-3.5" />
                                 Add Skill Group
@@ -1574,7 +1579,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("certification")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent dark:border-white/10 dark:bg-[#0B0B0F] dark:hover:border-purple-400/45 dark:hover:text-purple-300"
                               >
                                 <Award className="h-3.5 w-3.5" />
                                 Add Certification
@@ -1582,7 +1587,7 @@ export default function OnboardingPage() {
                               <button
                                 type="button"
                                 onClick={() => addEntry("achievement")}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent dark:border-white/10 dark:bg-[#0B0B0F] dark:hover:border-purple-400/45 dark:hover:text-purple-300"
                               >
                                 <Sparkles className="h-3.5 w-3.5" />
                                 Add Achievement
@@ -1614,7 +1619,7 @@ export default function OnboardingPage() {
                   <div className="studio-desk-bg space-y-3 rounded-3xl border border-border p-4 shadow-sm sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-xs font-semibold text-accent">
+                        <p className="text-xs font-semibold text-accent dark:text-purple-300">
                           Live Main Resume Preview
                         </p>
                         <p className="text-xs text-ink-muted">
@@ -1629,7 +1634,7 @@ export default function OnboardingPage() {
                     <div className="mx-auto max-w-[380px]">
                       <ResumeThumbnail
                         templateId={baseTemplateId}
-                        spacingMode="standard"
+                        spacingMode="auto"
                         content={livePreviewContent}
                       />
                     </div>
@@ -1638,19 +1643,19 @@ export default function OnboardingPage() {
               </div>
 
               {/* Sticky Bottom Action Bar */}
-              <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-surface/90 backdrop-blur-md">
+              <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border/90 bg-surface/90 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/90">
                 <div className="mx-auto flex max-w-7xl flex-col items-stretch justify-between gap-3 px-4 py-3 sm:flex-row sm:items-center sm:px-6">
                   <button
                     type="button"
                     onClick={() => setStep(1)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent dark:bg-elevated dark:hover:border-purple-400/45 dark:hover:text-purple-300"
                   >
                     <ArrowLeft className="h-3.5 w-3.5" />
                     <span>Back to Import</span>
                   </button>
 
                   <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-                    <div className="inline-flex rounded-xl border border-border bg-canvas p-1 text-xs font-medium">
+                    <div className="inline-flex rounded-xl border border-border bg-canvas p-1 text-xs font-medium dark:border-white/[0.08] dark:bg-[#0B0B0F]">
                       {TEMPLATE_REGISTRY.map((tpl) => {
                         const active = baseTemplateId === tpl.id;
                         return (
@@ -1668,7 +1673,7 @@ export default function OnboardingPage() {
                               <motion.span
                                 layoutId="onboarding-template-pill"
                                 transition={SNAPPY_SPRING}
-                                className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                                className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
                               />
                             ) : null}
                             {tpl.id === "portfolio-v1"

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type {
   MasterBankItem,
   Profile,
@@ -60,7 +61,7 @@ export async function upsertBaseResume(params: {
     profile,
     items,
     templateId = "portfolio-v1",
-    spacingMode = "standard",
+    spacingMode = "auto",
   } = params;
 
   const baseContent = buildBaseResumeContent(profile, items);
@@ -79,17 +80,20 @@ export async function upsertBaseResume(params: {
   }
 
   if (existing) {
-    const { data: updated, error: updateError } = await supabase
-      .from("tailored_resumes")
-      .update({
-        template_id: templateId,
-        spacing_mode: spacingMode,
-        tailored_content: baseContent,
-      })
-      .eq("id", existing.id)
-      .eq("user_id", userId)
-      .select("*")
-      .single<TailoredResume>();
+    const { data: updated, error: updateError } =
+      await withSpacingModeFallback(spacingMode, async (effectiveMode) =>
+        supabase
+          .from("tailored_resumes")
+          .update({
+            template_id: templateId,
+            spacing_mode: effectiveMode ?? "standard",
+            tailored_content: baseContent,
+          })
+          .eq("id", existing.id)
+          .eq("user_id", userId)
+          .select("*")
+          .single<TailoredResume>()
+      );
 
     if (updateError || !updated) {
       throw new Error(
@@ -99,21 +103,24 @@ export async function upsertBaseResume(params: {
     return updated;
   }
 
-  const { data: created, error: insertError } = await supabase
-    .from("tailored_resumes")
-    .insert({
-      user_id: userId,
-      title: BASE_RESUME_TITLE,
-      template_id: templateId,
-      spacing_mode: spacingMode,
-      tailored_content: baseContent,
-      diff_items: [],
-      ats_score_before: null,
-      ats_score_after: null,
-      missing_skills: [],
-    })
-    .select("*")
-    .single<TailoredResume>();
+  const { data: created, error: insertError } =
+    await withSpacingModeFallback(spacingMode, async (effectiveMode) =>
+      supabase
+        .from("tailored_resumes")
+        .insert({
+          user_id: userId,
+          title: BASE_RESUME_TITLE,
+          template_id: templateId,
+          spacing_mode: effectiveMode ?? "standard",
+          tailored_content: baseContent,
+          diff_items: [],
+          ats_score_before: null,
+          ats_score_after: null,
+          missing_skills: [],
+        })
+        .select("*")
+        .single<TailoredResume>()
+    );
 
   if (insertError || !created) {
     throw new Error(

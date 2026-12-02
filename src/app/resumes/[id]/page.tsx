@@ -13,6 +13,7 @@ import {
   Loader2,
   Printer,
   Save,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/layout/AppShell";
@@ -38,6 +39,26 @@ import type {
 } from "@/types/resume";
 
 type StudioTab = "diffs" | "ats" | "edit";
+
+function preserveEffectiveSpacing(serverResume: TailoredResume): TailoredResume {
+  const autoKey = `rb_auto_spacing_${serverResume.id}`;
+  if (serverResume.spacing_mode === "auto") {
+    try {
+      window.localStorage.removeItem(autoKey);
+    } catch {
+      // Ignore storage failures
+    }
+    return serverResume;
+  }
+  try {
+    if (window.localStorage.getItem(autoKey) === "1") {
+      return { ...serverResume, spacing_mode: "auto" };
+    }
+  } catch {
+    // Ignore storage failures
+  }
+  return serverResume;
+}
 
 export default function ResumeStudioPage() {
   const params = useParams<{ id: string }>();
@@ -71,8 +92,9 @@ export default function ResumeStudioPage() {
           showToast({ type: "error", message: msg })
         );
         if (active) {
-          setResume(res.resume);
-          if (res.resume.diff_items.length === 0) {
+          const loaded = preserveEffectiveSpacing(res.resume);
+          setResume(loaded);
+          if (loaded.diff_items.length === 0) {
             setActiveTab("edit");
           }
         }
@@ -119,7 +141,7 @@ export default function ResumeStudioPage() {
         { diff_items: nextDiffs },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      setResume(preserveEffectiveSpacing(res.resume));
     } catch {
       setResume(prevResume);
     } finally {
@@ -138,7 +160,7 @@ export default function ResumeStudioPage() {
         { template_id: templateId },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      setResume(preserveEffectiveSpacing(res.resume));
     } catch {
       setResume(prev);
     } finally {
@@ -151,13 +173,33 @@ export default function ResumeStudioPage() {
     const prev = resume;
     setResume({ ...resume, spacing_mode: spacingMode });
     setSaving(true);
+    const autoKey = `rb_auto_spacing_${resume.id}`;
     try {
       const res = await patchResumeById(
         resume.id,
         { spacing_mode: spacingMode },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      if (spacingMode === "auto" && res.spacing_fallback) {
+        try {
+          window.localStorage.setItem(autoKey, "1");
+        } catch {
+          // Ignore storage failures
+        }
+        setResume({ ...res.resume, spacing_mode: "auto" });
+        showToast({
+          type: "info",
+          message:
+            "Auto Fit active in Studio (run supabase/migrations/002_auto_spacing_mode.sql in Supabase SQL Editor to persist Auto mode).",
+        });
+      } else {
+        try {
+          window.localStorage.removeItem(autoKey);
+        } catch {
+          // Ignore storage failures
+        }
+        setResume(res.resume);
+      }
     } catch {
       setResume(prev);
     } finally {
@@ -174,7 +216,7 @@ export default function ResumeStudioPage() {
         { tailored_content: nextContent },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      setResume(preserveEffectiveSpacing(res.resume));
       setPendingManualContent(null);
       showToast({
         type: "success",
@@ -203,7 +245,7 @@ export default function ResumeStudioPage() {
         },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      setResume(preserveEffectiveSpacing(res.resume));
       setPendingManualContent(null);
       showToast({
         type: "success",
@@ -277,7 +319,7 @@ export default function ResumeStudioPage() {
         { title: trimmed },
         (msg) => showToast({ type: "error", message: msg })
       );
-      setResume(res.resume);
+      setResume(preserveEffectiveSpacing(res.resume));
       showToast({ type: "success", message: "Resume title updated." });
     } catch {
       setResume(prev);
@@ -290,6 +332,7 @@ export default function ResumeStudioPage() {
     <AppShell
       title={resume?.title ?? "Resume Studio"}
       subtitle="Edit sections directly, review AI suggestions, fine-tune 1-page A4 spacing, and export a selectable PDF."
+      maxWidth="7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -305,7 +348,7 @@ export default function ResumeStudioPage() {
                 type="button"
                 disabled={saving}
                 onClick={handleSaveResume}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/35 bg-accent-soft/75 px-4 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/35 bg-accent-soft/75 px-4 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50 dark:border-purple-400/35 dark:text-purple-300 dark:hover:bg-purple-500/25"
               >
                 {saving ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -317,7 +360,7 @@ export default function ResumeStudioPage() {
               <button
                 type="button"
                 onClick={handlePrintPdf}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
               >
                 <Printer className="h-3.5 w-3.5" />
                 Download PDF
@@ -329,7 +372,7 @@ export default function ResumeStudioPage() {
     >
       {loading ? (
         <div className="flex h-72 items-center justify-center rounded-3xl border border-border bg-surface">
-          <Loader2 className="h-5 w-5 animate-spin text-accent" />
+          <Loader2 className="h-5 w-5 animate-spin text-accent dark:text-purple-300" />
         </div>
       ) : !resume ? (
         <div className="rounded-3xl border border-border bg-surface p-8 text-center">
@@ -366,7 +409,7 @@ export default function ResumeStudioPage() {
                           setEditingTitle(false);
                         }
                       }}
-                      className="w-52 rounded-lg border border-accent bg-surface px-2.5 py-1 text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/20"
+                      className="w-52 rounded-lg border border-accent bg-surface px-2.5 py-1 text-xs font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent/20 dark:border-purple-400 dark:bg-[#0B0B0F]"
                     />
                     <button
                       type="button"
@@ -381,7 +424,7 @@ export default function ResumeStudioPage() {
                   <button
                     type="button"
                     onClick={startEditingTitle}
-                    className="inline-flex max-w-[200px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent"
+                    className="inline-flex max-w-[200px] items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:text-purple-300"
                     title="Click to rename resume"
                   >
                     <span className="truncate">{resume.title}</span>
@@ -401,7 +444,7 @@ export default function ResumeStudioPage() {
                   onChange={(e) =>
                     handleSwitchTemplate(e.target.value as ResumeTemplateId)
                   }
-                  className="rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
+                  className="rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 >
                   {TEMPLATE_REGISTRY.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
@@ -411,33 +454,28 @@ export default function ResumeStudioPage() {
                 </select>
               </div>
 
-              {/* Sliding Spacing Scale Toggle */}
-              <div className="relative flex items-center gap-1 rounded-xl border border-border bg-canvas p-0.5">
-                {(["compact", "standard", "relaxed"] as const).map((mode) => {
-                  const active = resume.spacing_mode === mode;
-                  return (
-                    <button
-                      key={mode}
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleSwitchSpacing(mode)}
-                      className={`relative z-10 rounded-lg px-2.5 py-1 text-xs capitalize transition-colors ${
-                        active
-                          ? "font-semibold text-accent"
-                          : "text-ink-muted hover:text-ink"
-                      }`}
-                    >
-                      {active ? (
-                        <motion.span
-                          layoutId="studio-spacing-pill"
-                          transition={SNAPPY_SPRING}
-                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
-                        />
-                      ) : null}
-                      {mode}
-                    </button>
-                  );
-                })}
+              {/* Auto Fit Active Badge + Compact Override Menu */}
+              <div className="flex items-center gap-2">
+                {resume.spacing_mode === "auto" ? (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
+                    <Sparkles className="h-3 w-3" />
+                    Auto Fit
+                  </span>
+                ) : null}
+                <select
+                  aria-label="Spacing density mode"
+                  value={resume.spacing_mode}
+                  disabled={saving}
+                  onChange={(e) =>
+                    handleSwitchSpacing(e.target.value as SpacingMode)
+                  }
+                  className="rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
+                >
+                  <option value="auto">Auto (Recommended)</option>
+                  <option value="compact">Compact</option>
+                  <option value="standard">Standard</option>
+                  <option value="relaxed">Relaxed</option>
+                </select>
               </div>
             </div>
 
@@ -451,7 +489,7 @@ export default function ResumeStudioPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -3 }}
                     transition={EDITORIAL_TRANSITION}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft/60 px-3 py-1 text-xs font-semibold text-accent"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft/60 px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300"
                   >
                     <Loader2 className="h-3 w-3 animate-spin" />
                     Saving...
@@ -463,7 +501,7 @@ export default function ResumeStudioPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -3 }}
                     transition={EDITORIAL_TRANSITION}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300"
                   >
                     Unsaved edits
                   </motion.span>
@@ -474,9 +512,9 @@ export default function ResumeStudioPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -3 }}
                     transition={EDITORIAL_TRANSITION}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300"
                   >
-                    <AnimatedCheckIcon className="h-3.5 w-3.5 text-emerald-600" />
+                    <AnimatedCheckIcon className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                     All changes saved
                   </motion.span>
                 )}
@@ -487,14 +525,14 @@ export default function ResumeStudioPage() {
                   Mobile View (A4 checked at &ge;768px)
                 </span>
               ) : overflow.overflows ? (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold tabular-nums text-amber-900">
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold tabular-nums text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300">
+                  <AlertTriangle className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" />
                   Overflows A4 ({overflow.heightMm}mm) — switch to Compact or
                   trim a bullet
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold tabular-nums text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                   Fits 1 A4 Page ({overflow.heightMm}mm / 297mm)
                 </span>
               )}
@@ -505,7 +543,7 @@ export default function ResumeStudioPage() {
           <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12 print:block">
             {/* Left Studio Panel */}
             <section className="rounded-3xl border border-border bg-surface p-4 shadow-2xs xl:col-span-5 print:hidden">
-              <div className="relative mb-4 grid grid-cols-3 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold">
+              <div className="relative mb-4 grid grid-cols-3 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold dark:border-white/[0.08] dark:bg-[#0B0B0F]">
                 {(
                   [
                     { id: "diffs", label: `AI Edits (${resume.diff_items.length})` },
@@ -527,7 +565,7 @@ export default function ResumeStudioPage() {
                         <motion.span
                           layoutId="studio-panel-tab"
                           transition={SNAPPY_SPRING}
-                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                          className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
                         />
                       ) : null}
                       {tab.label}

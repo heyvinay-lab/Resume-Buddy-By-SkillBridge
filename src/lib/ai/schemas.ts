@@ -15,7 +15,12 @@ export const MasterBankItemTypeSchema = z.enum([
   "achievement",
 ]);
 
-export const SpacingModeSchema = z.enum(["compact", "standard", "relaxed"]);
+export const SpacingModeSchema = z.enum([
+  "auto",
+  "compact",
+  "standard",
+  "relaxed",
+]);
 
 export const TemplateIdSchema = z.enum(["portfolio-v1", "classic-ats"]);
 
@@ -243,7 +248,7 @@ export const TailorRequestSchema = z.object({
   job_description: z.string().trim().min(40).max(20_000),
   job_url: z.string().trim().url().max(600).optional(),
   template_id: TemplateIdSchema.optional().default("portfolio-v1"),
-  spacing_mode: SpacingModeSchema.optional(),
+  spacing_mode: SpacingModeSchema.optional().default("auto"),
 });
 
 export const MissingSkillItemSchema = z.object({
@@ -373,7 +378,7 @@ export const tailorResponseGeminiSchema: Schema = {
     recommended_spacing_mode: {
       type: Type.STRING,
       format: "enum",
-      enum: ["compact", "standard", "relaxed"],
+      enum: ["auto", "compact", "standard", "relaxed"],
     },
     tailored_summary: {
       type: Type.OBJECT,
@@ -528,7 +533,7 @@ export const ResumePatchSchema = z
 
 export const BaseResumeCreateSchema = z.object({
   template_id: TemplateIdSchema.optional().default("portfolio-v1"),
-  spacing_mode: SpacingModeSchema.optional().default("standard"),
+  spacing_mode: SpacingModeSchema.optional().default("auto"),
 });
 
 export const OnboardingSubmitSchema = z

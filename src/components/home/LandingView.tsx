@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import {
   AnimatedNumber,
   BrandMark,
@@ -86,7 +87,7 @@ export function LandingView() {
         }}
       />
 
-      <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85">
         <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
             <BrandMark size={30} />
@@ -100,20 +101,22 @@ export function LandingView() {
             </div>
           </Link>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <ThemeSwitcher layoutId="landing-theme-pill" />
             <Link
               href="/preview"
-              className="whitespace-nowrap rounded-xl border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
+              className="whitespace-nowrap rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-purple-400/45 dark:hover:text-purple-300 sm:px-3"
             >
-              Preview Templates
+              <span className="sm:hidden">Templates</span>
+              <span className="hidden sm:inline">Preview Templates</span>
             </Link>
-            <span className="hidden rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-medium text-accent sm:inline-flex">
+            <span className="hidden rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-medium text-accent dark:border-purple-400/25 dark:text-purple-300 sm:inline-flex">
               Free Forever
             </span>
             {user ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-stone-800"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-xs font-semibold text-canvas transition hover:opacity-90"
               >
                 My Resumes
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -133,14 +136,14 @@ export function LandingView() {
             className="space-y-7 lg:col-span-7"
           >
             <motion.div variants={staggerItem} className="space-y-4">
-              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft/80 px-3.5 py-1 text-xs font-semibold text-accent">
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft/80 px-3.5 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
                 <Sparkles className="h-3.5 w-3.5" />
                 Truthful AI Resume Studio
               </div>
 
               <h1 className="font-display text-4xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">
                 One permanent profile.{" "}
-                <span className="text-accent">
+                <span className="text-accent dark:text-purple-400">
                   Tailored 1-page resumes
                 </span>{" "}
                 in seconds.
@@ -161,7 +164,7 @@ export function LandingView() {
                       key={chip.label}
                       className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/90 px-3 py-1 text-xs font-medium text-ink shadow-2xs"
                     >
-                      <Icon className="h-3.5 w-3.5 text-accent" />
+                      <Icon className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
                       {chip.label}
                     </span>
                   );
@@ -172,20 +175,20 @@ export function LandingView() {
             {/* Animated Product Showcase Card */}
             <motion.div
               variants={staggerItem}
-              className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.08)] sm:p-6"
+              className="relative overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.08)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-6"
             >
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-3.5">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-2 w-2 rounded-full bg-accent" />
+                  <span className="inline-flex h-2 w-2 rounded-full bg-accent dark:bg-purple-400" />
                   <span className="text-xs font-semibold text-ink">
                     Live Tailoring Preview
                   </span>
                 </div>
-                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                   <span>ATS Match:</span>
                   <span className="text-ink-muted line-through">72%</span>
-                  <ArrowRight className="h-3 w-3 text-emerald-700" />
-                  <span className="tabular-nums text-emerald-800">
+                  <ArrowRight className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
+                  <span className="tabular-nums text-emerald-800 dark:text-emerald-300">
                     <AnimatedNumber from={72} value={91} suffix="%" />
                   </span>
                 </div>
@@ -228,7 +231,7 @@ export function LandingView() {
                 </div>
 
                 {/* Right Mini Card: Grounded A4 Sheet Preview */}
-                <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-surface to-accent-soft/25 p-3.5 sm:col-span-7">
+                <div className="rounded-2xl border border-accent/25 bg-gradient-to-br from-surface to-accent-soft/25 p-3.5 dark:border-purple-400/25 dark:to-purple-500/10 sm:col-span-7">
                   <div className="flex items-center justify-between gap-2">
                     <div>
                       <p className="font-display text-xs font-bold text-ink">
@@ -248,7 +251,7 @@ export function LandingView() {
                       <span className="font-semibold text-ink">
                         Highlighted Bullet Rewrite
                       </span>
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800">
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 dark:border dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
                         Verified
                       </span>
                     </div>
@@ -272,7 +275,7 @@ export function LandingView() {
                   className="rounded-2xl border border-border/90 bg-surface/85 p-3.5 shadow-2xs"
                 >
                   <div className="mb-1.5 flex items-center gap-2">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent dark:text-purple-300">
                       {step.num}
                     </span>
                     <h2 className="font-display text-xs font-bold text-ink">
@@ -304,11 +307,11 @@ export function LandingView() {
                 ) : null}
               </div>
             ) : user ? (
-              <div className="space-y-5 rounded-3xl border border-border bg-surface p-6 shadow-[0_16px_48px_-12px_rgba(20,20,19,0.08)] sm:p-7">
+              <div className="space-y-5 rounded-3xl border border-border bg-surface p-6 shadow-[0_16px_48px_-12px_rgba(20,20,19,0.08)] dark:shadow-[0_20px_54px_-12px_rgba(0,0,0,0.7)] sm:p-7">
                 <div className="flex items-start gap-3">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
                       Session Active
                     </p>
                     <h2 className="font-display text-xl font-bold text-ink">
@@ -335,14 +338,14 @@ export function LandingView() {
                   </motion.div>
                   <Link
                     href="/tailor"
-                    className="inline-flex items-center justify-between rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-surface"
+                    className="inline-flex items-center justify-between rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-surface dark:bg-elevated dark:hover:border-purple-400/45"
                   >
                     <span>+ Create Tailored Resume</span>
-                    <Sparkles className="h-4 w-4 text-accent" />
+                    <Sparkles className="h-4 w-4 text-accent dark:text-purple-300" />
                   </Link>
                   <Link
                     href="/profile"
-                    className="inline-flex items-center justify-between rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-surface"
+                    className="inline-flex items-center justify-between rounded-xl border border-border bg-canvas px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-surface dark:bg-elevated dark:hover:border-purple-400/45"
                   >
                     <span>Manage Profile</span>
                     <UserRound className="h-4 w-4 text-ink-muted" />

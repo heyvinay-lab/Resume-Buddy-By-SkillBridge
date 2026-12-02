@@ -226,7 +226,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => setImportModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft"
+            className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
           >
             <FileUp className="h-3.5 w-3.5" />
             Import from Resume
@@ -255,7 +255,7 @@ export default function ProfilePage() {
       ) : (
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs text-ink-muted">
-            <Lock className="h-4 w-4 shrink-0 text-accent" />
+            <Lock className="h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
             <span>
               <strong className="text-ink">Permanent source of truth:</strong>{" "}
               Job-tailored resumes read from this Profile to build separate A4
@@ -279,7 +279,7 @@ export default function ProfilePage() {
               onClick={() => setActiveFilter("all")}
               className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 activeFilter === "all"
-                  ? "text-white"
+                  ? "text-accent dark:text-purple-300"
                   : "border border-border bg-surface text-ink-muted hover:text-ink"
               }`}
             >
@@ -287,14 +287,14 @@ export default function ProfilePage() {
                 <motion.span
                   layoutId="profile-filter-pill"
                   transition={SNAPPY_SPRING}
-                  className="absolute inset-0 -z-10 rounded-xl bg-ink shadow-xs"
+                  className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-purple-400/30 dark:bg-purple-500/20"
                 />
               ) : null}
               <span>All Sections</span>
               <span
                 className={
                   activeFilter === "all"
-                    ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums"
+                    ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-purple-400/20 dark:text-purple-200"
                     : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                 }
               >
@@ -311,7 +311,7 @@ export default function ProfilePage() {
                   onClick={() => setActiveFilter(sec.type)}
                   className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
-                      ? "text-white"
+                      ? "text-accent dark:text-purple-300"
                       : "border border-border bg-surface text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -319,14 +319,14 @@ export default function ProfilePage() {
                     <motion.span
                       layoutId="profile-filter-pill"
                       transition={SNAPPY_SPRING}
-                      className="absolute inset-0 -z-10 rounded-xl bg-ink shadow-xs"
+                      className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-purple-400/30 dark:bg-purple-500/20"
                     />
                   ) : null}
                   <span>{sec.label}</span>
                   <span
                     className={
                       active
-                        ? "rounded-full bg-white/20 px-1.5 py-0.5 text-[11px] tabular-nums"
+                        ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-purple-400/20 dark:text-purple-200"
                         : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                     }
                   >
@@ -360,7 +360,7 @@ export default function ProfilePage() {
                         setModalDefaultType(sec.type);
                         setItemModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent"
+                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-purple-400/45 dark:hover:text-purple-300"
                     >
                       <Plus className="h-3 w-3" />
                       Add {sec.label}
@@ -449,7 +449,7 @@ export default function ProfilePage() {
                                 type="button"
                                 onClick={() => handleDelete(item.id)}
                                 aria-label={`Delete ${item.title}`}
-                                className="rounded-lg border border-border p-1.5 text-ink-muted hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+                                className="rounded-lg border border-border p-1.5 text-ink-muted hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-500/35 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>

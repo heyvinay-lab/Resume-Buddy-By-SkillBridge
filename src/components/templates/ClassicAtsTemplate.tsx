@@ -1,9 +1,11 @@
+import type { CSSProperties } from "react";
 import { formatProjectHeading } from "@/components/templates/formatters";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface ClassicAtsTemplateProps {
   content: TailoredResumeContent;
   spacingMode: SpacingMode;
+  interactiveLinks?: boolean;
 }
 
 const CLASSIC_SPACING: Record<
@@ -13,25 +15,36 @@ const CLASSIC_SPACING: Record<
     gap: string;
     body: string;
     name: string;
+    itemSpace: string;
   }
 > = {
+  auto: {
+    pad: "p-5",
+    gap: "flex flex-col gap-[var(--rb-section-gap,14px)]",
+    body: "[font-size:calc(9.6pt*var(--rb-font-scale,1))] [line-height:var(--rb-line-height,1.44)]",
+    name: "[font-size:calc(1.875rem*var(--rb-font-scale,1))]",
+    itemSpace: "space-y-[var(--rb-item-gap,8px)]",
+  },
   compact: {
     pad: "p-5 md:px-[28px] md:py-[20px] print:px-[22px] print:py-[16px]",
     gap: "space-y-2.5",
     body: "text-[9pt] leading-snug",
     name: "text-2xl",
+    itemSpace: "space-y-2",
   },
   standard: {
     pad: "p-6 md:px-[36px] md:py-[28px] print:px-[26px] print:py-[22px]",
     gap: "space-y-4",
     body: "text-[9.75pt] leading-relaxed",
     name: "text-3xl",
+    itemSpace: "space-y-2.5",
   },
   relaxed: {
     pad: "p-7 md:px-[42px] md:py-[34px] print:px-[30px] print:py-[26px]",
     gap: "space-y-5",
     body: "text-[10.25pt] leading-relaxed",
     name: "text-3xl",
+    itemSpace: "space-y-3",
   },
 };
 
@@ -41,6 +54,11 @@ export function ClassicAtsTemplate({
 }: ClassicAtsTemplateProps) {
   const t = CLASSIC_SPACING[spacingMode];
   const { contact } = content;
+
+  const autoSubheadingStyle: CSSProperties | undefined =
+    spacingMode === "auto"
+      ? { fontSize: "calc(10pt * var(--rb-font-scale, 1))" }
+      : undefined;
 
   const contactLine = [
     contact.location,
@@ -55,7 +73,8 @@ export function ClassicAtsTemplate({
 
   return (
     <article
-      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-sans text-slate-900 shadow-2xl print:shadow-none ${t.pad} ${t.gap}`}
+      data-spacing={spacingMode}
+      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-sans text-slate-900 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:shadow-none ${t.pad} ${t.gap}`}
     >
       <header className="border-b-2 border-slate-900 pb-2.5 text-center">
         <h1 className={`font-bold tracking-tight text-slate-950 ${t.name}`}>
@@ -100,11 +119,14 @@ export function ClassicAtsTemplate({
           <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
             Experience
           </h2>
-          <div className="space-y-2.5">
+          <div className={t.itemSpace}>
             {content.experience.map((job) => (
               <div key={job.id}>
                 <div className="flex items-baseline justify-between">
-                  <h3 className="text-[10pt] font-bold text-slate-950">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[10pt] font-bold text-slate-950"
+                  >
                     {job.title}
                     {job.subtitle ? ` — ${job.subtitle}` : ""}
                   </h3>
@@ -132,11 +154,14 @@ export function ClassicAtsTemplate({
           <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
             Projects
           </h2>
-          <div className="space-y-2">
+          <div className={t.itemSpace}>
             {content.projects.map((proj) => (
               <div key={proj.id}>
                 <div className="flex items-baseline justify-between">
-                  <h3 className="text-[10pt] font-bold text-slate-950">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[10pt] font-bold text-slate-950"
+                  >
                     {formatProjectHeading(proj.title, proj.subtitle)}
                     {proj.tags.length > 0 ? (
                       <span className="font-normal text-slate-600">
@@ -164,11 +189,14 @@ export function ClassicAtsTemplate({
           <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
             Education
           </h2>
-          <div className="space-y-1.5">
+          <div className={t.itemSpace}>
             {content.education.map((edu) => (
               <div key={edu.id} className="flex items-baseline justify-between">
                 <div>
-                  <h3 className="text-[10pt] font-bold text-slate-950">
+                  <h3
+                    style={autoSubheadingStyle}
+                    className="text-[10pt] font-bold text-slate-950"
+                  >
                     {edu.title}
                   </h3>
                   <p className={`text-slate-700 ${t.body}`}>
@@ -195,7 +223,7 @@ export function ClassicAtsTemplate({
       {content.certifications.length > 0 || content.achievements.length > 0 ? (
         <section>
           <h2 className="mb-1 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
-            Certifications & Achievements
+            Certifications &amp; Achievements
           </h2>
           <ul className={`ml-4 list-disc space-y-0.5 text-slate-800 ${t.body}`}>
             {[...content.certifications, ...content.achievements].map((item) => (

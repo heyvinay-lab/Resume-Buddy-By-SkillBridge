@@ -97,12 +97,12 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
       className={
         compact
           ? "space-y-4"
-          : "rounded-3xl border border-border/90 bg-surface/95 p-6 shadow-[0_16px_48px_-12px_rgba(20,20,19,0.08)] backdrop-blur-md sm:p-7"
+          : "rounded-3xl border border-border/90 bg-surface/95 p-6 shadow-[0_16px_48px_-12px_rgba(20,20,19,0.08)] backdrop-blur-md dark:border-white/[0.08] dark:shadow-[0_22px_54px_-14px_rgba(0,0,0,0.75)] sm:p-7"
       }
     >
       {!compact ? (
         <div className="mb-5 space-y-1.5">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent dark:text-purple-300">
             Free Forever Account
           </p>
           <h2 className="font-display text-2xl font-bold tracking-tight text-ink">
@@ -116,13 +116,13 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
       ) : null}
 
       {!isConfigured ? (
-        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950">
+        <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
           Firebase client environment variables (
-          <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium">
+          <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium dark:bg-amber-500/20">
             NEXT_PUBLIC_FIREBASE_*
           </code>
           ) are not configured yet. Populate{" "}
-          <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium">
+          <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium dark:bg-amber-500/20">
             .env.local
           </code>{" "}
           to activate sign-in.
@@ -136,7 +136,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
         whileHover={!isConfigured || busyAction !== null ? undefined : { y: -1.5 }}
         whileTap={!isConfigured || busyAction !== null ? undefined : { scale: 0.99 }}
         transition={SNAPPY_SPRING}
-        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-ink shadow-xs transition-colors hover:border-accent/45 hover:bg-canvas/70 disabled:cursor-not-allowed disabled:opacity-50"
+        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-ink shadow-xs transition-colors hover:border-accent/45 hover:bg-canvas/70 disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:bg-white/[0.06]"
       >
         {busyAction === "google" ? (
           <Loader2 className="h-4 w-4 animate-spin text-accent" />
@@ -154,7 +154,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
         <div className="flex-grow border-t border-border" />
       </div>
 
-      <div className="relative mb-4 grid grid-cols-2 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold">
+      <div className="relative mb-4 grid grid-cols-2 rounded-xl border border-border bg-canvas p-1 text-xs font-semibold dark:border-white/[0.08]">
         {(["signin", "signup"] as const).map((tabMode) => {
           const active = mode === tabMode;
           return (
@@ -170,7 +170,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
                 <motion.span
                   layoutId="auth-mode-pill"
                   transition={SNAPPY_SPRING}
-                  className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70"
+                  className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
                 />
               ) : null}
               {tabMode === "signin" ? "Sign In" : "Create Account"}
@@ -204,7 +204,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
             />
           </div>
 
@@ -226,7 +226,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 6 characters"
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-stone-400 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
             />
           </div>
 
@@ -256,7 +256,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
           whileHover={!isConfigured || busyAction !== null ? undefined : { x: 1 }}
           whileTap={!isConfigured || busyAction !== null ? undefined : { scale: 0.99 }}
           transition={SNAPPY_SPRING}
-          className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent-soft/65 px-4 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          className="group inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/25 bg-accent-soft/65 px-4 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50 dark:border-purple-400/25 dark:bg-purple-500/15 dark:text-purple-300 dark:hover:bg-purple-500/25"
         >
           {busyAction === "guest" ? (
             <Loader2 className="h-4 w-4 animate-spin" />

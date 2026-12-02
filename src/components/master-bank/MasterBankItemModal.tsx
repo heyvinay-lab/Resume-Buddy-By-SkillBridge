@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Loader2, X } from "lucide-react";
 import type { MasterBankItemInput } from "@/lib/api/client";
 import type { MasterBankItem, MasterBankItemType } from "@/types/resume";
@@ -55,6 +55,17 @@ export function MasterBankItemModal({
     editingItem?.metadata.year_label ?? ""
   );
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !saving) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, saving, onClose]);
 
   if (!open) return null;
 
@@ -122,7 +133,7 @@ export function MasterBankItemModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
+      <div className="flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-border bg-elevated shadow-xl dark:border-white/10">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <h2 className="font-display text-lg font-bold text-ink">
             {editingItem ? "Edit Profile Entry" : "Add Profile Entry"}
@@ -173,7 +184,7 @@ export function MasterBankItemModal({
                       ? "SwipePix"
                       : "Enter title"
                 }
-                className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
 
@@ -186,7 +197,7 @@ export function MasterBankItemModal({
                   type="text"
                   value={subtitle}
                   onChange={(e) => setSubtitle(e.target.value)}
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
             ) : null}
@@ -203,7 +214,7 @@ export function MasterBankItemModal({
                   value={startDate}
                   onChange={(e) => setStartDate(e.target.value)}
                   placeholder="May 2025"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
               <div>
@@ -228,7 +239,7 @@ export function MasterBankItemModal({
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="Remote / Kolkata"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
             </div>
@@ -257,7 +268,7 @@ export function MasterBankItemModal({
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
                   placeholder="https://swipepix.heyvinay.in/"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
               <div>
@@ -269,7 +280,7 @@ export function MasterBankItemModal({
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
             </div>
@@ -286,7 +297,7 @@ export function MasterBankItemModal({
                   value={gpaOrScore}
                   onChange={(e) => setGpaOrScore(e.target.value)}
                   placeholder="MAKAUT • Current CGPA: 6.54/10"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
               <div>
@@ -298,7 +309,7 @@ export function MasterBankItemModal({
                   value={yearLabel}
                   onChange={(e) => setYearLabel(e.target.value)}
                   placeholder="Expected Graduation: 2027"
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
             </div>
@@ -319,7 +330,7 @@ export function MasterBankItemModal({
                   ? "Java, Python, Kotlin, TypeScript"
                   : "Kotlin, Jetpack Compose, Next.js"
               }
-              className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
             />
           </div>
 

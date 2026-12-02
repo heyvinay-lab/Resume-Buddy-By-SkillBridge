@@ -18,6 +18,7 @@ import {
   verifyAuthenticatedRequest,
 } from "@/lib/auth/verify";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { MasterBankItem, TailoredResume } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -86,21 +87,26 @@ export async function POST(request: Request) {
     const resumeTitle = resolvedCompany
       ? `${resolvedRole} — ${resolvedCompany}`
       : resolvedRole;
-    const { data: savedResume, error: saveError } = await supabase
-      .from("tailored_resumes")
-      .insert({
-        user_id: authUser.uid,
-        title: resumeTitle,
-        template_id: input.template_id,
-        spacing_mode: grounded.spacing_mode,
-        tailored_content: grounded.tailored_content,
-        diff_items: grounded.diff_items,
-        ats_score_before: grounded.ats_score_before,
-        ats_score_after: grounded.ats_score_after,
-        missing_skills: grounded.missing_skills,
-      })
-      .select("*")
-      .single<TailoredResume>();
+    const { data: savedResume, error: saveError } =
+      await withSpacingModeFallback(
+        grounded.spacing_mode,
+        async (effectiveMode) =>
+          supabase
+            .from("tailored_resumes")
+            .insert({
+              user_id: authUser.uid,
+              title: resumeTitle,
+              template_id: input.template_id,
+              spacing_mode: effectiveMode ?? "standard",
+              tailored_content: grounded.tailored_content,
+              diff_items: grounded.diff_items,
+              ats_score_before: grounded.ats_score_before,
+              ats_score_after: grounded.ats_score_after,
+              missing_skills: grounded.missing_skills,
+            })
+            .select("*")
+            .single<TailoredResume>()
+      );
 
     if (saveError || !savedResume) {
       throw new Error(

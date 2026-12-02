@@ -92,7 +92,7 @@ export function ProfileEditorCard({
         className="flex w-full items-center justify-between px-5 py-4 text-left"
       >
         <div>
-          <p className="text-xs font-semibold text-accent">
+          <p className="text-xs font-semibold text-accent dark:text-purple-300">
             Resume Header & Summary
           </p>
           <h2 className="font-display text-lg font-bold text-ink">
@@ -121,7 +121,7 @@ export function ProfileEditorCard({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Vinay Kumar"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
             <div>
@@ -133,7 +133,7 @@ export function ProfileEditorCard({
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
             <div>
@@ -145,7 +145,7 @@ export function ProfileEditorCard({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 6204078366"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
             <div>
@@ -157,7 +157,7 @@ export function ProfileEditorCard({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="Kolkata, India"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           </div>
@@ -172,7 +172,7 @@ export function ProfileEditorCard({
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
                 placeholder="https://portfolio.heyvinay.in/"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
             <div>
@@ -184,7 +184,7 @@ export function ProfileEditorCard({
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/heyvinay-lab"
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
             <div>
@@ -196,7 +196,7 @@ export function ProfileEditorCard({
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
                 placeholder="https://linkedin.com/in/..."
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           </div>
@@ -210,7 +210,7 @@ export function ProfileEditorCard({
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               placeholder="Write your core career summary. AI tailoring will adapt it per Job Description."
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
             />
           </div>
 
@@ -222,7 +222,7 @@ export function ProfileEditorCard({
               <button
                 type="button"
                 onClick={addLanguage}
-                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent dark:border-white/10 dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Language
@@ -245,7 +245,7 @@ export function ProfileEditorCard({
                       value={lang.name}
                       onChange={(e) => updateLanguage(idx, "name", e.target.value)}
                       placeholder="Language"
-                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                     />
                     <input
                       type="text"
@@ -254,13 +254,13 @@ export function ProfileEditorCard({
                         updateLanguage(idx, "proficiency", e.target.value)
                       }
                       placeholder="Proficiency"
-                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                     />
                     <button
                       type="button"
                       onClick={() => removeLanguage(idx)}
                       aria-label="Remove language"
-                      className="rounded-lg p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-700"
+                      className="rounded-lg p-1.5 text-ink-muted hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -274,7 +274,7 @@ export function ProfileEditorCard({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-canvas transition hover:opacity-90 disabled:opacity-50"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
+import { clearAutoFitVars, solveAndApplyAutoFit } from "@/lib/resume/auto-fit";
 import type {
   ResumeTemplateId,
   SpacingMode,
@@ -22,7 +23,9 @@ interface ResumeThumbnailProps {
 
 /**
  * Renders a pixel-accurate CSS-scaled miniature of the real A4 template inside
- * an overflow-clipped `aspect-[210/297]` container using ResizeObserver.
+ * an overflow-clipped `aspect-[210/297]` frame using ResizeObserver.
+ * Links inside thumbnails render as non-interactive spans so parent cards
+ * never nest `<a>` elements.
  */
 export function ResumeThumbnail({
   templateId,
@@ -32,6 +35,7 @@ export function ResumeThumbnail({
   paperClassName = "",
 }: ResumeThumbnailProps) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const paperRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
 
   useEffect(() => {
@@ -55,12 +59,24 @@ export function ResumeThumbnail({
     };
   }, []);
 
+  useLayoutEffect(() => {
+    const container = paperRef.current?.querySelector(".resume-container");
+    if (!(container instanceof HTMLElement)) return;
+
+    if (spacingMode === "auto") {
+      solveAndApplyAutoFit(container);
+    } else {
+      clearAutoFitVars(container);
+    }
+  }, [templateId, spacingMode, content]);
+
   return (
     <div
       ref={frameRef}
-      className={`relative aspect-[210/297] w-full overflow-hidden rounded-lg border border-border/80 bg-white shadow-sm ${className}`}
+      className={`relative aspect-[210/297] w-full overflow-hidden rounded-lg border border-border/80 bg-white shadow-sm dark:border-white/10 dark:bg-white dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] ${className}`}
     >
       <div
+        ref={paperRef}
         style={{
           width: `${A4_RENDER_WIDTH_PX}px`,
           transform: `scale(${scale})`,
@@ -69,9 +85,17 @@ export function ResumeThumbnail({
         className={`pointer-events-none select-none ${paperClassName}`}
       >
         {templateId === "classic-ats" ? (
-          <ClassicAtsTemplate content={content} spacingMode={spacingMode} />
+          <ClassicAtsTemplate
+            content={content}
+            spacingMode={spacingMode}
+            interactiveLinks={false}
+          />
         ) : (
-          <PortfolioV1Template content={content} spacingMode={spacingMode} />
+          <PortfolioV1Template
+            content={content}
+            spacingMode={spacingMode}
+            interactiveLinks={false}
+          />
         )}
       </div>
     </div>
