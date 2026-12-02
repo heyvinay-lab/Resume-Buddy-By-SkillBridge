@@ -16,6 +16,8 @@ export interface ToastInput {
   type: ToastType;
   message: string;
   durationMs?: number;
+  actionLabel?: string;
+  onAction?: () => void;
 }
 
 interface ToastItem extends ToastInput {
@@ -36,13 +38,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const showToast = useCallback(
-    ({ type, message, durationMs = 4500 }: ToastInput) => {
+    ({ type, message, durationMs = 4500, actionLabel, onAction }: ToastInput) => {
       const id =
         typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
           ? crypto.randomUUID()
           : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
-      setToasts((prev) => [...prev.slice(-3), { id, type, message, durationMs }]);
+      setToasts((prev) => [
+        ...prev.slice(-3),
+        { id, type, message, durationMs, actionLabel, onAction },
+      ]);
 
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((item) => item.id !== id));
@@ -81,9 +86,23 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               ) : (
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
               )}
-              <p className="flex-1 text-xs leading-relaxed font-medium">
-                {toast.message}
-              </p>
+              <div className="flex-1 space-y-1">
+                <p className="text-xs leading-relaxed font-medium">
+                  {toast.message}
+                </p>
+                {toast.actionLabel && toast.onAction ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      dismissToast(toast.id);
+                      toast.onAction?.();
+                    }}
+                    className="inline-flex items-center font-mono text-[11px] font-semibold underline underline-offset-4 opacity-90 hover:opacity-100"
+                  >
+                    {toast.actionLabel}
+                  </button>
+                ) : null}
+              </div>
               <button
                 type="button"
                 onClick={() => dismissToast(toast.id)}

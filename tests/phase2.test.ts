@@ -1,5 +1,6 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { describe, expect, it } from "vitest";
+import { formatProjectHeading } from "@/components/templates/formatters";
 import { GET as getHealth } from "@/app/api/health/route";
 import { POST as ingestResumeRoute } from "@/app/api/ingest-resume/route";
 import { GET as getMasterBank } from "@/app/api/master-bank/route";
@@ -314,6 +315,23 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
 
     const baseReq = BaseResumeCreateSchema.parse({});
     expect(baseReq.spacing_mode).toBe("standard");
+
+    expect(
+      formatProjectHeading("SwipePix", "Android Media Management App")
+    ).toBe("SwipePix – Android Media Management App");
+    expect(
+      formatProjectHeading(
+        "SwipePix – Android Media Management App",
+        "android media management app"
+      )
+    ).toBe("SwipePix – Android Media Management App");
+    expect(
+      formatProjectHeading(
+        "SwipePix (Offline Android App)",
+        "Offline Android App"
+      )
+    ).toBe("SwipePix (Offline Android App)");
+    expect(formatProjectHeading("SwipePix", null)).toBe("SwipePix");
   });
 });
 

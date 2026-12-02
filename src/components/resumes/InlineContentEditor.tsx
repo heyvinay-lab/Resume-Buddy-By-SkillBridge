@@ -8,6 +8,7 @@ interface InlineContentEditorProps {
   content: TailoredResumeContent;
   saving: boolean;
   onSaveContent: (nextContent: TailoredResumeContent) => Promise<void>;
+  onPendingDraftChange?: (nextContent: TailoredResumeContent | null) => void;
 }
 
 const BULLET_SECTIONS: ReadonlyArray<{
@@ -21,10 +22,31 @@ const BULLET_SECTIONS: ReadonlyArray<{
   { key: "achievements", label: "Achievements" },
 ];
 
+function buildCleanedContent(
+  draft: TailoredResumeContent,
+  skillTagsInputs: string[]
+): TailoredResumeContent {
+  const cleaned = structuredClone(draft);
+  cleaned.skills = cleaned.skills.map((cat, idx) => ({
+    ...cat,
+    tags: (skillTagsInputs[idx] ?? "")
+      .split(",")
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0),
+  }));
+  for (const sec of BULLET_SECTIONS) {
+    for (const item of cleaned[sec.key]) {
+      item.bullets = item.bullets.map((b) => b.trim()).filter(Boolean);
+    }
+  }
+  return cleaned;
+}
+
 export function InlineContentEditor({
   content,
   saving,
   onSaveContent,
+  onPendingDraftChange,
 }: InlineContentEditorProps) {
   const [draft, setDraft] = useState<TailoredResumeContent>(() =>
     structuredClone(content)
@@ -32,6 +54,14 @@ export function InlineContentEditor({
   const [skillTagsInputs, setSkillTagsInputs] = useState<string[]>(() =>
     content.skills.map((cat) => cat.tags.join(", "))
   );
+
+  const commitDraft = (
+    updater: (prev: TailoredResumeContent) => TailoredResumeContent
+  ) => {
+    const next = updater(draft);
+    setDraft(next);
+    onPendingDraftChange?.(buildCleanedContent(next, skillTagsInputs));
+  };
 
   const updateItemField = (
     section:
@@ -45,7 +75,7 @@ export function InlineContentEditor({
     field: "title" | "subtitle",
     value: string
   ) => {
-    setDraft((prev) => {
+    commitDraft((prev) => {
       const next = structuredClone(prev);
       if (field === "title") {
         next[section][itemIdx].title = value;
@@ -67,7 +97,7 @@ export function InlineContentEditor({
     bulletIdx: number,
     value: string
   ) => {
-    setDraft((prev) => {
+    commitDraft((prev) => {
       const next = structuredClone(prev);
       next[section][itemIdx].bullets[bulletIdx] = value;
       return next;
@@ -83,7 +113,7 @@ export function InlineContentEditor({
       | "achievements",
     itemIdx: number
   ) => {
-    setDraft((prev) => {
+    commitDraft((prev) => {
       const next = structuredClone(prev);
       next[section][itemIdx].bullets.push("");
       return next;
@@ -100,7 +130,7 @@ export function InlineContentEditor({
     itemIdx: number,
     bulletIdx: number
   ) => {
-    setDraft((prev) => {
+    commitDraft((prev) => {
       const next = structuredClone(prev);
       next[section][itemIdx].bullets.splice(bulletIdx, 1);
       return next;
@@ -108,27 +138,18 @@ export function InlineContentEditor({
   };
 
   const updateSkillTagsText = (itemIdx: number, tagsCsv: string) => {
-    setSkillTagsInputs((prev) =>
-      prev.map((val, idx) => (idx === itemIdx ? tagsCsv : val))
+    const nextTags = skillTagsInputs.map((val, idx) =>
+      idx === itemIdx ? tagsCsv : val
     );
+    setSkillTagsInputs(nextTags);
+    onPendingDraftChange?.(buildCleanedContent(draft, nextTags));
   };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = structuredClone(draft);
-    cleaned.skills = cleaned.skills.map((cat, idx) => ({
-      ...cat,
-      tags: (skillTagsInputs[idx] ?? "")
-        .split(",")
-        .map((t) => t.trim())
-        .filter((t) => t.length > 0),
-    }));
-    for (const sec of BULLET_SECTIONS) {
-      for (const item of cleaned[sec.key]) {
-        item.bullets = item.bullets.map((b) => b.trim()).filter(Boolean);
-      }
-    }
+    const cleaned = buildCleanedContent(draft, skillTagsInputs);
     await onSaveContent(cleaned);
+    onPendingDraftChange?.(null);
   };
 
   return (
@@ -140,12 +161,13 @@ export function InlineContentEditor({
         <input
           type="text"
           value={draft.contact.full_name}
-          onChange={(e) =>
-            setDraft((prev) => ({
+          onChange={(e) => {
+            const val = e.target.value;
+            commitDraft((prev) => ({
               ...prev,
-              contact: { ...prev.contact, full_name: e.target.value },
-            }))
-          }
+              contact: { ...prev.contact, full_name: val },
+            }));
+          }}
           placeholder="Full Name"
           className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink"
         />
@@ -153,24 +175,26 @@ export function InlineContentEditor({
           <input
             type="text"
             value={draft.contact.location ?? ""}
-            onChange={(e) =>
-              setDraft((prev) => ({
+            onChange={(e) => {
+              const val = e.target.value || null;
+              commitDraft((prev) => ({
                 ...prev,
-                contact: { ...prev.contact, location: e.target.value || null },
-              }))
-            }
+                contact: { ...prev.contact, location: val },
+              }));
+            }}
             placeholder="Location"
             className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
           />
           <input
             type="text"
             value={draft.contact.phone ?? ""}
-            onChange={(e) =>
-              setDraft((prev) => ({
+            onChange={(e) => {
+              const val = e.target.value || null;
+              commitDraft((prev) => ({
                 ...prev,
-                contact: { ...prev.contact, phone: e.target.value || null },
-              }))
-            }
+                contact: { ...prev.contact, phone: val },
+              }));
+            }}
             placeholder="Phone"
             className="rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
           />
@@ -178,12 +202,13 @@ export function InlineContentEditor({
         <input
           type="url"
           value={draft.qr_target_url ?? ""}
-          onChange={(e) =>
-            setDraft((prev) => ({
+          onChange={(e) => {
+            const val = e.target.value || null;
+            commitDraft((prev) => ({
               ...prev,
-              qr_target_url: e.target.value || null,
-            }))
-          }
+              qr_target_url: val,
+            }));
+          }}
           placeholder="QR Code Target URL"
           className="w-full rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink"
         />
@@ -196,9 +221,10 @@ export function InlineContentEditor({
         <textarea
           rows={4}
           value={draft.summary}
-          onChange={(e) =>
-            setDraft((prev) => ({ ...prev, summary: e.target.value }))
-          }
+          onChange={(e) => {
+            const val = e.target.value;
+            commitDraft((prev) => ({ ...prev, summary: val }));
+          }}
           className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs leading-relaxed text-ink"
         />
       </div>

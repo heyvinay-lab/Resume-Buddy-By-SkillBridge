@@ -1,5 +1,6 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import { formatProjectHeading } from "@/components/templates/formatters";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface PortfolioV1TemplateProps {
@@ -202,8 +203,7 @@ export function PortfolioV1Template({
               {content.projects.map((proj) => (
                 <div key={proj.id} className={t.itemSpace}>
                   <h3 className="text-[10pt] font-bold text-black">
-                    {proj.title}
-                    {proj.subtitle ? ` – ${proj.subtitle}` : ""}
+                    {formatProjectHeading(proj.title, proj.subtitle)}
                     {proj.metadata.live_url ? (
                       <a
                         href={proj.metadata.live_url}

@@ -1,3 +1,4 @@
+import { formatProjectHeading } from "@/components/templates/formatters";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface ClassicAtsTemplateProps {
@@ -136,7 +137,7 @@ export function ClassicAtsTemplate({
               <div key={proj.id}>
                 <div className="flex items-baseline justify-between">
                   <h3 className="text-[10pt] font-bold text-slate-950">
-                    {proj.title}
+                    {formatProjectHeading(proj.title, proj.subtitle)}
                     {proj.tags.length > 0 ? (
                       <span className="font-normal text-slate-600">
                         {" "}
