@@ -78,7 +78,8 @@ export function GuestUpgradeBanner() {
             <ShieldCheck className="h-4 w-4 shrink-0 text-amber-700" />
             <span>
               <strong>Guest mode active.</strong> Link Google or Email anytime to
-              keep your Master Bank across devices without losing data.
+              keep your profile and tailored resumes across devices without
+              losing data.
             </span>
           </div>
 
@@ -133,8 +134,8 @@ export function GuestUpgradeBanner() {
               </button>
             </div>
             <p className="mb-4 text-xs leading-relaxed text-ink-muted">
-              Linking an email preserves your exact user ID, Master Bank items,
-              tailored resumes, and tracked applications.
+              Linking an email preserves your exact user ID, saved profile, and
+              all tailored resumes.
             </p>
             <form onSubmit={handleLinkEmail} className="space-y-3">
               <div>

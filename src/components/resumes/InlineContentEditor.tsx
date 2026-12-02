@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2, Save, Trash2 } from "lucide-react";
+import { Loader2, Plus, Save, Trash2 } from "lucide-react";
 import type { TailoredResumeContent } from "@/types/resume";
 
 interface InlineContentEditorProps {
@@ -9,6 +9,17 @@ interface InlineContentEditorProps {
   saving: boolean;
   onSaveContent: (nextContent: TailoredResumeContent) => Promise<void>;
 }
+
+const BULLET_SECTIONS: ReadonlyArray<{
+  key: "experience" | "projects" | "education" | "certifications" | "achievements";
+  label: string;
+}> = [
+  { key: "experience", label: "Experience" },
+  { key: "projects", label: "Projects" },
+  { key: "education", label: "Education" },
+  { key: "certifications", label: "Certifications" },
+  { key: "achievements", label: "Achievements" },
+];
 
 export function InlineContentEditor({
   content,
@@ -18,9 +29,40 @@ export function InlineContentEditor({
   const [draft, setDraft] = useState<TailoredResumeContent>(() =>
     structuredClone(content)
   );
+  const [skillTagsInputs, setSkillTagsInputs] = useState<string[]>(() =>
+    content.skills.map((cat) => cat.tags.join(", "))
+  );
+
+  const updateItemField = (
+    section:
+      | "experience"
+      | "projects"
+      | "education"
+      | "skills"
+      | "certifications"
+      | "achievements",
+    itemIdx: number,
+    field: "title" | "subtitle",
+    value: string
+  ) => {
+    setDraft((prev) => {
+      const next = structuredClone(prev);
+      if (field === "title") {
+        next[section][itemIdx].title = value;
+      } else {
+        next[section][itemIdx].subtitle = value || null;
+      }
+      return next;
+    });
+  };
 
   const updateBullet = (
-    section: "experience" | "projects",
+    section:
+      | "experience"
+      | "projects"
+      | "education"
+      | "certifications"
+      | "achievements",
     itemIdx: number,
     bulletIdx: number,
     value: string
@@ -32,8 +74,29 @@ export function InlineContentEditor({
     });
   };
 
+  const addBullet = (
+    section:
+      | "experience"
+      | "projects"
+      | "education"
+      | "certifications"
+      | "achievements",
+    itemIdx: number
+  ) => {
+    setDraft((prev) => {
+      const next = structuredClone(prev);
+      next[section][itemIdx].bullets.push("");
+      return next;
+    });
+  };
+
   const removeBullet = (
-    section: "experience" | "projects",
+    section:
+      | "experience"
+      | "projects"
+      | "education"
+      | "certifications"
+      | "achievements",
     itemIdx: number,
     bulletIdx: number
   ) => {
@@ -44,16 +107,35 @@ export function InlineContentEditor({
     });
   };
 
+  const updateSkillTagsText = (itemIdx: number, tagsCsv: string) => {
+    setSkillTagsInputs((prev) =>
+      prev.map((val, idx) => (idx === itemIdx ? tagsCsv : val))
+    );
+  };
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    await onSaveContent(draft);
+    const cleaned = structuredClone(draft);
+    cleaned.skills = cleaned.skills.map((cat, idx) => ({
+      ...cat,
+      tags: (skillTagsInputs[idx] ?? "")
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t.length > 0),
+    }));
+    for (const sec of BULLET_SECTIONS) {
+      for (const item of cleaned[sec.key]) {
+        item.bullets = item.bullets.map((b) => b.trim()).filter(Boolean);
+      }
+    }
+    await onSaveContent(cleaned);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2 rounded-xl border border-border bg-canvas p-3.5">
         <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-          Header Contact & QR Link
+          Header Contact &amp; QR Link
         </p>
         <input
           type="text"
@@ -121,31 +203,69 @@ export function InlineContentEditor({
         />
       </div>
 
-      {(["experience", "projects"] as const).map((section) =>
-        draft[section].length > 0 ? (
-          <div key={section} className="space-y-2.5">
+      {/* Technical Skills Tags Editor */}
+      {draft.skills.length > 0 ? (
+        <div className="space-y-2.5">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+            Technical Skills
+          </p>
+          {draft.skills.map((skillCat, idx) => (
+            <div
+              key={skillCat.id}
+              className="space-y-2 rounded-xl border border-border bg-surface p-3"
+            >
+              <input
+                type="text"
+                value={skillCat.title}
+                onChange={(e) =>
+                  updateItemField("skills", idx, "title", e.target.value)
+                }
+                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink"
+              />
+              <input
+                type="text"
+                value={skillTagsInputs[idx] ?? ""}
+                onChange={(e) => updateSkillTagsText(idx, e.target.value)}
+                placeholder="Comma-separated skills"
+                className="w-full rounded-lg border border-border px-2.5 py-1 text-xs text-ink"
+              />
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {BULLET_SECTIONS.map((sec) =>
+        draft[sec.key].length > 0 ? (
+          <div key={sec.key} className="space-y-2.5">
             <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-              {section === "experience" ? "Experience Bullets" : "Project Bullets"}
+              {sec.label}
             </p>
-            {draft[section].map((item, itemIdx) => (
+            {draft[sec.key].map((item, itemIdx) => (
               <div
                 key={item.id}
                 className="space-y-2 rounded-xl border border-border bg-surface p-3"
               >
-                <p className="text-xs font-bold text-ink">{item.title}</p>
+                <input
+                  type="text"
+                  value={item.title}
+                  onChange={(e) =>
+                    updateItemField(sec.key, itemIdx, "title", e.target.value)
+                  }
+                  className="w-full rounded-lg border border-border px-2.5 py-1 text-xs font-bold text-ink"
+                />
                 {item.bullets.map((bullet, bIdx) => (
                   <div key={bIdx} className="flex items-start gap-1.5">
                     <textarea
                       rows={2}
                       value={bullet}
                       onChange={(e) =>
-                        updateBullet(section, itemIdx, bIdx, e.target.value)
+                        updateBullet(sec.key, itemIdx, bIdx, e.target.value)
                       }
                       className="flex-1 rounded-lg border border-border px-2.5 py-1.5 text-xs leading-snug text-ink"
                     />
                     <button
                       type="button"
-                      onClick={() => removeBullet(section, itemIdx, bIdx)}
+                      onClick={() => removeBullet(sec.key, itemIdx, bIdx)}
                       aria-label="Trim bullet"
                       className="rounded-lg p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-700"
                     >
@@ -153,6 +273,14 @@ export function InlineContentEditor({
                     </button>
                   </div>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => addBullet(sec.key, itemIdx)}
+                  className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-accent hover:underline"
+                >
+                  <Plus className="h-3 w-3" />
+                  Add bullet
+                </button>
               </div>
             ))}
           </div>

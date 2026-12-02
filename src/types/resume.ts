@@ -21,13 +21,6 @@ export type DiffSection =
   | "certification"
   | "achievement";
 
-export type ApplicationStatus =
-  | "Saved"
-  | "Applied"
-  | "Interviewing"
-  | "Offer"
-  | "Rejected";
-
 export interface LanguageEntry {
   name: string;
   proficiency: string;
@@ -152,28 +145,6 @@ export interface TailoredResume {
   updated_at: string;
 }
 
-/**
- * Maps to `public.applications` in Supabase Postgres.
- */
-export interface ApplicationRecord {
-  id: string;
-  user_id: string;
-  tailored_resume_id: string | null;
-  company_name: string;
-  role_title: string;
-  job_description: string;
-  job_url: string | null;
-  status: ApplicationStatus;
-  applied_at: string | null;
-  notes: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface ApplicationWithResume extends ApplicationRecord {
-  tailored_resume: TailoredResume | null;
-}
-
 export interface HealthCheckRecord {
   id: string;
   last_pinged_at: string;
@@ -246,6 +217,8 @@ export interface TailorAISkillCategoryOrdering {
 
 export interface TailorAIResponse {
   constraints: TailorAIConstraints;
+  detected_company_name?: string;
+  detected_role_title?: string;
   selected_item_ids: TailorAISelectedItemIds;
   recommended_spacing_mode: SpacingMode;
   tailored_summary: TailorAISummaryProposal;

@@ -1,17 +1,17 @@
 import type { DecodedIdToken } from "firebase-admin/auth";
 import { describe, expect, it } from "vitest";
-import { GET as getApplicationById } from "@/app/api/applications/[id]/route";
-import { GET as getApplications } from "@/app/api/applications/route";
 import { GET as getHealth } from "@/app/api/health/route";
 import { POST as ingestResumeRoute } from "@/app/api/ingest-resume/route";
 import { GET as getMasterBank } from "@/app/api/master-bank/route";
+import { POST as postOnboarding } from "@/app/api/onboarding/route";
 import { POST as parsePdf } from "@/app/api/parse-pdf/route";
 import { GET as getResumeById } from "@/app/api/resumes/[id]/route";
-import { GET as getResumes } from "@/app/api/resumes/route";
+import { GET as getResumes, POST as postResumes } from "@/app/api/resumes/route";
 import { POST as postTailor } from "@/app/api/tailor/route";
 import { parseJsonWithZod } from "@/lib/ai/provider";
 import {
-  ApplicationCreateSchema,
+  BaseResumeCreateSchema,
+  OnboardingSubmitSchema,
   TailorAIResponseSchema,
   TailorRequestSchema,
 } from "@/lib/ai/schemas";
@@ -30,6 +30,11 @@ import {
   PdfValidationError,
   validatePdfUpload,
 } from "@/lib/pdf/extract-text";
+import {
+  BASE_RESUME_TITLE,
+  buildBaseResumeContent,
+  hasCompletedOnboarding,
+} from "@/lib/resume/base-resume";
 import type { MasterBankItem, Profile, TailorAIResponse } from "@/types/resume";
 
 const MOCK_PROFILE: Profile = {
@@ -270,20 +275,45 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
     expect(updatedContent.summary).toBe(MOCK_PROFILE.summary);
   });
 
-  it("validates request schemas for tailor and applications", () => {
+  it("validates single-box tailor request, onboarding schemas, and base resume helper", () => {
     expect(() =>
       TailorRequestSchema.parse({
-        company_name: "Acme",
-        role_title: "SWE",
         job_description: "Too short",
       })
     ).toThrow();
 
-    const validApp = ApplicationCreateSchema.parse({
-      company_name: "SkillBridge",
-      role_title: "Frontend Engineer",
+    // Single pasted JD without explicit company_name or role_title is valid
+    const singleBoxRequest = TailorRequestSchema.parse({
+      job_description:
+        "We are hiring a Full-Stack Engineer at Acme Cloud to build Next.js, TypeScript, and PostgreSQL web applications.",
     });
-    expect(validApp.status).toBe("Saved");
+    expect(singleBoxRequest.template_id).toBe("portfolio-v1");
+    expect(singleBoxRequest.company_name).toBeUndefined();
+    expect(singleBoxRequest.role_title).toBeUndefined();
+
+    // Base resume & onboarding completion checks
+    expect(hasCompletedOnboarding({ summary: null }, [])).toBe(false);
+    expect(hasCompletedOnboarding({ summary: "   " }, [])).toBe(false);
+    expect(hasCompletedOnboarding({ summary: "CSE student" }, [])).toBe(true);
+    expect(hasCompletedOnboarding({ summary: null }, [MOCK_ITEMS[0]])).toBe(true);
+
+    const baseContent = buildBaseResumeContent(MOCK_PROFILE, MOCK_ITEMS);
+    expect(BASE_RESUME_TITLE).toBe("Main Resume (Base)");
+    expect(baseContent.projects).toHaveLength(1);
+    expect(baseContent.skills).toHaveLength(1);
+    expect(baseContent.education).toHaveLength(1);
+
+    const onboardingValid = OnboardingSubmitSchema.parse({
+      profile: {
+        full_name: "Vinay Kumar",
+        summary: "Full-stack & Android developer.",
+      },
+      items: [],
+    });
+    expect(onboardingValid.template_id).toBe("portfolio-v1");
+
+    const baseReq = BaseResumeCreateSchema.parse({});
+    expect(baseReq.spacing_mode).toBe("standard");
   });
 });
 
@@ -403,17 +433,14 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
     const responses = await Promise.all([
       getMasterBank(unauthGet("http://localhost/api/master-bank")),
       getResumes(unauthGet("http://localhost/api/resumes")),
+      postResumes(unauthPost("http://localhost/api/resumes")),
       getResumeById(unauthGet(`http://localhost/api/resumes/${sampleId}`), {
         params: Promise.resolve({ id: sampleId }),
       }),
-      getApplications(unauthGet("http://localhost/api/applications")),
-      getApplicationById(
-        unauthGet(`http://localhost/api/applications/${sampleId}`),
-        { params: Promise.resolve({ id: sampleId }) }
-      ),
       postTailor(unauthPost("http://localhost/api/tailor")),
       parsePdf(unauthPost("http://localhost/api/parse-pdf")),
       ingestResumeRoute(unauthPost("http://localhost/api/ingest-resume")),
+      postOnboarding(unauthPost("http://localhost/api/onboarding")),
     ]);
 
     for (const res of responses) {

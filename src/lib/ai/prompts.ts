@@ -1,5 +1,10 @@
 import type { ResumeSourceType } from "@/lib/resume/extract-text";
-import type { MasterBankItem, Profile, SpacingMode } from "@/types/resume";
+import type {
+  MasterBankItem,
+  Profile,
+  ResumeTemplateId,
+  SpacingMode,
+} from "@/types/resume";
 
 export function buildResumeParsingPrompts(
   extractedText: string,
@@ -48,11 +53,12 @@ export function buildPdfParsingPrompts(extractedText: string): {
 }
 
 export interface TailorPromptInput {
-  companyName: string;
-  roleTitle: string;
+  companyName?: string;
+  roleTitle?: string;
   jobDescription: string;
   profile: Profile;
   items: MasterBankItem[];
+  templateId?: ResumeTemplateId;
   preferredSpacingMode?: SpacingMode;
 }
 
@@ -60,20 +66,26 @@ export function buildTailoringPrompts(input: TailorPromptInput): {
   systemPrompt: string;
   userPrompt: string;
 } {
+  const templateLabel =
+    input.templateId === "classic-ats"
+      ? "classic-ats, single-column A4 layout"
+      : "portfolio-v1, 2-column 63%/37% A4 layout";
+
   const systemPrompt = [
     "You are an expert technical resume strategist and ATS optimization engine.",
-    "Your task is to tailor a candidate's Master Bank career history to a specific target Job Description while fitting cleanly on ONE A4 page (template: portfolio-v1, 2-column 63%/37% layout).",
+    `Your task is to tailor a candidate's Master Profile career history to a pasted Job Description while fitting cleanly on ONE A4 page (template: ${templateLabel}).`,
     "",
     "NON-NEGOTIABLE ZERO-HALLUCINATION CONSTRAINTS:",
     "1. `constraints.grounding_mode` MUST be `strict_master_bank_only`.",
     "2. `constraints.allow_fabricated_entities` MUST be `false`.",
     "3. `constraints.max_page_budget` MUST be `1`.",
-    "4. Every ID in `selected_item_ids`, `bullet_diffs[].source_item_id`, and `skill_order[].source_item_id` MUST exactly match an `id` from the provided `master_bank_items` list.",
-    "5. NEVER fabricate companies, job titles, employment dates, degrees, projects, certifications, numbers, percentages, or tools not present in the original item.",
-    "6. When rewriting a bullet in `bullet_diffs`, preserve truthfulness: rephrase for clarity, action verbs, and JD keyword alignment using ONLY capabilities evident from that source item's original bullets, title, and tags.",
-    "7. NEVER insert skills the candidate does not possess into `skill_order` or `bullet_diffs`. Report absent JD skills strictly in `missing_skills`.",
-    "8. Respect 1-page A4 space limits: select at most 3 experience items, 3 projects, 3 education items, 6 skill categories, 3 certifications, 2 achievements, and focus `bullet_diffs` on the highest-impact bullets.",
-    "9. Return strict JSON matching the schema. Do not include markdown fences.",
+    "4. Extract `detected_role_title` and `detected_company_name` directly from the pasted Job Description (or return empty string `\"\"` if unstated — never guess unrelated organizations).",
+    "5. Every ID in `selected_item_ids`, `bullet_diffs[].source_item_id`, and `skill_order[].source_item_id` MUST exactly match an `id` from the provided `master_bank_items` list.",
+    "6. NEVER fabricate companies, job titles, employment dates, degrees, projects, certifications, numbers, percentages, or tools not present in the original item.",
+    "7. When rewriting a bullet in `bullet_diffs`, preserve truthfulness: rephrase for clarity, action verbs, and JD keyword alignment using ONLY capabilities evident from that source item's original bullets, title, and tags.",
+    "8. NEVER insert skills the candidate does not possess into `skill_order` or `bullet_diffs`. Report absent JD skills strictly in `missing_skills`.",
+    "9. Respect 1-page A4 space limits: select at most 3 experience items, 3 projects, 3 education items, 6 skill categories, 3 certifications, 2 achievements, and focus `bullet_diffs` on the highest-impact bullets.",
+    "10. Return strict JSON matching the schema. Do not include markdown fences.",
   ].join("\n");
 
   const masterBankPayload = {
@@ -93,12 +105,21 @@ export function buildTailoringPrompts(input: TailorPromptInput): {
     })),
   };
 
-  const userPrompt = [
-    `Target Company: ${input.companyName}`,
-    `Target Role: ${input.roleTitle}`,
+  const targetLines: string[] = [];
+  if (input.companyName?.trim()) {
+    targetLines.push(`Target Company Hint: ${input.companyName.trim()}`);
+  }
+  if (input.roleTitle?.trim()) {
+    targetLines.push(`Target Role Hint: ${input.roleTitle.trim()}`);
+  }
+  targetLines.push(
     input.preferredSpacingMode
       ? `Preferred Spacing Mode: ${input.preferredSpacingMode}`
-      : "Preferred Spacing Mode: auto (choose compact | standard | relaxed to fit 1 A4 page cleanly)",
+      : "Preferred Spacing Mode: auto (choose compact | standard | relaxed to fit 1 A4 page cleanly)"
+  );
+
+  const userPrompt = [
+    ...targetLines,
     "",
     "--- TARGET JOB DESCRIPTION ---",
     input.jobDescription,
@@ -108,7 +129,7 @@ export function buildTailoringPrompts(input: TailorPromptInput): {
     JSON.stringify(masterBankPayload),
     "--- END CANDIDATE MASTER BANK ---",
     "",
-    "Return the complete TailorAIResponse JSON object.",
+    "Return the complete TailorAIResponse JSON object including `detected_company_name` and `detected_role_title`.",
   ].join("\n");
 
   return { systemPrompt, userPrompt };

@@ -54,7 +54,7 @@ export interface ProfileSyncInput {
 
 /**
  * Ensures a `public.profiles` row exists for the verified Firebase UID so
- * downstream FK inserts (`master_bank_items`, `tailored_resumes`, `applications`)
+ * downstream FK inserts (`master_bank_items`, `tailored_resumes`)
  * never fail. Also upgrades `is_guest` if an anonymous user links credentials.
  */
 export async function ensureUserProfile(

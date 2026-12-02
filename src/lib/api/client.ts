@@ -3,8 +3,6 @@
 import { getFirebaseIdToken, isFirebaseClientConfigured } from "@/lib/firebase/client";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
 import type {
-  ApplicationStatus,
-  ApplicationWithResume,
   DiffItem,
   MasterBankItem,
   MasterBankItemType,
@@ -258,13 +256,49 @@ export function parseResumePdf(file: File, onErrorToast?: (msg: string) => void)
   return ingestResume({ file, autoSave: false }, onErrorToast);
 }
 
+export interface OnboardingSubmitResponse {
+  status: string;
+  profile: Profile;
+  items: MasterBankItem[];
+  base_resume: TailoredResume;
+}
+
+export function submitOnboarding(
+  payload: {
+    profile: ProfileUpdatePayload & { full_name: string };
+    items: MasterBankItemInput[];
+    template_id?: ResumeTemplateId;
+  },
+  onErrorToast?: (msg: string) => void
+) {
+  return apiFetch<OnboardingSubmitResponse>("/api/onboarding", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    onErrorToast,
+  });
+}
+
 export interface TailorResumeRequest {
-  company_name: string;
-  role_title: string;
+  company_name?: string;
+  role_title?: string;
   job_description: string;
   job_url?: string;
   template_id?: ResumeTemplateId;
   spacing_mode?: SpacingMode;
+}
+
+export function createBaseResume(
+  payload?: {
+    template_id?: ResumeTemplateId;
+    spacing_mode?: SpacingMode;
+  },
+  onErrorToast?: (msg: string) => void
+) {
+  return apiFetch<{ status: string; resume: TailoredResume }>("/api/resumes", {
+    method: "POST",
+    body: JSON.stringify(payload ?? {}),
+    onErrorToast,
+  });
 }
 
 export interface TailorResumeResponse {
@@ -330,77 +364,6 @@ export function deleteResumeById(
 ) {
   return apiFetch<{ status: string; deleted_id: string }>(
     `/api/resumes/${encodeURIComponent(id)}`,
-    { method: "DELETE", onErrorToast }
-  );
-}
-
-export function fetchApplications(
-  statusFilter?: ApplicationStatus | "All",
-  onErrorToast?: (msg: string) => void
-) {
-  const qs =
-    statusFilter && statusFilter !== "All"
-      ? `?status=${encodeURIComponent(statusFilter)}`
-      : "";
-  return apiFetch<{ status: string; applications: ApplicationWithResume[] }>(
-    `/api/applications${qs}`,
-    { method: "GET", onErrorToast }
-  );
-}
-
-export function createApplication(
-  payload: {
-    company_name: string;
-    role_title: string;
-    job_description?: string;
-    job_url?: string | null;
-    status?: ApplicationStatus;
-    applied_at?: string | null;
-    notes?: string | null;
-    tailored_resume_id?: string | null;
-  },
-  onErrorToast?: (msg: string) => void
-) {
-  return apiFetch<{ status: string; application: ApplicationWithResume }>(
-    "/api/applications",
-    {
-      method: "POST",
-      body: JSON.stringify(payload),
-      onErrorToast,
-    }
-  );
-}
-
-export function patchApplicationById(
-  id: string,
-  payload: {
-    company_name?: string;
-    role_title?: string;
-    job_description?: string;
-    job_url?: string | null;
-    status?: ApplicationStatus;
-    applied_at?: string | null;
-    notes?: string | null;
-    tailored_resume_id?: string | null;
-  },
-  onErrorToast?: (msg: string) => void
-) {
-  return apiFetch<{ status: string; application: ApplicationWithResume }>(
-    `/api/applications/${encodeURIComponent(id)}`,
-    {
-      method: "PATCH",
-      body: JSON.stringify(payload),
-      onErrorToast,
-    }
-  );
-}
-
-export function deleteApplicationById(
-  id: string,
-  onErrorToast?: (msg: string) => void
-) {
-  return apiFetch<{ status: string; deleted_id: string }>(
-    `/api/applications/${encodeURIComponent(id)}`,
     { method: "DELETE", onErrorToast }
   );
 }

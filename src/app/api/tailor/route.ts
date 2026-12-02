@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
     if (!items || items.length === 0) {
       throw new HttpError(
-        "Your Master Bank is empty. Import a .pdf/.docx resume or paste your resume text before tailoring.",
+        "Your Profile has no career items yet. Complete Onboarding or add entries on your Profile page before tailoring.",
         400
       );
     }
@@ -56,6 +56,7 @@ export async function POST(request: Request) {
       jobDescription: input.job_description,
       profile: authUser.profile,
       items,
+      templateId: input.template_id,
       preferredSpacingMode: input.spacing_mode,
     });
 
@@ -74,7 +75,17 @@ export async function POST(request: Request) {
       input.spacing_mode
     );
 
-    const resumeTitle = `${input.role_title} — ${input.company_name}`;
+    const resolvedRole =
+      input.role_title?.trim() ||
+      aiResult.data.detected_role_title?.trim() ||
+      "Tailored Resume";
+    const resolvedCompany =
+      input.company_name?.trim() ||
+      aiResult.data.detected_company_name?.trim() ||
+      "";
+    const resumeTitle = resolvedCompany
+      ? `${resolvedRole} — ${resolvedCompany}`
+      : resolvedRole;
     const { data: savedResume, error: saveError } = await supabase
       .from("tailored_resumes")
       .insert({

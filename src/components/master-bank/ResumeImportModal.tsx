@@ -236,7 +236,7 @@ export function ResumeImportModal({
       onImported(res.profile, res.items);
       showToast({
         type: "success",
-        message: `Imported ${res.items.length} item(s) to your permanent Master Bank.`,
+        message: `Imported ${res.items.length} item(s) to your permanent Profile.`,
       });
       resetAll();
       onClose();
@@ -266,7 +266,7 @@ export function ResumeImportModal({
               id="resume-import-modal-title"
               className="font-display text-lg font-bold text-ink"
             >
-              AI Import to Master Bank
+              AI Import to Profile
             </h2>
           </div>
           <button

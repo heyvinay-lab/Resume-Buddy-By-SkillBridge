@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  Briefcase,
   CheckCircle2,
   Loader2,
   Printer,
@@ -16,7 +15,6 @@ import { AppShell } from "@/components/layout/AppShell";
 import { AtsScorePanel } from "@/components/resumes/AtsScorePanel";
 import { DiffStudioPanel } from "@/components/resumes/DiffStudioPanel";
 import { InlineContentEditor } from "@/components/resumes/InlineContentEditor";
-import { SaveToTrackerModal } from "@/components/resumes/SaveToTrackerModal";
 import {
   ResumeRenderer,
   type OverflowReport,
@@ -37,7 +35,6 @@ type StudioTab = "diffs" | "ats" | "edit";
 
 export default function ResumeStudioPage() {
   const params = useParams<{ id: string }>();
-  const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { showToast } = useToast();
 
@@ -50,7 +47,6 @@ export default function ResumeStudioPage() {
     heightMm: 297,
     isA4Width: true,
   });
-  const [trackerOpen, setTrackerOpen] = useState(false);
 
   const resumeId = params?.id;
 
@@ -63,7 +59,12 @@ export default function ResumeStudioPage() {
         const res = await fetchResumeById(resumeId, (msg) =>
           showToast({ type: "error", message: msg })
         );
-        if (active) setResume(res.resume);
+        if (active) {
+          setResume(res.resume);
+          if (res.resume.diff_items.length === 0) {
+            setActiveTab("edit");
+          }
+        }
       } catch {
         // Error toast already shown
       } finally {
@@ -206,8 +207,8 @@ export default function ResumeStudioPage() {
 
   return (
     <AppShell
-      title={resume?.title ?? "Diff & Approval Studio"}
-      subtitle="Review grounded AI diffs, tune 1-page A4 spacing, and export selectable-text PDF."
+      title={resume?.title ?? "Resume Editor"}
+      subtitle="Edit sections directly, review AI rewrites, tune 1-page A4 spacing, and download a selectable PDF."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <Link
@@ -215,27 +216,17 @@ export default function ResumeStudioPage() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Dashboard
+            Resumes
           </Link>
           {resume ? (
-            <>
-              <button
-                type="button"
-                onClick={() => setTrackerOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent hover:bg-accent-soft"
-              >
-                <Briefcase className="h-3.5 w-3.5" />
-                Save to Tracker
-              </button>
-              <button
-                type="button"
-                onClick={handlePrintPdf}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
-              >
-                <Printer className="h-3.5 w-3.5" />
-                Export Selectable PDF
-              </button>
-            </>
+            <button
+              type="button"
+              onClick={handlePrintPdf}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Download PDF
+            </button>
           ) : null}
         </div>
       }
@@ -337,18 +328,7 @@ export default function ResumeStudioPage() {
                       : "flex-1 py-2 text-ink-muted hover:text-ink"
                   }
                 >
-                  Diff Review ({resume.diff_items.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("ats")}
-                  className={
-                    activeTab === "ats"
-                      ? "flex-1 rounded-lg bg-surface py-2 text-ink shadow-2xs"
-                      : "flex-1 py-2 text-ink-muted hover:text-ink"
-                  }
-                >
-                  ATS & Gaps
+                  AI Edits ({resume.diff_items.length})
                 </button>
                 <button
                   type="button"
@@ -360,6 +340,17 @@ export default function ResumeStudioPage() {
                   }
                 >
                   Manual Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("ats")}
+                  className={
+                    activeTab === "ats"
+                      ? "flex-1 rounded-lg bg-surface py-2 text-ink shadow-2xs"
+                      : "flex-1 py-2 text-ink-muted hover:text-ink"
+                  }
+                >
+                  ATS &amp; Gaps
                 </button>
               </div>
 
@@ -394,13 +385,6 @@ export default function ResumeStudioPage() {
               />
             </section>
           </div>
-
-          <SaveToTrackerModal
-            open={trackerOpen}
-            resume={resume}
-            onClose={() => setTrackerOpen(false)}
-            onSaved={() => router.push("/applications")}
-          />
         </div>
       )}
     </AppShell>

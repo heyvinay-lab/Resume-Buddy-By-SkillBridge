@@ -36,14 +36,6 @@ export const DiffSectionSchema = z.enum([
   "achievement",
 ]);
 
-export const ApplicationStatusSchema = z.enum([
-  "Saved",
-  "Applied",
-  "Interviewing",
-  "Offer",
-  "Rejected",
-]);
-
 export const UuidSchema = z.string().uuid();
 
 // ============================================================================
@@ -246,8 +238,8 @@ export const parsedResumeGeminiSchema: Schema = {
 // ============================================================================
 
 export const TailorRequestSchema = z.object({
-  company_name: z.string().trim().min(1).max(160),
-  role_title: z.string().trim().min(1).max(160),
+  company_name: z.string().trim().max(160).optional(),
+  role_title: z.string().trim().max(160).optional(),
   job_description: z.string().trim().min(40).max(20_000),
   job_url: z.string().trim().url().max(600).optional(),
   template_id: TemplateIdSchema.optional().default("portfolio-v1"),
@@ -269,6 +261,8 @@ export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
     max_project_items: z.number().int().min(0).max(6),
     max_bullets_per_item: z.number().int().min(1).max(6),
   }),
+  detected_company_name: z.string().trim().max(160).optional().default(""),
+  detected_role_title: z.string().trim().max(160).optional().default(""),
   selected_item_ids: z.object({
     experience: z.array(z.string().trim().min(1)),
     projects: z.array(z.string().trim().min(1)),
@@ -319,6 +313,8 @@ export const tailorResponseGeminiSchema: Schema = {
   type: Type.OBJECT,
   required: [
     "constraints",
+    "detected_company_name",
+    "detected_role_title",
     "selected_item_ids",
     "recommended_spacing_mode",
     "tailored_summary",
@@ -330,6 +326,8 @@ export const tailorResponseGeminiSchema: Schema = {
     "missing_skills",
   ],
   properties: {
+    detected_company_name: { type: Type.STRING },
+    detected_role_title: { type: Type.STRING },
     constraints: {
       type: Type.OBJECT,
       required: [
@@ -528,26 +526,25 @@ export const ResumePatchSchema = z
   })
   .strict();
 
-export const ApplicationCreateSchema = z.object({
-  company_name: z.string().trim().min(1).max(160),
-  role_title: z.string().trim().min(1).max(160),
-  job_description: z.string().trim().max(25_000).optional().default(""),
-  job_url: z.string().trim().url().max(600).nullable().optional(),
-  status: ApplicationStatusSchema.optional().default("Saved"),
-  applied_at: z.string().datetime().nullable().optional(),
-  notes: z.string().trim().max(10_000).nullable().optional(),
-  tailored_resume_id: UuidSchema.nullable().optional(),
+export const BaseResumeCreateSchema = z.object({
+  template_id: TemplateIdSchema.optional().default("portfolio-v1"),
+  spacing_mode: SpacingModeSchema.optional().default("standard"),
 });
 
-export const ApplicationPatchSchema = z
+export const OnboardingSubmitSchema = z
   .object({
-    company_name: z.string().trim().min(1).max(160).optional(),
-    role_title: z.string().trim().min(1).max(160).optional(),
-    job_description: z.string().trim().max(25_000).optional(),
-    job_url: z.string().trim().url().max(600).nullable().optional(),
-    status: ApplicationStatusSchema.optional(),
-    applied_at: z.string().datetime().nullable().optional(),
-    notes: z.string().trim().max(10_000).nullable().optional(),
-    tailored_resume_id: UuidSchema.nullable().optional(),
+    profile: ProfileUpdateSchema.extend({
+      full_name: z.string().trim().min(1).max(160),
+    }),
+    items: z.array(MasterBankItemInputSchema).max(60).optional().default([]),
+    template_id: TemplateIdSchema.optional().default("portfolio-v1"),
   })
-  .strict();
+  .refine(
+    (val) =>
+      val.items.length > 0 ||
+      Boolean(val.profile.summary && val.profile.summary.trim().length > 0),
+    {
+      message:
+        "Add a short professional summary or at least one career item to complete onboarding.",
+    }
+  );

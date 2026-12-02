@@ -4,29 +4,34 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
-  Briefcase,
-  Database,
-  LayoutDashboard,
+  FileText,
   Loader2,
   LogOut,
   Menu,
-  Sparkles,
   UserRound,
-  Wand2,
   X,
 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GuestUpgradeBanner } from "@/components/auth/GuestUpgradeBanner";
-import { AiOnboardingModal } from "@/components/onboarding/AiOnboardingModal";
 import { useToast } from "@/components/ui/ToastProvider";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", shortLabel: "Home", icon: LayoutDashboard },
-  { href: "/master-bank", label: "Master Bank", shortLabel: "Bank", icon: Database },
-  { href: "/tailor", label: "Tailor Resume", shortLabel: "Tailor", icon: Sparkles },
-  { href: "/applications", label: "Application Tracker", shortLabel: "Tracker", icon: Briefcase },
+  { href: "/dashboard", label: "Resumes", shortLabel: "Resumes", icon: FileText },
+  { href: "/profile", label: "Profile", shortLabel: "Profile", icon: UserRound },
 ] as const;
+
+function isNavItemActive(href: string, pathname: string): boolean {
+  if (href === "/dashboard") {
+    return (
+      pathname === "/dashboard" ||
+      pathname.startsWith("/resumes/") ||
+      pathname === "/tailor" ||
+      pathname === "/create"
+    );
+  }
+  return pathname === "/profile" || pathname === "/master-bank";
+}
 
 export function AppShell({
   title,
@@ -43,7 +48,6 @@ export function AppShell({
   const { user, loading, isGuest, logout } = useAuth();
   const { showToast } = useToast();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [onboardingOpen, setOnboardingOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -110,9 +114,7 @@ export function AppShell({
             <nav className="space-y-1 p-3" aria-label="Primary navigation">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
-                const active =
-                  pathname === item.href ||
-                  (item.href === "/tailor" && pathname.startsWith("/resumes/"));
+                const active = isNavItemActive(item.href, pathname);
 
                 return (
                   <Link
@@ -130,22 +132,6 @@ export function AppShell({
                 );
               })}
             </nav>
-
-            <div className="px-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setOnboardingOpen(true)}
-                className="flex w-full items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-soft/50 px-3.5 py-2.5 text-left text-xs font-semibold text-accent transition hover:bg-accent-soft"
-              >
-                <span className="flex items-center gap-2">
-                  <Wand2 className="h-3.5 w-3.5 shrink-0" />
-                  <span>AI Quick Setup</span>
-                </span>
-                <span className="rounded bg-white/80 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent">
-                  1-Step
-                </span>
-              </button>
-            </div>
           </div>
 
           <div className="border-t border-border p-4">
@@ -180,24 +166,14 @@ export function AppShell({
             <Link href="/dashboard" className="font-display text-base font-bold text-ink">
               Resume Buddy
             </Link>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setOnboardingOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent/30 bg-accent-soft/60 px-2.5 py-1.5 text-[11px] font-semibold text-accent"
-              >
-                <Wand2 className="h-3 w-3" />
-                AI Setup
-              </button>
-              <button
-                type="button"
-                onClick={() => setDrawerOpen((prev) => !prev)}
-                aria-label="Toggle navigation menu"
-                className="rounded-lg border border-border p-2 text-ink"
-              >
-                {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setDrawerOpen((prev) => !prev)}
+              aria-label="Toggle navigation menu"
+              className="rounded-lg border border-border p-2 text-ink"
+            >
+              {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
           </header>
 
           {/* Mobile Drawer */}
@@ -206,7 +182,7 @@ export function AppShell({
               <nav className="space-y-1">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
-                  const active = pathname === item.href;
+                  const active = isNavItemActive(item.href, pathname);
                   return (
                     <Link
                       key={item.href}
@@ -225,17 +201,9 @@ export function AppShell({
                 })}
               </nav>
               <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-xs">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    setOnboardingOpen(true);
-                  }}
-                  className="inline-flex items-center gap-1.5 font-semibold text-accent"
-                >
-                  <Wand2 className="h-3.5 w-3.5" />
-                  AI Quick Setup
-                </button>
+                <span className="truncate font-medium text-ink-muted">
+                  {displayIdentity}
+                </span>
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -272,13 +240,11 @@ export function AppShell({
       {/* Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-border bg-surface/95 backdrop-blur-sm lg:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-2 border-t border-border bg-surface/95 backdrop-blur-sm lg:hidden print:hidden"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const active =
-            pathname === item.href ||
-            (item.href === "/tailor" && pathname.startsWith("/resumes/"));
+          const active = isNavItemActive(item.href, pathname);
           return (
             <Link
               key={item.href}
@@ -295,10 +261,6 @@ export function AppShell({
           );
         })}
       </nav>
-      <AiOnboardingModal
-        open={onboardingOpen}
-        onClose={() => setOnboardingOpen(false)}
-      />
     </div>
   );
 }

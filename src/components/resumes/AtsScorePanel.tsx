@@ -1,13 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Loader2, Plus, TrendingUp } from "lucide-react";
+import { Check, Loader2, TrendingUp } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
-import {
-  createMasterBankItems,
-  fetchMasterBank,
-  updateMasterBankItem,
-} from "@/lib/api/client";
 import type { MissingSkillItem, TailoredResume } from "@/types/resume";
 
 interface AtsScorePanelProps {
@@ -33,45 +28,14 @@ export function AtsScorePanel({
     );
   };
 
-  const handleApplyVerified = async (alsoSaveToBank: boolean) => {
+  const handleApplyVerified = async () => {
     if (checkedSkills.length === 0) return;
     setApplying(true);
     try {
       await onAddSkillsToResume(checkedSkills);
-
-      if (alsoSaveToBank) {
-        const bank = await fetchMasterBank((msg) =>
-          showToast({ type: "error", message: msg })
-        );
-        const existingSkillCat = bank.items.find(
-          (item) => item.item_type === "skill"
-        );
-        if (existingSkillCat) {
-          const mergedTags = Array.from(
-            new Set([...existingSkillCat.tags, ...checkedSkills])
-          );
-          await updateMasterBankItem(
-            existingSkillCat.id,
-            { tags: mergedTags },
-            (msg) => showToast({ type: "error", message: msg })
-          );
-        } else {
-          await createMasterBankItems(
-            {
-              item_type: "skill",
-              title: "Additional Verified Skills",
-              tags: checkedSkills,
-            },
-            (msg) => showToast({ type: "error", message: msg })
-          );
-        }
-      }
-
       showToast({
         type: "success",
-        message: alsoSaveToBank
-          ? `Added ${checkedSkills.length} verified skill(s) to this resume and your Master Bank.`
-          : `Added ${checkedSkills.length} verified skill(s) to this tailored resume.`,
+        message: `Added ${checkedSkills.length} verified skill(s) to this tailored resume.`,
       });
       setCheckedSkills([]);
     } catch {
@@ -139,8 +103,9 @@ export function AtsScorePanel({
             Missing Skills Gap Check
           </h3>
           <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
-            These JD skills were not found in your Master Bank and were never
-            auto-added. Check any you genuinely know to include them:
+            These JD skills were not found on your Profile and were never
+            auto-added. Check any you genuinely know to include in this resume
+            (your Profile stays untouched):
           </p>
         </div>
 
@@ -197,24 +162,15 @@ export function AtsScorePanel({
             <button
               type="button"
               disabled={applying}
-              onClick={() => handleApplyVerified(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
+              onClick={handleApplyVerified}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
             >
               {applying ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Plus className="h-3.5 w-3.5" />
+                <Check className="h-3.5 w-3.5" />
               )}
-              Add to Resume & Master Bank ({checkedSkills.length})
-            </button>
-            <button
-              type="button"
-              disabled={applying}
-              onClick={() => handleApplyVerified(false)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-ink hover:border-accent disabled:opacity-50"
-            >
-              <Check className="h-3.5 w-3.5" />
-              Add to This Resume Only
+              Add to This Resume ({checkedSkills.length})
             </button>
           </div>
         ) : null}
