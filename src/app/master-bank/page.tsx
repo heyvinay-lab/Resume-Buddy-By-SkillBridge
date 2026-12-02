@@ -14,8 +14,8 @@ import {
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/layout/AppShell";
 import { MasterBankItemModal } from "@/components/master-bank/MasterBankItemModal";
-import { PdfAutoFillModal } from "@/components/master-bank/PdfAutoFillModal";
 import { ProfileEditorCard } from "@/components/master-bank/ProfileEditorCard";
+import { ResumeImportModal } from "@/components/master-bank/ResumeImportModal";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   createMasterBankItems,
@@ -25,6 +25,10 @@ import {
   updateMasterBankItem,
   type MasterBankItemInput,
 } from "@/lib/api/client";
+import {
+  mergeUniqueMasterBankItems,
+  subscribeMasterBankUpdated,
+} from "@/lib/master-bank/events";
 import type {
   MasterBankItem,
   MasterBankItemType,
@@ -79,6 +83,16 @@ export default function MasterBankPage() {
       active = false;
     };
   }, [authLoading, user, showToast]);
+
+  useEffect(() => {
+    return subscribeMasterBankUpdated((detail) => {
+      if (detail.profile) setProfile(detail.profile);
+      if (detail.items) {
+        const nextItems = detail.items;
+        setItems((prev) => mergeUniqueMasterBankItems(prev, nextItems));
+      }
+    });
+  }, []);
 
   const countsByType = useMemo(() => {
     const counts: Record<MasterBankItemType, number> = {
@@ -188,7 +202,7 @@ export default function MasterBankPage() {
             className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft"
           >
             <FileUp className="h-3.5 w-3.5" />
-            Auto-Fill from PDF
+            AI Import (PDF / DOCX / Text)
           </button>
           <button
             type="button"
@@ -266,7 +280,7 @@ export default function MasterBankPage() {
                   added yet.
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Add items manually or auto-fill from a text-selectable PDF.
+                  Add items manually or import from PDF, DOCX, or pasted text.
                 </p>
                 <button
                   type="button"
@@ -382,7 +396,7 @@ export default function MasterBankPage() {
         </div>
       )}
 
-      <PdfAutoFillModal
+      <ResumeImportModal
         open={pdfModalOpen}
         onClose={() => setPdfModalOpen(false)}
         onSwitchToManual={() => {
@@ -391,7 +405,15 @@ export default function MasterBankPage() {
         }}
         onImported={(nextProfile, importedItems) => {
           setProfile(nextProfile);
-          setItems((prev) => [...prev, ...importedItems]);
+          if (importedItems.length > 0) {
+            setItems((prev) => {
+              const existingIds = new Set(prev.map((item) => item.id));
+              return [
+                ...prev,
+                ...importedItems.filter((item) => !existingIds.has(item.id)),
+              ];
+            });
+          }
         }}
       />
 

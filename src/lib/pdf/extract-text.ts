@@ -4,13 +4,20 @@ export const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5 MB
 export const MIN_PDF_TEXT_CHARS = 80;
 export const MAX_EXTRACTED_TEXT_CHARS = 40_000;
 
-export class PdfValidationError extends Error {
+export class ResumeValidationError extends Error {
   readonly status: number;
 
   constructor(message: string, status = 400) {
     super(message);
-    this.name = "PdfValidationError";
+    this.name = "ResumeValidationError";
     this.status = status;
+  }
+}
+
+export class PdfValidationError extends ResumeValidationError {
+  constructor(message: string, status = 400) {
+    super(message, status);
+    this.name = "PdfValidationError";
   }
 }
 
@@ -41,14 +48,14 @@ export function validatePdfUpload(
 
   if (normalizedType.startsWith("image/")) {
     throw new PdfValidationError(
-      "Image uploads and OCR are not supported. Please upload a text-selectable .pdf file.",
+      "Image uploads and OCR are not supported. Please upload a text-selectable .pdf or .docx file, or paste your resume text.",
       415
     );
   }
 
   if (!ALLOWED_PDF_MIME_TYPES.has(normalizedType)) {
     throw new PdfValidationError(
-      "Unsupported file type. Only text-selectable .pdf files are accepted.",
+      "Unsupported file type. Only text-selectable .pdf files are accepted here.",
       415
     );
   }
@@ -79,7 +86,7 @@ export function validatePdfUpload(
   }
 }
 
-export function assertSufficientPdfText(rawText: string): {
+export function normalizeExtractedText(rawText: string): {
   text: string;
   nonWhitespaceChars: number;
 } {
@@ -90,18 +97,26 @@ export function assertSufficientPdfText(rawText: string): {
     .trim();
 
   const nonWhitespaceChars = normalized.replace(/\s+/g, "").length;
-
-  if (nonWhitespaceChars < MIN_PDF_TEXT_CHARS) {
-    throw new PdfValidationError(
-      `This PDF appears to be scanned or image-only (${nonWhitespaceChars} selectable characters found; minimum ${MIN_PDF_TEXT_CHARS} required). Please upload a text-selectable PDF or enter your resume details manually.`,
-      422
-    );
-  }
-
   return {
     text: normalized.slice(0, MAX_EXTRACTED_TEXT_CHARS),
     nonWhitespaceChars,
   };
+}
+
+export function assertSufficientPdfText(rawText: string): {
+  text: string;
+  nonWhitespaceChars: number;
+} {
+  const { text, nonWhitespaceChars } = normalizeExtractedText(rawText);
+
+  if (nonWhitespaceChars < MIN_PDF_TEXT_CHARS) {
+    throw new PdfValidationError(
+      `This PDF appears to be scanned or image-only (${nonWhitespaceChars} selectable characters found; minimum ${MIN_PDF_TEXT_CHARS} required). Please upload a text-selectable PDF, a .docx file, or paste your resume text.`,
+      422
+    );
+  }
+
+  return { text, nonWhitespaceChars };
 }
 
 /**

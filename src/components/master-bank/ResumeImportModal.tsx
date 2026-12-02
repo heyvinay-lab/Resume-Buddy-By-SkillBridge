@@ -1,26 +1,33 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
 import {
-  AlertTriangle,
   Check,
   FileText,
+  ListChecks,
   Loader2,
-  Upload,
+  Sparkles,
   X,
 } from "lucide-react";
+import {
+  countNonWhitespaceChars,
+  MIN_PASTE_NON_WS_CHARS,
+  ResumeSourceInput,
+  type ResumeInputTab,
+} from "@/components/resume/ResumeSourceInput";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   ApiClientError,
   createMasterBankItems,
-  parseResumePdf,
+  ingestResume,
   type MasterBankItemInput,
   type ProfileUpdatePayload,
 } from "@/lib/api/client";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
+import { dispatchMasterBankUpdated } from "@/lib/master-bank/events";
 import type { MasterBankItem, Profile } from "@/types/resume";
 
-interface PdfAutoFillModalProps {
+interface ResumeImportModalProps {
   open: boolean;
   onClose: () => void;
   onSwitchToManual: () => void;
@@ -32,61 +39,128 @@ interface DraftItemRow {
   item: MasterBankItemInput;
 }
 
-export function PdfAutoFillModal({
+export function ResumeImportModal({
   open,
   onClose,
   onSwitchToManual,
   onImported,
-}: PdfAutoFillModalProps) {
+}: ResumeImportModalProps) {
   const { showToast } = useToast();
-  const [parsing, setParsing] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [scannedError, setScannedError] = useState<string | null>(null);
+
+  const [mode, setMode] = useState<ResumeInputTab>("paste");
+  const [rawText, setRawText] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
+  const [busyAction, setBusyAction] = useState<"auto" | "preview" | "saving" | null>(
+    null
+  );
+  const [error422, setError422] = useState<string | null>(null);
+
   const [draft, setDraft] = useState<ParsedResumeDraft | null>(null);
   const [importProfile, setImportProfile] = useState(true);
   const [rows, setRows] = useState<DraftItemRow[]>([]);
 
   if (!open) return null;
 
-  const resetState = () => {
+  const resetAll = () => {
     setDraft(null);
     setRows([]);
-    setScannedError(null);
+    setError422(null);
+    setImportProfile(true);
+    setRawText("");
+    setSelectedFile(null);
+  };
+
+  const resetDraftOnly = () => {
+    setDraft(null);
+    setRows([]);
+    setError422(null);
     setImportProfile(true);
   };
 
   const handleClose = () => {
-    resetState();
+    if (busyAction !== null) return;
+    resetAll();
     onClose();
   };
 
-  const handleFileChange = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
-    if (!file) return;
+  const isSourceReady =
+    mode === "paste"
+      ? countNonWhitespaceChars(rawText) >= MIN_PASTE_NON_WS_CHARS
+      : selectedFile !== null;
 
-    setScannedError(null);
-    setParsing(true);
+  const validateSource = (): boolean => {
+    if (mode === "paste") {
+      if (countNonWhitespaceChars(rawText) < MIN_PASTE_NON_WS_CHARS) {
+        showToast({
+          type: "error",
+          message: `Paste at least ${MIN_PASTE_NON_WS_CHARS} characters of resume text first.`,
+        });
+        return false;
+      }
+      return true;
+    }
+
+    if (!selectedFile) {
+      showToast({
+        type: "error",
+        message: "Select a .pdf or .docx file first.",
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const runIngestion = async (autoSave: boolean) => {
+    if (!validateSource()) return;
+
+    setError422(null);
+    setBusyAction(autoSave ? "auto" : "preview");
     try {
-      const res = await parseResumePdf(file);
+      const res = await ingestResume(
+        mode === "file" && selectedFile
+          ? { file: selectedFile, autoSave }
+          : { rawText, autoSave }
+      );
+
+      if (autoSave) {
+        const savedItems = res.saved_items ?? [];
+        if (res.profile) {
+          dispatchMasterBankUpdated({ profile: res.profile, items: savedItems });
+          onImported(res.profile, savedItems);
+        }
+        showToast({
+          type: savedItems.length > 0 ? "success" : "info",
+          message:
+            savedItems.length > 0
+              ? `Auto-saved ${savedItems.length} item(s) via ${res.provider_used}.`
+              : "Profile saved, but no individual career entries were detected.",
+        });
+        resetAll();
+        onClose();
+        return;
+      }
+
       setDraft(res.draft);
       setRows(res.draft.items.map((item) => ({ selected: true, item })));
       showToast({
         type: "success",
-        message: `Extracted ${res.draft.items.length} draft item(s) using ${res.provider_used}.`,
+        message: `Extracted ${res.draft.items.length} draft item(s) via ${res.provider_used}. Review and save below.`,
       });
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {
-        setScannedError(err.message);
+        setError422(err.message);
       } else {
         showToast({
           type: "error",
           message:
-            err instanceof Error ? err.message : "Could not parse PDF file.",
+            err instanceof Error
+              ? err.message
+              : "Could not parse resume input.",
         });
       }
     } finally {
-      setParsing(false);
+      setBusyAction(null);
     }
   };
 
@@ -106,7 +180,7 @@ export function PdfAutoFillModal({
     );
   };
 
-  const handleImport = async () => {
+  const handleImportSelected = async () => {
     if (!draft) return;
     const selectedItems = rows
       .filter((r) => r.selected && r.item.title.trim().length > 0)
@@ -120,7 +194,7 @@ export function PdfAutoFillModal({
       return;
     }
 
-    setImporting(true);
+    setBusyAction("saving");
     try {
       const profilePayload: ProfileUpdatePayload | undefined = importProfile
         ? {
@@ -158,108 +232,86 @@ export function PdfAutoFillModal({
         (msg) => showToast({ type: "error", message: msg })
       );
 
+      dispatchMasterBankUpdated({ profile: res.profile, items: res.items });
       onImported(res.profile, res.items);
       showToast({
         type: "success",
         message: `Imported ${res.items.length} item(s) to your permanent Master Bank.`,
       });
-      handleClose();
+      resetAll();
+      onClose();
     } catch {
       // Handled via toast
     } finally {
-      setImporting(false);
+      setBusyAction(null);
     }
   };
 
+  const isBusy = busyAction !== null;
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="resume-import-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
+    >
       <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xl">
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
-              Text-Only PDF Ingestion
+              PDF • DOCX • Pasted Text
             </p>
-            <h2 className="font-display text-lg font-bold text-ink">
-              Auto-Fill Master Bank from PDF
+            <h2
+              id="resume-import-modal-title"
+              className="font-display text-lg font-bold text-ink"
+            >
+              AI Import to Master Bank
             </h2>
           </div>
           <button
             type="button"
+            disabled={isBusy}
             onClick={handleClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 text-ink-muted hover:bg-canvas hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-muted hover:bg-canvas hover:text-ink disabled:opacity-40"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto p-6">
-          <div className="rounded-xl border border-border bg-canvas p-3.5 text-xs leading-relaxed text-ink-muted">
-            <strong className="text-ink">Text-selectable PDFs only</strong> (max
-            5 MB). Images, screenshots, and scanned PDFs are rejected because
-            zero-cost ingestion performs no OCR.
-          </div>
-
-          {scannedError ? (
-            <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950">
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                <p className="leading-relaxed font-medium">{scannedError}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    handleClose();
-                    onSwitchToManual();
-                  }}
-                  className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white hover:bg-amber-950"
-                >
-                  Switch to Manual Entry
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setScannedError(null)}
-                  className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-950"
-                >
-                  Try Another PDF
-                </button>
-              </div>
-            </div>
-          ) : null}
-
           {!draft ? (
-            <label className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-canvas/60 px-6 py-10 text-center transition hover:border-accent/50 hover:bg-accent-soft/20">
-              {parsing ? (
-                <>
-                  <Loader2 className="h-8 w-8 animate-spin text-accent" />
-                  <p className="text-sm font-semibold text-ink">
-                    Extracting text and structuring items...
-                  </p>
-                </>
-              ) : (
-                <>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent-soft text-accent">
-                    <Upload className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">
-                      Click to choose a text-selectable .pdf resume
-                    </p>
-                    <p className="mt-1 font-mono text-[11px] text-ink-muted">
-                      accept=&quot;.pdf,application/pdf&quot;
-                    </p>
-                  </div>
-                </>
-              )}
-              <input
-                type="file"
-                accept=".pdf,application/pdf"
-                disabled={parsing}
-                onChange={handleFileChange}
-                className="sr-only"
+            <>
+              <ResumeSourceInput
+                mode={mode}
+                onModeChange={setMode}
+                rawText={rawText}
+                onRawTextChange={setRawText}
+                selectedFile={selectedFile}
+                onFileSelect={setSelectedFile}
+                disabled={isBusy}
+                error422={error422}
+                onClearError422={() => setError422(null)}
+                rows={8}
               />
-            </label>
+
+              {error422 ? (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetAll();
+                      onClose();
+                      onSwitchToManual();
+                    }}
+                    className="text-xs font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                  >
+                    Prefer manual entry? Switch to Add Item →
+                  </button>
+                </div>
+              ) : null}
+            </>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between rounded-xl border border-border bg-canvas p-3.5">
@@ -277,10 +329,11 @@ export function PdfAutoFillModal({
                 </label>
                 <button
                   type="button"
-                  onClick={resetState}
+                  disabled={isBusy}
+                  onClick={resetDraftOnly}
                   className="font-mono text-[11px] text-accent hover:underline"
                 >
-                  Re-upload PDF
+                  Change Source
                 </button>
               </div>
 
@@ -350,34 +403,65 @@ export function PdfAutoFillModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-border px-6 py-4">
+        <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-border px-6 py-4 sm:flex-row">
           <div className="flex items-center gap-1.5 font-mono text-[11px] text-ink-muted">
             <FileText className="h-3.5 w-3.5" />
-            Reviewed before saving
+            {draft ? "Review & edit before saving" : "Choose 1-Click Save or Preview"}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             <button
               type="button"
+              disabled={isBusy}
               onClick={handleClose}
-              className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
+              className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink disabled:opacity-40"
             >
               Cancel
             </button>
+
             {draft ? (
               <button
                 type="button"
-                onClick={handleImport}
-                disabled={importing}
+                onClick={handleImportSelected}
+                disabled={isBusy}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-purple-700 disabled:opacity-50"
               >
-                {importing ? (
+                {busyAction === "saving" ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
                   <Check className="h-3.5 w-3.5" />
                 )}
                 Import Selected
               </button>
-            ) : null}
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => runIngestion(false)}
+                  disabled={isBusy || !isSourceReady}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {busyAction === "preview" ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
+                  ) : (
+                    <ListChecks className="h-3.5 w-3.5 text-accent" />
+                  )}
+                  Preview Checklist
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runIngestion(true)}
+                  disabled={isBusy || !isSourceReady}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {busyAction === "auto" ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  1-Click Auto-Save
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>

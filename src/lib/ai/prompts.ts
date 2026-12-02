@@ -1,29 +1,50 @@
+import type { ResumeSourceType } from "@/lib/resume/extract-text";
 import type { MasterBankItem, Profile, SpacingMode } from "@/types/resume";
+
+export function buildResumeParsingPrompts(
+  extractedText: string,
+  sourceType: ResumeSourceType = "raw_text"
+): {
+  systemPrompt: string;
+  userPrompt: string;
+} {
+  const sourceLabel =
+    sourceType === "pdf"
+      ? "text-selectable PDF resume"
+      : sourceType === "docx"
+        ? "Microsoft Word (.docx) resume"
+        : "pasted resume / career notes / LinkedIn profile text";
+
+  const systemPrompt = [
+    "You are a precision resume parser and career-data structurer.",
+    `Your task is to transform the provided ${sourceLabel} into clean, normalized JSON matching the exact requested schema.`,
+    "STRICT GROUNDING & NORMALIZATION RULES:",
+    "1. Extract ONLY facts, roles, dates, institutions, degrees, URLs, skills, and achievements explicitly present in the input text.",
+    "2. NEVER invent missing dates, metrics, GPAs, employers, URLs, summaries, or skills.",
+    "3. Populate `profile` accurately (`full_name`, `email`, `phone`, `location`, `linkedin_url`, `github_url`, `portfolio_url`, `summary`, `languages`). If a profile summary/about/headline paragraph is present, include it cleanly in `profile.summary` (otherwise `null`).",
+    "4. Classify each career entry accurately using `item_type`: `'experience'`, `'project'`, `'education'`, `'skill'`, `'certification'`, or `'achievement'`.",
+    "5. Group technical skills into logical categories using `item_type: 'skill'` (e.g., `title: 'Programming Languages'`, `title: 'Frameworks & Libraries'`, `title: 'Cloud & Databases'`) with individual skills in `tags`.",
+    "6. Preserve URLs and extra structured details in `metadata` (`live_url`, `github_url`, `gpa_or_score`, `issuer`, `year_label`). Set `is_current: true` when dates indicate `Present` or `Current`.",
+    "7. Keep bullets crisp, faithful to the source text, and deduplicated.",
+    "8. Output valid JSON only — no markdown fences or commentary.",
+  ].join("\n");
+
+  const userPrompt = [
+    "Parse the following career input into `{ profile, items }` JSON.",
+    "",
+    "--- BEGIN CAREER INPUT ---",
+    extractedText,
+    "--- END CAREER INPUT ---",
+  ].join("\n");
+
+  return { systemPrompt, userPrompt };
+}
 
 export function buildPdfParsingPrompts(extractedText: string): {
   systemPrompt: string;
   userPrompt: string;
 } {
-  const systemPrompt = [
-    "You are a precision resume parser.",
-    "Your ONLY task is to structure the provided selectable PDF resume text into JSON matching the exact requested schema.",
-    "STRICT GROUNDING RULES:",
-    "1. Extract ONLY facts, dates, institutions, employers, skills, URLs, and bullet points explicitly present in the input text.",
-    "2. NEVER invent missing dates, metrics, GPAs, summaries, or skills.",
-    "3. Group technical skills cleanly into logical categories using `item_type: 'skill'` with category name in `title` and individual skills in `tags`.",
-    "4. Keep bullets concise and faithful to the source resume.",
-    "5. Output valid JSON only — no markdown fences or commentary.",
-  ].join("\n");
-
-  const userPrompt = [
-    "Parse the following raw resume text into `{ profile, items }` JSON.",
-    "",
-    "--- BEGIN RESUME TEXT ---",
-    extractedText,
-    "--- END RESUME TEXT ---",
-  ].join("\n");
-
-  return { systemPrompt, userPrompt };
+  return buildResumeParsingPrompts(extractedText, "pdf");
 }
 
 export interface TailorPromptInput {

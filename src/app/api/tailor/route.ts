@@ -45,7 +45,7 @@ export async function POST(request: Request) {
 
     if (!items || items.length === 0) {
       throw new HttpError(
-        "Your Master Bank is empty. Add career items or upload a text-selectable PDF before tailoring.",
+        "Your Master Bank is empty. Import a .pdf/.docx resume or paste your resume text before tailoring.",
         400
       );
     }

@@ -1,0 +1,317 @@
+"use client";
+
+import { useState, type ChangeEvent, type DragEvent } from "react";
+import {
+  AlertTriangle,
+  ClipboardPaste,
+  FileCheck2,
+  FileUp,
+  X,
+} from "lucide-react";
+
+export type ResumeInputTab = "paste" | "file";
+
+export const MIN_PASTE_NON_WS_CHARS = 80;
+export const MAX_CLIENT_FILE_BYTES = 5 * 1024 * 1024;
+
+export function countNonWhitespaceChars(text: string): number {
+  return text.replace(/\s+/g, "").length;
+}
+
+export function validateClientResumeFile(file: File): string | null {
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+
+  if (
+    type.startsWith("image/") ||
+    /\.(png|jpe?g|webp|gif|bmp|tiff?)$/i.test(name)
+  ) {
+    return "Image uploads and OCR are not supported. Upload a text-selectable .pdf or .docx file, or switch to Paste Text.";
+  }
+
+  if (name.endsWith(".doc") || type === "application/msword") {
+    return "Legacy .doc files are not supported. Save as .docx or .pdf, or paste your text directly.";
+  }
+
+  const isPdf = name.endsWith(".pdf") || type === "application/pdf";
+  const isDocx =
+    name.endsWith(".docx") ||
+    type ===
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+  if (!isPdf && !isDocx) {
+    return "Unsupported file format. Please choose a .pdf or .docx resume, or paste plain text.";
+  }
+
+  if (file.size === 0) {
+    return "The selected file appears empty.";
+  }
+
+  if (file.size > MAX_CLIENT_FILE_BYTES) {
+    return "File exceeds the 5 MB limit. Paste your resume text instead or trim embedded assets.";
+  }
+
+  return null;
+}
+
+interface ResumeSourceInputProps {
+  mode: ResumeInputTab;
+  onModeChange: (mode: ResumeInputTab) => void;
+  rawText: string;
+  onRawTextChange: (value: string) => void;
+  selectedFile: File | null;
+  onFileSelect: (file: File | null) => void;
+  disabled?: boolean;
+  error422?: string | null;
+  onClearError422?: () => void;
+  recommendedPasteBadge?: boolean;
+  rows?: number;
+  pasteLabel?: string;
+  pastePlaceholder?: string;
+}
+
+export function ResumeSourceInput({
+  mode,
+  onModeChange,
+  rawText,
+  onRawTextChange,
+  selectedFile,
+  onFileSelect,
+  disabled = false,
+  error422,
+  onClearError422,
+  recommendedPasteBadge = true,
+  rows = 8,
+  pasteLabel = "Paste full resume, LinkedIn profile, or career notes",
+  pastePlaceholder = "Paste your entire resume here (contact details, summary, experience, projects, education, technical skills, certifications)...",
+}: ResumeSourceInputProps) {
+  const [dragging, setDragging] = useState(false);
+  const [localFileError, setLocalFileError] = useState<string | null>(null);
+
+  const nonWsCount = countNonWhitespaceChars(rawText);
+
+  const handleCandidateFile = (file: File | undefined) => {
+    if (!file) return;
+    setLocalFileError(null);
+    onClearError422?.();
+
+    const validationError = validateClientResumeFile(file);
+    if (validationError) {
+      setLocalFileError(validationError);
+      onFileSelect(null);
+      return;
+    }
+
+    onFileSelect(file);
+  };
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    handleCandidateFile(file);
+  };
+
+  const handleDragOver = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    if (!disabled) setDragging(true);
+  };
+
+  const handleDragLeave = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setDragging(false);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    if (disabled) return;
+    const file = e.dataTransfer.files?.[0];
+    handleCandidateFile(file);
+  };
+
+  const activeError = error422 || localFileError;
+
+  return (
+    <div className="space-y-3">
+      {/* Mode Switcher Tabs */}
+      <div
+        role="tablist"
+        aria-label="Resume input format"
+        className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-canvas p-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "paste"}
+          disabled={disabled}
+          onClick={() => {
+            setLocalFileError(null);
+            onModeChange("paste");
+          }}
+          className={
+            mode === "paste"
+              ? "flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-2xs transition"
+              : "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink"
+          }
+        >
+          <ClipboardPaste className="h-3.5 w-3.5 text-accent" />
+          <span>Paste Everything</span>
+          {recommendedPasteBadge ? (
+            <span className="hidden rounded-full bg-accent-soft px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-accent sm:inline-block">
+              Recommended
+            </span>
+          ) : null}
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "file"}
+          disabled={disabled}
+          onClick={() => {
+            setLocalFileError(null);
+            onModeChange("file");
+          }}
+          className={
+            mode === "file"
+              ? "flex items-center justify-center gap-2 rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-2xs transition"
+              : "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-ink-muted transition hover:text-ink"
+          }
+        >
+          <FileUp className="h-3.5 w-3.5 text-accent" />
+          <span>Upload .PDF / .DOCX</span>
+        </button>
+      </div>
+
+      {/* Inline Rejection / Scanned File Callout */}
+      {activeError ? (
+        <div className="space-y-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-950">
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+            <p className="leading-relaxed font-medium">{activeError}</p>
+          </div>
+          {mode === "file" ? (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLocalFileError(null);
+                  onClearError422?.();
+                  onModeChange("paste");
+                }}
+                className="rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white hover:bg-amber-950"
+              >
+                Switch to Paste Text
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setLocalFileError(null);
+                  onClearError422?.();
+                }}
+                className="rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-950"
+              >
+                Dismiss
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Tab Panel */}
+      {mode === "paste" ? (
+        <div>
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <label className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              {pasteLabel}
+            </label>
+            <span
+              className={
+                nonWsCount >= MIN_PASTE_NON_WS_CHARS
+                  ? "font-mono text-[11px] font-semibold text-emerald-700"
+                  : "font-mono text-[11px] text-ink-muted"
+              }
+            >
+              {nonWsCount} / {MIN_PASTE_NON_WS_CHARS} min chars
+            </span>
+          </div>
+          <textarea
+            rows={rows}
+            disabled={disabled}
+            value={rawText}
+            onChange={(e) => {
+              onClearError422?.();
+              onRawTextChange(e.target.value);
+            }}
+            placeholder={pastePlaceholder}
+            className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-stone-400 focus:border-accent focus:outline-none disabled:bg-canvas"
+          />
+          <p className="mt-1.5 text-[11px] text-ink-muted">
+            Works cleanly with copied PDF/Word text, LinkedIn exports, or rough
+            bullet notes — AI will not invent missing metrics or dates.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-2.5">
+          <label
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition ${
+              dragging
+                ? "border-accent bg-accent-soft/40"
+                : "border-border bg-canvas/60 hover:border-accent/50 hover:bg-accent-soft/20"
+            } ${disabled ? "pointer-events-none opacity-60" : ""}`}
+          >
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <FileUp className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-ink">
+                Drag &amp; drop a `.pdf` or `.docx` resume, or click to browse
+              </p>
+              <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                Text-selectable PDF or Word DOCX (max 5 MB • no images / no OCR)
+              </p>
+            </div>
+            <input
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              disabled={disabled}
+              onChange={handleInputChange}
+              className="sr-only"
+            />
+          </label>
+
+          {selectedFile ? (
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <FileCheck2 className="h-4 w-4 shrink-0 text-accent" />
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-ink">
+                    {selectedFile.name}
+                  </p>
+                  <p className="font-mono text-[10px] text-ink-muted">
+                    {Math.max(1, Math.round(selectedFile.size / 1024))} KB •{" "}
+                    {selectedFile.name.toLowerCase().endsWith(".docx")
+                      ? "Word (.docx)"
+                      : "PDF (.pdf)"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={() => onFileSelect(null)}
+                aria-label="Remove selected file"
+                className="rounded-lg p-1 text-ink-muted transition hover:bg-white/70 hover:text-ink"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}

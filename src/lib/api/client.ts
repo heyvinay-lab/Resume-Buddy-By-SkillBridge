@@ -210,23 +210,52 @@ export function deleteMasterBankItem(
   );
 }
 
-export interface ParsePdfResponse {
+export interface IngestResumeResponse {
   status: string;
-  total_pages: number;
+  source_type: "pdf" | "docx" | "raw_text";
+  total_pages: number | null;
   extracted_char_count: number;
   provider_used: "gemini" | "groq";
   model: string;
   draft: ParsedResumeDraft;
+  auto_saved: boolean;
+  profile?: Profile;
+  saved_items?: MasterBankItem[];
+}
+
+export type ParsePdfResponse = IngestResumeResponse;
+
+export function ingestResume(
+  input:
+    | { file: File; autoSave?: boolean }
+    | { rawText: string; autoSave?: boolean },
+  onErrorToast?: (msg: string) => void
+) {
+  if ("file" in input) {
+    const formData = new FormData();
+    formData.append("file", input.file);
+    if (input.autoSave) {
+      formData.append("auto_save", "true");
+    }
+    return apiFetch<IngestResumeResponse>("/api/ingest-resume", {
+      method: "POST",
+      body: formData,
+      onErrorToast,
+    });
+  }
+
+  return apiFetch<IngestResumeResponse>("/api/ingest-resume", {
+    method: "POST",
+    body: JSON.stringify({
+      raw_text: input.rawText,
+      auto_save: Boolean(input.autoSave),
+    }),
+    onErrorToast,
+  });
 }
 
 export function parseResumePdf(file: File, onErrorToast?: (msg: string) => void) {
-  const formData = new FormData();
-  formData.append("file", file);
-  return apiFetch<ParsePdfResponse>("/api/parse-pdf", {
-    method: "POST",
-    body: formData,
-    onErrorToast,
-  });
+  return ingestResume({ file, autoSave: false }, onErrorToast);
 }
 
 export interface TailorResumeRequest {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { GET as getApplicationById } from "@/app/api/applications/[id]/route";
 import { GET as getApplications } from "@/app/api/applications/route";
 import { GET as getHealth } from "@/app/api/health/route";
+import { POST as ingestResumeRoute } from "@/app/api/ingest-resume/route";
 import { GET as getMasterBank } from "@/app/api/master-bank/route";
 import { POST as parsePdf } from "@/app/api/parse-pdf/route";
 import { GET as getResumeById } from "@/app/api/resumes/[id]/route";
@@ -412,6 +413,7 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
       ),
       postTailor(unauthPost("http://localhost/api/tailor")),
       parsePdf(unauthPost("http://localhost/api/parse-pdf")),
+      ingestResumeRoute(unauthPost("http://localhost/api/ingest-resume")),
     ]);
 
     for (const res of responses) {

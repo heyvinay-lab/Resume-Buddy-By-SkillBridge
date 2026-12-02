@@ -9,6 +9,7 @@ import {
   HttpError,
   verifyAuthenticatedRequest,
 } from "@/lib/auth/verify";
+import { persistMasterBankEntries } from "@/lib/master-bank/persist";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { MasterBankItem, Profile } from "@/types/resume";
 
@@ -52,53 +53,19 @@ export async function POST(request: Request) {
     const itemsToInsert = "items" in parsed ? parsed.items : [parsed];
     const profileUpdates = "items" in parsed ? parsed.profile : undefined;
 
-    let latestProfile: Profile = authUser.profile;
-    if (profileUpdates && Object.keys(profileUpdates).length > 0) {
-      const { data: updatedProfile, error: profileError } = await supabase
-        .from("profiles")
-        .update(profileUpdates)
-        .eq("id", authUser.uid)
-        .select("*")
-        .single<Profile>();
-
-      if (profileError || !updatedProfile) {
-        throw new Error(
-          `Failed to update profile: ${profileError?.message ?? "Unknown DB error"}`
-        );
-      }
-      latestProfile = updatedProfile;
-    }
-
-    const rows = itemsToInsert.map((item) => ({
-      user_id: authUser.uid,
-      item_type: item.item_type,
-      title: item.title,
-      subtitle: item.subtitle ?? null,
-      location: item.location ?? null,
-      start_date: item.start_date ?? null,
-      end_date: item.end_date ?? null,
-      is_current: item.is_current,
-      bullets: item.bullets,
-      tags: item.tags,
-      metadata: item.metadata,
-      sort_order: item.sort_order,
-    }));
-
-    const { data: inserted, error: insertError } = await supabase
-      .from("master_bank_items")
-      .insert(rows)
-      .select("*")
-      .returns<MasterBankItem[]>();
-
-    if (insertError) {
-      throw new Error(`Failed to insert Master Bank items: ${insertError.message}`);
-    }
+    const saved = await persistMasterBankEntries({
+      supabase,
+      userId: authUser.uid,
+      currentProfile: authUser.profile,
+      profileUpdates,
+      items: itemsToInsert,
+    });
 
     return NextResponse.json(
       {
         status: "ok",
-        profile: latestProfile,
-        items: inserted ?? [],
+        profile: saved.profile,
+        items: saved.items,
       },
       { status: 201 }
     );

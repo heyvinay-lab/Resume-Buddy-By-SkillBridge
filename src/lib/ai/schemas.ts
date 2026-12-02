@@ -165,6 +165,11 @@ export const ParsedResumeDraftSchema = z.object({
 
 export type ParsedResumeDraft = z.infer<typeof ParsedResumeDraftSchema>;
 
+export const ResumeRawTextIngestSchema = z.object({
+  raw_text: z.string().max(120_000),
+  auto_save: z.boolean().optional().default(false),
+});
+
 export const parsedResumeGeminiSchema: Schema = {
   type: Type.OBJECT,
   required: ["profile", "items"],

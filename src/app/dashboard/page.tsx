@@ -10,9 +10,11 @@ import {
   Loader2,
   Sparkles,
   Trash2,
+  Wand2,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/layout/AppShell";
+import { AiOnboardingModal } from "@/components/onboarding/AiOnboardingModal";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   deleteResumeById,
@@ -20,6 +22,10 @@ import {
   fetchMasterBank,
   fetchResumes,
 } from "@/lib/api/client";
+import {
+  mergeUniqueMasterBankItems,
+  subscribeMasterBankUpdated,
+} from "@/lib/master-bank/events";
 import type {
   ApplicationWithResume,
   MasterBankItem,
@@ -35,10 +41,12 @@ export default function DashboardPage() {
   const [bankItems, setBankItems] = useState<MasterBankItem[]>([]);
   const [resumes, setResumes] = useState<TailoredResume[]>([]);
   const [applications, setApplications] = useState<ApplicationWithResume[]>([]);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
 
   useEffect(() => {
     if (authLoading || !user) return;
     let active = true;
+    const currentUid = user.uid;
 
     async function loadDashboard() {
       try {
@@ -54,6 +62,18 @@ export default function DashboardPage() {
         setBankItems(bankRes.items);
         setResumes(resumesRes.resumes);
         setApplications(appsRes.applications);
+
+        const isMasterBankEmpty =
+          bankRes.items.length === 0 &&
+          !(bankRes.profile?.summary && bankRes.profile.summary.trim().length > 0);
+        const skipped =
+          typeof window !== "undefined" &&
+          window.sessionStorage.getItem(`rb_onboarding_skipped_${currentUid}`) ===
+            "1";
+
+        if (isMasterBankEmpty && !skipped) {
+          setOnboardingOpen(true);
+        }
       } catch {
         // Error toast already shown by apiFetch
       } finally {
@@ -66,6 +86,16 @@ export default function DashboardPage() {
       active = false;
     };
   }, [authLoading, user, showToast]);
+
+  useEffect(() => {
+    return subscribeMasterBankUpdated((detail) => {
+      if (detail.profile) setProfile(detail.profile);
+      if (detail.items) {
+        const nextItems = detail.items;
+        setBankItems((prev) => mergeUniqueMasterBankItems(prev, nextItems));
+      }
+    });
+  }, []);
 
   const handleDeleteResume = async (id: string) => {
     try {
@@ -163,21 +193,40 @@ export default function DashboardPage() {
           {/* Quick Onboarding Prompt when Master Bank is Empty */}
           {bankItems.length === 0 ? (
             <div className="rounded-2xl border border-accent/30 bg-accent-soft/40 p-6">
-              <h2 className="font-display text-lg font-bold text-ink">
-                Step 1: Populate your Master Bank
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+                1-Step Setup
+              </span>
+              <h2 className="mt-1 font-display text-lg font-bold text-ink">
+                Build your permanent Master Bank in seconds
               </h2>
               <p className="mt-1 max-w-2xl text-sm text-ink-muted">
-                Add your education, projects, experience, and skills once (or
-                auto-fill from a text-selectable PDF). Your Master Bank stays
-                permanent and powers every tailored resume.
+                Paste your resume text or drop a `.pdf` / `.docx` file — AI
+                extracts your profile, projects, roles, and skills in one go. Or
+                tailor immediately using our one-shot Tailor studio.
               </p>
-              <Link
-                href="/master-bank"
-                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-purple-700"
-              >
-                Open Master Bank
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setOnboardingOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white transition hover:bg-purple-700"
+                >
+                  <Wand2 className="h-3.5 w-3.5" />
+                  Let AI Build My Master Bank
+                </button>
+                <Link
+                  href="/tailor"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent"
+                >
+                  One-Shot Tailor
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/master-bank"
+                  className="text-xs font-medium text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                >
+                  Enter Manually
+                </Link>
+              </div>
             </div>
           ) : null}
 
@@ -273,6 +322,30 @@ export default function DashboardPage() {
           </section>
         </div>
       )}
+      <AiOnboardingModal
+        open={onboardingOpen}
+        onClose={() => setOnboardingOpen(false)}
+        onSkipped={() => {
+          if (user?.uid && typeof window !== "undefined") {
+            window.sessionStorage.setItem(
+              `rb_onboarding_skipped_${user.uid}`,
+              "1"
+            );
+          }
+        }}
+        onSuccess={(nextProfile, savedItems) => {
+          setProfile(nextProfile);
+          if (savedItems.length > 0) {
+            setBankItems((prev) => {
+              const existingIds = new Set(prev.map((item) => item.id));
+              return [
+                ...prev,
+                ...savedItems.filter((item) => !existingIds.has(item.id)),
+              ];
+            });
+          }
+        }}
+      />
     </AppShell>
   );
 }

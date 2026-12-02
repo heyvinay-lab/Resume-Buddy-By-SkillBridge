@@ -4,22 +4,46 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
-  AlertCircle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Database,
+  FileUp,
   Loader2,
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AppShell } from "@/components/layout/AppShell";
+import {
+  countNonWhitespaceChars,
+  MIN_PASTE_NON_WS_CHARS,
+  ResumeSourceInput,
+  type ResumeInputTab,
+} from "@/components/resume/ResumeSourceInput";
 import { useToast } from "@/components/ui/ToastProvider";
-import { fetchMasterBank, tailorResume } from "@/lib/api/client";
+import {
+  ApiClientError,
+  fetchMasterBank,
+  ingestResume,
+  tailorResume,
+} from "@/lib/api/client";
+import {
+  dispatchMasterBankUpdated,
+  mergeUniqueMasterBankItems,
+  subscribeMasterBankUpdated,
+} from "@/lib/master-bank/events";
 import type { MasterBankItem, SpacingMode } from "@/types/resume";
 
-const PROGRESS_STEPS = [
+const TAILOR_ONLY_STEPS = [
   "Analyzing Job Description keywords and requirements...",
   "Selecting highest-impact 1-page items from your Master Bank...",
   "Verifying zero hallucinations and computing ATS match score...",
+] as const;
+
+const ONE_SHOT_STEPS = [
+  "Parsing your resume and saving items to your permanent Master Bank...",
+  "Analyzing Job Description keywords and requirements...",
+  "Selecting grounded 1-page items and computing ATS match score...",
 ] as const;
 
 export default function TailorPage() {
@@ -30,6 +54,15 @@ export default function TailorPage() {
   const [loadingBank, setLoadingBank] = useState(true);
   const [bankItems, setBankItems] = useState<MasterBankItem[]>([]);
 
+  // Inline Quick Resume Import state
+  const [importPanelOpen, setImportPanelOpen] = useState(false);
+  const [resumeMode, setResumeMode] = useState<ResumeInputTab>("paste");
+  const [rawResumeText, setRawResumeText] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [error422, setError422] = useState<string | null>(null);
+  const [savingImportOnly, setSavingImportOnly] = useState(false);
+
+  // Target Job Details state
   const [companyName, setCompanyName] = useState("");
   const [roleTitle, setRoleTitle] = useState("");
   const [jobUrl, setJobUrl] = useState("");
@@ -37,6 +70,7 @@ export default function TailorPage() {
   const [jobDescription, setJobDescription] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
+  const [isOneShotRun, setIsOneShotRun] = useState(false);
   const [progressStep, setProgressStep] = useState(0);
 
   useEffect(() => {
@@ -61,22 +95,124 @@ export default function TailorPage() {
   }, [authLoading, user, showToast]);
 
   useEffect(() => {
+    return subscribeMasterBankUpdated((detail) => {
+      if (detail.items) {
+        const nextItems = detail.items;
+        setBankItems((prev) => mergeUniqueMasterBankItems(prev, nextItems));
+      }
+    });
+  }, []);
+
+  useEffect(() => {
     if (!submitting) return;
+    const steps = isOneShotRun ? ONE_SHOT_STEPS : TAILOR_ONLY_STEPS;
     const timer = window.setInterval(() => {
       setProgressStep((prev) =>
-        prev < PROGRESS_STEPS.length - 1 ? prev + 1 : prev
+        prev < steps.length - 1 ? prev + 1 : prev
       );
     }, 1800);
     return () => window.clearInterval(timer);
-  }, [submitting]);
+  }, [submitting, isOneShotRun]);
+
+  const hasPendingResumeInput =
+    resumeMode === "file"
+      ? selectedFile !== null
+      : rawResumeText.trim().length > 0;
+
+  const isEmptyBank = !loadingBank && bankItems.length === 0;
+  const showImportInputs = isEmptyBank || importPanelOpen;
+
+  const validatePendingResume = (): boolean => {
+    if (resumeMode === "file") {
+      if (!selectedFile) {
+        showToast({
+          type: "error",
+          message: "Select a .pdf or .docx resume file, or switch to Paste Text.",
+        });
+        return false;
+      }
+      return true;
+    }
+
+    if (countNonWhitespaceChars(rawResumeText) < MIN_PASTE_NON_WS_CHARS) {
+      showToast({
+        type: "error",
+        message: `Paste at least ${MIN_PASTE_NON_WS_CHARS} characters of resume text so AI can extract your career items.`,
+      });
+      return false;
+    }
+    return true;
+  };
+
+  const runQuickImport = async (): Promise<MasterBankItem[] | null> => {
+    setError422(null);
+    const res = await ingestResume(
+      resumeMode === "file" && selectedFile
+        ? { file: selectedFile, autoSave: true }
+        : { rawText: rawResumeText, autoSave: true }
+    );
+
+    const savedItems = res.saved_items ?? [];
+    if (res.profile) {
+      dispatchMasterBankUpdated({ profile: res.profile, items: savedItems });
+    }
+
+    if (savedItems.length > 0) {
+      setBankItems((prev) => mergeUniqueMasterBankItems(prev, savedItems));
+      // Reset pending source so subsequent retry never inserts duplicate Master Bank rows
+      setRawResumeText("");
+      setSelectedFile(null);
+      setImportPanelOpen(false);
+    }
+
+    return savedItems;
+  };
+
+  const handleSaveImportOnly = async () => {
+    if (!validatePendingResume()) return;
+    setSavingImportOnly(true);
+    try {
+      const saved = await runQuickImport();
+      if (!saved || saved.length === 0) {
+        showToast({
+          type: "error",
+          message:
+            "AI saved your profile details, but could not find structured career items. Try pasting more details.",
+        });
+        return;
+      }
+      showToast({
+        type: "success",
+        message: `Saved ${saved.length} career item(s) to your Master Bank.`,
+      });
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 422) {
+        setError422(err.message);
+      } else {
+        showToast({
+          type: "error",
+          message:
+            err instanceof Error ? err.message : "Could not import resume.",
+        });
+      }
+    } finally {
+      setSavingImportOnly(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (bankItems.length === 0) {
+
+    if (bankItems.length === 0 && !hasPendingResumeInput) {
       showToast({
         type: "error",
-        message: "Add items to your Master Bank before tailoring a resume.",
+        message:
+          "Paste your resume or upload a .pdf / .docx file above before tailoring.",
       });
+      return;
+    }
+
+    if (hasPendingResumeInput && !validatePendingResume()) {
       return;
     }
 
@@ -88,9 +224,44 @@ export default function TailorPage() {
       return;
     }
 
+    setError422(null);
     setProgressStep(0);
+    setIsOneShotRun(hasPendingResumeInput);
     setSubmitting(true);
+
     try {
+      let availableCount = bankItems.length;
+
+      if (hasPendingResumeInput) {
+        try {
+          const saved = await runQuickImport();
+          const importedCount = saved?.length ?? 0;
+          availableCount += importedCount;
+          if (availableCount === 0) {
+            showToast({
+              type: "error",
+              message:
+                "Could not extract career entries from this resume. Paste more detail or add items in Master Bank.",
+            });
+            setSubmitting(false);
+            return;
+          }
+          setProgressStep(1);
+        } catch (err) {
+          if (err instanceof ApiClientError && err.status === 422) {
+            setError422(err.message);
+          } else {
+            showToast({
+              type: "error",
+              message:
+                err instanceof Error ? err.message : "Could not parse resume.",
+            });
+          }
+          setSubmitting(false);
+          return;
+        }
+      }
+
       const res = await tailorResume(
         {
           company_name: companyName.trim(),
@@ -105,7 +276,7 @@ export default function TailorPage() {
 
       showToast({
         type: "success",
-        message: `Tailored draft created via ${res.provider_used}. Redirecting to Studio...`,
+        message: `Tailored draft created via ${res.provider_used}. Opening Studio...`,
       });
       router.push(`/resumes/${res.resume.id}`);
     } catch {
@@ -113,10 +284,17 @@ export default function TailorPage() {
     }
   };
 
+  const activeSteps = isOneShotRun ? ONE_SHOT_STEPS : TAILOR_ONLY_STEPS;
+  const submitDisabled =
+    submitting ||
+    savingImportOnly ||
+    loadingBank ||
+    (bankItems.length === 0 && !hasPendingResumeInput);
+
   return (
     <AppShell
       title="Tailor Resume to Job Description"
-      subtitle="Generate a grounded 1-page A4 resume tailored to a target role without modifying your permanent Master Bank."
+      subtitle="Generate a grounded 1-page A4 resume tailored to a target role — or paste your resume + JD in one shot."
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Form Column */}
@@ -124,6 +302,129 @@ export default function TailorPage() {
           onSubmit={handleSubmit}
           className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-2xs lg:col-span-8"
         >
+          {/* Inline Quick Resume Import Section */}
+          {loadingBank ? null : isEmptyBank ? (
+            <div className="space-y-4 rounded-2xl border border-accent/30 bg-accent-soft/25 p-5">
+              <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+                <div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+                    One-Shot Ready • Step 1
+                  </span>
+                  <h2 className="font-display text-base font-bold text-ink">
+                    Quick Resume Import (Paste or Upload)
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Fill this once alongside the Job Description below, then
+                    click <strong className="text-ink">Import &amp; Tailor Resume</strong>{" "}
+                    for instant 1-click results.
+                  </p>
+                </div>
+              </div>
+
+              <ResumeSourceInput
+                mode={resumeMode}
+                onModeChange={setResumeMode}
+                rawText={rawResumeText}
+                onRawTextChange={setRawResumeText}
+                selectedFile={selectedFile}
+                onFileSelect={setSelectedFile}
+                disabled={submitting || savingImportOnly}
+                error422={error422}
+                onClearError422={() => setError422(null)}
+                rows={6}
+              />
+
+              {hasPendingResumeInput ? (
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <span className="text-[11px] text-ink-muted">
+                    Ready — fill the target job below for 1-click import &amp;
+                    tailor, or save your bank now:
+                  </span>
+                  <button
+                    type="button"
+                    disabled={submitting || savingImportOnly}
+                    onClick={handleSaveImportOnly}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-accent/40 bg-surface px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
+                  >
+                    {savingImportOnly ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <FileUp className="h-3.5 w-3.5" />
+                    )}
+                    Save to Master Bank Only
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="rounded-xl border border-border bg-canvas/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                <div className="flex items-center gap-2 text-xs">
+                  <Database className="h-3.5 w-3.5 text-accent" />
+                  <span className="font-semibold text-ink">
+                    {bankItems.length} Master Bank item(s) active
+                  </span>
+                  {hasPendingResumeInput ? (
+                    <span className="rounded-full bg-accent-soft px-2 py-0.5 font-mono text-[10px] font-semibold text-accent">
+                      + New resume queued
+                    </span>
+                  ) : null}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => setImportPanelOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent disabled:opacity-50"
+                >
+                  <FileUp className="h-3.5 w-3.5 text-accent" />
+                  <span>Update / Import Resume</span>
+                  {showImportInputs ? (
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  ) : (
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+
+              {showImportInputs ? (
+                <div className="space-y-3 border-t border-border bg-surface p-4">
+                  <ResumeSourceInput
+                    mode={resumeMode}
+                    onModeChange={setResumeMode}
+                    rawText={rawResumeText}
+                    onRawTextChange={setRawResumeText}
+                    selectedFile={selectedFile}
+                    onFileSelect={setSelectedFile}
+                    disabled={submitting || savingImportOnly}
+                    error422={error422}
+                    onClearError422={() => setError422(null)}
+                    recommendedPasteBadge={false}
+                    rows={6}
+                  />
+                  {hasPendingResumeInput ? (
+                    <div className="flex items-center justify-end">
+                      <button
+                        type="button"
+                        disabled={submitting || savingImportOnly}
+                        onClick={handleSaveImportOnly}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-accent-soft/50 px-3 py-1.5 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
+                      >
+                        {savingImportOnly ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <FileUp className="h-3.5 w-3.5" />
+                        )}
+                        Import into Master Bank Now
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {/* Target Company & Role */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
@@ -218,7 +519,7 @@ export default function TailorPage() {
             </div>
             <textarea
               id="tailor-jd"
-              rows={11}
+              rows={9}
               required
               minLength={40}
               disabled={submitting}
@@ -231,7 +532,7 @@ export default function TailorPage() {
 
           {submitting ? (
             <div className="space-y-2.5 rounded-xl border border-accent/30 bg-accent-soft/40 p-4">
-              {PROGRESS_STEPS.map((stepText, idx) => {
+              {activeSteps.map((stepText, idx) => {
                 const done = idx < progressStep;
                 const active = idx === progressStep;
                 return (
@@ -246,7 +547,9 @@ export default function TailorPage() {
                     ) : (
                       <span className="h-2 w-2 rounded-full bg-stone-300" />
                     )}
-                    <span className={active ? "font-semibold text-ink" : "text-ink-muted"}>
+                    <span
+                      className={active ? "font-semibold text-ink" : "text-ink-muted"}
+                    >
                       {stepText}
                     </span>
                   </div>
@@ -258,7 +561,7 @@ export default function TailorPage() {
           <div className="flex items-center justify-end gap-3 pt-2">
             <button
               type="submit"
-              disabled={submitting || loadingBank || bankItems.length === 0}
+              disabled={submitDisabled}
               className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {submitting ? (
@@ -266,7 +569,13 @@ export default function TailorPage() {
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              {submitting ? "Tailoring Resume..." : "Tailor Resume & Open Studio"}
+              {submitting
+                ? isOneShotRun
+                  ? "Importing & Tailoring..."
+                  : "Tailoring Resume..."
+                : hasPendingResumeInput
+                  ? "Import & Tailor Resume"
+                  : "Tailor Resume & Open Studio"}
             </button>
           </div>
         </form>
@@ -287,19 +596,24 @@ export default function TailorPage() {
                 Checking Master Bank...
               </div>
             ) : bankItems.length === 0 ? (
-              <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
-                <div className="flex items-start gap-2">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-                  <p>
-                    Your Master Bank is empty. Add your career items or upload
-                    a PDF first.
+              <div className="space-y-3">
+                <div className="rounded-xl border border-accent/30 bg-accent-soft/40 p-3.5 text-xs text-ink">
+                  <p className="font-semibold text-ink">
+                    One-Shot Mode Active
+                  </p>
+                  <p className="mt-1 leading-relaxed text-ink-muted">
+                    No Master Bank items saved yet? Simply paste your resume or
+                    drop a <span className="font-mono text-ink">.pdf</span> /{" "}
+                    <span className="font-mono text-ink">.docx</span> file on the
+                    left alongside the Job Description. AI will save your Master
+                    Bank and tailor your resume in a single click.
                   </p>
                 </div>
                 <Link
                   href="/master-bank"
-                  className="inline-flex rounded-lg bg-amber-900 px-3 py-1.5 font-semibold text-white"
+                  className="inline-flex text-xs font-semibold text-accent hover:underline"
                 >
-                  Go to Master Bank
+                  Or manage Master Bank manually →
                 </Link>
               </div>
             ) : (

@@ -1,9 +1,11 @@
 export {
   buildPdfParsingPrompts,
+  buildResumeParsingPrompts,
   buildTailoringPrompts,
 } from "./prompts";
 export {
   ParsedResumeDraftSchema,
+  ResumeRawTextIngestSchema,
   TailorAIResponseSchema,
   TailorRequestSchema,
 } from "./schemas";
