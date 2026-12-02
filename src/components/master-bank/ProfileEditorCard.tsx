@@ -1,0 +1,291 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { ChevronDown, ChevronUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { useToast } from "@/components/ui/ToastProvider";
+import { updateProfile } from "@/lib/api/client";
+import type { LanguageEntry, Profile } from "@/types/resume";
+
+interface ProfileEditorCardProps {
+  profile: Profile;
+  onProfileUpdated: (next: Profile) => void;
+}
+
+export function ProfileEditorCard({
+  profile,
+  onProfileUpdated,
+}: ProfileEditorCardProps) {
+  const { showToast } = useToast();
+  const [expanded, setExpanded] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const [fullName, setFullName] = useState(profile.full_name ?? "");
+  const [email, setEmail] = useState(profile.email ?? "");
+  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [location, setLocation] = useState(profile.location ?? "");
+  const [linkedinUrl, setLinkedinUrl] = useState(profile.linkedin_url ?? "");
+  const [githubUrl, setGithubUrl] = useState(profile.github_url ?? "");
+  const [portfolioUrl, setPortfolioUrl] = useState(profile.portfolio_url ?? "");
+  const [summary, setSummary] = useState(profile.summary ?? "");
+  const [languages, setLanguages] = useState<LanguageEntry[]>(
+    profile.languages ?? []
+  );
+
+  const addLanguage = () => {
+    setLanguages((prev) => [...prev, { name: "", proficiency: "Professional" }]);
+  };
+
+  const updateLanguage = (
+    idx: number,
+    field: keyof LanguageEntry,
+    value: string
+  ) => {
+    setLanguages((prev) =>
+      prev.map((entry, i) => (i === idx ? { ...entry, [field]: value } : entry))
+    );
+  };
+
+  const removeLanguage = (idx: number) => {
+    setLanguages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const cleanedLanguages = languages
+        .map((l) => ({
+          name: l.name.trim(),
+          proficiency: l.proficiency.trim() || "Fluent",
+        }))
+        .filter((l) => l.name.length > 0);
+
+      const res = await updateProfile(
+        {
+          full_name: fullName.trim(),
+          email: email.trim() || null,
+          phone: phone.trim() || null,
+          location: location.trim() || null,
+          linkedin_url: linkedinUrl.trim() || null,
+          github_url: githubUrl.trim() || null,
+          portfolio_url: portfolioUrl.trim() || null,
+          summary: summary.trim() || null,
+          languages: cleanedLanguages,
+        },
+        (msg) => showToast({ type: "error", message: msg })
+      );
+
+      onProfileUpdated(res.profile);
+      showToast({ type: "success", message: "Profile details saved." });
+    } catch {
+      // Handled by toast
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="rounded-2xl border border-border bg-surface shadow-2xs">
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        className="flex w-full items-center justify-between px-5 py-4 text-left"
+      >
+        <div>
+          <p className="font-mono text-[11px] uppercase tracking-widest text-accent">
+            Resume Header & Summary
+          </p>
+          <h2 className="font-display text-lg font-bold text-ink">
+            Profile, Links & Languages
+          </h2>
+        </div>
+        {expanded ? (
+          <ChevronUp className="h-4 w-4 text-ink-muted" />
+        ) : (
+          <ChevronDown className="h-4 w-4 text-ink-muted" />
+        )}
+      </button>
+
+      {expanded ? (
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4 border-t border-border p-5"
+        >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                placeholder="Vinay Kumar"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Phone
+              </label>
+              <input
+                type="text"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+91 6204078366"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Location
+              </label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Kolkata, India"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Portfolio URL (also powers QR code)
+              </label>
+              <input
+                type="url"
+                value={portfolioUrl}
+                onChange={(e) => setPortfolioUrl(e.target.value)}
+                placeholder="https://portfolio.heyvinay.in/"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                GitHub URL
+              </label>
+              <input
+                type="url"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="https://github.com/heyvinay-lab"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                LinkedIn URL
+              </label>
+              <input
+                type="url"
+                value={linkedinUrl}
+                onChange={(e) => setLinkedinUrl(e.target.value)}
+                placeholder="https://linkedin.com/in/..."
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+              Base Professional Summary
+            </label>
+            <textarea
+              rows={3}
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Write your core career summary. AI tailoring will adapt it per Job Description."
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Languages
+              </span>
+              <button
+                type="button"
+                onClick={addLanguage}
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Language
+              </button>
+            </div>
+
+            {languages.length === 0 ? (
+              <p className="text-xs text-ink-muted">
+                No languages added yet (e.g., Hindi — Native/Fluent, English — Professional).
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {languages.map((lang, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 rounded-xl border border-border bg-canvas p-2"
+                  >
+                    <input
+                      type="text"
+                      value={lang.name}
+                      onChange={(e) => updateLanguage(idx, "name", e.target.value)}
+                      placeholder="Language"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={lang.proficiency}
+                      onChange={(e) =>
+                        updateLanguage(idx, "proficiency", e.target.value)
+                      }
+                      placeholder="Proficiency"
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeLanguage(idx)}
+                      aria-label="Remove language"
+                      className="rounded-lg p-1.5 text-ink-muted hover:bg-red-50 hover:text-red-700"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-xl bg-ink px-4 py-2 text-xs font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50"
+            >
+              {saving ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              Save Profile
+            </button>
+          </div>
+        </form>
+      ) : null}
+    </section>
+  );
+}

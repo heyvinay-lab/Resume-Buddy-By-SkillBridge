@@ -1,0 +1,429 @@
+import type { DecodedIdToken } from "firebase-admin/auth";
+import { describe, expect, it } from "vitest";
+import { GET as getApplicationById } from "@/app/api/applications/[id]/route";
+import { GET as getApplications } from "@/app/api/applications/route";
+import { GET as getHealth } from "@/app/api/health/route";
+import { GET as getMasterBank } from "@/app/api/master-bank/route";
+import { POST as parsePdf } from "@/app/api/parse-pdf/route";
+import { GET as getResumeById } from "@/app/api/resumes/[id]/route";
+import { GET as getResumes } from "@/app/api/resumes/route";
+import { POST as postTailor } from "@/app/api/tailor/route";
+import { parseJsonWithZod } from "@/lib/ai/provider";
+import {
+  ApplicationCreateSchema,
+  TailorAIResponseSchema,
+  TailorRequestSchema,
+} from "@/lib/ai/schemas";
+import {
+  applyDiffDecisionsToContent,
+  enforceGroundedTailoring,
+} from "@/lib/ai/verify-tailoring";
+import {
+  apiErrorResponse,
+  AuthError,
+  extractBearerToken,
+  verifyAuthenticatedRequest,
+} from "@/lib/auth/verify";
+import {
+  assertSufficientPdfText,
+  PdfValidationError,
+  validatePdfUpload,
+} from "@/lib/pdf/extract-text";
+import type { MasterBankItem, Profile, TailorAIResponse } from "@/types/resume";
+
+const MOCK_PROFILE: Profile = {
+  id: "firebase-uid-123",
+  email: "vinay@example.com",
+  full_name: "Vinay Kumar",
+  phone: "+91 6204078366",
+  location: "Kolkata, India",
+  linkedin_url: "https://linkedin.com/in/vinay",
+  github_url: "https://github.com/heyvinay-lab",
+  portfolio_url: "https://portfolio.heyvinay.in/",
+  summary: "Computer Science undergraduate building Android and Next.js apps.",
+  languages: [{ name: "English", proficiency: "Professional" }],
+  is_guest: false,
+  created_at: "2026-12-02T00:00:00.000Z",
+  updated_at: "2026-12-02T00:00:00.000Z",
+};
+
+const MOCK_ITEMS: MasterBankItem[] = [
+  {
+    id: "11111111-1111-4111-8111-111111111111",
+    user_id: MOCK_PROFILE.id,
+    item_type: "project",
+    title: "SwipePix",
+    subtitle: "Android Media Manager",
+    location: null,
+    start_date: "2025",
+    end_date: "2026",
+    is_current: false,
+    bullets: [
+      "Built an offline Android app with Kotlin and Jetpack Compose.",
+      "Integrated Android MediaStore for reversible system Trash deletion.",
+    ],
+    tags: ["Kotlin", "Jetpack Compose", "Media3"],
+    metadata: { live_url: "https://swipepix.heyvinay.in/" },
+    sort_order: 0,
+    created_at: "2026-12-02T00:00:00.000Z",
+    updated_at: "2026-12-02T00:00:00.000Z",
+  },
+  {
+    id: "22222222-2222-4222-8222-222222222222",
+    user_id: MOCK_PROFILE.id,
+    item_type: "skill",
+    title: "Programming Languages",
+    subtitle: null,
+    location: null,
+    start_date: null,
+    end_date: null,
+    is_current: false,
+    bullets: [],
+    tags: ["Java", "Kotlin", "TypeScript"],
+    metadata: {},
+    sort_order: 1,
+    created_at: "2026-12-02T00:00:00.000Z",
+    updated_at: "2026-12-02T00:00:00.000Z",
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    user_id: MOCK_PROFILE.id,
+    item_type: "education",
+    title: "B.Tech in Computer Science",
+    subtitle: "BBIT (MAKAUT)",
+    location: "Kolkata",
+    start_date: "2023",
+    end_date: "2027",
+    is_current: true,
+    bullets: ["CGPA: 6.54/10"],
+    tags: [],
+    metadata: { year_label: "Expected Graduation: 2027" },
+    sort_order: 2,
+    created_at: "2026-12-02T00:00:00.000Z",
+    updated_at: "2026-12-02T00:00:00.000Z",
+  },
+];
+
+describe("TailorAIResponse Zod & Grounding Contracts", () => {
+  it("validates compliant TailorAIResponse JSON and strips markdown fences", () => {
+    const validPayload: TailorAIResponse = {
+      constraints: {
+        grounding_mode: "strict_master_bank_only",
+        allow_fabricated_entities: false,
+        max_page_budget: 1,
+        max_experience_items: 3,
+        max_project_items: 3,
+        max_bullets_per_item: 4,
+      },
+      selected_item_ids: {
+        experience: [],
+        projects: ["11111111-1111-4111-8111-111111111111"],
+        education: ["33333333-3333-4333-8333-333333333333"],
+        skills: ["22222222-2222-4222-8222-222222222222"],
+        certifications: [],
+        achievements: [],
+      },
+      recommended_spacing_mode: "standard",
+      tailored_summary: {
+        original_text: MOCK_PROFILE.summary ?? "",
+        suggested_text:
+          "CSE undergraduate focused on Kotlin, Jetpack Compose, and TypeScript web systems.",
+        matched_keywords: ["Kotlin", "Jetpack Compose", "TypeScript"],
+        rationale: "Highlights mobile and TypeScript stack requested by the role.",
+      },
+      bullet_diffs: [
+        {
+          diff_id: "diff-1",
+          section: "project",
+          source_item_id: "11111111-1111-4111-8111-111111111111",
+          bullet_index: 0,
+          original_text: "AI paraphrased text that should be overwritten",
+          suggested_text:
+            "Engineered an offline-first Android media app using Kotlin and Jetpack Compose.",
+          matched_keywords: ["Kotlin", "Jetpack Compose"],
+          rationale: "Stronger engineering verb matching mobile role.",
+        },
+      ],
+      skill_order: [
+        {
+          source_item_id: "22222222-2222-4222-8222-222222222222",
+          prioritized_tags: ["Kotlin", "HallucinatedRustSkill", "TypeScript"],
+        },
+      ],
+      ats_score_before: 62,
+      ats_score_after: 84,
+      matched_keywords: ["Kotlin", "Jetpack Compose", "TypeScript"],
+      missing_skills: [
+        {
+          skill: "GraphQL",
+          importance: "preferred",
+          context: "Mentioned under nice-to-have API skills.",
+        },
+      ],
+    };
+
+    const fenced = `\`\`\`json\n${JSON.stringify(validPayload)}\n\`\`\``;
+    const parsed = parseJsonWithZod(fenced, TailorAIResponseSchema);
+    expect(parsed.ats_score_after).toBe(84);
+
+    // Reject fabricated entity flag if model tries to flip it
+    expect(() =>
+      TailorAIResponseSchema.parse({
+        ...validPayload,
+        constraints: {
+          ...validPayload.constraints,
+          allow_fabricated_entities: true,
+        },
+      })
+    ).toThrow();
+  });
+
+  it("drops hallucinated IDs, blocks unverified skills, and applies diff decisions", () => {
+    const aiOutput: TailorAIResponse = {
+      constraints: {
+        grounding_mode: "strict_master_bank_only",
+        allow_fabricated_entities: false,
+        max_page_budget: 1,
+        max_experience_items: 3,
+        max_project_items: 3,
+        max_bullets_per_item: 4,
+      },
+      selected_item_ids: {
+        experience: ["99999999-9999-4999-8999-999999999999"], // non-existent!
+        projects: ["11111111-1111-4111-8111-111111111111"],
+        education: ["33333333-3333-4333-8333-333333333333"],
+        skills: ["22222222-2222-4222-8222-222222222222"],
+        certifications: [],
+        achievements: [],
+      },
+      recommended_spacing_mode: "compact",
+      tailored_summary: {
+        original_text: "old",
+        suggested_text: "Grounded tailored summary.",
+        matched_keywords: ["Kotlin"],
+        rationale: "Better keyword density.",
+      },
+      bullet_diffs: [
+        {
+          diff_id: "diff-valid",
+          section: "project",
+          source_item_id: "11111111-1111-4111-8111-111111111111",
+          bullet_index: 0,
+          original_text: "wrong paraphrase",
+          suggested_text: "Tailored Kotlin Compose bullet.",
+          matched_keywords: ["Kotlin"],
+          rationale: "Matches JD.",
+        },
+        {
+          diff_id: "diff-fake-item",
+          section: "experience",
+          source_item_id: "99999999-9999-4999-8999-999999999999",
+          bullet_index: 0,
+          original_text: "fake",
+          suggested_text: "fake",
+          matched_keywords: [],
+          rationale: "fake",
+        },
+      ],
+      skill_order: [
+        {
+          source_item_id: "22222222-2222-4222-8222-222222222222",
+          prioritized_tags: ["TypeScript", "Kubernetes_Hallucinated", "Kotlin"],
+        },
+      ],
+      ats_score_before: 55,
+      ats_score_after: 80,
+      matched_keywords: ["Kotlin", "TypeScript"],
+      missing_skills: [],
+    };
+
+    const grounded = enforceGroundedTailoring(
+      aiOutput,
+      MOCK_PROFILE,
+      MOCK_ITEMS
+    );
+
+    expect(grounded.tailored_content.experience).toHaveLength(0);
+    expect(grounded.tailored_content.projects).toHaveLength(1);
+    expect(grounded.tailored_content.skills[0].tags).toEqual([
+      "TypeScript",
+      "Kotlin",
+      "Java",
+    ]);
+    // Only diff-summary and diff-valid survive; original_text comes from DB
+    expect(grounded.diff_items).toHaveLength(2);
+    expect(grounded.diff_items[1].original_text).toBe(MOCK_ITEMS[0].bullets[0]);
+    expect(grounded.diff_items[1].status).toBe("pending");
+
+    // Accepting diff-valid updates tailored_content deterministically
+    const acceptedDiffs = grounded.diff_items.map((d) =>
+      d.id === "diff-valid" ? { ...d, status: "accepted" as const } : d
+    );
+    const updatedContent = applyDiffDecisionsToContent(
+      grounded.tailored_content,
+      acceptedDiffs
+    );
+    expect(updatedContent.projects[0].bullets[0]).toBe(
+      "Tailored Kotlin Compose bullet."
+    );
+    expect(updatedContent.summary).toBe(MOCK_PROFILE.summary);
+  });
+
+  it("validates request schemas for tailor and applications", () => {
+    expect(() =>
+      TailorRequestSchema.parse({
+        company_name: "Acme",
+        role_title: "SWE",
+        job_description: "Too short",
+      })
+    ).toThrow();
+
+    const validApp = ApplicationCreateSchema.parse({
+      company_name: "SkillBridge",
+      role_title: "Frontend Engineer",
+    });
+    expect(validApp.status).toBe("Saved");
+  });
+});
+
+describe("Text-Only PDF Validation & Scanned Rejection", () => {
+  it("rejects image uploads and non-PDF signatures", () => {
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a]);
+    expect(() =>
+      validatePdfUpload(
+        { name: "resume.png", type: "image/png", size: pngBytes.length },
+        pngBytes
+      )
+    ).toThrowError(PdfValidationError);
+
+    try {
+      validatePdfUpload(
+        { name: "fake.pdf", type: "application/pdf", size: pngBytes.length },
+        pngBytes
+      );
+      expect.unreachable("Expected magic byte check to throw");
+    } catch (error) {
+      expect(error).toBeInstanceOf(PdfValidationError);
+      expect((error as PdfValidationError).status).toBe(400);
+    }
+  });
+
+  it("rejects scanned/image-only PDFs with fewer than 80 selectable chars (422)", () => {
+    expect(() => assertSufficientPdfText("   Vinay \n 2026  ")).toThrowError(
+      PdfValidationError
+    );
+
+    try {
+      assertSufficientPdfText("   ");
+      expect.unreachable("Expected 422 scanned PDF rejection");
+    } catch (error) {
+      expect(error).toBeInstanceOf(PdfValidationError);
+      expect((error as PdfValidationError).status).toBe(422);
+    }
+
+    const validText =
+      "Vinay Kumar - Software Developer. Built SwipePix Android application with Kotlin, Jetpack Compose, Hilt, Room, and Next.js TypeScript web dashboard.";
+    const checked = assertSufficientPdfText(validText);
+    expect(checked.nonWhitespaceChars).toBeGreaterThanOrEqual(80);
+  });
+});
+
+describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
+  it("extracts Bearer tokens and rejects missing/malformed headers with 401", async () => {
+    expect(
+      extractBearerToken(new Request("http://localhost/api/test"))
+    ).toBeNull();
+    expect(
+      extractBearerToken(
+        new Request("http://localhost/api/test", {
+          headers: { authorization: "Basic abc123" },
+        })
+      )
+    ).toBeNull();
+    expect(
+      extractBearerToken(
+        new Request("http://localhost/api/test", {
+          headers: { authorization: "Bearer valid.jwt.token" },
+        })
+      )
+    ).toBe("valid.jwt.token");
+
+    await expect(
+      verifyAuthenticatedRequest(new Request("http://localhost/api/test"))
+    ).rejects.toMatchObject({ name: "AuthError", status: 401 });
+
+    await expect(
+      verifyAuthenticatedRequest(
+        new Request("http://localhost/api/test", {
+          headers: { authorization: "Bearer bad-token" },
+        }),
+        {
+          verifyToken: async () => {
+            throw new Error("Token expired");
+          },
+        }
+      )
+    ).rejects.toMatchObject({ name: "AuthError", status: 401 });
+
+    const errorRes = apiErrorResponse(new AuthError("Unauthorized", 401));
+    expect(errorRes.status).toBe(401);
+  });
+
+  it("auto-syncs guest profile when Firebase token is valid", async () => {
+    const authUser = await verifyAuthenticatedRequest(
+      new Request("http://localhost/api/test", {
+        headers: { authorization: "Bearer good-guest-token" },
+      }),
+      {
+        verifyToken: async () =>
+          ({
+            uid: "guest-uid-1",
+            firebase: { sign_in_provider: "anonymous" },
+          }) as unknown as DecodedIdToken,
+        syncProfile: async (input) => ({
+          ...MOCK_PROFILE,
+          id: input.uid,
+          email: input.email,
+          full_name: input.fullName ?? "",
+          is_guest: input.isGuest,
+        }),
+      }
+    );
+
+    expect(authUser.uid).toBe("guest-uid-1");
+    expect(authUser.isGuest).toBe(true);
+  });
+
+  it("returns 401 from all protected API route handlers when unauthenticated", async () => {
+    const unauthGet = (url: string) => new Request(url, { method: "GET" });
+    const unauthPost = (url: string) => new Request(url, { method: "POST" });
+
+    const sampleId = "11111111-1111-4111-8111-111111111111";
+    const responses = await Promise.all([
+      getMasterBank(unauthGet("http://localhost/api/master-bank")),
+      getResumes(unauthGet("http://localhost/api/resumes")),
+      getResumeById(unauthGet(`http://localhost/api/resumes/${sampleId}`), {
+        params: Promise.resolve({ id: sampleId }),
+      }),
+      getApplications(unauthGet("http://localhost/api/applications")),
+      getApplicationById(
+        unauthGet(`http://localhost/api/applications/${sampleId}`),
+        { params: Promise.resolve({ id: sampleId }) }
+      ),
+      postTailor(unauthPost("http://localhost/api/tailor")),
+      parsePdf(unauthPost("http://localhost/api/parse-pdf")),
+    ]);
+
+    for (const res of responses) {
+      expect(res.status).toBe(401);
+    }
+  });
+
+  it("GET /api/health degrades gracefully when Supabase env vars are absent", async () => {
+    const res = await getHealth(new Request("http://localhost/api/health"));
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { status: string; timestamp: string };
+    expect(body.status).toBe("ok");
+    expect(typeof body.timestamp).toBe("string");
+  });
+});

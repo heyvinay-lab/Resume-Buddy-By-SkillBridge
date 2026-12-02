@@ -1,0 +1,434 @@
+import { Mail, MapPin, Phone } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
+
+interface PortfolioV1TemplateProps {
+  content: TailoredResumeContent;
+  spacingMode: SpacingMode;
+}
+
+const SPACING_TOKENS: Record<
+  SpacingMode,
+  {
+    containerPad: string;
+    headerPad: string;
+    nameSize: string;
+    colGap: string;
+    sectionGap: string;
+    headingMargin: string;
+    bodyText: string;
+    itemSpace: string;
+    chipText: string;
+  }
+> = {
+  compact: {
+    containerPad:
+      "p-4 md:px-[28px] md:py-[18px] print:pt-[14px] print:px-[22px] print:pb-[8px]",
+    headerPad: "pb-2 mb-3 gap-2",
+    nameSize: "text-2xl md:text-3xl mb-1.5",
+    colGap: "gap-4",
+    sectionGap: "gap-2.5",
+    headingMargin: "pb-0.5 mb-1.5",
+    bodyText: "text-[8.75pt] leading-snug",
+    itemSpace: "mb-2",
+    chipText: "text-[8.5pt] px-1.5 py-0.5",
+  },
+  standard: {
+    containerPad:
+      "p-4 md:p-[28px_36px] print:pt-[20px] print:px-[26px] print:pb-0",
+    headerPad: "pb-3 mb-4 gap-3",
+    nameSize: "text-3xl md:text-4xl mb-2",
+    colGap: "gap-6",
+    sectionGap: "gap-4",
+    headingMargin: "pb-1 mb-2.5",
+    bodyText: "text-[9.5pt] leading-relaxed",
+    itemSpace: "mb-3",
+    chipText: "text-[9.5pt] px-2 py-0.5",
+  },
+  relaxed: {
+    containerPad:
+      "p-5 md:px-[40px] md:py-[32px] print:pt-[24px] print:px-[30px] print:pb-0",
+    headerPad: "pb-4 mb-5 gap-4",
+    nameSize: "text-3xl md:text-4xl mb-2.5",
+    colGap: "gap-7",
+    sectionGap: "gap-5",
+    headingMargin: "pb-1 mb-3",
+    bodyText: "text-[10pt] leading-relaxed",
+    itemSpace: "mb-4",
+    chipText: "text-[9.5pt] px-2.5 py-0.5",
+  },
+};
+
+function stripProtocol(url: string): string {
+  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+}
+
+function formatDateRange(
+  startDate: string | null,
+  endDate: string | null,
+  isCurrent: boolean
+): string {
+  if (!startDate && !endDate && !isCurrent) return "";
+  if (startDate && isCurrent) return `${startDate} – Present`;
+  if (startDate && endDate) return `${startDate} – ${endDate}`;
+  return startDate ?? endDate ?? "";
+}
+
+export function PortfolioV1Template({
+  content,
+  spacingMode,
+}: PortfolioV1TemplateProps) {
+  const t = SPACING_TOKENS[spacingMode];
+  const { contact } = content;
+  const qrUrl =
+    content.qr_target_url || contact.portfolio_url || contact.linkedin_url;
+
+  return (
+    <article
+      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-display text-gray-800 shadow-2xl print:shadow-none ${t.containerPad}`}
+    >
+      {/* Header */}
+      <header
+        className={`flex flex-col items-start justify-between border-b-2 border-slate-800 md:flex-row print:flex-row print:items-start ${t.headerPad}`}
+      >
+        <div className="w-full flex-1">
+          <h1
+            className={`font-bold uppercase tracking-wider text-slate-800 ${t.nameSize}`}
+          >
+            {contact.full_name || "Your Name"}
+          </h1>
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-slate-600">
+            {contact.location ? (
+              <div className="flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>{contact.location}</span>
+              </div>
+            ) : null}
+            {contact.phone ? (
+              <div className="flex items-center gap-1.5">
+                <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>{contact.phone}</span>
+              </div>
+            ) : null}
+            {contact.email ? (
+              <div className="flex items-center gap-1.5">
+                <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <span>{contact.email}</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        {qrUrl ? (
+          <div className="ml-0 h-[76px] w-[76px] shrink-0 border border-primary/20 bg-white p-1 md:ml-4 print:ml-4 print:h-[60px] print:w-[60px]">
+            <QRCodeSVG
+              value={qrUrl}
+              size={68}
+              level="M"
+              fgColor="#1e293b"
+              bgColor="#ffffff"
+              title="Portfolio QR"
+              className="h-full w-full"
+            />
+          </div>
+        ) : null}
+      </header>
+
+      {/* Two-Column Body (63% Left / 37% Right) */}
+      <div className={`flex flex-col md:flex-row print:flex-row ${t.colGap}`}>
+        {/* Left Column (63%) */}
+        <div
+          className={`flex w-full flex-col md:w-[63%] print:w-[63%] ${t.sectionGap}`}
+        >
+          {content.summary ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Professional Summary
+              </h2>
+              <p className={`text-justify text-gray-700 ${t.bodyText}`}>
+                {content.summary}
+              </p>
+            </section>
+          ) : null}
+
+          {content.experience.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Professional Experience
+              </h2>
+              {content.experience.map((job) => {
+                const dateLabel = formatDateRange(
+                  job.start_date,
+                  job.end_date,
+                  job.is_current
+                );
+                return (
+                  <div key={job.id} className={t.itemSpace}>
+                    <h3 className="text-[10.5pt] font-bold text-black">
+                      {job.title}
+                    </h3>
+                    <div className="mb-1 flex justify-between text-[9.5pt] font-medium text-slate-500">
+                      <span>
+                        {[job.subtitle, job.location].filter(Boolean).join(" • ")}
+                      </span>
+                      {dateLabel ? <span>{dateLabel}</span> : null}
+                    </div>
+                    {job.bullets.length > 0 ? (
+                      <ul
+                        className={`ml-4 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                      >
+                        {job.bullets.map((point, idx) => (
+                          <li key={idx}>{point}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </section>
+          ) : null}
+
+          {content.projects.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Projects
+              </h2>
+              {content.projects.map((proj) => (
+                <div key={proj.id} className={t.itemSpace}>
+                  <h3 className="text-[10pt] font-bold text-black">
+                    {proj.title}
+                    {proj.subtitle ? ` – ${proj.subtitle}` : ""}
+                    {proj.metadata.live_url ? (
+                      <a
+                        href={proj.metadata.live_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ml-1.5 text-xs text-primary no-underline"
+                      >
+                        ↗
+                      </a>
+                    ) : null}
+                  </h3>
+                  {proj.tags.length > 0 ? (
+                    <p className="mb-1 text-[8.75pt] font-medium text-slate-600">
+                      {proj.tags.join(", ")}
+                    </p>
+                  ) : null}
+                  {proj.bullets.length > 0 ? (
+                    <ul
+                      className={`ml-4 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                    >
+                      {proj.bullets.map((bullet, idx) => (
+                        <li key={idx}>{bullet}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {content.education.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Education
+              </h2>
+              {content.education.map((edu) => {
+                const yearText =
+                  edu.metadata.year_label ||
+                  formatDateRange(edu.start_date, edu.end_date, edu.is_current);
+                const detailLine = edu.metadata.gpa_or_score || edu.bullets[0];
+                return (
+                  <div key={edu.id} className={t.itemSpace}>
+                    <h3 className="text-[10pt] font-bold text-black">
+                      {edu.title}
+                    </h3>
+                    {edu.subtitle ? (
+                      <div className="text-[9.5pt] font-semibold text-slate-800">
+                        {edu.subtitle}
+                      </div>
+                    ) : null}
+                    {detailLine ? (
+                      <div className="text-[9pt] text-slate-600">
+                        {detailLine}
+                      </div>
+                    ) : null}
+                    {yearText ? (
+                      <div className="text-[8.75pt] italic text-slate-500">
+                        {yearText}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </section>
+          ) : null}
+        </div>
+
+        {/* Right Column (37%) */}
+        <div
+          className={`flex w-full flex-col md:w-[37%] print:w-[37%] ${t.sectionGap}`}
+        >
+          {content.skills.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Technical Skills
+              </h2>
+              {content.skills.map((cat) => (
+                <div key={cat.id} className={t.itemSpace}>
+                  <span className="mb-1 block text-[9.5pt] font-bold text-primary">
+                    {cat.title}
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {cat.tags.map((skill) => (
+                      <span
+                        key={skill}
+                        className={`h-fit rounded border border-slate-200 bg-slate-100 font-medium leading-none text-slate-700 ${t.chipText}`}
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {content.certifications.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Certifications
+              </h2>
+              {content.certifications.map((cert) => (
+                <div key={cert.id} className={t.itemSpace}>
+                  <h3 className="text-[10pt] font-bold text-black">
+                    {cert.title}
+                  </h3>
+                  {cert.subtitle ? (
+                    <div className="text-[9.5pt] font-semibold text-slate-800">
+                      {cert.subtitle}
+                    </div>
+                  ) : null}
+                  {cert.bullets.length > 0 ? (
+                    <ul
+                      className={`ml-4 mt-1 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                    >
+                      {cert.bullets.map((b, idx) => (
+                        <li key={idx}>{b}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {content.achievements.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Achievements
+              </h2>
+              {content.achievements.map((ach) => (
+                <div key={ach.id} className={t.itemSpace}>
+                  <h3 className="text-[9.5pt] font-bold text-black">
+                    {ach.title}
+                  </h3>
+                  {ach.subtitle ? (
+                    <div className="text-[8.75pt] text-slate-600">
+                      {ach.subtitle}
+                    </div>
+                  ) : null}
+                  {ach.bullets.length > 0 ? (
+                    <ul
+                      className={`ml-4 mt-0.5 list-disc space-y-0.5 text-gray-700 ${t.bodyText}`}
+                    >
+                      {ach.bullets.map((b, idx) => (
+                        <li key={idx}>{b}</li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ))}
+            </section>
+          ) : null}
+
+          {content.languages.length > 0 ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Languages
+              </h2>
+              <div className="flex flex-wrap gap-1.5">
+                {content.languages.map((lang, idx) => (
+                  <span
+                    key={`${lang.name}-${idx}`}
+                    className={`rounded border border-slate-200 bg-slate-100 font-medium text-slate-700 ${t.chipText}`}
+                  >
+                    {lang.name} ({lang.proficiency})
+                  </span>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {contact.portfolio_url || contact.github_url || contact.linkedin_url ? (
+            <section>
+              <h2
+                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+              >
+                Links
+              </h2>
+              <div className="flex flex-col gap-1 text-[9.25pt]">
+                {contact.portfolio_url ? (
+                  <a
+                    href={contact.portfolio_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                  >
+                    {stripProtocol(contact.portfolio_url)}
+                  </a>
+                ) : null}
+                {contact.github_url ? (
+                  <a
+                    href={contact.github_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                  >
+                    {stripProtocol(contact.github_url)}
+                  </a>
+                ) : null}
+                {contact.linkedin_url ? (
+                  <a
+                    href={contact.linkedin_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
+                  >
+                    {stripProtocol(contact.linkedin_url)}
+                  </a>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}

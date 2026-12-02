@@ -1,0 +1,227 @@
+import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
+
+interface ClassicAtsTemplateProps {
+  content: TailoredResumeContent;
+  spacingMode: SpacingMode;
+}
+
+const CLASSIC_SPACING: Record<
+  SpacingMode,
+  {
+    pad: string;
+    gap: string;
+    body: string;
+    name: string;
+  }
+> = {
+  compact: {
+    pad: "p-5 md:px-[28px] md:py-[20px] print:px-[22px] print:py-[16px]",
+    gap: "space-y-2.5",
+    body: "text-[9pt] leading-snug",
+    name: "text-2xl",
+  },
+  standard: {
+    pad: "p-6 md:px-[36px] md:py-[28px] print:px-[26px] print:py-[22px]",
+    gap: "space-y-4",
+    body: "text-[9.75pt] leading-relaxed",
+    name: "text-3xl",
+  },
+  relaxed: {
+    pad: "p-7 md:px-[42px] md:py-[34px] print:px-[30px] print:py-[26px]",
+    gap: "space-y-5",
+    body: "text-[10.25pt] leading-relaxed",
+    name: "text-3xl",
+  },
+};
+
+export function ClassicAtsTemplate({
+  content,
+  spacingMode,
+}: ClassicAtsTemplateProps) {
+  const t = CLASSIC_SPACING[spacingMode];
+  const { contact } = content;
+
+  const contactLine = [
+    contact.location,
+    contact.phone,
+    contact.email,
+    contact.portfolio_url?.replace(/^https?:\/\//i, ""),
+    contact.github_url?.replace(/^https?:\/\//i, ""),
+    contact.linkedin_url?.replace(/^https?:\/\//i, ""),
+  ]
+    .filter(Boolean)
+    .join("  •  ");
+
+  return (
+    <article
+      className={`resume-container mx-auto min-h-[297mm] w-full max-w-[210mm] bg-white font-sans text-slate-900 shadow-2xl print:shadow-none ${t.pad} ${t.gap}`}
+    >
+      <header className="border-b-2 border-slate-900 pb-2.5 text-center">
+        <h1 className={`font-bold tracking-tight text-slate-950 ${t.name}`}>
+          {contact.full_name || "Your Name"}
+        </h1>
+        {contactLine ? (
+          <p className="mt-1 text-[9pt] font-medium text-slate-700">
+            {contactLine}
+          </p>
+        ) : null}
+      </header>
+
+      {content.summary ? (
+        <section>
+          <h2 className="mb-1 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Summary
+          </h2>
+          <p className={`text-slate-800 ${t.body}`}>{content.summary}</p>
+        </section>
+      ) : null}
+
+      {content.skills.length > 0 ? (
+        <section>
+          <h2 className="mb-1 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Technical Skills
+          </h2>
+          <div className={`space-y-0.5 text-slate-800 ${t.body}`}>
+            {content.skills.map((cat) => (
+              <p key={cat.id}>
+                <strong className="font-semibold text-slate-950">
+                  {cat.title}:
+                </strong>{" "}
+                {cat.tags.join(", ")}
+              </p>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {content.experience.length > 0 ? (
+        <section>
+          <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Experience
+          </h2>
+          <div className="space-y-2.5">
+            {content.experience.map((job) => (
+              <div key={job.id}>
+                <div className="flex items-baseline justify-between">
+                  <h3 className="text-[10pt] font-bold text-slate-950">
+                    {job.title}
+                    {job.subtitle ? ` — ${job.subtitle}` : ""}
+                  </h3>
+                  <span className="text-[9pt] text-slate-600">
+                    {job.start_date
+                      ? `${job.start_date} – ${job.is_current ? "Present" : job.end_date || ""}`
+                      : ""}
+                  </span>
+                </div>
+                {job.bullets.length > 0 ? (
+                  <ul className={`ml-4 mt-0.5 list-disc text-slate-800 ${t.body}`}>
+                    {job.bullets.map((b, idx) => (
+                      <li key={idx}>{b}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {content.projects.length > 0 ? (
+        <section>
+          <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Projects
+          </h2>
+          <div className="space-y-2">
+            {content.projects.map((proj) => (
+              <div key={proj.id}>
+                <div className="flex items-baseline justify-between">
+                  <h3 className="text-[10pt] font-bold text-slate-950">
+                    {proj.title}
+                    {proj.tags.length > 0 ? (
+                      <span className="font-normal text-slate-600">
+                        {" "}
+                        | {proj.tags.join(", ")}
+                      </span>
+                    ) : null}
+                  </h3>
+                </div>
+                {proj.bullets.length > 0 ? (
+                  <ul className={`ml-4 mt-0.5 list-disc text-slate-800 ${t.body}`}>
+                    {proj.bullets.map((b, idx) => (
+                      <li key={idx}>{b}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {content.education.length > 0 ? (
+        <section>
+          <h2 className="mb-1.5 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Education
+          </h2>
+          <div className="space-y-1.5">
+            {content.education.map((edu) => (
+              <div key={edu.id} className="flex items-baseline justify-between">
+                <div>
+                  <h3 className="text-[10pt] font-bold text-slate-950">
+                    {edu.title}
+                  </h3>
+                  <p className={`text-slate-700 ${t.body}`}>
+                    {[
+                      edu.subtitle,
+                      edu.metadata.gpa_or_score || edu.bullets[0],
+                    ]
+                      .filter(Boolean)
+                      .join(" — ")}
+                  </p>
+                </div>
+                <span className="text-[9pt] text-slate-600">
+                  {edu.metadata.year_label ||
+                    (edu.start_date
+                      ? `${edu.start_date} – ${edu.is_current ? "Present" : edu.end_date || ""}`
+                      : "")}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {content.certifications.length > 0 || content.achievements.length > 0 ? (
+        <section>
+          <h2 className="mb-1 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Certifications & Achievements
+          </h2>
+          <ul className={`ml-4 list-disc space-y-0.5 text-slate-800 ${t.body}`}>
+            {[...content.certifications, ...content.achievements].map((item) => (
+              <li key={item.id}>
+                <strong className="font-semibold text-slate-950">
+                  {item.title}
+                </strong>
+                {item.subtitle ? ` (${item.subtitle})` : ""}
+                {item.bullets.length > 0 ? ` — ${item.bullets.join("; ")}` : ""}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {content.languages.length > 0 ? (
+        <section>
+          <h2 className="mb-1 border-b border-slate-300 pb-0.5 text-[10pt] font-bold uppercase tracking-wider text-slate-900">
+            Languages
+          </h2>
+          <p className={`text-slate-800 ${t.body}`}>
+            {content.languages
+              .map((l) => `${l.name} (${l.proficiency})`)
+              .join("  •  ")}
+          </p>
+        </section>
+      ) : null}
+    </article>
+  );
+}

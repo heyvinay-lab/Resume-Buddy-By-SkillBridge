@@ -1,0 +1,40 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Ping every 3 days at 09:00 UTC to prevent Supabase free-tier 7-day inactivity pause
+    - cron: "0 9 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Resume Buddy /api/health endpoint
+        env:
+          APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
+          HEALTH_CHECK_SECRET: ${{ secrets.HEALTH_CHECK_SECRET }}
+        run: |
+          if [ -z "$APP_HEALTH_URL" ]; then
+            echo "ERROR: APP_HEALTH_URL repository secret is not configured." >&2
+            exit 1
+          fi
+
+          if [ -n "$HEALTH_CHECK_SECRET" ]; then
+            http_code=$(curl -sS -o /tmp/health.json -w "%{http_code}" \
+              --max-time 30 \
+              -H "x-health-secret: $HEALTH_CHECK_SECRET" \
+              "$APP_HEALTH_URL")
+          else
+            http_code=$(curl -sS -o /tmp/health.json -w "%{http_code}" \
+              --max-time 30 \
+              "$APP_HEALTH_URL")
+          fi
+
+          cat /tmp/health.json
+          echo ""
+          echo "HTTP status: $http_code"
+          if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
+            exit 1
+          fi

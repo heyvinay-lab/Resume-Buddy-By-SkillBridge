@@ -1,0 +1,136 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { User } from "firebase/auth";
+import {
+  getFirebaseIdToken,
+  isFirebaseClientConfigured,
+  signInAsGuest,
+  signInWithEmail,
+  signInWithGoogle,
+  signOutFirebase,
+  signUpWithEmail,
+  subscribeToAuthState,
+  upgradeGuestWithEmail,
+  upgradeGuestWithGoogle,
+} from "@/lib/firebase/client";
+
+export interface AuthContextValue {
+  user: User | null;
+  loading: boolean;
+  isConfigured: boolean;
+  isGuest: boolean;
+  signInGoogle: () => Promise<void>;
+  signInEmail: (email: string, password: string) => Promise<void>;
+  signUpEmail: (email: string, password: string) => Promise<void>;
+  signInGuest: () => Promise<void>;
+  linkGoogle: () => Promise<void>;
+  linkEmail: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  getToken: (forceRefresh?: boolean) => Promise<string | null>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const isConfigured = isFirebaseClientConfigured();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState<boolean>(() => isConfigured);
+
+  useEffect(() => {
+    if (!isConfigured) {
+      return;
+    }
+
+    const unsubscribe = subscribeToAuthState((nextUser) => {
+      setUser(nextUser);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, [isConfigured]);
+
+  const signInGoogle = useCallback(async () => {
+    await signInWithGoogle();
+  }, []);
+
+  const signInEmail = useCallback(async (email: string, password: string) => {
+    await signInWithEmail(email, password);
+  }, []);
+
+  const signUpEmail = useCallback(async (email: string, password: string) => {
+    await signUpWithEmail(email, password);
+  }, []);
+
+  const signInGuest = useCallback(async () => {
+    await signInAsGuest();
+  }, []);
+
+  const linkGoogle = useCallback(async () => {
+    const cred = await upgradeGuestWithGoogle();
+    setUser(cred.user);
+  }, []);
+
+  const linkEmail = useCallback(async (email: string, password: string) => {
+    const cred = await upgradeGuestWithEmail(email, password);
+    setUser(cred.user);
+  }, []);
+
+  const logout = useCallback(async () => {
+    await signOutFirebase();
+    setUser(null);
+  }, []);
+
+  const getToken = useCallback(async (forceRefresh = false) => {
+    if (!isConfigured) return null;
+    return getFirebaseIdToken(forceRefresh);
+  }, [isConfigured]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      loading,
+      isConfigured,
+      isGuest: Boolean(user?.isAnonymous),
+      signInGoogle,
+      signInEmail,
+      signUpEmail,
+      signInGuest,
+      linkGoogle,
+      linkEmail,
+      logout,
+      getToken,
+    }),
+    [
+      user,
+      loading,
+      isConfigured,
+      signInGoogle,
+      signInEmail,
+      signUpEmail,
+      signInGuest,
+      linkGoogle,
+      linkEmail,
+      logout,
+      getToken,
+    ]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const ctx = useContext(AuthContext);
+  if (!ctx) {
+    throw new Error("useAuth must be used within an AuthProvider.");
+  }
+  return ctx;
+}
