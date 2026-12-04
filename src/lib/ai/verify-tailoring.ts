@@ -1,3 +1,4 @@
+import { supportedWording } from "@/lib/ai/grounding";
 import type {
   DiffItem,
   MasterBankItem,
@@ -15,6 +16,8 @@ const SECTION_CAPS: Record<MasterBankItemType, number> = {
   skill: 6,
   certification: 3,
   achievement: 2,
+  volunteer: 4,
+  publication: 4,
 };
 
 function selectGroundedItems(
@@ -167,7 +170,9 @@ export function enforceGroundedTailoring(
   );
 
   // Build diff items with authoritative original_text and status = "pending"
-  const diffItems: DiffItem[] = [
+  const summarySource = profile.summary ?? "";
+  const diffItems: DiffItem[] = supportedWording(summarySource, ai.tailored_summary.suggested_text) &&
+    summarySource.trim() !== ai.tailored_summary.suggested_text.trim() ? [
     {
       id: "diff-summary",
       section: "summary",
@@ -177,10 +182,10 @@ export function enforceGroundedTailoring(
       suggested_text: ai.tailored_summary.suggested_text,
       edited_text: null,
       matched_keywords: ai.tailored_summary.matched_keywords,
-      rationale: ai.tailored_summary.rationale,
+      rationale: "Simplifies the wording of your existing summary.",
       status: "pending",
     },
-  ];
+  ] : [];
 
   const seenBullets = new Set<string>();
   for (const diff of ai.bullet_diffs) {
@@ -193,8 +198,12 @@ export function enforceGroundedTailoring(
 
     const bulletKey = `${diff.source_item_id}:${diff.bullet_index}`;
     if (seenBullets.has(bulletKey)) continue;
-    seenBullets.add(bulletKey);
+    if (diffItems.some((item) => item.id === diff.diff_id)) continue;
 
+    if (!supportedWording(sourceItem.bullets[diff.bullet_index], diff.suggested_text) ||
+      sourceItem.bullets[diff.bullet_index].trim() === diff.suggested_text.trim()) continue;
+
+    seenBullets.add(bulletKey);
     diffItems.push({
       id: diff.diff_id,
       section: diff.section,
@@ -204,7 +213,7 @@ export function enforceGroundedTailoring(
       suggested_text: diff.suggested_text,
       edited_text: null,
       matched_keywords: diff.matched_keywords,
-      rationale: diff.rationale,
+      rationale: "Keeps the original claim and simplifies its wording.",
       status: "pending",
     });
   }
@@ -235,7 +244,7 @@ export function enforceGroundedTailoring(
     tailored_content: tailoredContent,
     diff_items: diffItems,
     ats_score_before: ai.ats_score_before,
-    ats_score_after: Math.max(ai.ats_score_before, ai.ats_score_after),
+    ats_score_after: ai.ats_score_after,
     missing_skills: ai.missing_skills,
   };
 }
@@ -258,6 +267,8 @@ export function applyDiffDecisionsToContent(
     ...next.skills,
     ...next.certifications,
     ...next.achievements,
+    ...(next.volunteer ?? []),
+    ...(next.publications ?? []),
   ];
   const itemById = new Map<string, MasterBankItem>();
   for (const item of buckets) {

@@ -12,6 +12,7 @@ import {
   SupabaseConfigError,
 } from "@/lib/supabase/server";
 import type { Profile } from "@/types/resume";
+import { enforceQuota, QuotaError } from "@/lib/security/quota";
 
 export interface AuthenticatedUser {
   uid: string;
@@ -53,7 +54,7 @@ export function extractBearerToken(request: Request): string | null {
   }
 
   const token = rest.join(" ").trim();
-  return token.length > 0 ? token : null;
+  return token.length > 0 && token.length <= 8192 && !/\s/.test(token) ? token : null;
 }
 
 export interface VerifyRequestDeps {
@@ -75,6 +76,7 @@ export async function verifyAuthenticatedRequest(
   request: Request,
   deps: VerifyRequestDeps = {}
 ): Promise<AuthenticatedUser> {
+  if (!deps.verifyToken) await enforceQuota(request, "auth");
   const token = extractBearerToken(request);
   if (!token) {
     throw new AuthError("Missing or malformed Authorization Bearer token.", 401);
@@ -98,6 +100,8 @@ export async function verifyAuthenticatedRequest(
   const email = typeof decoded.email === "string" ? decoded.email : null;
   const name = typeof decoded.name === "string" ? decoded.name : null;
 
+  if (!deps.syncProfile) await enforceQuota(request, "api", { uid: decoded.uid, isGuest });
+
   const profile = await syncProfile({
     uid: decoded.uid,
     email,
@@ -115,6 +119,12 @@ export async function verifyAuthenticatedRequest(
 }
 
 export function apiErrorResponse(error: unknown): NextResponse {
+  if (error instanceof QuotaError) {
+    return NextResponse.json({ error: error.message }, {
+      status: 429, headers: { "Retry-After": String(error.retryAfter) },
+    });
+  }
+
   if (error instanceof AuthError) {
     return NextResponse.json({ error: error.message }, { status: error.status });
   }
@@ -140,14 +150,14 @@ export function apiErrorResponse(error: unknown): NextResponse {
     error instanceof FirebaseAdminConfigError ||
     error instanceof SupabaseConfigError
   ) {
-    console.error("[ServerConfigError]", error.message);
+    console.error("[API] Integration unavailable.");
     return NextResponse.json(
       { error: "Server integration is not configured yet." },
       { status: 503 }
     );
   }
 
-  console.error("[UnhandledAPIError]", error);
+  console.error("[API] Unexpected failure.");
   return NextResponse.json(
     { error: "An unexpected server error occurred." },
     { status: 500 }

@@ -45,6 +45,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const isConfigured = isFirebaseClientConfigured();
   const [user, setUser] = useState<User | null>(null);
+  const [isGuest, setIsGuest] = useState(false);
   const [loading, setLoading] = useState<boolean>(() => isConfigured);
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const unsubscribe = subscribeToAuthState((nextUser) => {
       setUser(nextUser);
+      setIsGuest(Boolean(nextUser?.isAnonymous));
       setLoading(false);
     });
 
@@ -83,16 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const linkGoogle = useCallback(async () => {
     const cred = await upgradeGuestWithGoogle();
     setUser(cred.user);
+    setIsGuest(cred.user.isAnonymous);
   }, []);
 
   const linkEmail = useCallback(async (email: string, password: string) => {
     const cred = await upgradeGuestWithEmail(email, password);
     setUser(cred.user);
+    setIsGuest(cred.user.isAnonymous);
   }, []);
 
   const logout = useCallback(async () => {
     await signOutFirebase();
     setUser(null);
+    setIsGuest(false);
   }, []);
 
   const getToken = useCallback(async (forceRefresh = false) => {
@@ -105,7 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isConfigured,
-      isGuest: Boolean(user?.isAnonymous),
+      isGuest,
       signInGoogle,
       signInEmail,
       signUpEmail,
@@ -120,6 +125,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isConfigured,
+      isGuest,
       signInGoogle,
       signInEmail,
       signUpEmail,

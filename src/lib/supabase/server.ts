@@ -85,6 +85,7 @@ export async function ensureUserProfile(
       .single<Profile>();
 
     if (insertError) {
+      if (insertError.code === "P0001") throw new SupabaseConfigError("Account retired.");
       // Handle concurrent first-request race gracefully
       const { data: retry, error: retryError } = await supabase
         .from("profiles")

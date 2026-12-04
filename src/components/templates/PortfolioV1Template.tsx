@@ -1,3 +1,4 @@
+import { safeResumeUrl } from "@/lib/resume/links";
 import type { CSSProperties } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -111,8 +112,7 @@ export function PortfolioV1Template({
 }: PortfolioV1TemplateProps) {
   const t = SPACING_TOKENS[spacingMode];
   const { contact } = content;
-  const qrUrl =
-    content.qr_target_url || contact.portfolio_url || contact.linkedin_url;
+  const qrUrl = safeResumeUrl(content.qr_target_url || contact.portfolio_url || contact.linkedin_url);
 
   const autoSectionHeadingStyle: CSSProperties | undefined =
     spacingMode === "auto"
@@ -271,7 +271,7 @@ export function PortfolioV1Template({
                     {proj.metadata.live_url ? (
                       interactiveLinks ? (
                         <a
-                          href={proj.metadata.live_url}
+                          href={safeResumeUrl(proj.metadata.live_url)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="ml-1.5 text-xs text-primary no-underline"
@@ -502,7 +502,7 @@ export function PortfolioV1Template({
                 {contact.portfolio_url ? (
                   interactiveLinks ? (
                     <a
-                      href={contact.portfolio_url}
+                      href={safeResumeUrl(contact.portfolio_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
@@ -518,7 +518,7 @@ export function PortfolioV1Template({
                 {contact.github_url ? (
                   interactiveLinks ? (
                     <a
-                      href={contact.github_url}
+                      href={safeResumeUrl(contact.github_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
@@ -534,7 +534,7 @@ export function PortfolioV1Template({
                 {contact.linkedin_url ? (
                   interactiveLinks ? (
                     <a
-                      href={contact.linkedin_url}
+                      href={safeResumeUrl(contact.linkedin_url)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"

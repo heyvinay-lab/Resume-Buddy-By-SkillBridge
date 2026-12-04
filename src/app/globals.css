@@ -13,8 +13,8 @@
   --color-accent-soft: #f3e8ff;
   --color-primary: #7f13ec;
 
-  --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
-  --font-sans: var(--font-inter), var(--font-plus-jakarta), "Inter", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-display: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -77,7 +77,7 @@
     html,
     body {
       width: 210mm !important;
-      min-height: 297mm !important;
+      min-height: 0 !important;
       margin: 0 !important;
       padding: 0 !important;
       background: #ffffff !important;
@@ -106,7 +106,6 @@
     .resume-container {
       width: 210mm !important;
       max-width: 210mm !important;
-      min-height: 297mm !important;
       margin: 0 auto !important;
       border: none !important;
       box-shadow: none !important;
@@ -117,9 +116,152 @@
       break-inside: avoid;
       page-break-inside: avoid;
     }
+
+    .resume-container:not(.resume-flow) {
+      min-height: 297mm !important;
+    }
   }
 }
 
 .resume-container[data-spacing="auto"] {
   padding: var(--rb-page-pad, 26px 34px);
+}
+
+:focus-visible {
+  outline: 2px solid #a855f7;
+  outline-offset: 3px;
+}
+
+.marketing-example { max-height: 400px; }
+.marketing-example > article { zoom: 0.34; }
+@media (min-width: 370px) { .marketing-example > article { zoom: 0.38; } }
+@media (min-width: 390px) { .marketing-example > article { zoom: 0.43; } }
+@media (min-width: 640px) { .marketing-example > article { zoom: 0.64; } }
+@media (min-width: 1024px) { .marketing-example > article { zoom: 0.51; } }
+@media (min-width: 1280px) { .marketing-example > article { zoom: 0.62; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.resume-flow {
+  --resume-accent: #4c237a;
+  --resume-font-size: 10pt;
+  width: 794px;
+  min-height: 1123px;
+  padding: var(--resume-margin);
+  background: white;
+  color: #171725;
+  font-size: var(--resume-font-size);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.resume-flow h2, .resume-flow h3 { font-weight: 700; }
+.resume-flow p { orphans: 2; widows: 2; }
+.resume-flow a { text-decoration: underline; text-underline-offset: 0.15em; }
+.resume-flow ul { margin-block: 0.3em; }
+.resume-flow li { orphans: 2; widows: 2; }
+.resume-flow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-block-end: calc(var(--resume-gap) + 8px);
+  padding-block-end: 11px;
+  border-block-end: 1px solid #334155;
+}
+.resume-flow-header h2 { line-height: 1.08; font-size: 2.65em; letter-spacing: -0.025em; }
+.resume-flow-header address {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-top: 6px;
+  color: #404257;
+  font-size: 0.94em;
+  font-style: normal;
+}
+.resume-flow-sections > section + section { margin-top: var(--resume-gap); }
+.resume-flow-sections > section > h2 {
+  color: var(--resume-accent);
+  font-size: 1.03em;
+  letter-spacing: 0.045em;
+  margin-bottom: 0.35em;
+  break-after: avoid;
+}
+.resume-flow-entry + .resume-flow-entry { margin-top: 0.5em; }
+.resume-flow-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  break-after: avoid;
+}
+.resume-flow-entry-heading > span { text-align: end; white-space: nowrap; color: #404257; }
+.resume-flow-tags { color: #404257; }
+
+.resume-flow[data-template="classic-ats"] .resume-flow-header { border-color: var(--resume-accent); }
+.resume-flow[data-template="classic-ats"] .resume-flow-sections h2 {
+  color: #171725; text-transform: uppercase; border-block-end: 1px solid #b3b5bf;
+}
+.resume-flow[data-template="modern-professional"] .resume-flow-header {
+  border-block-end: 0; border-inline-start: 5px solid var(--resume-accent); padding: 13px 18px; background: #f6f2fa;
+}
+.resume-flow[data-template="minimal"] .resume-flow-header { border: 0; }
+.resume-flow[data-template="minimal"] .resume-flow-sections > section + section { border-top: 1px solid #dddce2; padding-top: 0.6em; }
+.resume-flow[data-template="executive"] { font-family: Georgia, serif; }
+.resume-flow[data-template="executive"] .resume-flow-header { justify-content: center; text-align: center; border-block-end: 3px double var(--resume-accent); }
+.resume-flow[data-template="executive"] .resume-flow-header address { justify-content: center; }
+.resume-flow[data-template="technical"] .resume-flow-header h2 { font-family: ui-monospace, monospace; font-size: 2.3em; }
+.resume-flow[data-template="technical"] .resume-flow-sections > section > h2 { border-left: 3px solid var(--resume-accent); padding-left: 7px; }
+.resume-flow[data-template="student"] .resume-flow-header { border-block-end: 2px solid var(--resume-accent); }
+.resume-flow[data-template="student"] .resume-flow-entry-heading { flex-direction: column; gap: 0; }
+.resume-flow[data-template="student"] .resume-flow-entry-heading > span { text-align: start; font-size: 0.94em; }
+.resume-flow[data-template="creative"] .resume-flow-header { color: #fff; background: #292038; padding: 20px; border: 0; }
+.resume-flow[data-template="creative"] .resume-flow-header address { color: #f3ecff; }
+.resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-sections {
+  columns: 2; column-gap: 25px; column-rule: 1px solid #dedce4;
+}
+.resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: wrap; }
+.resume-flow[data-typeface="serif"] { font-family: Georgia, "Times New Roman", serif; }
+.resume-flow[data-typeface="mono"] { font-family: ui-monospace, monospace; }
+
+@media print {
+  @page resume-document { size: A4; margin: 10mm 0; }
+  .resume-container.resume-flow {
+    page: resume-document;
+    min-height: 0 !important;
+    padding-block: 0;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  .resume-flow-header { break-inside: avoid; }
+  .resume-flow-entry h3 { break-after: avoid; }
+}
+
+@media screen and (max-width: 639px) {
+  .public-resume-paper .resume-viewport {
+    height: auto !important;
+    overflow: visible;
+  }
+
+  .public-resume-paper .resume-paper-layer {
+    width: 100% !important;
+    position: relative;
+    transform: none !important;
+  }
+
+  .public-resume-paper .resume-container {
+    width: 100%;
+    min-height: 0;
+    padding: 1.15rem;
+    overflow-wrap: anywhere;
+  }
+
+  .public-resume-paper .resume-flow .resume-flow-sections { columns: 1; }
+  .public-resume-paper .resume-flow-header address { gap: 3px 8px; }
+  .public-resume-paper .resume-flow-entry-heading { flex-wrap: wrap; }
 }

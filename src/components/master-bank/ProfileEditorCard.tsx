@@ -120,7 +120,7 @@ export function ProfileEditorCard({
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Vinay Kumar"
+                placeholder="Alex Example"
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
@@ -144,7 +144,7 @@ export function ProfileEditorCard({
                 type="text"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                placeholder="+91 6204078366"
+                placeholder="+1 202-555-0142"
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
@@ -156,7 +156,7 @@ export function ProfileEditorCard({
                 type="text"
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
-                placeholder="Kolkata, India"
+                placeholder="Chicago, IL"
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
@@ -171,7 +171,7 @@ export function ProfileEditorCard({
                 type="url"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                placeholder="https://portfolio.heyvinay.in/"
+                placeholder="https://portfolio.example.test/"
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
@@ -183,7 +183,7 @@ export function ProfileEditorCard({
                 type="url"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
-                placeholder="https://github.com/heyvinay-lab"
+                placeholder="https://github.com/example-developer"
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>

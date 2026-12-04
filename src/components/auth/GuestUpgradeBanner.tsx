@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Loader2, Mail, ShieldCheck, X } from "lucide-react";
+import { authMessage } from "@/lib/firebase/client";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -15,6 +16,11 @@ export function GuestUpgradeBanner() {
   const [busy, setBusy] = useState<"google" | "email" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  useEffect(() => {
+    if (showEmailModal && !dialog.current?.open) dialog.current?.showModal();
+  }, [showEmailModal]);
 
   if (!isGuest || dismissed) {
     return null;
@@ -31,10 +37,7 @@ export function GuestUpgradeBanner() {
     } catch (err) {
       showToast({
         type: "error",
-        message:
-          err instanceof Error
-            ? err.message
-            : "Could not link Google account.",
+        message: authMessage(err),
       });
     } finally {
       setBusy(null);
@@ -62,8 +65,7 @@ export function GuestUpgradeBanner() {
     } catch (err) {
       showToast({
         type: "error",
-        message:
-          err instanceof Error ? err.message : "Could not link email account.",
+        message: authMessage(err),
       });
     } finally {
       setBusy(null);
@@ -119,30 +121,34 @@ export function GuestUpgradeBanner() {
       </div>
 
       {showEmailModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs print:hidden">
-          <div className="w-full max-w-md rounded-2xl border border-border bg-elevated p-6 shadow-xl dark:border-white/10">
+        <dialog ref={dialog} aria-labelledby={`${id}-heading`} onClose={() => setShowEmailModal(false)}
+          onCancel={(event) => { if (busy) event.preventDefault(); }}
+          className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border border-border bg-elevated p-6 text-ink shadow-xl backdrop:bg-black/50 print:hidden">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-ink">
+              <h3 id={`${id}-heading`} className="font-display text-lg font-bold text-ink">
                 Upgrade Guest Account
               </h3>
               <button
                 type="button"
-                onClick={() => setShowEmailModal(false)}
+                onClick={() => dialog.current?.close()}
+                aria-label="Close guest upgrade"
                 className="rounded-lg p-1 text-ink-muted hover:bg-canvas hover:text-ink"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <p className="mb-4 text-xs leading-relaxed text-ink-muted">
-              Linking an email preserves your exact user ID, saved profile, and
+              If you already have an account with this email, your guest data is transferred. Linking a new email keeps your saved profile and
               all tailored resumes.
             </p>
             <form onSubmit={handleLinkEmail} className="space-y-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                <label htmlFor={`${id}-email`} className="mb-1 block text-xs font-medium text-ink-muted">
                   Email
                 </label>
                 <input
+                  id={`${id}-email`}
+                  autoComplete="email"
                   type="email"
                   required
                   value={email}
@@ -152,10 +158,12 @@ export function GuestUpgradeBanner() {
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-ink-muted">
+                <label htmlFor={`${id}-password`} className="mb-1 block text-xs font-medium text-ink-muted">
                   Password
                 </label>
                 <input
+                  id={`${id}-password`}
+                  autoComplete="current-password"
                   type="password"
                   required
                   minLength={6}
@@ -168,7 +176,7 @@ export function GuestUpgradeBanner() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowEmailModal(false)}
+                  onClick={() => dialog.current?.close()}
                   className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-ink-muted hover:text-ink"
                 >
                   Cancel
@@ -181,12 +189,11 @@ export function GuestUpgradeBanner() {
                   {busy === "email" ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : null}
-                  Save Credentials
+                  Link email and password
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </dialog>
       ) : null}
     </>
   );

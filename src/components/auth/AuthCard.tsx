@@ -10,6 +10,7 @@ import {
   Loader2,
   Mail,
 } from "lucide-react";
+import { authMessage } from "@/lib/firebase/client";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -44,8 +45,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
   >(null);
 
   const handleAuthError = (err: unknown) => {
-    const message =
-      err instanceof Error ? err.message : "Authentication failed.";
+    const message = authMessage(err);
     showToast({ type: "error", message });
   };
 

@@ -1,142 +1,94 @@
 import { NextResponse } from "next/server";
+import { appearsInSource } from "@/lib/ai/grounding";
 import { buildTailoringPrompts } from "@/lib/ai/prompts";
-import {
-  AIExecutionError,
-  AIProviderConfigError,
-  generateStructuredJson,
-} from "@/lib/ai/provider";
-import {
-  tailorResponseGeminiSchema,
-  TailorAIResponseSchema,
-  TailorRequestSchema,
-} from "@/lib/ai/schemas";
+import { AIExecutionError, AIProviderConfigError, generateStructuredJson } from "@/lib/ai/provider";
+import { tailorResponseGeminiSchema, TailorAIResponseSchema, TailorRequestSchema } from "@/lib/ai/schemas";
 import { enforceGroundedTailoring } from "@/lib/ai/verify-tailoring";
 import { parseJsonBody } from "@/lib/api/helpers";
-import {
-  apiErrorResponse,
-  HttpError,
-  verifyAuthenticatedRequest,
-} from "@/lib/auth/verify";
+import { apiErrorResponse, HttpError, verifyAuthenticatedRequest } from "@/lib/auth/verify";
+import { analyzeResume } from "@/lib/resume/analysis";
+import { buildBaseResumeContent } from "@/lib/resume/base-resume";
+import { ENTRY_SECTIONS, type EntrySection } from "@/lib/resume/document";
+import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
-import type { MasterBankItem, TailoredResume } from "@/types/resume";
+import type { MasterBankItem, TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
-    const authUser = await verifyAuthenticatedRequest(request);
+    const user = await verifyAuthenticatedRequest(request);
+    const input = TailorRequestSchema.parse(await parseJsonBody(request, 96 * 1024));
+    const db = getSupabaseServerClient();
+    const groups = Object.keys(ENTRY_SECTIONS) as EntrySection[];
+    let original: TailoredResumeContent;
 
-    const rawBody = await parseJsonBody(request);
-    const input = TailorRequestSchema.parse(rawBody);
-
-    const supabase = getSupabaseServerClient();
-    const { data: items, error: itemsError } = await supabase
-      .from("master_bank_items")
-      .select("*")
-      .eq("user_id", authUser.uid)
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true })
-      .returns<MasterBankItem[]>();
-
-    if (itemsError) {
-      throw new Error(`Failed to load Master Bank items: ${itemsError.message}`);
+    if (input.source_resume_id) {
+      const result = await db.from("tailored_resumes").select("tailored_content")
+        .eq("id", input.source_resume_id).eq("user_id", user.uid).maybeSingle<Pick<TailoredResume, "tailored_content">>();
+      if (result.error) throw new Error("Could not load resume source.");
+      if (!result.data) throw new HttpError("Source resume not found.", 404);
+      original = result.data.tailored_content;
+    } else {
+      const result = await db.from("master_bank_items").select("*").eq("user_id", user.uid)
+        .order("sort_order").order("created_at").returns<MasterBankItem[]>();
+      if (result.error) throw new Error("Could not load career profile.");
+      original = buildBaseResumeContent(user.profile, result.data ?? []);
     }
 
-    if (!items || items.length === 0) {
-      throw new HttpError(
-        "Your Profile has no career items yet. Complete Onboarding or add entries on your Profile page before tailoring.",
-        400
-      );
+    const hidden = new Set(original.layout?.hidden_sections ?? []);
+    const items = groups.flatMap((group) => hidden.has(group) ? [] : (original[group] ?? [])
+      .filter((item) => item.metadata.visible !== false && Boolean(item.title.trim())));
+    const summary = hidden.has("summary") ? "" : original.summary;
+    if (!items.length && !summary.trim()) {
+      throw new HttpError("Add career information or select a resume that has content before tailoring.", 400);
     }
 
-    const { systemPrompt, userPrompt } = buildTailoringPrompts({
+    const profile = { ...user.profile, ...original.contact, summary, languages: original.languages };
+    const prompts = buildTailoringPrompts({
       companyName: input.company_name,
       roleTitle: input.role_title,
       jobDescription: input.job_description,
-      profile: authUser.profile,
+      profile,
       items,
       templateId: input.template_id,
       preferredSpacingMode: input.spacing_mode,
     });
-
-    const aiResult = await generateStructuredJson({
-      systemPrompt,
-      userPrompt,
-      schema: TailorAIResponseSchema,
-      geminiSchema: tailorResponseGeminiSchema,
-      temperature: 0.2,
-    });
-
-    const grounded = enforceGroundedTailoring(
-      aiResult.data,
-      authUser.profile,
-      items,
-      input.spacing_mode
-    );
-
-    const resolvedRole =
-      input.role_title?.trim() ||
-      aiResult.data.detected_role_title?.trim() ||
-      "Tailored Resume";
-    const resolvedCompany =
-      input.company_name?.trim() ||
-      aiResult.data.detected_company_name?.trim() ||
-      "";
-    const resumeTitle = resolvedCompany
-      ? `${resolvedRole} — ${resolvedCompany}`
-      : resolvedRole;
-    const { data: savedResume, error: saveError } =
-      await withSpacingModeFallback(
-        grounded.spacing_mode,
-        async (effectiveMode) =>
-          supabase
-            .from("tailored_resumes")
-            .insert({
-              user_id: authUser.uid,
-              title: resumeTitle,
-              template_id: input.template_id,
-              spacing_mode: effectiveMode ?? "standard",
-              tailored_content: grounded.tailored_content,
-              diff_items: grounded.diff_items,
-              ats_score_before: grounded.ats_score_before,
-              ats_score_after: grounded.ats_score_after,
-              missing_skills: grounded.missing_skills,
-            })
-            .select("*")
-            .single<TailoredResume>()
-      );
-
-    if (saveError || !savedResume) {
-      throw new Error(
-        `Failed to save tailored resume: ${saveError?.message ?? "Unknown DB error"}`
-      );
+    if (prompts.userPrompt.length > 90_000) {
+      throw new HttpError("This career history is too long for one AI request. Tailor a selected resume with fewer sections.", 413);
     }
+    await enforceQuota(request, "ai", user);
+    const generated = await generateStructuredJson({ ...prompts, schema: TailorAIResponseSchema, geminiSchema: tailorResponseGeminiSchema });
+    const grounded = enforceGroundedTailoring(generated.data, profile, items, input.spacing_mode);
 
-    return NextResponse.json(
-      {
-        status: "ok",
-        provider_used: aiResult.provider,
-        model: aiResult.model,
-        matched_keywords: aiResult.data.matched_keywords,
-        resume: savedResume,
-      },
-      { status: 201 }
-    );
+    // AI ranks existing entries. Entries outside the ranking remain in the independent draft.
+    const content = { ...original };
+    for (const key of groups) {
+      const selected = grounded.tailored_content[key] ?? [];
+      const used = new Set(selected.map(({ id }) => id));
+      content[key] = [...selected, ...(original[key] ?? []).filter(({ id }) => !used.has(id))];
+    }
+    const before = analyzeResume(original, input.template_id, input.job_description);
+    const after = analyzeResume(content, input.template_id, input.job_description);
+    const detectedRole = generated.data.detected_role_title;
+    const detectedCompany = generated.data.detected_company_name;
+    const role = input.role_title || (appearsInSource(input.job_description, detectedRole) ? detectedRole : undefined);
+    const company = input.company_name || (appearsInSource(input.job_description, detectedCompany) ? detectedCompany : undefined);
+    const title = [role || "Tailored Resume", company].filter(Boolean).join(" — ").slice(0, 200);
+    const result = await db.from("tailored_resumes").insert({
+      user_id: user.uid, title, kind: "tailored", template_id: input.template_id, spacing_mode: grounded.spacing_mode,
+      tailored_content: content, diff_items: grounded.diff_items, job_title: role,
+      job_description: input.job_description, analysis_source: original, ats_score_before: before.score, ats_score_after: after.score,
+      missing_skills: after.missing.map((skill) => ({ skill, importance: "preferred", context: "Term found in the job description." })),
+    }).select("*").single<TailoredResume>();
+    if (result.error || !result.data) throw new Error("Could not create tailored resume.");
+    return NextResponse.json({
+      status: "ok", provider_used: generated.provider, model: generated.model, matched_keywords: after.matched, resume: result.data,
+    }, { status: 201 });
   } catch (error) {
-    if (error instanceof AIProviderConfigError) {
-      return NextResponse.json(
-        { error: "AI provider credentials are not configured on the server." },
-        { status: 503 }
-      );
-    }
-    if (error instanceof AIExecutionError) {
-      return NextResponse.json(
-        { error: "AI tailoring failed across primary and fallback providers." },
-        { status: 502 }
-      );
-    }
+    if (error instanceof AIProviderConfigError) return NextResponse.json({ error: "AI tailoring is unavailable in this environment." }, { status: 503 });
+    if (error instanceof AIExecutionError) return NextResponse.json({ error: "AI tailoring could not finish. Try again in a moment." }, { status: 502 });
     return apiErrorResponse(error);
   }
 }

@@ -9,23 +9,13 @@ export interface ResumeTemplateSpec {
   implemented: boolean;
 }
 
-export const TEMPLATE_REGISTRY: readonly ResumeTemplateSpec[] = [
-  {
-    id: "portfolio-v1",
-    name: "Portfolio Two-Column A4",
-    format: "A4",
-    columns: 2,
-    description:
-      "Two-column (63% / 37%) A4 layout adapted from portfolio.heyvinay.in/resume with QR header, purple accents, and crisp @media print isolation.",
-    implemented: true,
-  },
-  {
-    id: "classic-ats",
-    name: "Classic Single-Column ATS",
-    format: "A4",
-    columns: 1,
-    description:
-      "Linear single-column A4 layout tuned for legacy ATS parsers with clean typographic hierarchy.",
-    implemented: true,
-  },
-];
+export const TEMPLATE_REGISTRY = [
+  { id: "classic-ats", name: "Classic ATS", columns: 1, description: "Single column with standard headings and a predictable reading order." },
+  { id: "modern-professional", name: "Modern Professional", columns: 1, description: "An accented header and roomy work history for an established career." },
+  { id: "minimal", name: "Minimal", columns: 1, description: "Unadorned typography and extra whitespace give your work room to speak." },
+  { id: "executive", name: "Executive", columns: 1, description: "A centered serif header and prominent accomplishments for leadership roles." },
+  { id: "technical", name: "Technical", columns: 1, description: "A skills-first layout with clear headings for projects and engineering work." },
+  { id: "student", name: "Student and Fresher", columns: 1, description: "Education and projects lead, with room for coursework, volunteering, and early experience." },
+  { id: "creative", name: "Creative Professional", columns: 2, description: "An expressive title and two-column section layout for portfolio-focused work." },
+  { id: "portfolio-v1", name: "Portfolio Two-Column A4", columns: 2, description: "Compact two-column layout with a portfolio QR code when a link is present." },
+].map((template) => ({ ...template, format: "A4", implemented: true })) as readonly ResumeTemplateSpec[];

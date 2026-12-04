@@ -16,21 +16,6 @@ export async function POST(request: Request) {
     const parsed = OnboardingSubmitSchema.parse(rawBody);
     const supabase = getSupabaseServerClient();
 
-    // Record pre-existing item IDs so re-submitting onboarding stays idempotent
-    // without risking data loss if an insert fails midway.
-    const { data: existingRows, error: existingError } = await supabase
-      .from("master_bank_items")
-      .select("id")
-      .eq("user_id", authUser.uid)
-      .returns<Array<{ id: string }>>();
-
-    if (existingError) {
-      throw new Error(
-        `Failed to load existing profile entries: ${existingError.message}`
-      );
-    }
-
-    const oldIds = (existingRows ?? []).map((row) => row.id);
     const indexedItems = parsed.items.map((item, idx) => ({
       ...item,
       sort_order: idx,
@@ -44,29 +29,15 @@ export async function POST(request: Request) {
       items: indexedItems,
     });
 
-    if (oldIds.length > 0) {
-      const newIds = new Set(persisted.items.map((i) => i.id));
-      const staleIds = oldIds.filter((id) => !newIds.has(id));
-      if (staleIds.length > 0) {
-        const { error: cleanupError } = await supabase
-          .from("master_bank_items")
-          .delete()
-          .eq("user_id", authUser.uid)
-          .in("id", staleIds);
-
-        if (cleanupError) {
-          throw new Error(
-            `Failed to prune superseded profile items: ${cleanupError.message}`
-          );
-        }
-      }
-    }
+    const allItems = await supabase.from("master_bank_items").select("*")
+      .eq("user_id", authUser.uid).order("sort_order").returns<MasterBankItem[]>();
+    if (allItems.error) throw new Error("Could not load career profile.");
 
     const baseResume = await upsertBaseResume({
       supabase,
       userId: authUser.uid,
       profile: persisted.profile,
-      items: persisted.items as MasterBankItem[],
+      items: allItems.data ?? [],
       templateId: parsed.template_id,
       spacingMode: "auto",
     });

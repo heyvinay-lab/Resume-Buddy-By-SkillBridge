@@ -21,19 +21,13 @@ jobs:
             exit 1
           fi
 
-          if [ -n "$HEALTH_CHECK_SECRET" ]; then
-            http_code=$(curl -sS -o /tmp/health.json -w "%{http_code}" \
-              --max-time 30 \
-              -H "x-health-secret: $HEALTH_CHECK_SECRET" \
-              "$APP_HEALTH_URL")
-          else
-            http_code=$(curl -sS -o /tmp/health.json -w "%{http_code}" \
-              --max-time 30 \
-              "$APP_HEALTH_URL")
+          if [ -z "$HEALTH_CHECK_SECRET" ]; then
+            echo "ERROR: HEALTH_CHECK_SECRET repository secret is not configured."
+            exit 1
           fi
+          http_code=$(curl -sS -o /dev/null -w "%{http_code}" \
+            --max-time 45 -H "x-health-secret: $HEALTH_CHECK_SECRET" "$APP_HEALTH_URL")
 
-          cat /tmp/health.json
-          echo ""
           echo "HTTP status: $http_code"
           if [ "$http_code" -lt 200 ] || [ "$http_code" -ge 300 ]; then
             exit 1

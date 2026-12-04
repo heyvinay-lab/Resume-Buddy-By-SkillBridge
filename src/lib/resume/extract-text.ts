@@ -1,4 +1,5 @@
 import mammoth from "mammoth";
+import { validateDocxArchive } from "@/lib/resume/docx-archive";
 import {
   extractTextFromPdfBuffer,
   MAX_EXTRACTED_TEXT_CHARS,
@@ -10,9 +11,9 @@ import {
   validatePdfUpload,
 } from "@/lib/pdf/extract-text";
 
-export const MAX_RESUME_BYTES = MAX_PDF_BYTES; // 5 MB
+export const MAX_RESUME_BYTES = MAX_PDF_BYTES;
 export const MIN_RESUME_TEXT_CHARS = MIN_PDF_TEXT_CHARS; // 80
-export const MAX_RAW_TEXT_CHARS = 120_000;
+export const MAX_RAW_TEXT_CHARS = MAX_EXTRACTED_TEXT_CHARS;
 
 export type ResumeSourceType = "pdf" | "docx" | "raw_text";
 
@@ -131,7 +132,7 @@ export function validateDocxUpload(
 
   if (meta.size > MAX_RESUME_BYTES || bytes.byteLength > MAX_RESUME_BYTES) {
     throw new ResumeValidationError(
-      "DOCX file exceeds the 5 MB upload limit.",
+      "DOCX file exceeds the 4 MiB upload limit.",
       413
     );
   }
@@ -164,6 +165,9 @@ export async function extractTextFromDocxBuffer(
   }
 
   const { text, nonWhitespaceChars } = normalizeExtractedText(rawValue);
+  if (text.length > MAX_EXTRACTED_TEXT_CHARS) {
+    throw new ResumeValidationError("Word document text exceeds 40,000 characters. Import a shorter document.", 413);
+  }
   if (nonWhitespaceChars < MIN_RESUME_TEXT_CHARS) {
     throw new ResumeValidationError(
       `This Word document contains too little selectable text (${nonWhitespaceChars} characters found; minimum ${MIN_RESUME_TEXT_CHARS} required). Ensure the resume is not embedded as an image, or paste your text directly.`,
@@ -201,7 +205,7 @@ export function normalizeAndValidateRawText(rawText: string): {
   }
 
   return {
-    text: text.slice(0, MAX_EXTRACTED_TEXT_CHARS),
+    text,
     nonWhitespaceChars,
   };
 }
@@ -229,6 +233,7 @@ export async function extractResumeTextFromFile(
   }
 
   validateDocxUpload(meta, bytes);
+  await validateDocxArchive(bytes);
   const extracted = await extractTextFromDocxBuffer(bytes);
   return {
     sourceType: "docx",

@@ -13,11 +13,11 @@ export class AIProviderConfigError extends Error {
 }
 
 export class AIExecutionError extends Error {
-  readonly attempts: Array<{ provider: AIProviderName; reason: string }>;
+  readonly attempts: Array<{ provider: AIProviderName }>;
 
   constructor(
     message: string,
-    attempts: Array<{ provider: AIProviderName; reason: string }>
+    attempts: Array<{ provider: AIProviderName }>
   ) {
     super(message);
     this.name = "AIExecutionError";
@@ -70,6 +70,8 @@ async function callGeminiStructured<T>(
     contents: options.userPrompt,
     config: {
       systemInstruction: options.systemPrompt,
+      abortSignal: AbortSignal.timeout(22_000),
+      maxOutputTokens: 8192,
       responseMimeType: "application/json",
       ...(options.geminiSchema ? { responseSchema: options.geminiSchema } : {}),
       temperature: options.temperature ?? 0.2,
@@ -103,6 +105,7 @@ async function callGroqStructured<T>(
     body: JSON.stringify({
       model,
       temperature: options.temperature ?? 0.2,
+      max_completion_tokens: 8192,
       response_format: { type: "json_object" },
       messages: [
         {
@@ -119,10 +122,7 @@ async function callGroqStructured<T>(
   });
 
   if (!res.ok) {
-    const bodyText = await res.text().catch(() => "");
-    throw new Error(
-      `Groq API HTTP ${res.status}: ${bodyText.slice(0, 200) || "Request failed"}`
-    );
+    throw new Error(`Groq API returned HTTP ${res.status}.`);
   }
 
   const payload = (await res.json()) as {
@@ -145,7 +145,7 @@ async function callGroqStructured<T>(
 export async function generateStructuredJson<T>(
   options: GenerateStructuredOptions<T>
 ): Promise<GenerateStructuredResult<T>> {
-  const attempts: Array<{ provider: AIProviderName; reason: string }> = [];
+  const attempts: Array<{ provider: AIProviderName }> = [];
 
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
@@ -159,20 +159,18 @@ export async function generateStructuredJson<T>(
   if (hasGemini) {
     try {
       return await callGeminiStructured(options);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Unknown Gemini error";
-      attempts.push({ provider: "gemini", reason });
-      console.warn("[AIProvider] Gemini primary failed, evaluating fallback:", reason);
+    } catch {
+      attempts.push({ provider: "gemini" });
+      console.warn("[AI] Gemini request failed.");
     }
   }
 
   if (hasGroq) {
     try {
       return await callGroqStructured(options);
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : "Unknown Groq error";
-      attempts.push({ provider: "groq", reason });
-      console.error("[AIProvider] Groq fallback failed:", reason);
+    } catch {
+      attempts.push({ provider: "groq" });
+      console.warn("[AI] Groq request failed.");
     }
   }
 

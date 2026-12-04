@@ -44,6 +44,8 @@ export function buildBaseResumeContent(
     certifications: ordered.filter((i) => i.item_type === "certification"),
     achievements: ordered.filter((i) => i.item_type === "achievement"),
     languages: profile.languages ?? [],
+    volunteer: ordered.filter((i) => i.item_type === "volunteer"),
+    publications: ordered.filter((i) => i.item_type === "publication"),
   };
 }
 
@@ -70,7 +72,7 @@ export async function upsertBaseResume(params: {
     .from("tailored_resumes")
     .select("*")
     .eq("user_id", userId)
-    .eq("title", BASE_RESUME_TITLE)
+    .eq("kind", "base")
     .order("created_at", { ascending: true })
     .limit(1)
     .maybeSingle<TailoredResume>();
@@ -79,29 +81,7 @@ export async function upsertBaseResume(params: {
     throw new Error(`Failed to check base resume: ${selectError.message}`);
   }
 
-  if (existing) {
-    const { data: updated, error: updateError } =
-      await withSpacingModeFallback(spacingMode, async (effectiveMode) =>
-        supabase
-          .from("tailored_resumes")
-          .update({
-            template_id: templateId,
-            spacing_mode: effectiveMode ?? "standard",
-            tailored_content: baseContent,
-          })
-          .eq("id", existing.id)
-          .eq("user_id", userId)
-          .select("*")
-          .single<TailoredResume>()
-      );
-
-    if (updateError || !updated) {
-      throw new Error(
-        `Failed to update base resume: ${updateError?.message ?? "Unknown DB error"}`
-      );
-    }
-    return updated;
-  }
+  if (existing) return existing;
 
   const { data: created, error: insertError } =
     await withSpacingModeFallback(spacingMode, async (effectiveMode) =>
@@ -109,6 +89,7 @@ export async function upsertBaseResume(params: {
         .from("tailored_resumes")
         .insert({
           user_id: userId,
+          kind: "base",
           title: BASE_RESUME_TITLE,
           template_id: templateId,
           spacing_mode: effectiveMode ?? "standard",
@@ -122,6 +103,11 @@ export async function upsertBaseResume(params: {
         .single<TailoredResume>()
     );
 
+  if (insertError?.code === "23505") {
+    const existing = await supabase.from("tailored_resumes").select("*")
+      .eq("user_id", userId).eq("kind", "base").single<TailoredResume>();
+    if (existing.data) return existing.data;
+  }
   if (insertError || !created) {
     throw new Error(
       `Failed to create base resume: ${insertError?.message ?? "Unknown DB error"}`

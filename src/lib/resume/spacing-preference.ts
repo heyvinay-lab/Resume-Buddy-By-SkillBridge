@@ -50,6 +50,7 @@ export function recordManualSpacingPreference(
  *   as `"auto"` so shorter resumes fill the A4 sheet consistently everywhere.
  */
 export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume {
+  if (resume.revision !== undefined) return resume;
   if (resume.spacing_mode === "auto") {
     if (typeof window !== "undefined") {
       try {

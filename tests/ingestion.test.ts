@@ -127,8 +127,8 @@ const DOCX_MIME =
 
 const BASE_PROFILE: Profile = {
   id: "user-123",
-  email: "vinay@example.com",
-  full_name: "Vinay Kumar",
+  email: "alex@example.com",
+  full_name: "Alex Example",
   phone: null,
   location: null,
   linkedin_url: null,
@@ -143,20 +143,20 @@ const BASE_PROFILE: Profile = {
 
 const SAMPLE_DRAFT: ParsedResumeDraft = {
   profile: {
-    full_name: "Vinay Kumar",
+    full_name: "Alex Example",
     email: "not-a-valid-email",
-    phone: "+91 6204078366",
-    location: "Kolkata, India",
-    linkedin_url: "https://linkedin.com/in/vinay",
-    github_url: "https://github.com/heyvinay-lab",
-    portfolio_url: "https://portfolio.heyvinay.in",
+    phone: "+1 202-555-0142",
+    location: "Chicago, IL",
+    linkedin_url: "https://linkedin.com/in/example-developer",
+    github_url: "https://github.com/example-developer",
+    portfolio_url: "https://portfolio.example.test",
     summary: "Full-stack engineer building Next.js and Kotlin apps.",
     languages: [{ name: "English", proficiency: "Fluent" }],
   },
   items: [
     {
       item_type: "project",
-      title: "SwipePix",
+      title: "Offline Gallery",
       subtitle: "Android Media Manager",
       location: null,
       start_date: "2025",
@@ -167,7 +167,7 @@ const SAMPLE_DRAFT: ParsedResumeDraft = {
         "   ",
       ],
       tags: ["Kotlin", "Jetpack Compose", "Kotlin"],
-      metadata: { live_url: "https://swipepix.heyvinay.in" },
+      metadata: { live_url: "https://gallery.example.test" },
       sort_order: 0,
     },
     {
@@ -189,9 +189,9 @@ const SAMPLE_DRAFT: ParsedResumeDraft = {
 describe("Multi-Format Resume Extraction (DOCX + Raw Text)", () => {
   it("extracts text cleanly from a valid .docx buffer using mammoth", async () => {
     const docxBytes = buildMinimalDocxBuffer([
-      "Vinay Kumar — Software Engineer",
-      "Built SwipePix using Kotlin, Jetpack Compose, TypeScript, Next.js, and Supabase Postgres.",
-      "Education: B.Tech Computer Science, MAKAUT (2023 - 2027).",
+      "Alex Example — Software Engineer",
+      "Built Offline Gallery using Kotlin, Jetpack Compose, TypeScript, Next.js, and Supabase Postgres.",
+      "Education: B.Tech Computer Science, Example Technical College (2023 - 2027).",
     ]);
 
     const extracted = await extractResumeTextFromFile(
@@ -202,7 +202,7 @@ describe("Multi-Format Resume Extraction (DOCX + Raw Text)", () => {
     expect(extracted.sourceType).toBe("docx");
     expect(extracted.totalPages).toBeNull();
     expect(extracted.nonWhitespaceChars).toBeGreaterThanOrEqual(80);
-    expect(extracted.text).toContain("SwipePix");
+    expect(extracted.text).toContain("Offline Gallery");
     expect(extracted.text).toContain("Jetpack Compose");
   });
 
@@ -246,7 +246,7 @@ describe("Multi-Format Resume Extraction (DOCX + Raw Text)", () => {
     ).toThrowError(expect.objectContaining({ status: 413 }));
 
     const normalized = normalizeAndValidateRawText(
-      "Vinay Kumar\r\nFull-Stack Engineer\u0000\n\n\n\nExperience: Built production Next.js + TypeScript apps and Kotlin Jetpack Compose apps."
+      "Alex Example\r\nFull-Stack Engineer\u0000\n\n\n\nExperience: Built production Next.js + TypeScript apps and Kotlin Jetpack Compose apps."
     );
     expect(normalized.text).not.toContain("\u0000");
     expect(normalized.text).not.toContain("\r\n");
@@ -295,7 +295,7 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
 
     // Blank-title item dropped; blank bullet dropped; duplicate tag deduplicated; sort_order preserved
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].title).toBe("SwipePix");
+    expect(result.items[0].title).toBe("Offline Gallery");
     expect(result.items[0].bullets).toEqual([
       "Built offline gallery cleaner with Kotlin and Jetpack Compose.",
     ]);
@@ -309,7 +309,7 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
       full_name: "",
       is_guest: true,
     });
-    expect(guestResult.profileUpdates?.full_name).toBe("Vinay Kumar");
+    expect(guestResult.profileUpdates?.full_name).toBe("Alex Example");
     expect(guestResult.profileUpdates?.email).toBeUndefined(); // invalid email ignored
   });
 
@@ -332,7 +332,7 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
     }));
 
     const sampleResumeText =
-      "Vinay Kumar - Software Engineer. Built SwipePix offline gallery manager in Kotlin & Jetpack Compose, plus Next.js TypeScript web apps.";
+      "Alex Example - Software Engineer. Built Offline Gallery offline gallery manager in Kotlin & Jetpack Compose, plus Next.js TypeScript web apps.";
 
     // Case 1: Preview mode (auto_save: false) does not call saveDraft
     const previewRes = await handleResumeIngestionRequest(
@@ -406,13 +406,13 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
     };
 
     const validDocxBytes = buildMinimalDocxBuffer([
-      "Vinay Kumar - Full-Stack & Android Engineer",
-      "SwipePix: Built offline media organizer with Kotlin, Jetpack Compose, Room, and Media3.",
+      "Alex Example - Full-Stack & Android Engineer",
+      "Offline Gallery: Built offline media organizer with Kotlin, Jetpack Compose, Room, and Media3.",
     ]);
     const formData = new FormData();
     formData.append(
       "file",
-      new File([validDocxBytes], "vinay-resume.docx", { type: DOCX_MIME })
+      new File([validDocxBytes], "example-resume.docx", { type: DOCX_MIME })
     );
     formData.append("auto_save", "true");
 

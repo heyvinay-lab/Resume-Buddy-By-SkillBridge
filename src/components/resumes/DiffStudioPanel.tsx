@@ -36,8 +36,8 @@ export function DiffStudioPanel({
     await onUpdateDiffs(next);
   };
 
-  const handleBulkStatus = async (status: "accepted" | "pending") => {
-    const next = diffItems.map((item) => ({ ...item, status }));
+  const handleBulkStatus = async (status: "accepted" | "pending" | "rejected") => {
+    const next = diffItems.map((item) => status === "pending" || item.status === "pending" ? { ...item, status } : item);
     await onUpdateDiffs(next);
   };
 
@@ -75,8 +75,10 @@ export function DiffStudioPanel({
             className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
           >
             <CheckCheck className="h-3.5 w-3.5" />
-            Accept All
+            Accept pending
           </button>
+          <button type="button" disabled={saving || pendingCount === 0} onClick={() => handleBulkStatus("rejected")}
+            className="rounded-lg border border-border px-2.5 py-1 text-xs font-semibold hover:bg-surface disabled:opacity-50">Reject pending</button>
           <button
             type="button"
             disabled={saving || diffItems.length === 0}

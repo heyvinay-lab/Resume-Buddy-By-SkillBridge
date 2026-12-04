@@ -1,0 +1,41 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { generateStructuredJson } from "@/lib/ai/provider";
+
+const gemini = vi.hoisted(() => vi.fn());
+
+vi.mock("@google/genai", async (load) => ({
+  ...await load<typeof import("@google/genai")>(),
+  GoogleGenAI: class {
+    models = { generateContent: gemini };
+  },
+}));
+
+describe("Structured provider fallback", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    gemini.mockReset();
+  });
+
+  it("falls back to validated Groq output after invalid Gemini JSON", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "synthetic-test");
+    vi.stubEnv("GROQ_API_KEY", "synthetic-test");
+    gemini.mockResolvedValue({ text: '{"unexpected":true}' });
+    const fallback = vi.fn(async () => Response.json({
+      choices: [{ message: { content: '{"result":"grounded"}' } }],
+    }));
+    vi.stubGlobal("fetch", fallback);
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await generateStructuredJson({
+      systemPrompt: "Review supplied evidence.", userPrompt: "Synthetic test evidence.",
+      schema: z.object({ result: z.string() }),
+    });
+    expect(result).toMatchObject({ provider: "groq", data: { result: "grounded" } });
+    expect(gemini.mock.calls[0][0].config.abortSignal).toBeInstanceOf(AbortSignal);
+    expect(fallback).toHaveBeenCalledWith(expect.stringContaining("api.groq.com"), expect.objectContaining({
+      signal: expect.any(AbortSignal),
+    }));
+  });
+});
