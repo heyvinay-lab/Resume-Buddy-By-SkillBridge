@@ -19,9 +19,10 @@ import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 interface AuthCardProps {
   onSuccess?: () => void;
   compact?: boolean;
+  showGuest?: boolean;
 }
 
-export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
+export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthCardProps) {
   const {
     isConfigured,
     signInGoogle,
@@ -395,14 +396,14 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
           </motion.form>
         </AnimatePresence>
 
-        {compact ? (
+        {compact && showGuest ? (
           <div className="mt-4 flex justify-center border-t border-border/80 pt-3">
             {guestButton}
           </div>
         ) : null}
       </div>
 
-      {!compact ? (
+      {!compact && showGuest ? (
         <div className="mt-4 flex justify-center">{guestButton}</div>
       ) : null}
     </div>

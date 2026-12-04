@@ -40,21 +40,21 @@ export default function SettingsPage() {
   }
 
   return <AppShell title="Account Settings" subtitle="Manage the account linked to your workspace.">
-    <div className="max-w-2xl space-y-5">
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <h2 className="font-semibold">Sign-in</h2>
+    <div className="workspace-enter max-w-2xl space-y-4">
+      <section className="rounded-2xl border border-border bg-surface p-5 shadow-2xs">
+        <h2 className="font-display font-bold">Sign-in</h2>
         <p className="mt-2 text-sm text-ink-muted">{isGuest ? "Guest workspace" : user?.email || "Permanent account"}</p>
         {isGuest && <p className="mt-2 text-sm text-ink-muted">Link Google or email from the guest banner to keep access across devices.</p>}
       </section>
-      <section className="rounded-xl border border-border bg-surface p-5">
-        <h2 className="font-semibold">Delete workspace and account</h2>
+      <section className="rounded-2xl border border-border bg-surface p-5 shadow-2xs">
+        <h2 className="font-display font-bold">Delete workspace and account</h2>
         <p className="mt-2 text-sm leading-6 text-ink-muted">Delete your resumes and career profile. All published links will be revoked immediately.</p>
         <button type="button" className="mt-4 min-h-10 rounded-lg bg-red-700 px-3 text-sm font-semibold text-white"
           onClick={() => { setConfirmation(""); setPassword(""); setError(""); dialog.current?.showModal(); }}>Delete account</button>
       </section>
     </div>
     <dialog ref={dialog} aria-labelledby="delete-account-heading" onCancel={(event) => { if (busy) event.preventDefault(); }}
-      className="m-auto w-[min(30rem,calc(100%-2rem))] rounded-xl border border-border bg-surface p-6 text-ink backdrop:bg-black/45">
+      className="m-auto w-[min(30rem,calc(100%-2rem))] rounded-3xl border border-border bg-surface p-6 text-ink shadow-xl backdrop:bg-black/45">
       <h2 id="delete-account-heading" className="text-xl font-semibold">Permanently delete your account?</h2>
       <p className="mt-2 text-sm leading-6 text-ink-muted">Type DELETE to confirm. This removes your resumes, career profile, and published links.</p>
       <label className="mt-4 grid gap-1 text-sm font-medium">Confirmation

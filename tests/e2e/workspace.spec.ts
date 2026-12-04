@@ -29,12 +29,14 @@ async function guestDraft(page: Page) {
 test("homepage navigation, theme, and template preview at mobile width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /build a better resume/i })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /one permanent profile/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Continue as a guest" })).toBeInViewport();
-  await page.locator("summary").filter({ hasText: "Navigation menu" }).click();
-  await page.getByRole("navigation", { name: "Mobile primary" }).getByLabel("Color theme").selectOption("dark");
+  await page.getByRole("button", { name: /switch to light mode/i }).click();
+  await page.getByRole("button", { name: /switch to dark mode/i }).click();
+  await expect(page.getByRole("link", { name: "Templates", exact: true })).toHaveAttribute("href", "/preview");
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("/preview?template=technical");
+  await expect(page.locator("html")).toHaveClass(/dark/);
   await expect(page.getByRole("combobox", { name: "Select template" })).toHaveValue("technical");
   await expect(page.getByRole("combobox", { name: "Select template" }).locator("option")).toHaveCount(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
@@ -49,7 +51,7 @@ test("guest can edit, autosave, preview on mobile and upgrade in place", async (
   await page.getByLabel("Resume name").fill("Test resume");
   await page.getByLabel("Full name").fill("Alex Browser");
   await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
-  await page.getByRole("button", { name: "preview", exact: true }).click();
+  await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(page.getByRole("region", { name: "Live resume preview" })).toContainText("Alex Browser");
   const blocked = await request.put(`/api/resumes/${resume.id}/publication`, { headers, data: { action: "publish" } });
   expect(blocked.status()).toBe(403);
@@ -61,6 +63,45 @@ test("guest can edit, autosave, preview on mobile and upgrade in place", async (
   await expect(page.getByText(/guest mode active/i)).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel("Resume name")).toHaveValue("Test resume");
+});
+
+test("editor and workspace actions fit the four review widths", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 880 });
+  await guestDraft(page);
+  for (const width of [360, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 880 });
+    await expect(page.getByRole("group", { name: "Workspace view" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    const sharing = page.getByRole("dialog", { name: "Share resume" });
+    await expect(sharing).toContainText(/link Google or email/i);
+    const bounds = await sharing.boundingBox();
+    expect(bounds?.width).toBeLessThan(width);
+    await page.keyboard.press("Escape");
+    await expect(sharing).toBeHidden();
+  }
+
+  await page.getByText("Layout and typography").click();
+  const templates = page.getByRole("combobox", { name: "Template", exact: true });
+  await expect(templates.locator("option")).toHaveCount(8);
+  await templates.selectOption("technical");
+  await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
+
+  await page.getByRole("button", { name: "ATS & Gaps" }).click();
+  await expect(page.getByRole("heading", { name: "Resume quality" })).toBeVisible();
+
+  const preview = new URL(page.url());
+  preview.searchParams.set("view", "preview");
+  await page.goto(preview.href);
+  await expect(page.getByRole("region", { name: "Live resume preview" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Editing controls" })).toBeHidden();
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Editing controls" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Account Settings" }).click();
+  await expect(page.getByRole("heading", { name: "Account Settings" })).toBeVisible();
 });
 
 test("existing-account merge preserves saved drafts across sessions", async ({ page, request }) => {

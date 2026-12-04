@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FileText, LockKeyhole } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -53,26 +54,38 @@ export default function TailorPage() {
   }
 
   return <AppShell title="Tailor for a job" subtitle="Create a separate resume using your existing career information.">
-    <form onSubmit={submit} className="grid max-w-3xl gap-4 rounded-xl border border-border bg-surface p-4 sm:p-6">
-      <label className="grid gap-1 text-sm font-semibold">Use career information from
+    <form onSubmit={submit} className="workspace-enter mx-auto grid max-w-3xl gap-5 rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-7">
+      <div className="grid gap-2 rounded-2xl border border-border bg-canvas/65 px-4 py-3">
+        <p className="flex items-center gap-2 text-xs text-ink-muted">
+          <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0 text-accent dark:text-purple-300" />
+          Tailoring creates a separate resume from the information you select.
+        </p>
+        <label className="grid gap-1.5 text-xs font-semibold">Use career information from
         <select disabled={busy || !resumes} className={inputClass} value={source} onChange={(event) => setSource(event.target.value)}>
           <option value="">Career Profile{resumes && !profileReady ? " (add entries first)" : ""}</option>
           {resumes?.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
         </select>
-      </label>
+        </label>
+      </div>
       {!profileReady && !source && resumes && <p className="text-sm text-ink-muted">
         Select a saved resume, <Link className="underline" href="/profile">add career entries</Link>, or <Link className="underline" href="/create?mode=import">import a resume</Link>.
       </p>}
-      <label className="grid gap-1 text-sm font-semibold">Job description
-        <textarea disabled={busy} className={inputClass} rows={10} required minLength={40} maxLength={20_000}
+      <label className="grid gap-1.5 text-xs font-semibold">Job description
+        <textarea disabled={busy} className={`${inputClass} rounded-2xl p-3.5 leading-relaxed`} rows={10} required minLength={40} maxLength={20_000}
           placeholder="Paste the job listing, including responsibilities and requirements." value={description} onChange={(event) => setDescription(event.target.value)} />
       </label>
-      <p className="text-right text-xs text-ink-muted">{description.length.toLocaleString()} / 20,000 characters</p>
-      <label className="grid gap-1 text-sm font-semibold">Template
+      <p className="-mt-3 text-right text-xs tabular-nums text-ink-muted">{description.length.toLocaleString()} / 20,000 characters</p>
+      <div className="grid gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 font-display text-sm font-bold"><FileText aria-hidden="true" className="size-4 text-accent dark:text-purple-300" />Resume layout</span>
+          <Link href="/preview" className="text-xs font-semibold text-accent hover:underline dark:text-purple-300">Preview Templates</Link>
+        </div>
+        <label className="grid gap-1.5 text-xs font-semibold"><span className="sr-only">Template</span>
         <select disabled={busy} className={inputClass} value={template} onChange={(event) => setTemplate(event.target.value as ResumeTemplateId)}>
           {TEMPLATE_REGISTRY.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
         </select>
-      </label>
+        </label>
+      </div>
       <p className="text-sm leading-6 text-ink-muted">The job description and selected career text are sent to the AI provider. Review suggestions before adding them to the draft.</p>
       {error && <p className="text-sm text-red-700 dark:text-red-300" role="alert">{error}</p>}
       <button className={`${actionClass} justify-self-start disabled:cursor-not-allowed disabled:opacity-55`}

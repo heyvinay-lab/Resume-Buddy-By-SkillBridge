@@ -73,11 +73,11 @@ export default async function Page({ params }: Props) {
 
   return <>
     <MarketingHeader />
-    <main id="main-content" className="mx-auto min-h-[65vh] max-w-3xl px-4 py-12 sm:px-8 sm:py-17">
-      <h1 className="text-4xl font-bold tracking-tight">{page.title}</h1>
+    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-3xl px-4 py-12 sm:px-8 sm:py-17">
+      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
       <p className="mt-4 text-lg leading-7 text-ink-muted">{page.intro}</p>
       {page.sections.map(([title, detail]) => <section className="mt-7 border-t border-border pt-5" key={title}>
-        <h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 leading-7 text-ink-muted">{detail}</p>
+        <h2 className="font-display text-xl font-bold">{title}</h2><p className="mt-2 leading-7 text-ink-muted">{detail}</p>
       </section>)}
       {info === "contact" && (email
         ? <a className="mt-5 inline-block font-semibold text-violet-700 underline dark:text-violet-300" href={`mailto:${email}`}>{email}</a>

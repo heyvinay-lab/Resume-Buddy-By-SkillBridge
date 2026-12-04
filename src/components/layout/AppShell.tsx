@@ -9,6 +9,8 @@ import {
   FileText,
   Loader2,
   LogOut,
+  LayoutTemplate,
+  Settings2,
   Plus,
   Sparkles,
   UserRound,
@@ -30,6 +32,7 @@ function isNavItemActive(href: string, pathname: string): boolean {
   if (href === "/dashboard") {
     return (
       pathname === "/dashboard" ||
+      pathname === "/published" ||
       pathname.startsWith("/resumes/") ||
       pathname === "/tailor" ||
       pathname === "/create"
@@ -165,7 +168,7 @@ export function AppShell({
               <span className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
                 Resume Buddy
               </span>
-              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
+              <span className="hidden text-xs font-medium text-ink-muted lg:inline">
                 by SkillBridge
               </span>
             </div>
@@ -184,6 +187,7 @@ export function AppShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`relative flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
                     active
                       ? "text-accent dark:text-purple-300"
@@ -211,6 +215,7 @@ export function AppShell({
             <motion.div whileTap={{ scale: 0.98 }} className="hidden md:block">
               <Link
                 href="/create"
+                aria-label="Create Resume"
                 className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700"
               >
                 <span
@@ -218,7 +223,7 @@ export function AppShell({
                   className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
                 />
                 <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span>Create Resume</span>
+                <span className="hidden lg:inline">Create Resume</span>
               </Link>
             </motion.div>
 
@@ -228,6 +233,7 @@ export function AppShell({
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label="Account menu"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-2.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/40 dark:border-white/[0.08] dark:bg-elevated dark:hover:border-purple-400/45"
@@ -246,7 +252,7 @@ export function AppShell({
                     {initials}
                   </span>
                 )}
-                <span className="hidden max-w-[110px] truncate sm:inline">
+                <span className="hidden max-w-[110px] truncate lg:inline">
                   {shortIdentity}
                 </span>
                 <ChevronDown
@@ -279,13 +285,22 @@ export function AppShell({
 
                     <div className="mt-1 space-y-0.5">
                       <Link
-                        href="/profile"
+                        href="/preview"
                         role="menuitem"
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:bg-white/[0.05] dark:hover:text-purple-300"
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:text-purple-300"
                       >
-                        <UserRound className="h-3.5 w-3.5 text-ink-muted" />
-                        Permanent Profile
+                        <LayoutTemplate aria-hidden="true" className="size-3.5 text-ink-muted" />
+                        Template gallery
+                      </Link>
+                      <Link
+                        href="/settings"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:text-purple-300"
+                      >
+                        <Settings2 aria-hidden="true" className="size-3.5 text-ink-muted" />
+                        Account Settings
                       </Link>
 
                       {isGuest ? (
