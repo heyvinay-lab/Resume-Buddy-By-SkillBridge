@@ -73,30 +73,30 @@ export function StartWorkspace({ mode, startAsGuest }: { mode?: keyof typeof OPT
 
   return <>
     <MarketingHeader />
-    <main id="main-content" className="mx-auto min-h-[65vh] max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
+    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
       {mode && <Link href="/create" className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink"><ArrowLeft className="size-4" />Choose another starting point</Link>}
-      <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{mode ? OPTIONS[mode].title : "How would you like to start?"}</h1>
+      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{mode ? OPTIONS[mode].title : "How would you like to start?"}</h1>
       <p className="mt-3 max-w-xl text-base leading-7 text-ink-muted">
         {mode ? OPTIONS[mode].description : "Choose a starting point. You can try any option as a guest or sign in to use your saved work."}
       </p>
-      {!mode && <div className="mt-8 grid gap-4 sm:grid-cols-3">
+      {!mode && <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {(Object.entries(OPTIONS) as Array<[keyof typeof OPTIONS, typeof OPTIONS[keyof typeof OPTIONS]]>).map(([key, option]) => (
-          <Link key={key} href={`/create?mode=${key}`} className="flex flex-col items-start rounded-xl border border-border bg-surface p-5 hover:border-accent">
-            <option.icon aria-hidden="true" className="size-5 text-violet-700 dark:text-violet-300" />
-            <strong className="mt-4">{option.title}</strong>
+          <Link key={key} href={`/create?mode=${key}`} className="group flex flex-col items-start rounded-2xl border border-border bg-surface p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-md sm:p-5">
+            <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent dark:text-purple-300"><option.icon aria-hidden="true" className="size-4" /></span>
+            <strong className="mt-3 font-display">{option.title}</strong>
             <span className="mt-2 text-sm leading-6 text-ink-muted">{option.description}</span>
             <ArrowRight aria-hidden="true" className="mt-auto size-5 pt-1 text-violet-700 dark:text-violet-300" />
           </Link>
         ))}
       </div>}
-      {mode === "import" && !draft && <div className="mt-7 max-w-2xl rounded-xl border border-border bg-surface p-5">
+      {mode === "import" && !draft && <div className="mt-6 max-w-2xl rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
         <ResumeSourceInput mode={method} onModeChange={setMethod} rawText={raw} onRawTextChange={setRaw}
           selectedFile={file} onFileSelect={setFile} disabled={pending} recommendedPasteBadge={false}
           pasteLabel="Resume text" pastePlaceholder="Paste the text of your resume" />
         <p className="mt-4 text-sm text-ink-muted">Import sends the extracted text to the configured AI provider. You can review and edit the result before using it.</p>
       </div>}
-      {mode === "import" && draft && <div className="mt-7 max-w-2xl space-y-3 rounded-xl border border-border bg-surface p-5">
-        <h2 className="text-xl font-semibold">{draft.profile.full_name || "Imported draft"}</h2>
+      {mode === "import" && draft && <div className="mt-6 max-w-2xl space-y-3 rounded-3xl border border-border bg-surface p-5 shadow-sm sm:p-6">
+        <h2 className="font-display text-xl font-bold">{draft.profile.full_name || "Imported draft"}</h2>
         <p className="text-sm text-ink-muted">{draft.items.length} career entries found. Open the editor to verify each entry and make changes.</p>
         <button className="min-h-10 text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300" onClick={() => setDraft(null)} disabled={pending}>Choose a different source</button>
       </div>}
@@ -110,7 +110,6 @@ export function StartWorkspace({ mode, startAsGuest }: { mode?: keyof typeof OPT
         </button>}
         {!auth.user && <Link href={`/sign-in?next=${encodeURIComponent(mode ? `/create?mode=${mode}` : "/create")}`} className={secondaryClass}>Sign In</Link>}
         {auth.user && <Link href="/dashboard" className={secondaryClass}>My Resumes</Link>}
-        <Link href="/preview" className="inline-flex min-h-11 items-center px-2 text-sm font-semibold hover:underline">Browse templates</Link>
       </div>
     </main>
     <MarketingFooter />

@@ -7,8 +7,8 @@ import {
 } from "@/lib/resume/document";
 import type { MasterBankItem, ResumeLayout, ResumeTemplateId, TailoredResumeContact, TailoredResumeContent } from "@/types/resume";
 
-export const inputClass = "w-full min-h-10 rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink";
-export const smallButton = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-border px-2.5 text-sm font-medium hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40";
+export const inputClass = "w-full min-h-10 rounded-xl border border-border bg-canvas/55 px-3 py-2 text-sm text-ink transition focus:border-accent/60 focus:bg-surface";
+export const smallButton = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold transition hover:border-accent/35 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40";
 
 export function TextField({ label, value, max, onChange, multiline = false, type = "text" }: {
   label: string; value: string | null; max: number; onChange: (value: string) => void; multiline?: boolean; type?: string;
@@ -79,8 +79,8 @@ export function ResumeFields({ content, template, userId, onChange }: {
   const custom = content.custom_sections ?? [];
 
   return <div className="space-y-2">
-    <details open className="rounded-xl border border-border bg-surface">
-      <summary className="cursor-pointer px-4 py-3 font-semibold">Personal information</summary>
+    <details open className="rounded-2xl border border-border bg-surface">
+      <summary className="cursor-pointer rounded-2xl px-4 py-3 font-display text-sm font-bold">Personal information</summary>
       <div className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
         {contactFields.map(({ key, name, max, type }) => <TextField key={key} label={name} type={type}
           value={content.contact[key]} max={max} onChange={(value) => onChange({ ...content, contact: { ...content.contact, [key]: value } })} />)}
@@ -110,13 +110,13 @@ export function ResumeFields({ content, template, userId, onChange }: {
       const items = sectionKey ? content[sectionKey] ?? [] : [];
       const updateItems = (next: MasterBankItem[]) => sectionKey && onChange({ ...content, [sectionKey]: next.map((item, sort_order) => ({ ...item, sort_order })) });
 
-      return <details key={id} className="rounded-xl border border-border bg-surface" onDragOver={(event) => event.preventDefault()}
+      return <details key={id} className="rounded-2xl border border-border bg-surface" onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
           if (dragged.current) updateLayout({ section_order: move(sectionOrder, sectionOrder.indexOf(dragged.current), index) });
           dragged.current = null;
         }}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl px-4 py-3 font-semibold [&::-webkit-details-marker]:hidden">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 font-display text-sm font-bold [&::-webkit-details-marker]:hidden">
           <span draggable onDragStart={(event) => {
             dragged.current = id;
             event.dataTransfer.effectAllowed = "move";

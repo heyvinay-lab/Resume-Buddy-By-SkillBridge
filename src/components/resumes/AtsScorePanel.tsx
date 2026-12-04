@@ -13,19 +13,19 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
 
   return <div className="space-y-4">
     <div>
-      <h2 className="text-xl font-semibold">{analysis.hasJob ? "Estimated job match" : "Resume quality"}</h2>
+      <h2 className="font-display text-xl font-bold">{analysis.hasJob ? "Estimated job match" : "Resume quality"}</h2>
       <p className="mt-1 text-sm leading-6 text-ink-muted">This estimate checks the visible resume. Employers use different applicant tracking systems.</p>
     </div>
     <label className="grid gap-1 text-sm font-medium">Job description (optional)
       <textarea className={inputClass} rows={4} value={job} maxLength={20000} onChange={(event) => setJob(event.target.value)} />
     </label>
-    <div className="flex flex-wrap items-baseline gap-3 rounded-xl border border-border bg-canvas p-4">
-      <span className="text-3xl font-semibold tabular-nums">{analysis.score}/100</span>
+    <div className="flex flex-wrap items-baseline gap-3 rounded-2xl border border-accent/20 bg-accent-soft/50 p-4">
+      <span className="font-display text-3xl font-bold text-accent tabular-nums dark:text-purple-300">{analysis.score}/100</span>
       {previous && <span className="text-sm text-ink-muted">Original: {previous.score}/100</span>}
     </div>
-    <dl className="grid gap-2 text-sm">
+    <dl className="divide-y divide-border rounded-2xl border border-border bg-canvas/45 px-3.5 text-sm">
       {(Object.keys(labels) as Array<keyof typeof labels>).filter((key) => analysis.hasJob || (key !== "keywords" && key !== "relevance")).map((key) =>
-        <div key={key} className="flex justify-between gap-2"><dt>{labels[key]}</dt><dd>{analysis.dimensions[key]} / {analysis.weights[key]}</dd></div>)}
+        <div key={key} className="flex justify-between gap-2 py-2.5"><dt>{labels[key]}</dt><dd className="shrink-0 tabular-nums">{analysis.dimensions[key]} / {analysis.weights[key]}</dd></div>)}
     </dl>
     {analysis.hasJob && <div className="space-y-2 text-sm leading-6">
       <p><strong>Requirements with visible evidence</strong> {analysis.relevant} of {analysis.requirements}</p>

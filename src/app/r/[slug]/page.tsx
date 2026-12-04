@@ -56,10 +56,10 @@ export default async function PublicResume({ params }: Props) {
   const { resume, settings } = publication;
   return <main className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:p-0">
     <header className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-      <h1 className="text-lg font-semibold">Shared resume</h1>
+      <h1 className="font-display text-xl font-bold tracking-tight">Shared resume</h1>
       {settings.pdf && <PrintResumeButton />}
     </header>
-    <div className={`public-resume-paper ${settings.pdf ? "" : "print:hidden"}`}>
+    <div className={`public-resume-paper studio-desk-bg rounded-3xl border border-border p-3 shadow-sm sm:p-4 print:rounded-none print:border-0 print:p-0 print:shadow-none ${settings.pdf ? "" : "print:hidden"}`}>
       <ResumeRenderer templateId={resume.template_id} spacingMode={resume.spacing_mode} content={resume.tailored_content} />
     </div>
     {!settings.pdf && <p className="hidden print:block">The owner disabled PDF export for this shared resume.</p>}

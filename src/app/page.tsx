@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowDownToLine, ArrowRight, Briefcase, FileText, FolderOpen, Link2, LockKeyhole, Sparkles, Upload } from "lucide-react";
-import { actionClass, MarketingFooter, MarketingHeader, secondaryClass } from "@/components/home/MarketingChrome";
-import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { ArrowRight, FileCheck2, FolderOpen, Link2, Printer, Sparkles } from "lucide-react";
+import { LandingAccess } from "@/components/home/LandingAccess";
+import { actionClass, MarketingFooter, MarketingHeader } from "@/components/home/MarketingChrome";
+import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/config/site";
 import { SAMPLE_PORTFOLIO_RESUME } from "@/lib/sample-resume";
 
@@ -11,6 +11,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", url: "/", siteName: "Resume Buddy by SkillBridge", description: SITE_DESCRIPTION },
 };
+
+const highlights = [
+  { icon: FileCheck2, label: "Permanent career profile" },
+  { icon: Printer, label: "Selectable A4 PDF" },
+  { icon: Link2, label: "Private by default" },
+];
+
+const steps = [
+  { icon: FolderOpen, title: "Build your profile", detail: "Start fresh, import a resume, or reuse your career history." },
+  { icon: Sparkles, title: "Tailor for a role", detail: "Compare AI suggestions and save the edits you choose." },
+  { icon: Link2, title: "Export or share", detail: "Save an A4 PDF or publish a version with your own link settings." },
+];
 
 const FAQs = [
   ["Can I start without an account?", "Yes. Continue as a guest to create, import, and edit a resume. Link Google or email later to keep access from other devices."],
@@ -22,114 +34,90 @@ const FAQs = [
 
 export default function HomePage() {
   const structuredData = JSON.stringify({
-    "@context": "https://schema.org", "@type": "WebApplication", name: "Resume Buddy by SkillBridge",
-    applicationCategory: "BusinessApplication", operatingSystem: "Web", description: SITE_DESCRIPTION, url: SITE_URL.href,
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    name: "Resume Buddy by SkillBridge",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Web",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL.href,
   }).replace(/</g, "\\u003c");
 
   return (
     <>
       <MarketingHeader />
-      <main id="main-content">
+      <main id="main-content" className="relative isolate overflow-x-clip">
+        <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 -z-10 h-96 w-full max-w-4xl -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(127,19,236,0.13),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(127,19,236,0.16),transparent_68%)]" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
-        <section id="builder" className="mx-auto grid max-w-7xl items-center gap-11 px-4 py-11 sm:px-8 sm:py-16 lg:grid-cols-[1fr_0.92fr] lg:gap-16 lg:py-21">
-          <div>
-            <h1 className="max-w-[19ch] text-[clamp(2.4rem,4.6vw,3.9rem)] font-bold leading-[1.04] tracking-[-0.065em]">
-              Build a better resume. <span className="block text-violet-700 dark:text-violet-300">Unlock better opportunities.</span>
-            </h1>
-            <p className="mt-5 max-w-[39ch] text-base leading-7 text-ink-muted sm:text-lg">
-              Create a professional resume, tailor it with AI, and share your career story with a single link.
+        <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-7 lg:py-14">
+          <section id="builder" className="workspace-enter min-w-0 space-y-4 lg:col-span-7">
+            <p className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
+              <Sparkles aria-hidden="true" className="size-3.5" /> AI Resume Studio
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link href="/create" className={actionClass} prefetch={false}>Create My Resume <ArrowRight aria-hidden="true" className="size-4" /></Link>
-              <Link href="/create?mode=import" className={secondaryClass} prefetch={false}><Upload aria-hidden="true" className="size-4" />Import Existing Resume</Link>
-            </div>
-            <Link href="/create?mode=blank&guest=1" prefetch={false} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-violet-700 underline-offset-4 hover:underline dark:text-violet-300">
-              Continue as a guest
-            </Link>
-          </div>
-          <figure className="min-w-0 overflow-hidden rounded-2xl border border-violet-200 bg-[#eee7fa] shadow-[0_26px_65px_-43px_#5b21b6] dark:border-violet-400/20 dark:bg-[#211632]">
-            <figcaption className="flex items-center justify-between gap-2 border-b border-violet-200/80 px-4 py-3 text-sm font-semibold dark:border-violet-400/20">
-              <span className="flex items-center gap-2"><FileText aria-hidden="true" className="size-4 text-violet-700 dark:text-violet-300" />Classic ATS example</span>
-              <Link href="/preview" prefetch={false} className="inline-flex min-h-8 items-center gap-1.5 text-sm text-violet-800 hover:underline dark:text-violet-200">
-                Open preview <ArrowRight aria-hidden="true" className="size-4" />
+            <h1 className="font-display text-4xl leading-[1.08] font-bold tracking-tight sm:text-5xl">
+              One permanent profile. <span className="text-accent dark:text-purple-400">Tailored resumes</span> for every role.
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">Build a better resume from your experience. Review AI suggestions, export a selectable PDF, or share your resume with a link you control.</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <Link href="/create" prefetch={false} className={actionClass}>Create My Resume <ArrowRight aria-hidden="true" className="size-4" /></Link>
+              <Link href="/create?mode=blank&guest=1" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                Continue as a guest
               </Link>
-            </figcaption>
-            <div aria-hidden="true" className="marketing-example grid justify-center overflow-hidden px-4 pt-6 sm:pt-8">
-              <ClassicAtsTemplate content={SAMPLE_PORTFOLIO_RESUME} spacingMode="standard" interactiveLinks={false} />
             </div>
-          </figure>
-        </section>
-
-        <section id="templates" className="border-y border-border bg-surface py-14 sm:py-18">
-          <div className="mx-auto max-w-7xl px-4 sm:px-8">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Resume templates</h2>
-            <p className="mt-3 text-ink-muted">Preview the same resume in different layouts before choosing one.</p>
-            <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {TEMPLATE_REGISTRY.filter((template) => template.implemented).map((template) => (
-                <Link key={template.id} href={`/preview?template=${template.id}`} prefetch={false} className="group flex gap-4 rounded-xl border border-border px-4 py-5 hover:border-accent">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-lg bg-accent-soft text-violet-700 dark:text-violet-300"><FileText aria-hidden="true" className="size-5" /></span>
-                  <span className="flex-1"><span className="block font-semibold">{template.name}</span><span className="mt-1 block text-sm leading-6 text-ink-muted">{template.description}</span></span>
-                  <ArrowRight aria-hidden="true" className="mt-1 size-4 shrink-0 text-ink-muted group-hover:text-ink" />
-                </Link>
+            <ul className="flex flex-wrap gap-2 pt-1">
+              {highlights.map(({ icon: Icon, label }) => (
+                <li key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface/90 px-3 py-1 text-xs font-medium shadow-2xs">
+                  <Icon aria-hidden="true" className="size-3.5 text-accent dark:text-purple-300" />{label}
+                </li>
               ))}
+            </ul>
+          </section>
+
+          <aside aria-label="Workspace access" className="workspace-enter min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:row-span-3">
+            <LandingAccess />
+          </aside>
+
+          <section id="templates" className="workspace-enter min-w-0 overflow-hidden rounded-3xl border border-border bg-surface p-4 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-5 lg:col-span-7">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border/80 pb-2.5">
+              <h2 className="flex items-center gap-2 font-display text-sm font-bold">
+                <span aria-hidden="true" className="size-2 rounded-full bg-accent dark:bg-purple-400" />A4 Resume Preview
+              </h2>
+              <Link href="/preview" prefetch={false} className="inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-accent hover:underline dark:text-purple-300">
+                Browse 8 templates <ArrowRight aria-hidden="true" className="size-3.5" />
+              </Link>
             </div>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-18">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2>
-          <ol className="mt-8 grid gap-7 sm:grid-cols-3">
-            {[
-              [FolderOpen, "Start with what you have", "Write a new resume, import an existing one, or reuse entries from your career profile."],
-              [Briefcase, "Make it yours", "Update your experience, choose a template, and preview every edit. Tailor a separate version for a specific job."],
-              [ArrowDownToLine, "Export when ready", "Save an A4 PDF with selectable text, ready to send or upload to an application."],
-            ].map(([Icon, title, copy]) => {
-              const StepIcon = Icon as typeof FileText;
-              return <li key={String(title)} className="border-t border-border pt-5">
-                <StepIcon aria-hidden="true" className="size-5 text-violet-700 dark:text-violet-300" />
-                <h3 className="mt-3 text-lg font-semibold">{String(title)}</h3><p className="mt-2 max-w-[37ch] text-sm leading-6 text-ink-muted">{String(copy)}</p>
-              </li>;
-            })}
-          </ol>
-        </section>
-
-        <div className="mx-auto grid max-w-7xl gap-4 px-4 pb-14 sm:grid-cols-2 sm:px-8 sm:pb-18 lg:grid-cols-3">
-          <section id="tailoring" className="rounded-xl border border-border bg-surface p-6 sm:p-8">
-            <Sparkles aria-hidden="true" className="size-5 text-violet-700 dark:text-violet-300" />
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">Tailor for a specific role</h2>
-            <p className="mt-3 max-w-[50ch] text-sm leading-6 text-ink-muted">Paste a job description to review relevant experience, keywords, and suggested edits. Choose which changes go into that resume.</p>
-            <Link href="/create?mode=tailor" prefetch={false} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300">Tailor for a job <ArrowRight aria-hidden="true" className="size-4" /></Link>
+            <div className="grid gap-3 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+              <div className="rounded-2xl border border-border bg-canvas/80 p-3.5">
+                <p className="font-display text-sm font-semibold">Classic ATS</p>
+                <p className="mt-1 text-xs leading-5 text-ink-muted">A single-column template with standard headings and selectable text.</p>
+                <Link href="/create?mode=import" prefetch={false} className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-accent hover:underline dark:text-purple-300">
+                  Import an existing resume <ArrowRight aria-hidden="true" className="size-3.5" />
+                </Link>
+              </div>
+              <div aria-hidden="true" className="studio-desk-bg h-32 min-w-0 overflow-hidden rounded-2xl border border-accent/20 px-5 pt-3 sm:h-35">
+                <ResumeThumbnail templateId="classic-ats" spacingMode="standard" content={SAMPLE_PORTFOLIO_RESUME} />
+              </div>
+            </div>
           </section>
-          <section className="rounded-xl border border-border bg-surface p-6 sm:p-8">
-            <Link2 aria-hidden="true" className="size-5 text-violet-700 dark:text-violet-300" />
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">Share a recruiter-ready link</h2>
-            <p className="mt-3 text-sm leading-6 text-ink-muted">Publish a chosen version, control which contact details appear, and revoke the link from your workspace.</p>
-            <Link href="/help" prefetch={false} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300">How sharing works <ArrowRight aria-hidden="true" className="size-4" /></Link>
-          </section>
-          <section className="rounded-xl border border-border bg-surface p-6 sm:p-8">
-            <LockKeyhole aria-hidden="true" className="size-5 text-violet-700 dark:text-violet-300" />
-            <h2 className="mt-3 text-2xl font-bold tracking-tight">Keep a private career profile</h2>
-            <p className="mt-3 max-w-[50ch] text-sm leading-6 text-ink-muted">Save experience, projects, and education in one place. Reuse your history across independent resumes while keeping the original profile intact.</p>
-            <Link href="/privacy" prefetch={false} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300">Privacy policy <ArrowRight aria-hidden="true" className="size-4" /></Link>
+
+          <section id="how-it-works" aria-label="How it works" className="workspace-enter grid gap-2.5 sm:grid-cols-3 lg:col-span-7">
+            {steps.map(({ icon: Icon, title, detail }) => (
+              <div key={title} className="rounded-2xl border border-border bg-surface/85 p-3.5 shadow-2xs">
+                <h2 className="flex items-center gap-2 font-display text-xs font-bold"><Icon aria-hidden="true" className="size-3.5 shrink-0 text-accent dark:text-purple-300" />{title}</h2>
+                <p className="mt-1.5 text-xs leading-5 text-ink-muted">{detail}</p>
+              </div>
+            ))}
           </section>
         </div>
-
-        <section className="border-y border-border bg-surface px-4 py-14 sm:px-8 sm:py-18">
-          <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[1fr_1.5fr]">
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Frequently asked questions</h2>
-            <div className="divide-y divide-border border-y border-border">
-              {FAQs.map(([question, answer]) => <details key={question} className="group">
-                <summary className="cursor-pointer py-4 font-semibold">{question}</summary>
-                <p className="max-w-[62ch] pb-4 text-sm leading-6 text-ink-muted">{answer}</p>
+        <section aria-labelledby="home-faq" className="mx-auto max-w-6xl px-4 pb-11 sm:px-6">
+          <div className="grid gap-4 border-t border-border pt-5 lg:grid-cols-12">
+            <h2 id="home-faq" className="font-display text-xl font-bold tracking-tight lg:col-span-5">Frequently asked questions</h2>
+            <div className="divide-y divide-border lg:col-span-7">
+              {FAQs.map(([question, answer]) => <details key={question}>
+                <summary className="cursor-pointer rounded-md py-2.5 text-sm font-semibold">{question}</summary>
+                <p className="max-w-xl pb-3 text-sm leading-6 text-ink-muted">{answer}</p>
               </details>)}
             </div>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-7xl px-4 py-14 sm:px-8 sm:py-18">
-          <div className="flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-accent-soft p-7 sm:px-10 sm:py-9">
-            <h2 className="text-3xl font-bold tracking-tight">Ready to create your resume?</h2>
-            <Link href="/create" prefetch={false} className={actionClass}>Get Started <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
         </section>
       </main>
