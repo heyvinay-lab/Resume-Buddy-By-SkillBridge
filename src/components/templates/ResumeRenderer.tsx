@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
 import {
@@ -54,6 +55,10 @@ export function ResumeRenderer({
 }: ResumeRendererProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
+  const [legacyOverflow, setLegacyOverflow] = useState(false);
+  const legacy = !content.layout && !content.volunteer?.length && !content.publications?.length &&
+    !content.custom_sections?.length && !content.contact.social_links?.length &&
+    (templateId === "portfolio-v1" || templateId === "classic-ats") && !legacyOverflow;
   const [layout, setLayout] = useState<ScaleLayoutState>({
     scale: 1,
     sheetHeightPx: 1123,
@@ -72,12 +77,14 @@ export function ResumeRenderer({
       if (containerWidth <= 0) return;
 
       const naturalHeightPx =
-        spacingMode === "auto"
+        spacingMode === "auto" && legacy
           ? solveAndApplyAutoFit(container)
           : (() => {
               clearAutoFitVars(container);
               return measureNaturalContainerHeight(container);
             })();
+
+      if (legacy && naturalHeightPx > A4_MAX_HEIGHT_PX) setLegacyOverflow(true);
 
       const sheetHeightPx = container.offsetHeight;
       const nextScale =
@@ -122,7 +129,7 @@ export function ResumeRenderer({
       observer.disconnect();
       window.removeEventListener("resize", recompute);
     };
-  }, [onOverflowChange, templateId, spacingMode, content]);
+  }, [onOverflowChange, templateId, spacingMode, content, legacy]);
 
   const scaledHeight =
     layout.scale < 1
@@ -133,7 +140,7 @@ export function ResumeRenderer({
     <div ref={stageRef} className={`w-full print:w-auto ${className}`}>
       <div
         style={scaledHeight ? { height: `${scaledHeight}px` } : undefined}
-        className="relative w-full overflow-hidden print:!static print:!h-auto print:overflow-visible"
+        className="resume-viewport relative w-full overflow-hidden print:!static print:!h-auto print:overflow-visible"
       >
         <div
           ref={paperRef}
@@ -152,7 +159,9 @@ export function ResumeRenderer({
               : "resume-paper-layer mx-auto print:!mx-auto print:!w-[210mm] print:!transform-none"
           }
         >
-          {templateId === "classic-ats" ? (
+          {!legacy ? (
+            <StructuredTemplate content={content} templateId={templateId} spacingMode={spacingMode} interactiveLinks={interactiveLinks} />
+          ) : templateId === "classic-ats" ? (
             <ClassicAtsTemplate
               content={content}
               spacingMode={spacingMode}

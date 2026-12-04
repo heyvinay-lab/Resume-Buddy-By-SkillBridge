@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { supportedWording } from "@/lib/ai/grounding";
 import { ResumePatchSchema } from "@/lib/ai/schemas";
 import { applyDiffDecisionsToContent } from "@/lib/ai/verify-tailoring";
 import { parseJsonBody, parseUuidParam } from "@/lib/api/helpers";
@@ -53,7 +54,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     const rawBody = await parseJsonBody(request);
     const parsed = ResumePatchSchema.parse(rawBody);
 
-    if (Object.keys(parsed).length === 0) {
+    if (Object.keys(parsed).every((key) => key === "revision")) {
       throw new HttpError("No update fields were provided.", 400);
     }
 
@@ -72,6 +73,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       throw new HttpError("Tailored resume not found.", 404);
     }
 
+    if (parsed.revision !== undefined && (existing.revision ?? 0) !== parsed.revision) {
+      throw new HttpError("This resume changed in another tab. Reload the saved version or keep editing a copy.", 409);
+    }
+
     const updates: {
       title?: string;
       template_id?: TailoredResume["template_id"];
@@ -83,14 +88,31 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (parsed.title !== undefined) updates.title = parsed.title;
     if (parsed.template_id !== undefined) updates.template_id = parsed.template_id;
     if (parsed.spacing_mode !== undefined) updates.spacing_mode = parsed.spacing_mode;
-    if (parsed.diff_items !== undefined) updates.diff_items = parsed.diff_items;
+    const changedDiffs: TailoredResume["diff_items"] = [];
+    if (parsed.diff_items !== undefined) {
+      const requested = new Map(parsed.diff_items.map((proposal) => [proposal.id, proposal]));
+      if (requested.size !== existing.diff_items.length || existing.diff_items.some((proposal) => !requested.has(proposal.id))) {
+        throw new HttpError("Suggestions changed. Reload the resume before reviewing them.", 409);
+      }
+      updates.diff_items = existing.diff_items.map((stored) => {
+        const decision = requested.get(stored.id)!;
+        if (decision.status === stored.status && decision.edited_text === stored.edited_text) return stored;
+        if (decision.status === "accepted" && !supportedWording(stored.original_text, stored.suggested_text)) {
+          throw new HttpError("A legacy suggestion needs manual review. Edit it directly in your resume.", 422);
+        }
+        const next = { ...stored, status: decision.status, edited_text: decision.status === "edited" ? decision.edited_text : null };
+        if (next.status === "edited" && !next.edited_text) throw new HttpError("Enter the revised wording.", 400);
+        changedDiffs.push(next);
+        return next;
+      });
+    }
 
     if (parsed.tailored_content !== undefined) {
       updates.tailored_content = parsed.tailored_content;
-    } else if (parsed.diff_items !== undefined) {
+    } else if (changedDiffs.length > 0) {
       updates.tailored_content = applyDiffDecisionsToContent(
         existing.tailored_content,
-        parsed.diff_items
+        changedDiffs
       );
     }
 
@@ -111,10 +133,12 @@ export async function PATCH(request: Request, context: RouteContext) {
           })
           .eq("id", resumeId)
           .eq("user_id", authUser.uid)
+          .eq("revision", existing.revision ?? 0)
           .select("*")
-          .single<TailoredResume>()
+          .maybeSingle<TailoredResume>()
     );
 
+    if (!updateError && !updated) throw new HttpError("This resume changed before the save finished.", 409);
     if (updateError || !updated) {
       throw new Error(
         `Failed to update tailored resume: ${updateError?.message ?? "Unknown DB error"}`

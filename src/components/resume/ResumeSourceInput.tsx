@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, type ChangeEvent, type DragEvent } from "react";
+import { useId, useState, type ChangeEvent, type DragEvent } from "react";
 import {
   AlertTriangle,
   ClipboardPaste,
@@ -14,7 +14,7 @@ import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 export type ResumeInputTab = "paste" | "file";
 
 export const MIN_PASTE_NON_WS_CHARS = 80;
-export const MAX_CLIENT_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_CLIENT_FILE_BYTES = 4 * 1024 * 1024;
 
 export function countNonWhitespaceChars(text: string): number {
   return text.replace(/\s+/g, "").length;
@@ -50,7 +50,7 @@ export function validateClientResumeFile(file: File): string | null {
   }
 
   if (file.size > MAX_CLIENT_FILE_BYTES) {
-    return "File exceeds the 5 MB limit. Paste your resume text instead or trim embedded assets.";
+    return "File exceeds the 4 MiB limit. Paste your resume text instead or trim embedded assets.";
   }
 
   return null;
@@ -90,6 +90,7 @@ export function ResumeSourceInput({
   layoutIdPrefix = "resume-source",
 }: ResumeSourceInputProps) {
   const [dragging, setDragging] = useState(false);
+  const textId = useId();
   const [localFileError, setLocalFileError] = useState<string | null>(null);
 
   const nonWsCount = countNonWhitespaceChars(rawText);
@@ -247,7 +248,7 @@ export function ResumeSourceInput({
             transition={EDITORIAL_TRANSITION}
           >
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <label className="text-xs font-medium text-ink-muted">
+              <label htmlFor={textId} className="text-xs font-medium text-ink-muted">
                 {pasteLabel}
               </label>
               <span
@@ -261,6 +262,8 @@ export function ResumeSourceInput({
               </span>
             </div>
             <textarea
+              id={textId}
+              maxLength={40_000}
               rows={rows}
               disabled={disabled}
               value={rawText}
@@ -312,7 +315,7 @@ export function ResumeSourceInput({
                   Drag &amp; drop a PDF or Word (.docx) resume, or click to browse
                 </p>
                 <p className="mt-1 text-xs text-ink-muted">
-                  Text-selectable PDF or Word DOCX (max 5 MB, no images or scanned PDFs)
+                  Text-selectable PDF or Word DOCX (max 4 MiB, no images or scanned PDFs)
                 </p>
               </div>
               <input

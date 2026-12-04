@@ -20,6 +20,8 @@ const ITEM_TYPE_LABELS: Record<MasterBankItemType, string> = {
   skill: "Technical Skill Category",
   certification: "Certification",
   achievement: "Achievement",
+  volunteer: "Volunteer experience",
+  publication: "Publication",
 };
 
 export function MasterBankItemModal({
@@ -181,7 +183,7 @@ export function MasterBankItemModal({
                   itemType === "skill"
                     ? "Programming Languages"
                     : itemType === "project"
-                      ? "SwipePix"
+                      ? "Offline Gallery"
                       : "Enter title"
                 }
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
@@ -238,7 +240,7 @@ export function MasterBankItemModal({
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Remote / Kolkata"
+                  placeholder="Remote / Chicago"
                   className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
@@ -267,7 +269,7 @@ export function MasterBankItemModal({
                   type="url"
                   value={liveUrl}
                   onChange={(e) => setLiveUrl(e.target.value)}
-                  placeholder="https://swipepix.heyvinay.in/"
+                  placeholder="https://gallery.example.test/"
                   className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>
@@ -296,7 +298,7 @@ export function MasterBankItemModal({
                   type="text"
                   value={gpaOrScore}
                   onChange={(e) => setGpaOrScore(e.target.value)}
-                  placeholder="MAKAUT • Current CGPA: 6.54/10"
+                  placeholder="Example Technical College • Current CGPA: 6.54/10"
                   className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                 />
               </div>

@@ -22,8 +22,8 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { SNAPPY_SPRING } from "@/lib/motion";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Resumes", icon: FileText },
-  { href: "/profile", label: "Profile", icon: UserRound },
+  { href: "/dashboard", label: "My Resumes", icon: FileText },
+  { href: "/profile", label: "Career Profile", icon: UserRound },
 ] as const;
 
 function isNavItemActive(href: string, pathname: string): boolean {
@@ -210,7 +210,7 @@ export function AppShell({
 
             <motion.div whileTap={{ scale: 0.98 }} className="hidden md:block">
               <Link
-                href="/tailor"
+                href="/create"
                 className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700"
               >
                 <span
@@ -369,7 +369,7 @@ export function AppShell({
         </Link>
 
         <Link
-          href="/tailor"
+          href="/create"
           className="flex h-full flex-col items-center justify-center gap-0.5 rounded-xl bg-accent py-1 text-[11px] font-semibold leading-none text-white shadow-xs transition active:scale-95"
         >
           <Plus className="h-4 w-4" />

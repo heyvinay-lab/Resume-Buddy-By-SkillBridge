@@ -1,4 +1,8 @@
 import { NextResponse } from "next/server";
+import { IMPORT_BODY_LIMIT, readBoundedBody } from "@/lib/api/body";
+import { parseJsonBody } from "@/lib/api/helpers";
+import { enforceQuota } from "@/lib/security/quota";
+import { verifyImportedDraft } from "@/lib/ai/verify-import";
 import { buildResumeParsingPrompts } from "@/lib/ai/prompts";
 import {
   AIExecutionError,
@@ -46,13 +50,7 @@ async function extractRequestPayload(
   const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
 
   if (contentType.includes("application/json")) {
-    let rawJson: unknown;
-    try {
-      rawJson = await request.json();
-    } catch {
-      throw new HttpError("Invalid JSON request body.", 400);
-    }
-
+    const rawJson = await parseJsonBody(request, 256 * 1024);
     const parsed = ResumeRawTextIngestSchema.parse(rawJson);
     const checked = normalizeAndValidateRawText(parsed.raw_text);
     return {
@@ -64,9 +62,13 @@ async function extractRequestPayload(
     };
   }
 
+  if (!contentType.startsWith("multipart/form-data")) {
+    throw new HttpError("Send a file or resume text.", 415);
+  }
+  const body = await readBoundedBody(request, IMPORT_BODY_LIMIT);
   let formData: FormData;
   try {
-    formData = await request.formData();
+    formData = await new Response(body, { headers: { "content-type": request.headers.get("content-type")! } }).formData();
   } catch {
     throw new HttpError(
       "Request must be multipart/form-data (with 'file' or 'raw_text') or JSON ({ raw_text }).",
@@ -80,6 +82,9 @@ async function extractRequestPayload(
 
   const fileEntry = formData.get("file");
   if (fileEntry instanceof File && fileEntry.size > 0) {
+    if (fileEntry.size > 4 * 1024 * 1024) {
+      throw new HttpError("Resume file exceeds the 4 MiB upload limit.", 413);
+    }
     const bytes = new Uint8Array(await fileEntry.arrayBuffer());
     const extracted = await extractResumeTextFromFile(
       {
@@ -177,6 +182,7 @@ export async function handleResumeIngestionRequest(
     const saveDraft = deps.saveDraft ?? defaultSaveDraft;
 
     const authUser = await authenticate(request);
+    if (!deps.authenticate) await enforceQuota(request, "ai", authUser);
     const input = await extractRequestPayload(request);
 
     const { systemPrompt, userPrompt } = buildResumeParsingPrompts(
@@ -192,8 +198,9 @@ export async function handleResumeIngestionRequest(
       temperature: 0.1,
     });
 
+    const draft = verifyImportedDraft(structured.data, input.text);
     if (input.autoSave) {
-      const saved = await saveDraft({ authUser, draft: structured.data });
+      const saved = await saveDraft({ authUser, draft });
       return NextResponse.json({
         status: "ok",
         source_type: input.sourceType,
@@ -201,7 +208,7 @@ export async function handleResumeIngestionRequest(
         extracted_char_count: input.nonWhitespaceChars,
         provider_used: structured.provider,
         model: structured.model,
-        draft: structured.data,
+        draft,
         auto_saved: true,
         profile: saved.profile,
         saved_items: saved.items,
@@ -215,7 +222,7 @@ export async function handleResumeIngestionRequest(
       extracted_char_count: input.nonWhitespaceChars,
       provider_used: structured.provider,
       model: structured.model,
-      draft: structured.data,
+      draft,
       auto_saved: false,
     });
   } catch (error) {

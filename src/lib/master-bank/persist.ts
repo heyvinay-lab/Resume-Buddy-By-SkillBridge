@@ -155,58 +155,10 @@ export async function persistMasterBankEntries(params: {
   profileUpdates?: ProfilePatchInput;
   items: MasterBankInsertInput[];
 }): Promise<{ profile: Profile; items: MasterBankItem[] }> {
-  const { supabase, userId, currentProfile, profileUpdates, items } = params;
-
-  let latestProfile: Profile = currentProfile;
-  if (profileUpdates && Object.keys(profileUpdates).length > 0) {
-    const { data: updatedProfile, error: profileError } = await supabase
-      .from("profiles")
-      .update(profileUpdates)
-      .eq("id", userId)
-      .select("*")
-      .single<Profile>();
-
-    if (profileError || !updatedProfile) {
-      throw new Error(
-        `Failed to update profile: ${profileError?.message ?? "Unknown DB error"}`
-      );
-    }
-    latestProfile = updatedProfile;
-  }
-
-  if (items.length === 0) {
-    return { profile: latestProfile, items: [] };
-  }
-
-  const rows = items.map((item) => ({
-    user_id: userId,
-    item_type: item.item_type,
-    title: item.title,
-    subtitle: item.subtitle ?? null,
-    location: item.location ?? null,
-    start_date: item.start_date ?? null,
-    end_date: item.end_date ?? null,
-    is_current: item.is_current,
-    bullets: item.bullets,
-    tags: item.tags,
-    metadata: item.metadata,
-    sort_order: item.sort_order,
-  }));
-
-  const { data: inserted, error: insertError } = await supabase
-    .from("master_bank_items")
-    .insert(rows)
-    .select("*")
-    .returns<MasterBankItem[]>();
-
-  if (insertError) {
-    throw new Error(
-      `Failed to insert Master Bank items: ${insertError.message}`
-    );
-  }
-
-  return {
-    profile: latestProfile,
-    items: inserted ?? [],
-  };
+  const { supabase, userId, profileUpdates, items } = params;
+  const { data, error } = await supabase.rpc("save_career_entries", {
+    p_uid: userId, p_profile: profileUpdates ?? {}, p_items: items,
+  });
+  if (error || !data) throw new Error("Could not save career profile entries.");
+  return data as { profile: Profile; items: MasterBankItem[] };
 }

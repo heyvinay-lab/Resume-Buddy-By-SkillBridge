@@ -19,7 +19,10 @@ async function getFirebaseAdminApp(): Promise<App> {
   }
 
   const { projectId, clientEmail, privateKey } = getFirebaseAdminEnv();
-  if (!projectId || !clientEmail || !privateKey) {
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST && process.env.VERCEL !== "1" && projectId?.startsWith("demo-")) {
+    return initializeApp({ projectId });
+  }
+  if (process.env.FIREBASE_AUTH_EMULATOR_HOST || !projectId || !clientEmail || !privateKey) {
     throw new FirebaseAdminConfigError(
       "Firebase Admin credentials are not configured on the server."
     );

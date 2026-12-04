@@ -1,4 +1,29 @@
-export type ResumeTemplateId = "portfolio-v1" | "classic-ats";
+export const RESUME_TEMPLATE_IDS = [
+  "portfolio-v1", "classic-ats", "modern-professional", "minimal", "executive", "technical", "student", "creative",
+] as const;
+
+export type ResumeTemplateId = (typeof RESUME_TEMPLATE_IDS)[number];
+export type ResumeKind = "base" | "manual" | "import" | "tailored";
+export const RESUME_SECTIONS = [
+  "summary", "experience", "projects", "education", "skills", "certifications", "achievements", "languages", "volunteer", "publications",
+] as const;
+export type ResumeSection = (typeof RESUME_SECTIONS)[number];
+
+export interface ResumeLayout {
+  section_order: string[];
+  hidden_sections: string[];
+  font: "default" | "serif" | "mono";
+  font_size: number;
+  accent_color: string;
+  margin_mm: number;
+  section_gap: number;
+}
+
+export interface ResumeCustomSection {
+  id: string;
+  title: string;
+  entries: Array<{ id: string; title: string; description: string }>;
+}
 
 export type SpacingMode = "auto" | "compact" | "standard" | "relaxed";
 
@@ -8,7 +33,9 @@ export type MasterBankItemType =
   | "project"
   | "skill"
   | "certification"
-  | "achievement";
+  | "achievement"
+  | "volunteer"
+  | "publication";
 
 export type DiffStatus = "pending" | "accepted" | "rejected" | "edited";
 
@@ -22,6 +49,7 @@ export type DiffSection =
   | "achievement";
 
 export interface LanguageEntry {
+  id?: string;
   name: string;
   proficiency: string;
 }
@@ -46,6 +74,7 @@ export interface Profile {
 }
 
 export interface MasterBankMetadata {
+  [key: string]: unknown;
   live_url?: string;
   github_url?: string;
   secondary_github_url?: string;
@@ -108,11 +137,12 @@ export interface TailoredResumeContact {
   linkedin_url: string | null;
   github_url: string | null;
   portfolio_url: string | null;
+  social_links?: Array<{ id: string; label: string; url: string }>;
 }
 
 /**
  * Hydrated snapshot rendered by `portfolio-v1` (and future A4 templates).
- * Mirrors every slot of `portfolio.heyvinay.in/resume`.
+ * Mirrors every slot of `portfolio.example.test/resume`.
  */
 export interface TailoredResumeContent {
   contact: TailoredResumeContact;
@@ -125,6 +155,10 @@ export interface TailoredResumeContent {
   certifications: MasterBankItem[];
   achievements: MasterBankItem[];
   languages: LanguageEntry[];
+  volunteer?: MasterBankItem[];
+  publications?: MasterBankItem[];
+  custom_sections?: ResumeCustomSection[];
+  layout?: ResumeLayout;
 }
 
 /**
@@ -134,6 +168,12 @@ export interface TailoredResume {
   id: string;
   user_id: string;
   title: string;
+  kind?: ResumeKind;
+  revision?: number;
+  job_title?: string | null;
+  job_description?: string | null;
+  analysis_source?: TailoredResumeContent | null;
+  published?: boolean;
   template_id: ResumeTemplateId;
   spacing_mode: SpacingMode;
   tailored_content: TailoredResumeContent;

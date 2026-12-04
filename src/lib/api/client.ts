@@ -1,5 +1,8 @@
 "use client";
 
+import type { ResumeCreateSchema } from "@/lib/ai/schemas";
+import type { z } from "zod";
+
 import { getFirebaseIdToken, isFirebaseClientConfigured } from "@/lib/firebase/client";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
 import type {
@@ -282,6 +285,7 @@ export interface TailorResumeRequest {
   company_name?: string;
   role_title?: string;
   job_description: string;
+  source_resume_id?: string;
   job_url?: string;
   template_id?: ResumeTemplateId;
   spacing_mode?: SpacingMode;
@@ -298,6 +302,12 @@ export function createBaseResume(
     method: "POST",
     body: JSON.stringify(payload ?? {}),
     onErrorToast,
+  });
+}
+
+export function createResume(input: z.infer<typeof ResumeCreateSchema>) {
+  return apiFetch<{ status: string; resume: TailoredResume }>("/api/resumes", {
+    method: "POST", body: JSON.stringify(input),
   });
 }
 
@@ -341,6 +351,7 @@ export function patchResumeById(
   id: string,
   payload: {
     title?: string;
+    revision?: number;
     template_id?: ResumeTemplateId;
     spacing_mode?: SpacingMode;
     diff_items?: DiffItem[];

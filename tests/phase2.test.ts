@@ -52,13 +52,13 @@ import type {
 
 const MOCK_PROFILE: Profile = {
   id: "firebase-uid-123",
-  email: "vinay@example.com",
-  full_name: "Vinay Kumar",
-  phone: "+91 6204078366",
-  location: "Kolkata, India",
-  linkedin_url: "https://linkedin.com/in/vinay",
-  github_url: "https://github.com/heyvinay-lab",
-  portfolio_url: "https://portfolio.heyvinay.in/",
+  email: "alex@example.com",
+  full_name: "Alex Example",
+  phone: "+1 202-555-0142",
+  location: "Chicago, IL",
+  linkedin_url: "https://linkedin.com/in/example-developer",
+  github_url: "https://github.com/example-developer",
+  portfolio_url: "https://portfolio.example.test/",
   summary: "Computer Science undergraduate building Android and Next.js apps.",
   languages: [{ name: "English", proficiency: "Professional" }],
   is_guest: false,
@@ -71,7 +71,7 @@ const MOCK_ITEMS: MasterBankItem[] = [
     id: "11111111-1111-4111-8111-111111111111",
     user_id: MOCK_PROFILE.id,
     item_type: "project",
-    title: "SwipePix",
+    title: "Offline Gallery",
     subtitle: "Android Media Manager",
     location: null,
     start_date: "2025",
@@ -82,7 +82,7 @@ const MOCK_ITEMS: MasterBankItem[] = [
       "Integrated Android MediaStore for reversible system Trash deletion.",
     ],
     tags: ["Kotlin", "Jetpack Compose", "Media3"],
-    metadata: { live_url: "https://swipepix.heyvinay.in/" },
+    metadata: { live_url: "https://gallery.example.test/" },
     sort_order: 0,
     created_at: "2026-12-02T00:00:00.000Z",
     updated_at: "2026-12-02T00:00:00.000Z",
@@ -109,8 +109,8 @@ const MOCK_ITEMS: MasterBankItem[] = [
     user_id: MOCK_PROFILE.id,
     item_type: "education",
     title: "B.Tech in Computer Science",
-    subtitle: "BBIT (MAKAUT)",
-    location: "Kolkata",
+    subtitle: "Example Technical College",
+    location: "Chicago",
     start_date: "2023",
     end_date: "2027",
     is_current: true,
@@ -198,6 +198,8 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
   });
 
   it("drops hallucinated IDs, blocks unverified skills, and applies diff decisions", () => {
+    const safeBullet = MOCK_ITEMS[0].bullets[0].replace(/\.$/, "");
+    const safeEdit = safeBullet === MOCK_ITEMS[0].bullets[0] ? `${safeBullet}.` : safeBullet;
     const aiOutput: TailorAIResponse = {
       constraints: {
         grounding_mode: "strict_master_bank_only",
@@ -229,7 +231,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
           source_item_id: "11111111-1111-4111-8111-111111111111",
           bullet_index: 0,
           original_text: "wrong paraphrase",
-          suggested_text: "Tailored Kotlin Compose bullet.",
+          suggested_text: safeEdit,
           matched_keywords: ["Kotlin"],
           rationale: "Matches JD.",
         },
@@ -270,10 +272,10 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
       "Kotlin",
       "Java",
     ]);
-    // Only diff-summary and diff-valid survive; original_text comes from DB
-    expect(grounded.diff_items).toHaveLength(2);
-    expect(grounded.diff_items[1].original_text).toBe(MOCK_ITEMS[0].bullets[0]);
-    expect(grounded.diff_items[1].status).toBe("pending");
+    // Unsupported summary and nonexistent career references are rejected.
+    expect(grounded.diff_items).toHaveLength(1);
+    expect(grounded.diff_items[0].original_text).toBe(MOCK_ITEMS[0].bullets[0]);
+    expect(grounded.diff_items[0].status).toBe("pending");
 
     // Accepting diff-valid updates tailored_content deterministically
     const acceptedDiffs = grounded.diff_items.map((d) =>
@@ -284,7 +286,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
       acceptedDiffs
     );
     expect(updatedContent.projects[0].bullets[0]).toBe(
-      "Tailored Kotlin Compose bullet."
+      safeEdit
     );
     expect(updatedContent.summary).toBe(MOCK_PROFILE.summary);
   });
@@ -321,7 +323,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
 
     const onboardingValid = OnboardingSubmitSchema.parse({
       profile: {
-        full_name: "Vinay Kumar",
+        full_name: "Alex Example",
         summary: "Full-stack & Android developer.",
       },
       items: [],
@@ -332,21 +334,21 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
     expect(baseReq.spacing_mode).toBe("auto");
 
     expect(
-      formatProjectHeading("SwipePix", "Android Media Management App")
-    ).toBe("SwipePix – Android Media Management App");
+      formatProjectHeading("Offline Gallery", "Android Media Management App")
+    ).toBe("Offline Gallery – Android Media Management App");
     expect(
       formatProjectHeading(
-        "SwipePix – Android Media Management App",
+        "Offline Gallery – Android Media Management App",
         "android media management app"
       )
-    ).toBe("SwipePix – Android Media Management App");
+    ).toBe("Offline Gallery – Android Media Management App");
     expect(
       formatProjectHeading(
-        "SwipePix (Offline Android App)",
+        "Offline Gallery (Offline Android App)",
         "Offline Android App"
       )
-    ).toBe("SwipePix (Offline Android App)");
-    expect(formatProjectHeading("SwipePix", null)).toBe("SwipePix");
+    ).toBe("Offline Gallery (Offline Android App)");
+    expect(formatProjectHeading("Offline Gallery", null)).toBe("Offline Gallery");
   });
 });
 
@@ -373,7 +375,7 @@ describe("Text-Only PDF Validation & Scanned Rejection", () => {
   });
 
   it("rejects scanned/image-only PDFs with fewer than 80 selectable chars (422)", () => {
-    expect(() => assertSufficientPdfText("   Vinay \n 2026  ")).toThrowError(
+    expect(() => assertSufficientPdfText("   Alex \n 2026  ")).toThrowError(
       PdfValidationError
     );
 
@@ -386,7 +388,7 @@ describe("Text-Only PDF Validation & Scanned Rejection", () => {
     }
 
     const validText =
-      "Vinay Kumar - Software Developer. Built SwipePix Android application with Kotlin, Jetpack Compose, Hilt, Room, and Next.js TypeScript web dashboard.";
+      "Alex Example - Software Developer. Built Offline Gallery Android application with Kotlin, Jetpack Compose, Hilt, Room, and Next.js TypeScript web dashboard.";
     const checked = assertSufficientPdfText(validText);
     expect(checked.nonWhitespaceChars).toBeGreaterThanOrEqual(80);
   });

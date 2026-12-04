@@ -1,6 +1,7 @@
 import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import type { TailorAIResponse } from "@/types/resume";
+import { safeResumeUrl } from "@/lib/resume/links";
+import { RESUME_TEMPLATE_IDS, type TailorAIResponse } from "@/types/resume";
 
 // ============================================================================
 // Shared Enum Schemas
@@ -13,6 +14,8 @@ export const MasterBankItemTypeSchema = z.enum([
   "skill",
   "certification",
   "achievement",
+  "volunteer",
+  "publication",
 ]);
 
 export const SpacingModeSchema = z.enum([
@@ -22,7 +25,7 @@ export const SpacingModeSchema = z.enum([
   "relaxed",
 ]);
 
-export const TemplateIdSchema = z.enum(["portfolio-v1", "classic-ats"]);
+export const TemplateIdSchema = z.enum(RESUME_TEMPLATE_IDS);
 
 export const DiffStatusSchema = z.enum([
   "pending",
@@ -43,6 +46,11 @@ export const DiffSectionSchema = z.enum([
 
 export const UuidSchema = z.string().uuid();
 
+const resumeUrl = z.string().trim().max(500).refine(
+  (value) => !value || Boolean(safeResumeUrl(value)),
+  "Enter an HTTP or HTTPS URL.",
+);
+
 // ============================================================================
 // Metadata & Entity Validation Schemas
 // ============================================================================
@@ -54,9 +62,9 @@ export const LanguageEntrySchema = z.object({
 
 export const MasterBankMetadataSchema = z
   .object({
-    live_url: z.string().trim().max(500).optional(),
-    github_url: z.string().trim().max(500).optional(),
-    secondary_github_url: z.string().trim().max(500).optional(),
+    live_url: resumeUrl.optional(),
+    github_url: resumeUrl.optional(),
+    secondary_github_url: resumeUrl.optional(),
     gpa_or_score: z.string().trim().max(120).optional(),
     issuer: z.string().trim().max(160).optional(),
     year_label: z.string().trim().max(80).optional(),
@@ -71,9 +79,9 @@ export const ProfileUpdateSchema = z
     full_name: z.string().trim().max(160).optional(),
     phone: z.string().trim().max(40).nullable().optional(),
     location: z.string().trim().max(160).nullable().optional(),
-    linkedin_url: z.string().trim().max(500).nullable().optional(),
-    github_url: z.string().trim().max(500).nullable().optional(),
-    portfolio_url: z.string().trim().max(500).nullable().optional(),
+    linkedin_url: resumeUrl.nullable().optional(),
+    github_url: resumeUrl.nullable().optional(),
+    portfolio_url: resumeUrl.nullable().optional(),
     summary: z.string().trim().max(2500).nullable().optional(),
     languages: z.array(LanguageEntrySchema).max(12).optional(),
   })
@@ -151,9 +159,9 @@ export const ParsedResumeDraftSchema = z.object({
     email: z.string().trim().max(200).nullable().default(null),
     phone: z.string().trim().max(50).nullable().default(null),
     location: z.string().trim().max(160).nullable().default(null),
-    linkedin_url: z.string().trim().max(500).nullable().default(null),
-    github_url: z.string().trim().max(500).nullable().default(null),
-    portfolio_url: z.string().trim().max(500).nullable().default(null),
+    linkedin_url: resumeUrl.nullable().default(null),
+    github_url: resumeUrl.nullable().default(null),
+    portfolio_url: resumeUrl.nullable().default(null),
     summary: z.string().trim().max(2000).nullable().default(null),
     languages: z.array(LanguageEntrySchema).max(12).default([]),
   }),
@@ -163,7 +171,7 @@ export const ParsedResumeDraftSchema = z.object({
 export type ParsedResumeDraft = z.infer<typeof ParsedResumeDraftSchema>;
 
 export const ResumeRawTextIngestSchema = z.object({
-  raw_text: z.string().max(120_000),
+  raw_text: z.string().max(40_000),
   auto_save: z.boolean().optional().default(false),
 });
 
@@ -246,6 +254,7 @@ export const TailorRequestSchema = z.object({
   company_name: z.string().trim().max(160).optional(),
   role_title: z.string().trim().max(160).optional(),
   job_description: z.string().trim().min(40).max(20_000),
+  source_resume_id: UuidSchema.optional(),
   job_url: z.string().trim().url().max(600).optional(),
   template_id: TemplateIdSchema.optional().default("portfolio-v1"),
   spacing_mode: SpacingModeSchema.optional().default("auto"),
@@ -486,7 +495,7 @@ export const MasterBankItemRecordSchema = z.object({
   id: z.string().trim().min(1),
   user_id: z.string().trim().min(1),
   item_type: MasterBankItemTypeSchema,
-  title: z.string().trim().min(1).max(240),
+  title: z.string().trim().max(240),
   subtitle: z.string().trim().max(240).nullable(),
   location: z.string().trim().max(160).nullable(),
   start_date: z.string().trim().max(60).nullable(),
@@ -500,36 +509,65 @@ export const MasterBankItemRecordSchema = z.object({
   updated_at: z.string(),
 });
 
+export const ResumeLayoutSchema = z.object({
+  section_order: z.array(z.string().min(1).max(60)).max(30),
+  hidden_sections: z.array(z.string().min(1).max(60)).max(30),
+  font: z.enum(["default", "serif", "mono"]),
+  font_size: z.number().min(9).max(14),
+  accent_color: z.string().regex(/^#[a-f0-9]{6}$/i),
+  margin_mm: z.number().int().min(8).max(25),
+  section_gap: z.number().int().min(6).max(24),
+}).strict();
+
 export const TailoredResumeContentSchema = z.object({
   contact: z.object({
     full_name: z.string().trim().max(160),
     email: z.string().trim().max(200).nullable(),
     phone: z.string().trim().max(50).nullable(),
     location: z.string().trim().max(160).nullable(),
-    linkedin_url: z.string().trim().max(500).nullable(),
-    github_url: z.string().trim().max(500).nullable(),
-    portfolio_url: z.string().trim().max(500).nullable(),
+    linkedin_url: resumeUrl.nullable(),
+    github_url: resumeUrl.nullable(),
+    portfolio_url: resumeUrl.nullable(),
+    social_links: z.array(z.object({ id: UuidSchema, label: z.string().trim().max(60), url: resumeUrl })).max(12).optional(),
   }),
-  qr_target_url: z.string().trim().max(500).nullable(),
+  qr_target_url: resumeUrl.nullable(),
   summary: z.string().trim().max(2500),
-  experience: z.array(MasterBankItemRecordSchema).max(10),
-  projects: z.array(MasterBankItemRecordSchema).max(10),
-  education: z.array(MasterBankItemRecordSchema).max(10),
-  skills: z.array(MasterBankItemRecordSchema).max(15),
-  certifications: z.array(MasterBankItemRecordSchema).max(10),
-  achievements: z.array(MasterBankItemRecordSchema).max(10),
-  languages: z.array(LanguageEntrySchema).max(12),
+  experience: z.array(MasterBankItemRecordSchema).max(100),
+  projects: z.array(MasterBankItemRecordSchema).max(100),
+  education: z.array(MasterBankItemRecordSchema).max(100),
+  skills: z.array(MasterBankItemRecordSchema).max(100),
+  certifications: z.array(MasterBankItemRecordSchema).max(100),
+  achievements: z.array(MasterBankItemRecordSchema).max(100),
+  languages: z.array(z.object({ id: UuidSchema.optional(), name: z.string().trim().max(80), proficiency: z.string().trim().max(80) })).max(12),
+  volunteer: z.array(MasterBankItemRecordSchema).max(100).optional(),
+  publications: z.array(MasterBankItemRecordSchema).max(100).optional(),
+  custom_sections: z.array(z.object({
+    id: UuidSchema,
+    title: z.string().trim().max(100),
+    entries: z.array(z.object({
+      id: UuidSchema, title: z.string().trim().max(240), description: z.string().trim().max(2500),
+    })).max(20),
+  })).max(12).optional(),
+  layout: ResumeLayoutSchema.optional(),
 });
 
 export const ResumePatchSchema = z
   .object({
     title: z.string().trim().min(1).max(200).optional(),
+    revision: z.number().int().nonnegative().optional(),
     template_id: TemplateIdSchema.optional(),
     spacing_mode: SpacingModeSchema.optional(),
     diff_items: z.array(DiffItemSchema).max(100).optional(),
     tailored_content: TailoredResumeContentSchema.optional(),
   })
   .strict();
+
+export const ResumeCreateSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("manual"), request_id: UuidSchema, title: z.string().trim().min(1).max(200).optional(), template_id: TemplateIdSchema.optional(), document: TailoredResumeContentSchema.optional() }),
+  z.object({ kind: z.literal("import"), request_id: UuidSchema, draft: ParsedResumeDraftSchema }),
+  z.object({ kind: z.literal("profile"), request_id: UuidSchema, template_id: TemplateIdSchema.optional() }),
+  z.object({ kind: z.literal("duplicate"), request_id: UuidSchema, resume_id: UuidSchema }),
+]);
 
 export const BaseResumeCreateSchema = z.object({
   template_id: TemplateIdSchema.optional().default("portfolio-v1"),

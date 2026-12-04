@@ -106,24 +106,13 @@ export async function PATCH(request: Request) {
     }
 
     if (parsed.kind === "reorder") {
-      await Promise.all(
-        parsed.items.map(async ({ id, sort_order }) => {
-          const { error } = await supabase
-            .from("master_bank_items")
-            .update({ sort_order })
-            .eq("id", id)
-            .eq("user_id", authUser.uid);
-
-          if (error) {
-            throw new Error(`Failed to reorder Master Bank item: ${error.message}`);
-          }
-        })
-      );
-
-      return NextResponse.json({
-        status: "ok",
-        updated_count: parsed.items.length,
+      const { data, error } = await supabase.rpc("reorder_career_entries", {
+        p_uid: authUser.uid, p_items: parsed.items,
       });
+      if (error?.code === "P0001") throw new HttpError("Career entries not found.", 404);
+      if (error) throw new Error("Could not reorder career entries.");
+      return NextResponse.json({ status: "ok", updated_count: data });
+
     }
 
     if (Object.keys(parsed.updates).length === 0) {

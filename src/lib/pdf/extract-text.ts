@@ -1,6 +1,6 @@
-import { extractText } from "unpdf";
+import { extractText, getDocumentProxy } from "unpdf";
 
-export const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_PDF_BYTES = 4 * 1024 * 1024;
 export const MIN_PDF_TEXT_CHARS = 80;
 export const MAX_EXTRACTED_TEXT_CHARS = 40_000;
 
@@ -73,7 +73,7 @@ export function validatePdfUpload(
 
   if (meta.size > MAX_PDF_BYTES || bytes.byteLength > MAX_PDF_BYTES) {
     throw new PdfValidationError(
-      "PDF file exceeds the 5 MB upload limit.",
+      "PDF file exceeds the 4 MiB upload limit.",
       413
     );
   }
@@ -98,7 +98,7 @@ export function normalizeExtractedText(rawText: string): {
 
   const nonWhitespaceChars = normalized.replace(/\s+/g, "").length;
   return {
-    text: normalized.slice(0, MAX_EXTRACTED_TEXT_CHARS),
+    text: normalized,
     nonWhitespaceChars,
   };
 }
@@ -108,6 +108,10 @@ export function assertSufficientPdfText(rawText: string): {
   nonWhitespaceChars: number;
 } {
   const { text, nonWhitespaceChars } = normalizeExtractedText(rawText);
+
+  if (text.length > MAX_EXTRACTED_TEXT_CHARS) {
+    throw new PdfValidationError("PDF text exceeds 40,000 characters. Import a shorter document.", 413);
+  }
 
   if (nonWhitespaceChars < MIN_PDF_TEXT_CHARS) {
     throw new PdfValidationError(
@@ -130,8 +134,15 @@ export async function extractTextFromPdfBuffer(bytes: Uint8Array): Promise<{
 }> {
   let result: { totalPages: number; text: string };
   try {
-    result = await extractText(bytes, { mergePages: true });
-  } catch {
+    const document = await getDocumentProxy(bytes, { stopAtErrors: true });
+    try {
+      if (document.numPages > 20) throw new PdfValidationError("PDF exceeds the 20-page import limit.", 413);
+      result = await extractText(document, { mergePages: true });
+    } finally {
+      await document.loadingTask.destroy();
+    }
+  } catch (error) {
+    if (error instanceof PdfValidationError) throw error;
     throw new PdfValidationError(
       "Could not parse PDF text layer. Ensure the file is an unencrypted, text-selectable PDF.",
       422
