@@ -9,9 +9,9 @@ function Entry({ item, interactiveLinks }: { item: MasterBankItem; interactiveLi
   const dates = [item.start_date, item.is_current ? "Present" : item.end_date].filter(Boolean).join(" – ");
   const details = [item.subtitle, item.location, item.metadata.issuer, item.metadata.year_label, item.metadata.gpa_or_score, item.metadata.credential_id].filter(Boolean).join(" · ");
   return (
-    <div className="resume-flow-entry">
+    <div className="resume-flow-entry resume-entry-block">
       <div className="resume-flow-entry-heading">
-        <div>
+        <div className="min-w-0">
           <h3>{interactiveLinks && project ? <a href={project} rel="noreferrer" target="_blank">{item.title}</a> : item.title}</h3>
           {details && <p>{details}</p>}
         </div>
@@ -24,12 +24,19 @@ function Entry({ item, interactiveLinks }: { item: MasterBankItem; interactiveLi
 }
 
 export function StructuredTemplate({
-  content, templateId, spacingMode, interactiveLinks,
+  content,
+  templateId,
+  spacingMode,
+  interactiveLinks,
+  multipage = false,
+  headingTag = "h2",
 }: {
   content: TailoredResumeContent;
   templateId: ResumeTemplateId;
   spacingMode: SpacingMode;
   interactiveLinks: boolean;
+  multipage?: boolean;
+  headingTag?: "h1" | "h2";
 }) {
   const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
   const { contact } = content;
@@ -44,20 +51,35 @@ export function StructuredTemplate({
     const safe = safeResumeUrl(url);
     return safe ? [{ label, url: safe }] : [];
   });
-  const density = spacingMode === "compact" ? -2 : spacingMode === "relaxed" ? 3 : 0;
+
+  const isManual = spacingMode === "standard" || spacingMode === "relaxed";
+  const relaxedShift = spacingMode === "relaxed" && !content.layout ? 2 : 0;
+  const fallbackMargin = `${Math.max(8, layout.margin_mm + relaxedShift)}mm`;
+  const fallbackFontSize = `${Math.max(9, layout.font_size)}pt`;
+  const fallbackGap = `${Math.max(6, layout.section_gap + relaxedShift)}px`;
   const style = {
-    "--resume-margin": `${Math.max(6, layout.margin_mm + density)}mm`,
-    "--resume-gap": `${layout.section_gap + density}px`,
-    ...(content.layout ? { "--resume-accent": layout.accent_color, "--resume-font-size": `${layout.font_size}pt` } : {}),
+    "--resume-margin": `var(--rb-pad-top, ${fallbackMargin}) var(--rb-pad-right, ${fallbackMargin}) var(--rb-pad-bottom, ${fallbackMargin}) var(--rb-pad-left, ${fallbackMargin})`,
+    "--resume-gap": `var(--rb-section-gap, ${fallbackGap})`,
+    "--resume-accent": layout.accent_color,
+    "--resume-font-size": isManual ? `var(--rb-body-size, ${fallbackFontSize})` : `var(--rb-body-size, 10.5pt)`,
   } as CSSProperties;
   const rawQr = safeResumeUrl(content.qr_target_url || contact.portfolio_url || contact.linkedin_url);
   const qrUrl = templateId === "portfolio-v1" && rawQr && /^https?:/i.test(rawQr) ? rawQr : undefined;
+  const CandidateHeading = headingTag;
 
   return (
-    <article className="resume-container resume-flow shadow-xl" data-template={templateId} data-typeface={layout.font} style={style} aria-label="Resume document">
+    <article
+      className="resume-container resume-flow shadow-xl [overflow-wrap:anywhere]"
+      data-template={templateId}
+      data-typeface={layout.font}
+      data-spacing={spacingMode}
+      data-multipage={multipage ? "true" : "false"}
+      style={style}
+      aria-label="Resume document"
+    >
       <header className="resume-flow-header">
-        <div>
-          <h2>{contact.full_name || "Your Name"}</h2>
+        <div className="min-w-0">
+          <CandidateHeading>{contact.full_name || "Your Name"}</CandidateHeading>
           <address>
             {[contact.location, contact.phone, contact.email].filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
             {links.map(({ label, url }, index) => interactiveLinks

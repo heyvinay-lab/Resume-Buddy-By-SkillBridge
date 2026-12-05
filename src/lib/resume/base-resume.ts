@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type {
   MasterBankItem,
   Profile,
@@ -67,7 +67,10 @@ export async function upsertBaseResume(params: {
     spacingMode = "auto",
   } = params;
 
-  const baseContent = buildBaseResumeContent(profile, items);
+  const baseContent = syncContentFitMode(
+    buildBaseResumeContent(profile, items),
+    spacingMode
+  );
 
   const { data: existing, error: selectError } = await supabase
     .from("tailored_resumes")

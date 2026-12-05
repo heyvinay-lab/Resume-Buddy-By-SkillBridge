@@ -24,12 +24,16 @@ import {
 } from "lucide-react";
 import { AccountMenu } from "@/components/navigation/AccountMenu";
 import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
-import { inputClass } from "@/components/resumes/ResumeFields";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { LayoutControlsPanel } from "@/components/resumes/LayoutControlsPanel";
+import type { FitMetricsReport } from "@/lib/resume/auto-fit";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
+import {
+  buildLayoutCustomizationPatch,
+  buildResetFormattingPatch,
+  buildSpacingModePatch,
+} from "@/lib/resume/spacing-preference";
 import type {
   ResumeLayout,
-  ResumeTemplateId,
   SpacingMode,
   TailoredResume,
 } from "@/types/resume";
@@ -45,6 +49,7 @@ interface EditorHeaderProps {
   canUndo: boolean;
   canRedo: boolean;
   copying: boolean;
+  fitMetrics?: FitMetricsReport | null;
   onChange: (patch: Partial<TailoredResume>) => void;
   onFlush: () => Promise<unknown> | void;
   onUndo: () => void;
@@ -69,6 +74,7 @@ export function EditorHeader({
   canUndo,
   canRedo,
   copying,
+  fitMetrics,
   onChange,
   onFlush,
   onUndo,
@@ -136,13 +142,20 @@ export function EditorHeader({
   }, [designOpen, overflowOpen]);
 
   const layout = draft.tailored_content.layout ?? DEFAULT_RESUME_LAYOUT;
-  const updateLayout = (patch: Partial<ResumeLayout>) =>
-    onChange({
-      tailored_content: {
-        ...draft.tailored_content,
-        layout: { ...layout, ...patch },
-      },
-    });
+  const handleLayoutPatch = (
+    patch: Partial<ResumeLayout>,
+    promoteToManual = false
+  ) => {
+    onChange(buildLayoutCustomizationPatch(draft, patch, promoteToManual));
+  };
+
+  const handleSpacingModeChange = (mode: SpacingMode) => {
+    onChange(buildSpacingModePatch(draft, mode));
+  };
+
+  const handleResetDefaults = () => {
+    onChange(buildResetFormattingPatch(draft));
+  };
 
   const statusMeta = {
     saved: {
@@ -171,9 +184,6 @@ export function EditorHeader({
       tone: "border-red-200 bg-red-50 text-red-800 dark:border-red-400/25 dark:bg-red-500/12 dark:text-red-200",
     },
   }[status];
-
-  const handleTemplateSelect = (templateId: ResumeTemplateId) =>
-    onChange({ template_id: templateId });
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/95 print:hidden">
@@ -346,103 +356,18 @@ export function EditorHeader({
                   </button>
                 </div>
 
-                <div className="grid gap-3">
-                  <label className="grid gap-1 text-xs font-semibold text-ink-muted">
-                    Template
-                    <select
-                      className={inputClass}
-                      value={draft.template_id}
-                      onChange={(event) =>
-                        handleTemplateSelect(event.target.value as ResumeTemplateId)
-                      }
-                    >
-                      {TEMPLATE_REGISTRY.map((tpl) => (
-                        <option key={tpl.id} value={tpl.id}>
-                          {tpl.name}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <label className="grid gap-1 text-xs font-semibold text-ink-muted">
-                      Spacing
-                      <select
-                        className={inputClass}
-                        value={draft.spacing_mode}
-                        onChange={(event) =>
-                          onChange({
-                            spacing_mode: event.target.value as SpacingMode,
-                          })
-                        }
-                      >
-                        <option value="auto">Auto Fit</option>
-                        <option value="compact">Compact</option>
-                        <option value="standard">Standard</option>
-                        <option value="relaxed">Relaxed</option>
-                      </select>
-                    </label>
-
-                    <label className="grid gap-1 text-xs font-semibold text-ink-muted">
-                      Typeface
-                      <select
-                        className={inputClass}
-                        value={layout.font}
-                        onChange={(event) =>
-                          updateLayout({
-                            font: event.target.value as ResumeLayout["font"],
-                          })
-                        }
-                      >
-                        <option value="default">Template default</option>
-                        <option value="serif">Serif</option>
-                        <option value="mono">Monospace</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  <label className="flex items-center justify-between gap-3 text-xs font-semibold text-ink-muted">
-                    <span>Accent color</span>
-                    <input
-                      type="color"
-                      className="h-9 w-16 cursor-pointer rounded-lg border border-border bg-canvas p-0.5"
-                      value={layout.accent_color}
-                      onChange={(event) =>
-                        updateLayout({ accent_color: event.target.value })
-                      }
-                    />
-                  </label>
-
-                  {(
-                    [
-                      ["font_size", "Type size", 9, 14, 0.5, "pt"],
-                      ["margin_mm", "Page margins", 8, 25, 1, "mm"],
-                      ["section_gap", "Section spacing", 6, 24, 1, "px"],
-                    ] as const
-                  ).map(([key, label, min, max, step, unit]) => (
-                    <label
-                      key={key}
-                      className="grid gap-1 text-xs font-semibold text-ink-muted"
-                    >
-                      <span className="flex justify-between tabular-nums">
-                        <span>{label}</span>
-                        <span className="text-ink">
-                          {layout[key]} {unit}
-                        </span>
-                      </span>
-                      <input
-                        className="h-6 accent-accent"
-                        type="range"
-                        min={min}
-                        max={max}
-                        step={step}
-                        value={layout[key]}
-                        onChange={(event) =>
-                          updateLayout({ [key]: event.target.valueAsNumber })
-                        }
-                      />
-                    </label>
-                  ))}
+                <div className="max-h-[70dvh] overflow-y-auto pr-0.5">
+                  <LayoutControlsPanel
+                    compact
+                    templateId={draft.template_id}
+                    spacingMode={draft.spacing_mode}
+                    layout={layout}
+                    fitMetrics={fitMetrics}
+                    onTemplateChange={(template_id) => onChange({ template_id })}
+                    onSpacingModeChange={handleSpacingModeChange}
+                    onLayoutPatch={handleLayoutPatch}
+                    onResetDefaults={handleResetDefaults}
+                  />
                 </div>
               </div>
             ) : null}

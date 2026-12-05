@@ -7,6 +7,7 @@ import { PublicResumeHeader } from "@/components/navigation/PublicResumeHeader";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { SITE_URL } from "@/lib/config/site";
 import { projectPublication, PublicationSettingsSchema, type PublicationRow, type PublishedDocument } from "@/lib/resume/publication";
+import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
 import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClientOrNull } from "@/lib/supabase/server";
 
@@ -73,8 +74,9 @@ export default async function PublicResume({ params }: Props) {
         >
           <ResumeRenderer
             templateId={resume.template_id}
-            spacingMode={resume.spacing_mode}
+            spacingMode={resolveEffectiveSpacingMode(resume.spacing_mode, resume.tailored_content.layout)}
             content={resume.tailored_content}
+            headingTag="h1"
           />
         </div>
 

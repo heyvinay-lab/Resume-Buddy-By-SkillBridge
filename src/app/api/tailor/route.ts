@@ -11,7 +11,7 @@ import { buildBaseResumeContent } from "@/lib/resume/base-resume";
 import { ENTRY_SECTIONS, type EntrySection } from "@/lib/resume/document";
 import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { MasterBankItem, TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -87,6 +87,7 @@ export async function POST(request: Request) {
     const role = input.role_title || (appearsInSource(input.job_description, detectedRole) ? detectedRole : undefined);
     const company = input.company_name || (appearsInSource(input.job_description, detectedCompany) ? detectedCompany : undefined);
     const title = [role || "Tailored Resume", company].filter(Boolean).join(" — ").slice(0, 200);
+    const persistedContent = syncContentFitMode(content, grounded.spacing_mode);
     const result = await withSpacingModeFallback(grounded.spacing_mode, async (effectiveMode) =>
       db
         .from("tailored_resumes")
@@ -96,7 +97,7 @@ export async function POST(request: Request) {
           kind: "tailored",
           template_id: input.template_id,
           spacing_mode: effectiveMode ?? "standard",
-          tailored_content: content,
+          tailored_content: persistedContent,
           diff_items: grounded.diff_items,
           job_title: role,
           job_description: input.job_description,

@@ -703,7 +703,12 @@ export const ResumeLayoutSchema = z.object({
   font_size: z.number().min(9).max(14),
   accent_color: z.string().regex(/^#[a-f0-9]{6}$/i),
   margin_mm: z.number().int().min(8).max(25),
-  section_gap: z.number().int().min(6).max(24),
+  section_gap: z.number().int().min(6).max(32),
+  line_height: z.number().min(1.15).max(1.75).optional(),
+  entry_gap: z.number().int().min(3).max(24).optional(),
+  paragraph_gap: z.number().int().min(1).max(14).optional(),
+  heading_scale: z.number().min(0.9).max(1.3).optional(),
+  fit_mode: z.enum(["smart", "compact", "manual"]).optional(),
 }).strict();
 
 export const TailoredResumeContentSchema = z.object({

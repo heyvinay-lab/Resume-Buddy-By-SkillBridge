@@ -1,10 +1,88 @@
-import type { SpacingMode, TailoredResume } from "@/types/resume";
+import {
+  DEFAULT_RESUME_LAYOUT,
+  fitModeFromSpacing,
+  resetFormattingLayout,
+} from "@/lib/resume/document";
+import type { ResumeLayout, SpacingMode, TailoredResume } from "@/types/resume";
 
 const AUTO_KEY_PREFIX = "rb_auto_spacing_";
 const MANUAL_KEY_PREFIX = "rb_manual_spacing_";
 
 function isManualMode(raw: string | null): raw is Exclude<SpacingMode, "auto"> {
   return raw === "compact" || raw === "standard" || raw === "relaxed";
+}
+
+/**
+ * Resolves the effective spacing mode using embedded JSONB `layout.fit_mode`
+ * when Postgres fell back to `"standard"` on pre-migration `002` schemas.
+ */
+export function resolveEffectiveSpacingMode(
+  spacingMode: SpacingMode,
+  layout?: ResumeLayout
+): SpacingMode {
+  if (spacingMode === "standard" && layout?.fit_mode) {
+    if (layout.fit_mode === "smart") return "auto";
+    if (layout.fit_mode === "compact") return "compact";
+    if (layout.fit_mode === "manual") return "standard";
+  }
+  return spacingMode;
+}
+
+export function buildSpacingModePatch(
+  draft: Pick<TailoredResume, "id" | "tailored_content">,
+  mode: SpacingMode
+): Pick<TailoredResume, "spacing_mode" | "tailored_content"> {
+  recordManualSpacingPreference(draft.id, mode);
+  const currentLayout = draft.tailored_content.layout ?? DEFAULT_RESUME_LAYOUT;
+  return {
+    spacing_mode: mode,
+    tailored_content: {
+      ...draft.tailored_content,
+      layout: {
+        ...currentLayout,
+        fit_mode: fitModeFromSpacing(mode),
+      },
+    },
+  };
+}
+
+export function buildResetFormattingPatch(
+  draft: Pick<TailoredResume, "id" | "tailored_content">
+): Pick<TailoredResume, "spacing_mode" | "tailored_content"> {
+  recordAutoSpacingPreference(draft.id);
+  return {
+    spacing_mode: "auto",
+    tailored_content: {
+      ...draft.tailored_content,
+      layout: resetFormattingLayout(draft.tailored_content.layout),
+    },
+  };
+}
+
+export function buildLayoutCustomizationPatch(
+  draft: Pick<TailoredResume, "id" | "spacing_mode" | "tailored_content">,
+  patch: Partial<ResumeLayout>,
+  promoteToManual = false
+): Partial<Pick<TailoredResume, "spacing_mode" | "tailored_content">> {
+  const currentLayout = draft.tailored_content.layout ?? DEFAULT_RESUME_LAYOUT;
+  const shouldPromote =
+    promoteToManual &&
+    draft.spacing_mode !== "standard" &&
+    draft.spacing_mode !== "relaxed";
+  if (shouldPromote) {
+    recordManualSpacingPreference(draft.id, "standard");
+  }
+  return {
+    ...(shouldPromote ? { spacing_mode: "standard" as SpacingMode } : {}),
+    tailored_content: {
+      ...draft.tailored_content,
+      layout: {
+        ...currentLayout,
+        ...patch,
+        ...(promoteToManual ? { fit_mode: "manual" as const } : {}),
+      },
+    },
+  };
 }
 
 /**
@@ -50,8 +128,12 @@ export function recordManualSpacingPreference(
  *   as `"auto"` so shorter resumes fill the A4 sheet consistently everywhere.
  */
 export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume {
-  if (resume.revision !== undefined) return resume;
-  if (resume.spacing_mode === "auto") {
+  const layoutResolved = resolveEffectiveSpacingMode(
+    resume.spacing_mode,
+    resume.tailored_content?.layout
+  );
+
+  if (layoutResolved === "auto") {
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(`${AUTO_KEY_PREFIX}${resume.id}`);
@@ -60,6 +142,19 @@ export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume 
         // Ignore storage failures
       }
     }
+    return resume.spacing_mode === "auto"
+      ? resume
+      : { ...resume, spacing_mode: "auto" };
+  }
+
+  if (layoutResolved !== resume.spacing_mode) {
+    return { ...resume, spacing_mode: layoutResolved };
+  }
+
+  if (
+    resume.spacing_mode === "standard" &&
+    resume.tailored_content?.layout?.fit_mode === "manual"
+  ) {
     return resume;
   }
 
@@ -81,6 +176,8 @@ export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume 
       // Ignore storage failures
     }
   }
+
+  if (resume.revision !== undefined) return resume;
 
   if (resume.spacing_mode === "standard") {
     return { ...resume, spacing_mode: "auto" };

@@ -4,8 +4,9 @@ import { parseJsonBody } from "@/lib/api/helpers";
 import { apiErrorResponse, HttpError, verifyAuthenticatedRequest } from "@/lib/auth/verify";
 import { buildBaseResumeContent, upsertBaseResume } from "@/lib/resume/base-resume";
 import { emptyResume, resumeFromImport } from "@/lib/resume/document";
+import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { MasterBankItem, TailoredResume } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -87,13 +88,17 @@ export async function POST(request: Request) {
         content = original.tailored_content;
         title = `${original.title.slice(0, 193)} (copy)`;
         templateId = original.template_id;
-        spacing = original.spacing_mode;
+        spacing = resolveEffectiveSpacingMode(
+          original.spacing_mode,
+          original.tailored_content.layout
+        );
         kind = original.kind === "tailored" ? "tailored" : "manual";
         jobTitle = original.job_title;
         jobDescription = original.job_description;
         analysisSource = original.analysis_source;
       }
 
+      const persistedContent = syncContentFitMode(content, spacing);
       const inserted = await withSpacingModeFallback(spacing, async (effectiveMode) =>
         supabase
           .from("tailored_resumes")
@@ -104,7 +109,7 @@ export async function POST(request: Request) {
             title,
             template_id: templateId,
             spacing_mode: effectiveMode ?? "standard",
-            tailored_content: content,
+            tailored_content: persistedContent,
             job_title: jobTitle,
             job_description: jobDescription,
             analysis_source: analysisSource,
