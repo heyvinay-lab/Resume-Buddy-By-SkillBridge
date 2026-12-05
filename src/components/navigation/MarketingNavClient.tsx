@@ -95,7 +95,7 @@ export function MarketingNavActions() {
           )}
 
           <Link
-            href="/create"
+            href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
             className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
@@ -147,7 +147,7 @@ export function MarketingNavActions() {
 
         <div className="mt-5 space-y-2 border-t border-border/80 pt-5 dark:border-white/[0.08]">
           <Link
-            href="/create"
+            href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
             onClick={() => setDrawerOpen(false)}
             className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700"

@@ -262,6 +262,31 @@ export function parseResumePdf(file: File, onErrorToast?: (msg: string) => void)
   return ingestResume({ file, autoSave: false }, onErrorToast);
 }
 
+export interface OnboardingStatusResponse {
+  status: string;
+  needs_onboarding: boolean;
+  completed: boolean;
+  dismissed: boolean;
+  resume_count: number;
+  profile: Profile;
+  items: MasterBankItem[];
+}
+
+export function fetchOnboardingStatus(onErrorToast?: (msg: string) => void) {
+  return apiFetch<OnboardingStatusResponse>("/api/onboarding", {
+    method: "GET",
+    onErrorToast,
+  });
+}
+
+export function dismissOnboarding(onErrorToast?: (msg: string) => void) {
+  return apiFetch<{ status: string; dismissed: boolean }>("/api/onboarding", {
+    method: "PATCH",
+    body: JSON.stringify({ action: "dismiss" }),
+    onErrorToast,
+  });
+}
+
 export interface OnboardingSubmitResponse {
   status: string;
   profile: Profile;

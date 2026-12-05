@@ -8,8 +8,10 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from "react";
+import { motion } from "framer-motion";
 import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { SNAPPY_SPRING } from "@/lib/motion";
 import type { ThemePreference } from "@/lib/theme";
 
 const THEME_OPTIONS: ReadonlyArray<{
@@ -26,17 +28,20 @@ const THEME_OPTIONS: ReadonlyArray<{
 const emptySubscribe = () => () => {};
 
 interface ThemeSwitcherProps {
-  /** Retained optional prop for API compatibility across existing imports. */
+  /** Shared layoutId for segmented active pill animation in adaptive mode. */
   layoutId?: string;
   showLabel?: boolean;
   align?: "left" | "right";
   compact?: boolean;
+  variant?: "dropdown" | "adaptive";
 }
 
 export function ThemeSwitcher({
+  layoutId = "theme-pill",
   showLabel = false,
   align = "right",
   compact = false,
+  variant = "dropdown",
 }: ThemeSwitcherProps) {
   const { theme, setTheme } = useTheme();
   const hydrated = useSyncExternalStore(
@@ -83,6 +88,63 @@ export function ThemeSwitcher({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
+
+  const cycleTheme = () => {
+    const idx = THEME_OPTIONS.findIndex((o) => o.value === activePreference);
+    const next = THEME_OPTIONS[(idx + 1) % THEME_OPTIONS.length];
+    setTheme(next.value);
+  };
+
+  if (variant === "adaptive") {
+    return (
+      <div className="flex items-center">
+        {/* Mobile & Tablet (< 1024px): crisp single cycling icon button */}
+        <button
+          type="button"
+          onClick={cycleTheme}
+          aria-label={`Color theme: ${currentOption.label}. Switch theme`}
+          title={`${currentOption.label} — tap to switch`}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-purple-300"
+        >
+          <ActiveIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
+        </button>
+
+        {/* Desktop (>= 1024px): segmented Light | Dark | System pill */}
+        <div
+          role="radiogroup"
+          aria-label="Color theme"
+          className="hidden items-center gap-0.5 rounded-xl border border-border bg-canvas/85 p-0.5 lg:inline-flex dark:border-white/[0.08] dark:bg-[#0B0B0F]"
+        >
+          {THEME_OPTIONS.map((option) => {
+            const Icon = option.icon;
+            const selected = activePreference === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setTheme(option.value)}
+                className={`relative isolate inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+                  selected ? "text-ink" : "text-ink-muted hover:text-ink"
+                }`}
+              >
+                {selected ? (
+                  <motion.span
+                    layoutId={layoutId}
+                    transition={SNAPPY_SPRING}
+                    className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
+                  />
+                ) : null}
+                <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
+                <span>{option.shortLabel}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
 
   const openAndFocusIndex = (index: number) => {
     setOpen(true);

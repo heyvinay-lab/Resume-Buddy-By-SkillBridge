@@ -67,6 +67,11 @@ interface ResumeSourceInputProps {
   error422?: string | null;
   onClearError422?: () => void;
   recommendedPasteBadge?: boolean;
+  fileFirst?: boolean;
+  fileTabLabel?: string;
+  fileTabShortLabel?: string;
+  pasteTabLabel?: string;
+  pasteTabShortLabel?: string;
   rows?: number;
   pasteLabel?: string;
   pastePlaceholder?: string;
@@ -84,6 +89,11 @@ export function ResumeSourceInput({
   error422,
   onClearError422,
   recommendedPasteBadge = true,
+  fileFirst = false,
+  fileTabLabel = "Upload PDF or Word (.docx)",
+  fileTabShortLabel = "PDF / DOCX",
+  pasteTabLabel = "Paste Everything",
+  pasteTabShortLabel = "Paste Text",
   rows = 8,
   pasteLabel = "Paste full resume, LinkedIn profile, or career notes",
   pastePlaceholder = "Paste your entire resume here (contact details, summary, experience, projects, education, technical skills, certifications)...",
@@ -144,62 +154,52 @@ export function ResumeSourceInput({
         aria-label="Resume input format"
         className="relative grid grid-cols-2 gap-1.5 rounded-xl border border-border bg-canvas p-1 dark:border-white/[0.08]"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "paste"}
-          disabled={disabled}
-          onClick={() => {
-            setLocalFileError(null);
-            onModeChange("paste");
-          }}
-          className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${
-            mode === "paste"
-              ? "font-semibold text-ink"
-              : "font-medium text-ink-muted hover:text-ink"
-          }`}
-        >
-          {mode === "paste" ? (
-            <motion.span
-              layoutId={`${layoutIdPrefix}-mode-pill`}
-              transition={SNAPPY_SPRING}
-              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
-            />
-          ) : null}
-          <ClipboardPaste className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
-          <span>Paste Everything</span>
-          {recommendedPasteBadge ? (
-            <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent dark:text-purple-300 sm:inline-block">
-              Recommended
-            </span>
-          ) : null}
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={mode === "file"}
-          disabled={disabled}
-          onClick={() => {
-            setLocalFileError(null);
-            onModeChange("file");
-          }}
-          className={`relative z-10 flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${
-            mode === "file"
-              ? "font-semibold text-ink"
-              : "font-medium text-ink-muted hover:text-ink"
-          }`}
-        >
-          {mode === "file" ? (
-            <motion.span
-              layoutId={`${layoutIdPrefix}-mode-pill`}
-              transition={SNAPPY_SPRING}
-              className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
-            />
-          ) : null}
-          <FileUp className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
-          <span>Upload PDF or Word (.docx)</span>
-        </button>
+        {(fileFirst ? (["file", "paste"] as const) : (["paste", "file"] as const)).map((tabKey) => {
+          const active = mode === tabKey;
+          const isPasteTab = tabKey === "paste";
+          return (
+            <button
+              key={tabKey}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              disabled={disabled}
+              onClick={() => {
+                setLocalFileError(null);
+                onModeChange(tabKey);
+              }}
+              className={`relative z-10 flex min-h-10 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs transition-colors ${
+                active
+                  ? "font-semibold text-ink"
+                  : "font-medium text-ink-muted hover:text-ink"
+              }`}
+            >
+              {active ? (
+                <motion.span
+                  layoutId={`${layoutIdPrefix}-mode-pill`}
+                  transition={SNAPPY_SPRING}
+                  className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
+                />
+              ) : null}
+              {isPasteTab ? (
+                <ClipboardPaste className="h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300" />
+              ) : (
+                <FileUp className="h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300" />
+              )}
+              <span className="truncate sm:hidden">
+                {isPasteTab ? pasteTabShortLabel : fileTabShortLabel}
+              </span>
+              <span className="hidden truncate sm:inline">
+                {isPasteTab ? pasteTabLabel : fileTabLabel}
+              </span>
+              {isPasteTab && recommendedPasteBadge ? (
+                <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent dark:text-purple-300 sm:inline-block">
+                  Recommended
+                </span>
+              ) : null}
+            </button>
+          );
+        })}
       </div>
 
       {/* Inline Rejection / Scanned File Callout */}
@@ -272,7 +272,7 @@ export function ResumeSourceInput({
                 onRawTextChange(e.target.value);
               }}
               placeholder={pastePlaceholder}
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-sm leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-base leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
             />
             <p className="mt-1.5 text-xs text-ink-muted">
               Works cleanly with copied PDF/Word text, LinkedIn exports, or rough

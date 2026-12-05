@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Copy, Eye, FilePlus, MoreHorizontal, Pencil, Printer, Search, Share2, Sparkles, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { secondaryClass } from "@/components/home/MarketingChrome";
@@ -11,7 +12,8 @@ import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import { useToast } from "@/components/ui/ToastProvider";
-import { createResume, deleteResumeById, fetchResumes } from "@/lib/api/client";
+import { createResume, deleteResumeById, fetchOnboardingStatus, fetchResumes } from "@/lib/api/client";
+import { readOnboardingDismissed, writeOnboardingDismissed } from "@/lib/auth/onboarding-status";
 import { cardHoverMotion, SNAPPY_SPRING, staggerContainer, staggerItem } from "@/lib/motion";
 import { resolveEffectiveSpacing } from "@/lib/resume/spacing-preference";
 import type { TailoredResume } from "@/types/resume";
@@ -26,10 +28,13 @@ const menuItem =
   "flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-ink transition hover:bg-canvas dark:hover:bg-white/[0.06] disabled:opacity-50";
 
 export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boolean }) {
+  const router = useRouter();
   const { user } = useAuth();
   const { showToast } = useToast();
   const [resumes, setResumes] = useState<TailoredResume[] | null>(null);
   const [error, setError] = useState("");
+  const [checkingOnboarding, setCheckingOnboarding] = useState(false);
+  const checkedOnboardingRef = useRef(false);
   const [query, setQuery] = useState("");
   const [localFilter, setLocalFilter] = useState<Exclude<DashboardFilter, "published">>("all");
   const filter: DashboardFilter = publishedOnly ? "published" : localFilter;
@@ -43,13 +48,42 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
   useEffect(() => {
     if (!uid) return;
     let active = true;
+    checkedOnboardingRef.current = false;
     void fetchResumes().then((res) => {
-      if (active) setResumes(res.resumes.filter((item) => item.user_id === uid).map(resolveEffectiveSpacing));
+      if (!active) return;
+      const ownedResumes = res.resumes
+        .filter((item) => item.user_id === uid)
+        .map(resolveEffectiveSpacing);
+      setResumes(ownedResumes);
+
+      if (
+        !publishedOnly &&
+        ownedResumes.length === 0 &&
+        !readOnboardingDismissed(uid) &&
+        !checkedOnboardingRef.current
+      ) {
+        checkedOnboardingRef.current = true;
+        setCheckingOnboarding(true);
+        void fetchOnboardingStatus()
+          .then((status) => {
+            if (!active) return;
+            if (status.dismissed) {
+              writeOnboardingDismissed(uid, true);
+            } else if (status.needs_onboarding) {
+              router.replace("/onboarding");
+              return;
+            }
+            setCheckingOnboarding(false);
+          })
+          .catch(() => {
+            if (active) setCheckingOnboarding(false);
+          });
+      }
     }).catch((err) => {
       if (active) setError(err.message);
     });
     return () => { active = false; };
-  }, [uid]);
+  }, [uid, publishedOnly, router]);
 
   useEffect(() => {
     const reset = () => setPrint(null);
@@ -212,7 +246,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                 placeholder="Find a resume"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="min-h-9 w-full rounded-xl border border-border bg-surface py-1.5 pr-3 pl-9 text-sm text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+                className="min-h-9 w-full rounded-xl border border-border bg-surface py-1.5 pr-3 pl-9 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
               />
             </label>
           )}
@@ -220,7 +254,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
 
         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
 
-        {!selected && !error && (
+        {(!selected || checkingOnboarding) && !error && (
           <div role="status" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <span className="sr-only">Loading resumes</span>
             {[1, 2, 3].map((index) => (
@@ -242,7 +276,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
           <p className="text-sm text-ink-muted">No resumes match that filter or search.</p>
         )}
 
-        {displayed && (
+        {displayed && !checkingOnboarding && (
           <motion.div
             variants={staggerContainer(0.04)}
             initial="hidden"

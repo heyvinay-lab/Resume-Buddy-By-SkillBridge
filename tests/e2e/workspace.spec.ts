@@ -244,3 +244,46 @@ test("retry-safe creation and guarded file and AI inputs return actionable error
   } });
   expect(upload.status()).toBe(415);
 });
+
+test("signed-out create CTA enforces sign-in, new user completes 3-beat onboarding, and skip avoids loops", async ({ page, request }) => {
+  // 1. Signed-out visitor clicking Create My Resume redirects cleanly to Sign-In (zero guest UI)
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByText(/guest/i)).toHaveCount(0);
+  await page.getByRole("link", { name: "Create My Resume" }).click();
+  await page.waitForURL(/\/sign-in\?next=%2Fcreate/);
+  await expect(page.getByText(/guest/i)).toHaveCount(0);
+
+  // 2. Brand-new user signing in without explicit blank mode lands directly in /onboarding
+  const fresh = await account(request);
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill(fresh.email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign In with Email" }).click();
+  await page.waitForURL(/\/onboarding$/);
+
+  // Beat 1 -> Beat 2 -> Quick Spark -> Beat 3 -> Save & Launch My Studio
+  await expect(page.getByRole("heading", { name: /build your profile once/i })).toBeVisible();
+  await page.getByRole("button", { name: /Build My Profile/i }).click();
+  await page.getByRole("button", { name: /Start fresh in 20 sec/i }).click();
+  await page.getByLabel(/Full Name/i).fill("Jordan Story");
+  await page.getByLabel(/Headline/i).fill("Software Engineer");
+  await page.getByLabel(/Top Skills/i).fill("React, TypeScript");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("button", { name: /See My Live Resume/i }).click();
+  await page.getByRole("button", { name: /Save & Launch My Studio/i }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await expect(page.getByText("Main Resume (Base)")).toBeVisible();
+
+  // 3. Another new user clicking Skip for now stays on /dashboard across reloads (no loop)
+  const skipper = await account(request);
+  await page.goto("/sign-in");
+  await page.getByLabel("Email address").fill(skipper.email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign In with Email" }).click();
+  await page.waitForURL(/\/onboarding$/);
+  await page.getByRole("button", { name: "Skip for now" }).click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});

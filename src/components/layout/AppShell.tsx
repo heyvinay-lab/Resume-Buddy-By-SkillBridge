@@ -1,6 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AuthGateView } from "@/components/auth/AuthGateView";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -9,6 +10,7 @@ import {
   type BreadcrumbItem,
 } from "@/components/navigation/ContextualPageHeader";
 import { WorkspaceHeader } from "@/components/navigation/WorkspaceHeader";
+import { buildSignInHref } from "@/lib/auth/return-path";
 
 export function AppShell({
   title,
@@ -29,15 +31,23 @@ export function AppShell({
   maxWidth?: "6xl" | "7xl";
   children: ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, isConfigured } = useAuth();
+  const router = useRouter();
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && !user && isConfigured) {
+      const target = `${window.location.pathname}${window.location.search}`;
+      router.replace(buildSignInHref(target));
+    }
+  }, [loading, user, isConfigured, router]);
+
+  if (loading || (!user && isConfigured)) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
         <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-3 shadow-xs dark:border-white/[0.1]">
           <Loader2 className="h-4 w-4 animate-spin text-accent" />
           <span className="text-sm font-medium text-ink-muted">
-            Loading your workspace...
+            {loading ? "Loading your workspace..." : "Redirecting to sign in..."}
           </span>
         </div>
       </div>

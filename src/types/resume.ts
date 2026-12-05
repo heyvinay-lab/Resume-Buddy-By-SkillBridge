@@ -81,6 +81,8 @@ export interface Profile {
   summary: string | null;
   languages: LanguageEntry[];
   is_guest: boolean;
+  onboarding_completed_at?: string | null;
+  onboarding_dismissed_at?: string | null;
   created_at: string;
   updated_at: string;
 }

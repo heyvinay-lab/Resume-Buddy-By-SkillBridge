@@ -16,7 +16,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 
 interface AuthCardProps {
-  onSuccess?: () => void;
+  onSuccess?: () => void | Promise<void>;
   compact?: boolean;
 }
 
@@ -52,7 +52,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
     try {
       await signInGoogle();
       showToast({ type: "success", message: "Signed in with Google." });
-      onSuccess?.();
+      await onSuccess?.();
     } catch (err) {
       handleAuthError(err);
     } finally {
@@ -105,7 +105,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
         await signUpEmail(email.trim(), password);
         showToast({ type: "success", message: "Account created and signed in." });
       }
-      onSuccess?.();
+      await onSuccess?.();
     } catch (err) {
       handleAuthError(err);
     } finally {
@@ -227,132 +227,122 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
           })}
         </div>
 
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.form
-            key={mode}
-            onSubmit={onEmailSubmit}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={EDITORIAL_TRANSITION}
-            className="space-y-3.5"
-          >
-            <div>
+        <form onSubmit={onEmailSubmit} className="space-y-3.5">
+          <div>
+            <label
+              htmlFor={`${cardId}-email`}
+              className="mb-1.5 block text-xs font-medium text-ink-muted"
+            >
+              Email address
+            </label>
+            <input
+              ref={emailInputRef}
+              id={`${cardId}-email`}
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (resetSentEmail) setResetSentEmail(null);
+              }}
+              placeholder="you@example.com"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1.5 flex items-center justify-between gap-2">
               <label
-                htmlFor={`${cardId}-email`}
-                className="mb-1.5 block text-xs font-medium text-ink-muted"
+                htmlFor={`${cardId}-password`}
+                className="text-xs font-medium text-ink-muted"
               >
-                Email address
+                Password
               </label>
-              <input
-                ref={emailInputRef}
-                id={`${cardId}-email`}
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (resetSentEmail) setResetSentEmail(null);
-                }}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
-              />
-            </div>
-
-            <div>
-              <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label
-                  htmlFor={`${cardId}-password`}
-                  className="text-xs font-medium text-ink-muted"
-                >
-                  Password
-                </label>
-                {mode === "signin" ? (
-                  <button
-                    type="button"
-                    onClick={onForgotPassword}
-                    disabled={!isConfigured || busyAction !== null}
-                    className="text-xs font-medium text-accent transition-colors hover:text-purple-700 focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-purple-300 dark:hover:text-purple-200"
-                  >
-                    {busyAction === "reset"
-                      ? "Sending reset link..."
-                      : "Forgot password?"}
-                  </button>
-                ) : null}
-              </div>
-
-              <div className="relative">
-                <input
-                  id={`${cardId}-password`}
-                  type={showPassword ? "text" : "password"}
-                  autoComplete={
-                    mode === "signin" ? "current-password" : "new-password"
-                  }
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={
-                    mode === "signin"
-                      ? "Enter your password"
-                      : "Minimum 6 characters"
-                  }
-                  className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-3.5 text-sm text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
-                />
+              {mode === "signin" ? (
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  title={showPassword ? "Hide password" : "Show password"}
-                  className="absolute inset-y-0 right-1.5 my-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+                  onClick={onForgotPassword}
+                  disabled={!isConfigured || busyAction !== null}
+                  className="text-xs font-medium text-accent transition-colors hover:text-purple-700 focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-purple-300 dark:hover:text-purple-200"
                 >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
+                  {busyAction === "reset"
+                    ? "Sending reset link..."
+                    : "Forgot password?"}
                 </button>
-              </div>
+              ) : null}
             </div>
 
-            {mode === "signin" && resetSentEmail ? (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-200"
+            <div className="relative">
+              <input
+                id={`${cardId}-password`}
+                type={showPassword ? "text" : "password"}
+                autoComplete={
+                  mode === "signin" ? "current-password" : "new-password"
+                }
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder={
+                  mode === "signin"
+                    ? "Enter your password"
+                    : "Minimum 6 characters"
+                }
+                className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-3.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                title={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-1.5 my-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
               >
-                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                <span>
-                  Reset email sent to{" "}
-                  <strong className="font-semibold">{resetSentEmail}</strong>.
-                  Check your inbox.
-                </span>
-              </div>
-            ) : null}
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
+          </div>
 
-            <motion.button
-              type="submit"
-              disabled={!isConfigured || busyAction !== null}
-              whileHover={
-                !isConfigured || busyAction !== null ? undefined : { y: -1 }
-              }
-              whileTap={
-                !isConfigured || busyAction !== null
-                  ? undefined
-                  : { scale: 0.99 }
-              }
-              transition={SNAPPY_SPRING}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+          {mode === "signin" && resetSentEmail ? (
+            <div
+              role="status"
+              className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs text-emerald-900 dark:border-emerald-500/25 dark:bg-emerald-500/12 dark:text-emerald-200"
             >
-              {busyAction === "email" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Mail className="h-4 w-4" />
-              )}
-              {mode === "signin" ? "Sign In with Email" : "Create Account"}
-            </motion.button>
-          </motion.form>
-        </AnimatePresence>
+              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <span>
+                Reset email sent to{" "}
+                <strong className="font-semibold">{resetSentEmail}</strong>.
+                Check your inbox.
+              </span>
+            </div>
+          ) : null}
+
+          <motion.button
+            type="submit"
+            disabled={!isConfigured || busyAction !== null}
+            whileHover={
+              !isConfigured || busyAction !== null ? undefined : { y: -1 }
+            }
+            whileTap={
+              !isConfigured || busyAction !== null
+                ? undefined
+                : { scale: 0.99 }
+            }
+            transition={SNAPPY_SPRING}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {busyAction === "email" ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Mail className="h-4 w-4" />
+            )}
+            {mode === "signin" ? "Sign In with Email" : "Create Account"}
+          </motion.button>
+        </form>
       </div>
     </div>
   );

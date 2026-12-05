@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, FolderOpen, Link2, Printer, Sparkles } from "lucide-react";
 import { LandingAccess } from "@/components/home/LandingAccess";
+import { AuthAwareLink } from "@/components/home/AuthAwareLink";
 import { actionClass, MarketingFooter, MarketingHeader } from "@/components/home/MarketingChrome";
 import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/config/site";
@@ -59,7 +60,7 @@ export default function HomePage() {
             </h1>
             <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">Build a better resume from your experience. Review AI suggestions, export a selectable PDF, or share your resume with a link you control.</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Link href="/create" prefetch={false} className={actionClass}>Create My Resume <ArrowRight aria-hidden="true" className="size-4" /></Link>
+              <AuthAwareLink href="/create" className={actionClass}>Create My Resume <ArrowRight aria-hidden="true" className="size-4" /></AuthAwareLink>
               <Link href="/preview" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
                 View Templates
               </Link>
@@ -90,9 +91,9 @@ export default function HomePage() {
               <div className="rounded-2xl border border-border bg-canvas/80 p-3.5">
                 <p className="font-display text-sm font-semibold">Classic ATS</p>
                 <p className="mt-1 text-xs leading-5 text-ink-muted">A single-column template with standard headings and selectable text.</p>
-                <Link href="/create?mode=import" prefetch={false} className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-accent hover:underline dark:text-purple-300">
+                <AuthAwareLink href="/create?mode=import" className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-xs font-semibold text-accent hover:underline dark:text-purple-300">
                   Import an existing resume <ArrowRight aria-hidden="true" className="size-3.5" />
-                </Link>
+                </AuthAwareLink>
               </div>
               <div aria-hidden="true" className="studio-desk-bg h-32 min-w-0 overflow-hidden rounded-2xl border border-accent/20 px-5 pt-3 sm:h-35">
                 <ResumeThumbnail templateId="classic-ats" spacingMode="standard" content={SAMPLE_PORTFOLIO_RESUME} />

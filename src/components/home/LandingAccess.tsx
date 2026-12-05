@@ -1,36 +1,88 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
 import { MotionRoot } from "@/components/ui/MotionPrimitives";
 import { ToastProvider } from "@/components/ui/ToastProvider";
+import { resolvePostAuthDestination } from "@/lib/auth/resolve-post-auth-client";
 import { actionClass } from "./MarketingChrome";
 
 function WorkspaceAccess() {
   const { user, loading, isConfigured } = useAuth();
   const router = useRouter();
+  const [routing, setRouting] = useState(false);
 
-  if (!user && isConfigured) {
-    return <div aria-busy={loading}><AuthCard onSuccess={() => router.push("/dashboard")} /></div>;
+  const handleSignedIn = async () => {
+    setRouting(true);
+    try {
+      const nextRoute = await resolvePostAuthDestination("/dashboard");
+      router.push(nextRoute);
+    } catch {
+      setRouting(false);
+    }
+  };
+
+  if (routing) {
+    return (
+      <div
+        role="status"
+        className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-3xl border border-border/90 bg-surface/95 p-6 text-center shadow-lg shadow-black/5 dark:border-white/[0.09] dark:shadow-black/30"
+      >
+        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-accent" />
+        <p className="text-sm font-semibold text-ink">Opening your Resume Studio…</p>
+      </div>
+    );
   }
 
-  return <div className="space-y-5 rounded-3xl border border-border/90 bg-surface/95 p-6 shadow-lg shadow-black/5 dark:shadow-black/30 sm:p-7">
-    <div className="flex items-start gap-3">
-      {user && <CheckCircle2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-accent dark:text-purple-300" />}
-      <div>
-        <h2 className="font-display text-2xl font-bold tracking-tight">{user ? "Welcome back" : "Your Resume Buddy workspace"}</h2>
-        <p className="mt-1 text-sm leading-6 text-ink-muted">Access your career profile, tailored resumes, and shared links.</p>
+  if (!user && isConfigured) {
+    return (
+      <div aria-busy={loading}>
+        <AuthCard onSuccess={handleSignedIn} />
       </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5 rounded-3xl border border-border/90 bg-surface/95 p-6 shadow-lg shadow-black/5 dark:shadow-black/30 sm:p-7">
+      <div className="flex items-start gap-3">
+        {user && (
+          <CheckCircle2
+            aria-hidden="true"
+            className="mt-0.5 size-5 shrink-0 text-accent dark:text-purple-300"
+          />
+        )}
+        <div>
+          <h2 className="font-display text-2xl font-bold tracking-tight">
+            {user ? "Welcome back" : "Your Resume Buddy workspace"}
+          </h2>
+          <p className="mt-1 text-sm leading-6 text-ink-muted">
+            Access your career profile, tailored resumes, and shared links.
+          </p>
+        </div>
+      </div>
+      <Link
+        href={user ? "/dashboard" : "/sign-in"}
+        className={`${actionClass} w-full justify-between`}
+      >
+        {user ? "Open My Resumes" : "Sign in"}{" "}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
     </div>
-    <Link href={user ? "/dashboard" : "/sign-in"} className={`${actionClass} w-full justify-between`}>
-      {user ? "Open My Resumes" : "Sign in"} <ArrowRight aria-hidden="true" className="size-4" />
-    </Link>
-  </div>;
+  );
 }
 
 export function LandingAccess() {
-  return <MotionRoot><ToastProvider><AuthProvider><WorkspaceAccess /></AuthProvider></ToastProvider></MotionRoot>;
+  return (
+    <MotionRoot>
+      <ToastProvider>
+        <AuthProvider>
+          <WorkspaceAccess />
+        </AuthProvider>
+      </ToastProvider>
+    </MotionRoot>
+  );
 }

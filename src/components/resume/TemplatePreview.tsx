@@ -13,6 +13,7 @@ import {
   type OverflowReport,
 } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { buildSignInHref } from "@/lib/auth/return-path";
 import { readAuthHint, subscribeAuthHint } from "@/lib/auth/session-hint";
 import { SNAPPY_SPRING } from "@/lib/motion";
 import {
@@ -121,11 +122,16 @@ export function TemplatePreview({ initialTemplate }: { initialTemplate: ResumeTe
                 Save sample PDF
               </button>
               <Link
-                href="/create?mode=blank"
+                href={
+                  hasSessionHint
+                    ? `/create?mode=blank&template=${templateId}`
+                    : buildSignInHref(`/create?template=${templateId}`)
+                }
+                prefetch={false}
                 className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               >
                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-                Create with template
+                Use Template
               </Link>
             </>
           }
