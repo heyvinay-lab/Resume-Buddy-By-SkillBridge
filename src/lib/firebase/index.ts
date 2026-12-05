@@ -4,14 +4,11 @@ export {
   getFirebaseIdToken,
   isFirebaseClientConfigured,
   sendPasswordReset,
-  signInAsGuest,
   signInWithEmail,
   signInWithGoogle,
   signOutFirebase,
   signUpWithEmail,
   subscribeToAuthState,
-  upgradeGuestWithEmail,
-  upgradeGuestWithGoogle,
 } from "./client";
 
 export interface AuthUserSummary {

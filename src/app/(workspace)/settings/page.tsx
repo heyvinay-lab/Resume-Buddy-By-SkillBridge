@@ -10,7 +10,7 @@ import { apiFetch } from "@/lib/api/client";
 import { authMessage, confirmCurrentSignIn } from "@/lib/firebase/client";
 
 export default function SettingsPage() {
-  const { user, isGuest, logout } = useAuth();
+  const { user, logout } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,7 +25,7 @@ export default function SettingsPage() {
     setError("");
     setBusy(true);
     try {
-      if (!isGuest) await confirmCurrentSignIn(usePassword ? password : undefined);
+      await confirmCurrentSignIn(usePassword ? password : undefined);
       const result = await apiFetch<{ status: string }>("/api/account", {
         method: "DELETE", body: JSON.stringify({ confirmation }),
       });
@@ -43,8 +43,7 @@ export default function SettingsPage() {
     <div className="workspace-enter max-w-2xl space-y-4">
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-2xs">
         <h2 className="font-display font-bold">Sign-in</h2>
-        <p className="mt-2 text-sm text-ink-muted">{isGuest ? "Guest workspace" : user?.email || "Permanent account"}</p>
-        {isGuest && <p className="mt-2 text-sm text-ink-muted">Link Google or email from the guest banner to keep access across devices.</p>}
+        <p className="mt-2 text-sm text-ink-muted">{user?.email || "Signed-in account"}</p>
       </section>
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-2xs">
         <h2 className="font-display font-bold">Delete workspace and account</h2>
@@ -66,8 +65,8 @@ export default function SettingsPage() {
       {error && <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" className={smallButton} disabled={busy} onClick={() => dialog.current?.close()}>Cancel</button>
-        {(supportsEmail || isGuest) && <button type="button" className={smallButton} disabled={busy || confirmation !== "DELETE" || (supportsEmail && !password)}
-          onClick={() => void erase(Boolean(supportsEmail))}>{busy ? "Deleting…" : "Delete permanently"}</button>}
+        {supportsEmail && <button type="button" className={smallButton} disabled={busy || confirmation !== "DELETE" || !password}
+          onClick={() => void erase(true)}>{busy ? "Deleting…" : "Delete permanently"}</button>}
         {supportsGoogle && <button type="button" className={smallButton} disabled={busy || confirmation !== "DELETE"}
           onClick={() => void erase(false)}>Confirm with Google and delete</button>}
       </div>

@@ -37,8 +37,7 @@ export async function GET(request: Request, context: Context) {
 
 export async function PUT(request: Request, context: Context) {
   try {
-    const { user, id, db, resume, row } = await ownerContext(request, context);
-    if (user.isGuest) throw new HttpError("Link Google or email before publishing a resume.", 403);
+    const { id, db, resume, row } = await ownerContext(request, context);
     const { action, settings } = PublicationCommandSchema.parse(await parseJsonBody(request, 4096));
     if (action === "revoke") {
       if (row) {

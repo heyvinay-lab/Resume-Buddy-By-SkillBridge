@@ -306,15 +306,14 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
     expect(result.items[0].tags).toEqual(["Kotlin", "Jetpack Compose"]);
     expect(result.items[0].sort_order).toBe(5);
 
-    // Guest profiles with empty name get backfilled from parsed full_name
-    const guestResult = sanitizeDraftForPersistence(SAMPLE_DRAFT, {
+    // Empty full_name gets backfilled from parsed full_name; invalid email ignored
+    const blankNameResult = sanitizeDraftForPersistence(SAMPLE_DRAFT, {
       ...BASE_PROFILE,
       email: null,
       full_name: "",
-      is_guest: true,
     });
-    expect(guestResult.profileUpdates?.full_name).toBe("Alex Example");
-    expect(guestResult.profileUpdates?.email).toBeUndefined(); // invalid email ignored
+    expect(blankNameResult.profileUpdates?.full_name).toBe("Alex Example");
+    expect(blankNameResult.profileUpdates?.email).toBeUndefined(); // invalid email ignored
   });
 
   it("handles raw_text ingestion with auto_save=false vs auto_save=true cleanly", async () => {
@@ -322,7 +321,6 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
       uid: BASE_PROFILE.id,
       email: BASE_PROFILE.email,
       name: BASE_PROFILE.full_name,
-      isGuest: false,
       profile: BASE_PROFILE,
     };
     const saveDraftSpy = vi.fn(async () => ({
@@ -405,7 +403,6 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
       uid: BASE_PROFILE.id,
       email: BASE_PROFILE.email,
       name: BASE_PROFILE.full_name,
-      isGuest: false,
       profile: BASE_PROFILE,
     };
 

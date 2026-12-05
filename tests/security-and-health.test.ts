@@ -156,7 +156,7 @@ describe("/api/health Keep-Alive, Proxy Headers, URL Safety & Quotas", () => {
     ).toThrow();
   });
 
-  it("enforces guest vs account AI quotas and emits 429 with Retry-After", async () => {
+  it("enforces member AI quotas and emits 429 with Retry-After", async () => {
     vi.stubEnv("RATE_LIMIT_SECRET", "unit-test-hmac-secret");
     const rpcMock = vi
       .fn()
@@ -165,19 +165,17 @@ describe("/api/health Keep-Alive, Proxy Headers, URL Safety & Quotas", () => {
     getSupabaseMock.mockReturnValue({ rpc: rpcMock });
 
     await enforceQuota(new Request("http://localhost/api/tailor"), "ai", {
-      uid: "guest-1",
-      isGuest: true,
+      uid: "member-1",
     });
     expect(rpcMock).toHaveBeenCalledWith("take_request_quota", {
       p_keys: [expect.any(String)],
-      p_limits: [5],
+      p_limits: [20],
       p_seconds: 86400,
     });
 
     await expect(
       enforceQuota(new Request("http://localhost/api/tailor"), "ai", {
         uid: "member-1",
-        isGuest: false,
       })
     ).rejects.toBeInstanceOf(QuotaError);
 

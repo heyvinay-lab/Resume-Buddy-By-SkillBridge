@@ -25,7 +25,7 @@ const steps = [
 ];
 
 const FAQs = [
-  ["Can I start without an account?", "Yes. Continue as a guest to create, import, and edit a resume. Link Google or email later to keep access from other devices."],
+  ["Do I need an account?", "Yes. Sign in with Google or email to save your career profile, import or tailor resumes, and access your work from any device."],
   ["Do I need a job description?", "Only for job-specific tailoring. You can write a resume yourself and export it as a PDF at any time."],
   ["What can I import?", "Use a text-selectable PDF, a Word DOCX up to 4 MiB, or paste your resume text. You can review the extracted content in the editor."],
   ["Will the templates work with an ATS?", "Classic ATS uses a single-column layout, standard section headings, and selectable text. Employers use different systems, so resume analysis is an estimate."],
@@ -60,8 +60,8 @@ export default function HomePage() {
             <p className="max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">Build a better resume from your experience. Review AI suggestions, export a selectable PDF, or share your resume with a link you control.</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <Link href="/create" prefetch={false} className={actionClass}>Create My Resume <ArrowRight aria-hidden="true" className="size-4" /></Link>
-              <Link href="/create?mode=blank&guest=1" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
-                Continue as a guest
+              <Link href="/preview" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-semibold text-ink-muted underline-offset-4 hover:text-ink hover:underline">
+                View Templates
               </Link>
             </div>
             <ul className="flex flex-wrap gap-2 pt-1">

@@ -435,29 +435,47 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
     expect(errorRes.status).toBe(401);
   });
 
-  it("auto-syncs guest profile when Firebase token is valid", async () => {
+  it("rejects anonymous tokens with 401 and syncs verified Google/Email profiles", async () => {
+    await expect(
+      verifyAuthenticatedRequest(
+        new Request("http://localhost/api/test", {
+          headers: { authorization: "Bearer anon-token" },
+        }),
+        {
+          verifyToken: async () =>
+            ({
+              uid: "anon-uid-1",
+              firebase: { sign_in_provider: "anonymous" },
+            }) as unknown as DecodedIdToken,
+          syncProfile: async () => MOCK_PROFILE,
+        }
+      )
+    ).rejects.toMatchObject({ name: "AuthError", status: 401 });
+
     const authUser = await verifyAuthenticatedRequest(
       new Request("http://localhost/api/test", {
-        headers: { authorization: "Bearer good-guest-token" },
+        headers: { authorization: "Bearer good-member-token" },
       }),
       {
         verifyToken: async () =>
           ({
-            uid: "guest-uid-1",
-            firebase: { sign_in_provider: "anonymous" },
+            uid: "member-uid-1",
+            email: "member@example.com",
+            name: "Member User",
+            firebase: { sign_in_provider: "google.com" },
           }) as unknown as DecodedIdToken,
         syncProfile: async (input) => ({
           ...MOCK_PROFILE,
           id: input.uid,
           email: input.email,
           full_name: input.fullName ?? "",
-          is_guest: input.isGuest,
+          is_guest: false,
         }),
       }
     );
 
-    expect(authUser.uid).toBe("guest-uid-1");
-    expect(authUser.isGuest).toBe(true);
+    expect(authUser.uid).toBe("member-uid-1");
+    expect(authUser.email).toBe("member@example.com");
   });
 
   it("returns 401 from all protected API route handlers when unauthenticated", async () => {

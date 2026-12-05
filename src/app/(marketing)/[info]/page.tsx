@@ -18,7 +18,7 @@ const PAGES = {
     sections: [
       ["Import a resume", "Use a Word DOCX, a PDF with selectable text, or paste plain text. Check the imported entries and make corrections in the editor."],
       ["Save a PDF", "Select Save as PDF and choose Save as PDF in your browser print dialog. Keep the paper size set to A4."],
-      ["Keep access to guest work", "Link Google or email before clearing browser data or moving to another device. Use Account Settings to delete a workspace."],
+      ["Sync across devices", "Sign in with Google or email to keep access to your saved career profile and resumes from any device. Use Account Settings to delete your workspace."],
       ["Manage a public link", "Open Share on the resume to update visible contact fields, replace the published version, or revoke the link."],
     ],
   },

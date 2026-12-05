@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useId, useRef, useState, type FormEvent } from "react";
 import {
-  ArrowRight,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -19,16 +18,14 @@ import { EDITORIAL_TRANSITION, SNAPPY_SPRING } from "@/lib/motion";
 interface AuthCardProps {
   onSuccess?: () => void;
   compact?: boolean;
-  showGuest?: boolean;
 }
 
-export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthCardProps) {
+export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
   const {
     isConfigured,
     signInGoogle,
     signInEmail,
     signUpEmail,
-    signInGuest,
     resetPassword,
   } = useAuth();
   const { showToast } = useToast();
@@ -42,7 +39,7 @@ export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthC
   const [showPassword, setShowPassword] = useState(false);
   const [resetSentEmail, setResetSentEmail] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<
-    "google" | "email" | "guest" | "reset" | null
+    "google" | "email" | "reset" | null
   >(null);
 
   const handleAuthError = (err: unknown) => {
@@ -55,22 +52,6 @@ export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthC
     try {
       await signInGoogle();
       showToast({ type: "success", message: "Signed in with Google." });
-      onSuccess?.();
-    } catch (err) {
-      handleAuthError(err);
-    } finally {
-      setBusyAction(null);
-    }
-  };
-
-  const onGuest = async () => {
-    setBusyAction("guest");
-    try {
-      await signInGuest();
-      showToast({
-        type: "info",
-        message: "Guest session started. You can link Google or Email anytime.",
-      });
       onSuccess?.();
     } catch (err) {
       handleAuthError(err);
@@ -131,21 +112,6 @@ export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthC
       setBusyAction(null);
     }
   };
-
-  const guestButton = (
-    <button
-      type="button"
-      onClick={onGuest}
-      disabled={!isConfigured || busyAction !== null}
-      className="group inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-ink-muted transition-colors hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
-    >
-      {busyAction === "guest" ? (
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-accent" />
-      ) : null}
-      <span>Try immediately as Guest</span>
-      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-    </button>
-  );
 
   return (
     <div className={compact ? "space-y-4" : "relative"}>
@@ -387,17 +353,7 @@ export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthC
             </motion.button>
           </motion.form>
         </AnimatePresence>
-
-        {compact && showGuest ? (
-          <div className="mt-4 flex justify-center border-t border-border/80 pt-3">
-            {guestButton}
-          </div>
-        ) : null}
       </div>
-
-      {!compact && showGuest ? (
-        <div className="mt-4 flex justify-center">{guestButton}</div>
-      ) : null}
     </div>
   );
 }

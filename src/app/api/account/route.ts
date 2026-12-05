@@ -13,9 +13,11 @@ export async function DELETE(request: Request) {
     const token = extractBearerToken(request);
     const user = token ? await verifyFirebaseIdToken(token).catch(() => null) : null;
     if (!user) throw new HttpError("Sign in to delete your account.", 401);
-    const isGuest = user.firebase.sign_in_provider === "anonymous";
-    await enforceQuota(request, "api", { uid: user.uid, isGuest });
-    if (!isGuest && Date.now() / 1000 - user.auth_time > 300) {
+    if (user.firebase?.sign_in_provider === "anonymous") {
+      throw new HttpError("Sign in with Google or email to manage your account.", 401);
+    }
+    await enforceQuota(request, "api", { uid: user.uid });
+    if (Date.now() / 1000 - user.auth_time > 300) {
       throw new HttpError("For security, confirm your sign-in again before deleting your account.", 403);
     }
     z.object({ confirmation: z.literal("DELETE") }).strict().parse(await parseJsonBody(request, 1024));

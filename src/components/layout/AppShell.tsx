@@ -14,12 +14,10 @@ import {
   LayoutTemplate,
   Settings2,
   Plus,
-  Sparkles,
   UserRound,
 } from "lucide-react";
 import { AuthGateView } from "@/components/auth/AuthGateView";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { GuestUpgradeBanner } from "@/components/auth/GuestUpgradeBanner";
 import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -46,8 +44,7 @@ function isNavItemActive(href: string, pathname: string): boolean {
   return pathname === "/profile" || pathname === "/master-bank";
 }
 
-function getInitials(name: string | null | undefined, email: string | null | undefined, isGuest: boolean): string {
-  if (isGuest) return "G";
+function getInitials(name: string | null | undefined, email: string | null | undefined): string {
   const raw = (name || email || "U").trim();
   const parts = raw.split(/\s+/).filter(Boolean);
   if (parts.length >= 2) {
@@ -72,12 +69,11 @@ export function AppShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, loading, isGuest, linkGoogle, logout } = useAuth();
+  const { user, loading, logout } = useAuth();
   const { showToast } = useToast();
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
-  const [upgradingGuest, setUpgradingGuest] = useState(false);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -110,26 +106,6 @@ export function AppShell({
     showToast({ type: "info", message: "Signed out." });
   };
 
-  const handleQuickGuestUpgrade = async () => {
-    setUpgradingGuest(true);
-    try {
-      await linkGoogle();
-      setMenuOpen(false);
-      showToast({
-        type: "success",
-        message: "Guest account linked to Google. All your resumes are preserved!",
-      });
-    } catch (err) {
-      showToast({
-        type: "error",
-        message:
-          err instanceof Error ? err.message : "Could not link Google account.",
-      });
-    } finally {
-      setUpgradingGuest(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
@@ -147,18 +123,14 @@ export function AppShell({
     return <AuthGateView themeLayoutId="authgate-theme-pill" />;
   }
 
-  const displayIdentity = isGuest
-    ? "Guest Session"
-    : user.displayName || user.email || "Member";
-  const shortIdentity = isGuest
-    ? "Guest"
-    : user.displayName?.split(" ")[0] || user.email?.split("@")[0] || "Account";
-  const initials = getInitials(user.displayName, user.email, isGuest);
+  const displayIdentity = user.displayName || user.email || "Member";
+  const shortIdentity =
+    user.displayName?.split(" ")[0] || user.email?.split("@")[0] || "Account";
+  const initials = getInitials(user.displayName, user.email);
   const showPhoto = Boolean(user.photoURL && !avatarFailed);
 
   return (
     <div className="min-h-screen bg-canvas text-ink print:min-h-0 print:bg-white">
-      <GuestUpgradeBanner />
 
       {/* Sticky 64px Frosted Top Navigation Bar */}
       <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85 print:hidden">
@@ -283,9 +255,7 @@ export function AppShell({
                         {displayIdentity}
                       </p>
                       <p className="truncate text-xs text-ink-muted">
-                        {isGuest
-                          ? "Temporary guest session"
-                          : user.email ?? "Signed in"}
+                        {user.email ?? "Signed in"}
                       </p>
                     </div>
 
@@ -317,23 +287,6 @@ export function AppShell({
                         <HelpCircle aria-hidden="true" className="size-3.5 text-ink-muted" />
                         Help &amp; FAQ
                       </Link>
-
-                      {isGuest ? (
-                        <button
-                          type="button"
-                          role="menuitem"
-                          disabled={upgradingGuest}
-                          onClick={handleQuickGuestUpgrade}
-                          className="flex w-full items-center gap-2.5 rounded-xl bg-accent-soft/60 px-3 py-2 text-left text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-60 dark:bg-purple-500/15 dark:text-purple-300 dark:hover:bg-purple-500/25"
-                        >
-                          {upgradingGuest ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Sparkles className="h-3.5 w-3.5" />
-                          )}
-                          Upgrade with Google
-                        </button>
-                      ) : null}
 
                       <button
                         type="button"

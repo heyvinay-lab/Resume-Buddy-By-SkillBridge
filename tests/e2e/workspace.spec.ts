@@ -15,22 +15,28 @@ async function account(request: APIRequestContext) {
   return { email, headers: { Authorization: `Bearer ${idToken}` } };
 }
 
-async function guestDraft(page: Page) {
+async function signInWithEmailUi(page: Page, request: APIRequestContext) {
+  const { email, headers } = await account(request);
+  await page.goto("/sign-in?next=%2Fcreate%3Fmode%3Dblank");
+  await page.getByLabel("Email address").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign In with Email" }).click();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   const creation = page.waitForResponse((res) => res.url().endsWith("/api/resumes") && res.request().method() === "POST");
-  await page.goto("/create?mode=blank&guest=1");
+  await page.getByRole("button", { name: "Continue" }).click();
   const response = await creation;
   expect(response.status()).toBe(201);
-  const headers = { Authorization: (await response.request().allHeaders()).authorization };
   const { resume } = await response.json();
   await expect(page.getByLabel("Resume name")).toBeVisible();
-  return { resume, headers };
+  return { email, resume, headers };
 }
 
 test("homepage navigation, theme, and template preview at mobile width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /one permanent profile/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Continue as a guest" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Create My Resume" })).toBeInViewport();
+  await expect(page.getByText(/guest/i)).toHaveCount(0);
   await page.getByRole("button", { name: /switch to light mode/i }).click();
   await page.getByRole("button", { name: /switch to dark mode/i }).click();
   await expect(page.getByRole("link", { name: "Templates", exact: true })).toHaveAttribute("href", "/preview");
@@ -45,29 +51,21 @@ test("homepage navigation, theme, and template preview at mobile width", async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test("guest can edit, autosave, preview on mobile and upgrade in place", async ({ page, request }) => {
+test("authenticated member can edit, autosave, and preview on mobile", async ({ page, request }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const { resume, headers } = await guestDraft(page);
+  await signInWithEmailUi(page, request);
   await page.getByLabel("Resume name").fill("Test resume");
   await page.getByLabel("Full name").fill("Alex Browser");
   await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
   await page.getByRole("button", { name: "Preview", exact: true }).click();
   await expect(page.getByRole("region", { name: "Live resume preview" })).toContainText("Alex Browser");
-  const blocked = await request.put(`/api/resumes/${resume.id}/publication`, { headers, data: { action: "publish" } });
-  expect(blocked.status()).toBe(403);
-
-  await page.getByRole("button", { name: "Link Email" }).click();
-  await page.getByRole("dialog").getByLabel("Email", { exact: true }).fill(`test-${randomUUID()}@example.test`);
-  await page.getByRole("dialog").getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: /link email and password/i }).click();
-  await expect(page.getByText(/guest mode active/i)).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel("Resume name")).toHaveValue("Test resume");
 });
 
-test("editor and workspace actions fit the four review widths", async ({ page }) => {
+test("editor and workspace actions fit the four review widths", async ({ page, request }) => {
   await page.setViewportSize({ width: 360, height: 880 });
-  await guestDraft(page);
+  await signInWithEmailUi(page, request);
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 880 });
     await expect(page.getByRole("group", { name: "Workspace view" })).toHaveCount(1);
@@ -75,7 +73,7 @@ test("editor and workspace actions fit the four review widths", async ({ page })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.getByRole("button", { name: "Share", exact: true }).click();
     const sharing = page.getByRole("dialog", { name: "Share resume" });
-    await expect(sharing).toContainText(/link Google or email/i);
+    await expect(sharing).toBeVisible();
     const bounds = await sharing.boundingBox();
     expect(bounds?.width).toBeLessThan(width);
     await page.keyboard.press("Escape");
@@ -102,21 +100,6 @@ test("editor and workspace actions fit the four review widths", async ({ page })
   await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("menuitem", { name: "Account Settings" }).click();
   await expect(page.getByRole("heading", { name: "Account Settings" })).toBeVisible();
-});
-
-test("existing-account merge preserves saved drafts across sessions", async ({ page, request }) => {
-  const destination = await account(request);
-  const { resume } = await guestDraft(page);
-  await page.getByLabel("Resume name").fill("Guest draft to transfer");
-  await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
-  await page.getByRole("button", { name: "Link Email" }).click();
-  await page.getByRole("dialog").getByLabel("Email", { exact: true }).fill(destination.email);
-  await page.getByRole("dialog").getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: /link email and password/i }).click();
-  await expect(page.getByText(/guest mode active/i)).toHaveCount(0);
-  const transferred = await request.get(`/api/resumes/${resume.id}`, { headers: destination.headers });
-  expect(transferred.status()).toBe(200);
-  expect((await transferred.json()).resume.title).toBe("Guest draft to transfer");
 });
 
 test("owner isolation, fixed and live links, contact privacy, revocation, and account cleanup", async ({ page, request }) => {

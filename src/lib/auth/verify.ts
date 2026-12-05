@@ -18,7 +18,6 @@ export interface AuthenticatedUser {
   uid: string;
   email: string | null;
   name: string | null;
-  isGuest: boolean;
   profile: Profile;
 }
 
@@ -63,7 +62,6 @@ export interface VerifyRequestDeps {
     uid: string;
     email: string | null;
     fullName: string | null;
-    isGuest: boolean;
   }) => Promise<Profile>;
 }
 
@@ -96,24 +94,25 @@ export async function verifyAuthenticatedRequest(
   }
 
   const signInProvider = decoded.firebase?.sign_in_provider;
-  const isGuest = signInProvider === "anonymous";
+  if (signInProvider === "anonymous") {
+    throw new AuthError("Sign in with Google or email to continue.", 401);
+  }
+
   const email = typeof decoded.email === "string" ? decoded.email : null;
   const name = typeof decoded.name === "string" ? decoded.name : null;
 
-  if (!deps.syncProfile) await enforceQuota(request, "api", { uid: decoded.uid, isGuest });
+  if (!deps.syncProfile) await enforceQuota(request, "api", { uid: decoded.uid });
 
   const profile = await syncProfile({
     uid: decoded.uid,
     email,
     fullName: name,
-    isGuest,
   });
 
   return {
     uid: decoded.uid,
     email,
     name,
-    isGuest,
     profile,
   };
 }

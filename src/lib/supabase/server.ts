@@ -49,13 +49,11 @@ export interface ProfileSyncInput {
   uid: string;
   email: string | null;
   fullName: string | null;
-  isGuest: boolean;
 }
 
 /**
  * Ensures a `public.profiles` row exists for the verified Firebase UID so
- * downstream FK inserts (`master_bank_items`, `tailored_resumes`)
- * never fail. Also upgrades `is_guest` if an anonymous user links credentials.
+ * downstream FK inserts (`master_bank_items`, `tailored_resumes`) never fail.
  */
 export async function ensureUserProfile(
   input: ProfileSyncInput
@@ -79,7 +77,7 @@ export async function ensureUserProfile(
         id: input.uid,
         email: input.email,
         full_name: input.fullName ?? "",
-        is_guest: input.isGuest,
+        is_guest: false,
       })
       .select("*")
       .single<Profile>();
@@ -102,8 +100,8 @@ export async function ensureUserProfile(
     return created;
   }
 
-  // If guest upgraded to Google/Email (same UID), flip is_guest and backfill blank fields
-  if (existing.is_guest && !input.isGuest) {
+  // Upgrade any historical profile row once a verified Google/Email user connects
+  if (existing.is_guest) {
     const updates: Partial<Profile> = { is_guest: false };
     if (!existing.email && input.email) {
       updates.email = input.email;
@@ -120,7 +118,7 @@ export async function ensureUserProfile(
       .single<Profile>();
 
     if (updateError) {
-      throw new Error(`Failed to upgrade guest profile: ${updateError.message}`);
+      throw new Error(`Failed to synchronize profile: ${updateError.message}`);
     }
     return updated;
   }

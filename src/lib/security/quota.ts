@@ -19,7 +19,7 @@ function trustedIp(request: Request): string | null {
 export async function enforceQuota(
   request: Request,
   scope: "api" | "ai" | "public" | "auth",
-  user?: { uid: string; isGuest: boolean },
+  user?: { uid: string },
 ) {
   const ip = trustedIp(request);
   if (!ip && !user) return;
@@ -35,7 +35,7 @@ export async function enforceQuota(
   };
 
   if (ip) add("ip", ip, scope === "ai" ? 60 : scope === "api" ? 600 : 120);
-  if (user) add("uid", user.uid, scope === "ai" ? (user.isGuest ? 5 : 20) : 180);
+  if (user) add("uid", user.uid, scope === "ai" ? 20 : 180);
 
   const { data, error } = await getSupabaseServerClient().rpc("take_request_quota", {
     p_keys: keys,

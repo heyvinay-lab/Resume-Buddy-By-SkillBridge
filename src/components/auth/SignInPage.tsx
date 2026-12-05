@@ -13,7 +13,7 @@ export function SignInPage({ returnTo }: { returnTo: string }) {
 
   return <AuthGateView themeLayoutId="signin-theme-pill">
     <h1 className="sr-only">Sign in to Resume Buddy</h1>
-    {user && !user.isAnonymous
+    {user
       ? <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm">
         <h2 className="mb-2 font-display text-xl font-bold">Your Resume Buddy workspace</h2>
         <button type="button" className={`${actionClass} mt-3 w-full justify-between`} onClick={() => router.replace(returnTo)}>

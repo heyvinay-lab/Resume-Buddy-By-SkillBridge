@@ -57,8 +57,6 @@ export function sanitizeDraftForPersistence(
   const parsedName = normalizeOptionalString(draft.profile.full_name, 160);
   if (parsedName && !existingProfile.full_name.trim()) {
     profilePatch.full_name = parsedName;
-  } else if (parsedName && existingProfile.is_guest) {
-    profilePatch.full_name = parsedName;
   }
 
   const parsedEmail = normalizeOptionalString(draft.profile.email, 200);

@@ -3,7 +3,6 @@
 import { Download, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { apiFetch } from "@/lib/api/client";
@@ -12,7 +11,6 @@ import type { TailoredResume } from "@/types/resume";
 import { inputClass, smallButton } from "./ResumeFields";
 
 export function PublicationPanel({ resume, saved }: { resume: TailoredResume; saved: boolean }) {
-  const { isGuest } = useAuth();
   const { showToast } = useToast();
   const [data, setData] = useState<PublicationSummary | null>(null);
   const [settings, setSettings] = useState(DEFAULT_PUBLICATION);
@@ -24,7 +22,6 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
 
   const path = `/api/resumes/${resume.id}/publication`;
   useEffect(() => {
-    if (isGuest) return;
     let active = true;
     void apiFetch<{ publication: PublicationSummary | null }>(path).then(({ publication }) => {
       if (!active) return;
@@ -36,7 +33,7 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
       if (active) setBusy(false);
     });
     return () => { active = false; };
-  }, [isGuest, path]);
+  }, [path]);
 
   const send = async (action: "publish" | "unpublish" | "rotate" | "revoke" | "settings") => {
     setBusy(true);
@@ -53,8 +50,6 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
       setBusy(false);
     }
   };
-
-  if (isGuest) return <p className="text-sm leading-6 text-ink-muted">Use the guest banner to link Google or email and publish this resume.</p>;
 
   const url = data?.published ? new URL(`/r/${data.slug}`, window.location.origin).href : null;
   const document = preview ? projectPublication(resume, settings) : null;

@@ -14,7 +14,7 @@ function WorkspaceAccess() {
   const router = useRouter();
 
   if (!user && isConfigured) {
-    return <div aria-busy={loading}><AuthCard showGuest={false} onSuccess={() => router.push("/dashboard")} /></div>;
+    return <div aria-busy={loading}><AuthCard onSuccess={() => router.push("/dashboard")} /></div>;
   }
 
   return <div className="space-y-5 rounded-3xl border border-border/90 bg-surface/95 p-6 shadow-lg shadow-black/5 dark:shadow-black/30 sm:p-7">

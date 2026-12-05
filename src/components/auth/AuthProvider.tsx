@@ -14,28 +14,21 @@ import {
   getFirebaseIdToken,
   isFirebaseClientConfigured,
   sendPasswordReset,
-  signInAsGuest,
   signInWithEmail,
   signInWithGoogle,
   signOutFirebase,
   signUpWithEmail,
   subscribeToAuthState,
-  upgradeGuestWithEmail,
-  upgradeGuestWithGoogle,
 } from "@/lib/firebase/client";
 
 export interface AuthContextValue {
   user: User | null;
   loading: boolean;
   isConfigured: boolean;
-  isGuest: boolean;
   signInGoogle: () => Promise<void>;
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (email: string, password: string) => Promise<void>;
-  signInGuest: () => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
-  linkGoogle: () => Promise<void>;
-  linkEmail: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   getToken: (forceRefresh?: boolean) => Promise<string | null>;
 }
@@ -45,7 +38,6 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const isConfigured = isFirebaseClientConfigured();
   const [user, setUser] = useState<User | null>(null);
-  const [isGuest, setIsGuest] = useState(false);
   const [loading, setLoading] = useState<boolean>(() => isConfigured);
 
   useEffect(() => {
@@ -54,8 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     const unsubscribe = subscribeToAuthState((nextUser) => {
+      if (nextUser?.isAnonymous) {
+        setUser(null);
+        setLoading(false);
+        void signOutFirebase().catch(() => {});
+        return;
+      }
       setUser(nextUser);
-      setIsGuest(Boolean(nextUser?.isAnonymous));
       setLoading(false);
     });
 
@@ -74,30 +71,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await signUpWithEmail(email, password);
   }, []);
 
-  const signInGuest = useCallback(async () => {
-    await signInAsGuest();
-  }, []);
-
   const resetPassword = useCallback(async (email: string) => {
     await sendPasswordReset(email);
-  }, []);
-
-  const linkGoogle = useCallback(async () => {
-    const cred = await upgradeGuestWithGoogle();
-    setUser(cred.user);
-    setIsGuest(cred.user.isAnonymous);
-  }, []);
-
-  const linkEmail = useCallback(async (email: string, password: string) => {
-    const cred = await upgradeGuestWithEmail(email, password);
-    setUser(cred.user);
-    setIsGuest(cred.user.isAnonymous);
   }, []);
 
   const logout = useCallback(async () => {
     await signOutFirebase();
     setUser(null);
-    setIsGuest(false);
   }, []);
 
   const getToken = useCallback(async (forceRefresh = false) => {
@@ -110,14 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isConfigured,
-      isGuest,
       signInGoogle,
       signInEmail,
       signUpEmail,
-      signInGuest,
       resetPassword,
-      linkGoogle,
-      linkEmail,
       logout,
       getToken,
     }),
@@ -125,14 +101,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       loading,
       isConfigured,
-      isGuest,
       signInGoogle,
       signInEmail,
       signUpEmail,
-      signInGuest,
       resetPassword,
-      linkGoogle,
-      linkEmail,
       logout,
       getToken,
     ]
