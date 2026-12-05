@@ -108,7 +108,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
   const templateName = TEMPLATE_REGISTRY.find(({ id }) => id === draft.template_id)?.name;
 
   return <div className="workspace-enter">
-    <header className="mb-4 space-y-2.5 rounded-2xl border border-border bg-surface p-3.5 shadow-2xs print:hidden sm:p-4">
+    <header className="mb-4 space-y-2.5 rounded-2xl border border-border bg-surface p-3.5 shadow-2xs dark:border-white/[0.08] print:hidden sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs">
         <Link href="/dashboard" className="inline-flex min-h-7 items-center gap-1.5 font-semibold text-ink-muted hover:text-ink hover:underline"
           onClick={(event) => {
@@ -116,19 +116,22 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
           }}>
           <ArrowLeft aria-hidden="true" className="size-3.5" />My Resumes
         </Link>
-        <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${status === "saved"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-200"
-          : status === "failed" || status === "conflict"
-            ? "border-red-200 bg-red-50 text-red-800 dark:border-red-400/20 dark:bg-red-500/10 dark:text-red-200"
-            : "border-border bg-canvas text-ink-muted"}`} role="status">
-          {status === "saved" && <CheckCircle2 aria-hidden="true" className="size-3.5" />}
-          {statusText}
-        </span>
-        {status === "failed" && <button type="button" className={smallButton} onClick={() => void flush()}>Retry save</button>}
-        {status === "conflict" && <button type="button" className={smallButton} onClick={() => {
-          if (window.confirm("Reload the saved version and discard the edits in this tab?")) window.location.reload();
-        }}>Reload saved version</button>}
-        {error && <span className="text-ink-muted">{error}</span>}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-medium ${status === "saved"
+            ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-400/20 dark:bg-emerald-500/10 dark:text-emerald-200"
+            : status === "failed" || status === "conflict"
+              ? "border-red-200 bg-red-50 text-red-800 dark:border-red-400/20 dark:bg-red-500/10 dark:text-red-200"
+              : "border-border bg-canvas text-ink-muted dark:border-white/10"}`} role="status">
+            {status === "saved" && <CheckCircle2 aria-hidden="true" className="size-3.5" />}
+            {statusText}
+          </span>
+          {status === "pending" && <button type="button" className={smallButton} onClick={() => void flush()}>Save now</button>}
+          {status === "failed" && <button type="button" className={smallButton} onClick={() => void flush()}>Retry save</button>}
+          {status === "conflict" && <button type="button" className={smallButton} onClick={() => {
+            if (window.confirm("Reload the saved version and discard the edits in this tab?")) window.location.reload();
+          }}>Reload saved version</button>}
+          {error && <span className="text-ink-muted">{error}</span>}
+        </div>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0 flex-1 basis-52">
@@ -136,7 +139,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
           <label className="grid gap-1.5 text-xs font-semibold text-ink-muted">
             Resume name
             <input type="text" maxLength={200} value={draft.title} onChange={(event) => change({ title: event.target.value })}
-              className="min-h-10 w-full min-w-0 rounded-xl border border-border bg-canvas/60 px-3 font-display text-base font-bold text-ink" />
+              className="min-h-10 w-full min-w-0 rounded-xl border border-border bg-canvas/60 px-3 font-display text-base font-bold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400" />
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -148,7 +151,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
             <summary aria-label="More editor actions" className={`${smallButton} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
               <MoreHorizontal aria-hidden="true" className="size-4" />
             </summary>
-            <div className="absolute top-full left-0 z-30 mt-2 grid min-w-32 gap-1 rounded-xl border border-border bg-elevated p-1.5 shadow-lg sm:right-0 sm:left-auto">
+            <div className="absolute top-full left-0 z-30 mt-2 grid min-w-32 gap-1 rounded-xl border border-border bg-elevated p-1.5 shadow-lg dark:border-white/10 sm:right-0 sm:left-auto">
               <button type="button" disabled={!canUndo} className={smallButton} onClick={undo}><Undo2 aria-hidden="true" className="size-4" />Undo</button>
               <button type="button" disabled={!canRedo} className={smallButton} onClick={redo}><Redo2 aria-hidden="true" className="size-4" />Redo</button>
               <button type="button" className={smallButton} disabled={copying} onClick={saveCopy}><Copy aria-hidden="true" className="size-4" />Duplicate</button>
@@ -227,7 +230,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
           </div>}
           {view === "analysis" && <AtsScorePanel resume={draft} />}
           {view === "suggestions" && <div className="space-y-4">
-            <p className="text-sm leading-6 text-ink-muted">Review wording suggestions against your original text. This sends the visible summary and a selection of bullets to the configured AI provider.</p>
+            <p className="text-sm leading-6 text-ink-muted">Review wording suggestions against your original text. This sends the visible summary and a selection of bullets to our AI writing assistant.</p>
             <button type="button" className={smallButton} disabled={status !== "saved" || reviewing} onClick={async () => {
               setReviewing(true);
               try {

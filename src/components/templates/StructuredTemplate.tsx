@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { DEFAULT_RESUME_LAYOUT, ENTRY_SECTIONS, resumeSectionIds, resumeSectionName, type EntrySection } from "@/lib/resume/document";
-import { safeResumeUrl } from "@/lib/resume/links";
+import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { MasterBankItem, ResumeTemplateId, SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 function Entry({ item, interactiveLinks }: { item: MasterBankItem; interactiveLinks: boolean }) {
@@ -50,7 +50,8 @@ export function StructuredTemplate({
     "--resume-gap": `${layout.section_gap + density}px`,
     ...(content.layout ? { "--resume-accent": layout.accent_color, "--resume-font-size": `${layout.font_size}pt` } : {}),
   } as CSSProperties;
-  const qrUrl = templateId === "portfolio-v1" && safeResumeUrl(content.qr_target_url || contact.portfolio_url || contact.linkedin_url);
+  const rawQr = safeResumeUrl(content.qr_target_url || contact.portfolio_url || contact.linkedin_url);
+  const qrUrl = templateId === "portfolio-v1" && rawQr && /^https?:/i.test(rawQr) ? rawQr : undefined;
 
   return (
     <article className="resume-container resume-flow shadow-xl" data-template={templateId} data-typeface={layout.font} style={style} aria-label="Resume document">
@@ -60,8 +61,8 @@ export function StructuredTemplate({
           <address>
             {[contact.location, contact.phone, contact.email].filter(Boolean).map((value, index) => <span key={index}>{value}</span>)}
             {links.map(({ label, url }, index) => interactiveLinks
-              ? <a key={index} href={url} rel="noreferrer" target="_blank">{label || new URL(url).hostname}</a>
-              : <span key={index}>{label || new URL(url).hostname}</span>)}
+              ? <a key={index} href={url} rel="noreferrer" target="_blank">{label || formatLinkLabel(url)}</a>
+              : <span key={index}>{label || formatLinkLabel(url)}</span>)}
           </address>
         </div>
         {qrUrl && <QRCodeSVG value={qrUrl} title="Portfolio QR code" size={64} />}

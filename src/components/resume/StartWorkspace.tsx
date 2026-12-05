@@ -106,7 +106,15 @@ export function StartWorkspace({ mode, startAsGuest }: { mode?: keyof typeof OPT
         {mode && <button className={`${actionClass} disabled:cursor-not-allowed disabled:opacity-55`}
           type="button" disabled={pending || auth.loading || !auth.isConfigured || (mode === "import" && !draft && !eligible)}
           onClick={() => void start(mode, draft ?? undefined)}>
-          {pending ? "Opening your workspace…" : mode === "import" ? (draft ? "Open in editor" : "Import and review") : auth.user ? "Continue" : "Continue as a guest"}
+          {auth.loading
+            ? "Checking session…"
+            : pending
+              ? "Opening your workspace…"
+              : mode === "import"
+                ? (draft ? "Open in editor" : "Import and review")
+                : auth.user
+                  ? (mode === "tailor" ? "Open Job Tailoring" : "Continue")
+                  : "Continue as a guest"}
         </button>}
         {!auth.user && <Link href={`/sign-in?next=${encodeURIComponent(mode ? `/create?mode=${mode}` : "/create")}`} className={secondaryClass}>Sign In</Link>}
         {auth.user && <Link href="/dashboard" className={secondaryClass}>My Resumes</Link>}

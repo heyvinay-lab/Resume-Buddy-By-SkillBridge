@@ -54,6 +54,12 @@ export interface LanguageEntry {
   proficiency: string;
 }
 
+export interface SocialLinkEntry {
+  id: string;
+  label: string;
+  url: string;
+}
+
 /**
  * Maps to `public.profiles` in Supabase Postgres (keyed by Firebase UID).
  */
@@ -66,6 +72,7 @@ export interface Profile {
   linkedin_url: string | null;
   github_url: string | null;
   portfolio_url: string | null;
+  social_links?: SocialLinkEntry[];
   summary: string | null;
   languages: LanguageEntry[];
   is_guest: boolean;
@@ -137,7 +144,7 @@ export interface TailoredResumeContact {
   linkedin_url: string | null;
   github_url: string | null;
   portfolio_url: string | null;
-  social_links?: Array<{ id: string; label: string; url: string }>;
+  social_links?: SocialLinkEntry[];
 }
 
 /**

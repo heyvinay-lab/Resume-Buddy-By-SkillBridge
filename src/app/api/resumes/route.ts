@@ -5,6 +5,7 @@ import { apiErrorResponse, HttpError, verifyAuthenticatedRequest } from "@/lib/a
 import { buildBaseResumeContent, upsertBaseResume } from "@/lib/resume/base-resume";
 import { emptyResume, resumeFromImport } from "@/lib/resume/document";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { MasterBankItem, TailoredResume } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -93,11 +94,24 @@ export async function POST(request: Request) {
         analysisSource = original.analysis_source;
       }
 
-      const inserted = await supabase.from("tailored_resumes").insert({
-        user_id: authUser.uid, client_request_id: input.request_id, kind, title, template_id: templateId,
-        spacing_mode: spacing, tailored_content: content, job_title: jobTitle,
-        job_description: jobDescription, analysis_source: analysisSource,
-      }).select("*").single<TailoredResume>();
+      const inserted = await withSpacingModeFallback(spacing, async (effectiveMode) =>
+        supabase
+          .from("tailored_resumes")
+          .insert({
+            user_id: authUser.uid,
+            client_request_id: input.request_id,
+            kind,
+            title,
+            template_id: templateId,
+            spacing_mode: effectiveMode ?? "standard",
+            tailored_content: content,
+            job_title: jobTitle,
+            job_description: jobDescription,
+            analysis_source: analysisSource,
+          })
+          .select("*")
+          .single<TailoredResume>()
+      );
       const resume = inserted.error?.code === "23505" ? (await lookup()).data : inserted.data;
       if (!resume) throw new Error("Could not create resume.");
       return NextResponse.json({ status: "ok", resume }, { status: 201 });

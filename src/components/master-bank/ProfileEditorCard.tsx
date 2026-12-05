@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ChevronDown, ChevronUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { updateProfile } from "@/lib/api/client";
-import type { LanguageEntry, Profile } from "@/types/resume";
+import type { LanguageEntry, Profile, SocialLinkEntry } from "@/types/resume";
 
 interface ProfileEditorCardProps {
   profile: Profile;
@@ -26,10 +26,33 @@ export function ProfileEditorCard({
   const [linkedinUrl, setLinkedinUrl] = useState(profile.linkedin_url ?? "");
   const [githubUrl, setGithubUrl] = useState(profile.github_url ?? "");
   const [portfolioUrl, setPortfolioUrl] = useState(profile.portfolio_url ?? "");
+  const [socialLinks, setSocialLinks] = useState<SocialLinkEntry[]>(
+    profile.social_links ?? []
+  );
   const [summary, setSummary] = useState(profile.summary ?? "");
   const [languages, setLanguages] = useState<LanguageEntry[]>(
     profile.languages ?? []
   );
+
+  const addSocialLink = () => {
+    setSocialLinks((prev) => [
+      ...prev,
+      { id: crypto.randomUUID(), label: "", url: "" },
+    ]);
+  };
+
+  const updateSocialLink = (
+    idx: number,
+    patch: Partial<SocialLinkEntry>
+  ) => {
+    setSocialLinks((prev) =>
+      prev.map((entry, i) => (i === idx ? { ...entry, ...patch } : entry))
+    );
+  };
+
+  const removeSocialLink = (idx: number) => {
+    setSocialLinks((prev) => prev.filter((_, i) => i !== idx));
+  };
 
   const addLanguage = () => {
     setLanguages((prev) => [...prev, { name: "", proficiency: "Professional" }]);
@@ -60,6 +83,15 @@ export function ProfileEditorCard({
         }))
         .filter((l) => l.name.length > 0);
 
+      const cleanedSocialLinks = socialLinks
+        .map((link) => ({
+          id: link.id || crypto.randomUUID(),
+          label: link.label.trim(),
+          url: link.url.trim(),
+        }))
+        .filter((link) => link.url.length > 0)
+        .slice(0, 12);
+
       const res = await updateProfile(
         {
           full_name: fullName.trim(),
@@ -69,6 +101,7 @@ export function ProfileEditorCard({
           linkedin_url: linkedinUrl.trim() || null,
           github_url: githubUrl.trim() || null,
           portfolio_url: portfolioUrl.trim() || null,
+          social_links: cleanedSocialLinks,
           summary: summary.trim() || null,
           languages: cleanedLanguages,
         },
@@ -199,6 +232,67 @@ export function ProfileEditorCard({
                 className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-medium text-ink-muted">
+                Social Links (X, Behance, Kaggle, Scholar, etc.)
+              </span>
+              <button
+                type="button"
+                disabled={socialLinks.length >= 12}
+                onClick={addSocialLink}
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:opacity-45 dark:border-white/10 dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Social Link
+              </button>
+            </div>
+
+            {socialLinks.length === 0 ? (
+              <p className="text-xs text-ink-muted">
+                Add extra links here to include them automatically when creating resumes from your profile.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {socialLinks.map((link, idx) => (
+                  <div
+                    key={link.id}
+                    className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-canvas p-2 dark:border-white/10"
+                  >
+                    <input
+                      type="text"
+                      maxLength={60}
+                      value={link.label}
+                      onChange={(e) =>
+                        updateSocialLink(idx, { label: e.target.value })
+                      }
+                      placeholder="Label (e.g., Scholar)"
+                      className="w-28 min-w-0 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
+                    />
+                    <input
+                      type="url"
+                      maxLength={500}
+                      value={link.url}
+                      onChange={(e) =>
+                        updateSocialLink(idx, { url: e.target.value })
+                      }
+                      placeholder="https://... or mailto:..."
+                      className="min-w-0 flex-1 rounded-lg border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removeSocialLink(idx)}
+                      aria-label="Remove social link"
+                      className="rounded-lg p-1.5 text-ink-muted hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div>

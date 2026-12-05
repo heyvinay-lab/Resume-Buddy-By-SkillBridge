@@ -59,6 +59,7 @@ import type {
   MasterBankItemType,
   Profile,
   ResumeTemplateId,
+  SocialLinkEntry,
 } from "@/types/resume";
 
 interface EditableCareerEntry {
@@ -296,6 +297,7 @@ export default function OnboardingPage() {
   const [githubUrl, setGithubUrl] = useState("");
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [socialLinks, setSocialLinks] = useState<SocialLinkEntry[]>([]);
   const [summary, setSummary] = useState("");
   const [languages, setLanguages] = useState<LanguageEntry[]>([]);
   const [entries, setEntries] = useState<EditableCareerEntry[]>([]);
@@ -336,6 +338,7 @@ export default function OnboardingPage() {
         setGithubUrl(p.github_url ?? "");
         setLinkedinUrl(p.linkedin_url ?? "");
         setPortfolioUrl(p.portfolio_url ?? "");
+        setSocialLinks(p.social_links ?? []);
         setSummary(p.summary ?? "");
         setLanguages(p.languages ?? []);
         setEntries(bank.items.map((item) => toEditableEntry(item)));
@@ -509,6 +512,7 @@ export default function OnboardingPage() {
             github_url: githubUrl.trim() || null,
             linkedin_url: linkedinUrl.trim() || null,
             portfolio_url: portfolioUrl.trim() || null,
+            ...(socialLinks.length > 0 ? { social_links: socialLinks } : {}),
             summary: summary.trim() || null,
             languages: cleanedLanguages,
           },
@@ -528,7 +532,7 @@ export default function OnboardingPage() {
 
       showToast({
         type: "success",
-        message: "Profile saved and your Main Resume (Base) is ready!",
+        message: "Profile saved and your Main Resume is ready!",
       });
       router.push("/dashboard");
     } catch {
@@ -578,6 +582,7 @@ export default function OnboardingPage() {
       github_url: githubUrl.trim() || null,
       linkedin_url: linkedinUrl.trim() || null,
       portfolio_url: portfolioUrl.trim() || null,
+      social_links: socialLinks,
       summary:
         summary.trim() ||
         "Add a concise professional summary or career objective to see how it anchors the top of your resume.",
@@ -621,6 +626,7 @@ export default function OnboardingPage() {
     githubUrl,
     linkedinUrl,
     portfolioUrl,
+    socialLinks,
     summary,
     languages,
     entries,
@@ -751,7 +757,7 @@ export default function OnboardingPage() {
                     updateEntry(entry.localId, { end_date: e.target.value })
                   }
                   placeholder="Present / 2026"
-                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none disabled:bg-canvas"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-ink focus:border-accent focus:outline-none disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:disabled:bg-canvas/70"
                 />
               </div>
               <label className="col-span-2 inline-flex items-center gap-2 text-xs text-ink-muted">
@@ -904,14 +910,18 @@ export default function OnboardingPage() {
   }
 
   const workEntries = entries.filter(
-    (e) => e.item_type === "experience" || e.item_type === "project"
+    (e) =>
+      e.item_type === "experience" ||
+      e.item_type === "project" ||
+      e.item_type === "volunteer"
   );
   const credentialEntries = entries.filter(
     (e) =>
       e.item_type === "education" ||
       e.item_type === "skill" ||
       e.item_type === "certification" ||
-      e.item_type === "achievement"
+      e.item_type === "achievement" ||
+      e.item_type === "publication"
   );
 
   return (
@@ -1373,7 +1383,7 @@ export default function OnboardingPage() {
                                           )
                                         }
                                         placeholder="English"
-                                        className="flex-1 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink"
+                                        className="flex-1 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                                       />
                                       <input
                                         type="text"
@@ -1391,7 +1401,7 @@ export default function OnboardingPage() {
                                           )
                                         }
                                         placeholder="Fluent"
-                                        className="w-32 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink"
+                                        className="w-32 rounded-xl border border-border bg-canvas/40 px-3 py-1.5 text-xs text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
                                       />
                                       <button
                                         type="button"
@@ -1642,57 +1652,40 @@ export default function OnboardingPage() {
                       <span>Back to Import</span>
                     </button>
 
-                    <div className="inline-flex rounded-xl border border-border bg-canvas p-1 text-xs font-medium dark:border-white/[0.08] dark:bg-[#0B0B0F] sm:hidden">
-                      {TEMPLATE_REGISTRY.map((tpl) => {
-                        const active = baseTemplateId === tpl.id;
-                        return (
-                          <button
-                            key={tpl.id}
-                            type="button"
-                            onClick={() => setBaseTemplateId(tpl.id)}
-                            className={`rounded-lg px-2.5 py-1 transition-colors ${
-                              active
-                                ? "bg-surface font-semibold text-ink shadow-xs dark:bg-elevated"
-                                : "text-ink-muted hover:text-ink"
-                            }`}
-                          >
-                            {tpl.id === "portfolio-v1"
-                              ? "Portfolio"
-                              : "Classic"}
-                          </button>
-                        );
-                      })}
+                    <div className="sm:hidden">
+                      <label className="sr-only" htmlFor="onboarding-template-mobile">Template</label>
+                      <select
+                        id="onboarding-template-mobile"
+                        value={baseTemplateId}
+                        onChange={(e) => setBaseTemplateId(e.target.value as ResumeTemplateId)}
+                        className="rounded-xl border border-border bg-canvas px-2.5 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:[color-scheme:dark]"
+                      >
+                        {TEMPLATE_REGISTRY.map((tpl) => (
+                          <option key={tpl.id} value={tpl.id}>
+                            {tpl.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
                   <div className="flex flex-col items-stretch gap-2.5 sm:flex-row sm:items-center sm:gap-3">
-                    <div className="hidden rounded-xl border border-border bg-canvas p-1 text-xs font-medium dark:border-white/[0.08] dark:bg-[#0B0B0F] sm:inline-flex">
-                      {TEMPLATE_REGISTRY.map((tpl) => {
-                        const active = baseTemplateId === tpl.id;
-                        return (
-                          <button
-                            key={tpl.id}
-                            type="button"
-                            onClick={() => setBaseTemplateId(tpl.id)}
-                            className={`relative z-10 rounded-lg px-3 py-1.5 transition-colors ${
-                              active
-                                ? "font-semibold text-ink"
-                                : "text-ink-muted hover:text-ink"
-                            }`}
-                          >
-                            {active ? (
-                              <motion.span
-                                layoutId="onboarding-template-pill"
-                                transition={SNAPPY_SPRING}
-                                className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
-                              />
-                            ) : null}
-                            {tpl.id === "portfolio-v1"
-                              ? "Portfolio 2-Col"
-                              : "Classic ATS 1-Col"}
-                          </button>
-                        );
-                      })}
+                    <div className="hidden items-center gap-2 sm:flex">
+                      <label htmlFor="onboarding-template-desktop" className="text-xs font-medium text-ink-muted">
+                        Template
+                      </label>
+                      <select
+                        id="onboarding-template-desktop"
+                        value={baseTemplateId}
+                        onChange={(e) => setBaseTemplateId(e.target.value as ResumeTemplateId)}
+                        className="rounded-xl border border-border bg-canvas px-3 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:[color-scheme:dark]"
+                      >
+                        {TEMPLATE_REGISTRY.map((tpl) => (
+                          <option key={tpl.id} value={tpl.id}>
+                            {tpl.name}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <motion.button

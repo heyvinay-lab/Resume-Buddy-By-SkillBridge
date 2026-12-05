@@ -79,7 +79,7 @@ export async function verifyAuthenticatedRequest(
   if (!deps.verifyToken) await enforceQuota(request, "auth");
   const token = extractBearerToken(request);
   if (!token) {
-    throw new AuthError("Missing or malformed Authorization Bearer token.", 401);
+    throw new AuthError("Please sign in to continue.", 401);
   }
 
   const verifyToken = deps.verifyToken ?? verifyFirebaseIdToken;
@@ -92,7 +92,7 @@ export async function verifyAuthenticatedRequest(
     if (error instanceof FirebaseAdminConfigError) {
       throw error;
     }
-    throw new AuthError("Invalid or expired Firebase authentication token.", 401);
+    throw new AuthError("Your session expired. Please sign in again.", 401);
   }
 
   const signInProvider = decoded.firebase?.sign_in_provider;

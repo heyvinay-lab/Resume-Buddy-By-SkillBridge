@@ -5,6 +5,8 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { PrintResumeButton } from "@/components/resumes/PrintResumeButton";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
+import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { SITE_URL } from "@/lib/config/site";
 import { projectPublication, PublicationSettingsSchema, type PublicationRow, type PublishedDocument } from "@/lib/resume/publication";
 import { enforceQuota } from "@/lib/security/quota";
@@ -46,7 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: "Shared resume",
     robots: { index: publication?.settings.index ?? false, follow: false },
     ...(publication?.settings.index ? { alternates: { canonical: `/r/${slug}` } } : {}),
-    openGraph: { title: "Shared resume | Resume Buddy", description: "A resume shared with Resume Buddy." },
+    openGraph: { title: "Shared resume | Resume Buddy", description: "A resume shared with Resume Buddy by SkillBridge." },
   };
 }
 
@@ -54,15 +56,50 @@ export default async function PublicResume({ params }: Props) {
   const publication = await loadPublication((await params).slug);
   if (!publication) notFound();
   const { resume, settings } = publication;
-  return <main className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:p-0">
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-      <h1 className="font-display text-xl font-bold tracking-tight">Shared resume</h1>
-      {settings.pdf && <PrintResumeButton />}
-    </header>
-    <div className={`public-resume-paper studio-desk-bg rounded-3xl border border-border p-3 shadow-sm sm:p-4 print:rounded-none print:border-0 print:p-0 print:shadow-none ${settings.pdf ? "" : "print:hidden"}`}>
-      <ResumeRenderer templateId={resume.template_id} spacingMode={resume.spacing_mode} content={resume.tailored_content} />
+
+  return (
+    <div className="min-h-screen bg-canvas text-ink print:min-h-0 print:bg-white">
+      <main className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:max-w-none print:p-0">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
+          <div className="flex items-center gap-2.5">
+            <BrandMark size={28} />
+            <h1 className="font-display text-lg font-bold tracking-tight sm:text-xl">
+              Shared resume
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <ThemeSwitcher layoutId="public-resume-theme-pill" />
+            {settings.pdf && <PrintResumeButton />}
+          </div>
+        </header>
+
+        <div
+          className={`public-resume-paper studio-desk-bg rounded-3xl border border-border p-3 shadow-sm dark:border-white/[0.08] sm:p-5 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none ${
+            settings.pdf ? "" : "print:hidden"
+          }`}
+        >
+          <ResumeRenderer
+            templateId={resume.template_id}
+            spacingMode={resume.spacing_mode}
+            content={resume.tailored_content}
+          />
+        </div>
+
+        {!settings.pdf && (
+          <p className="hidden print:block">
+            The owner disabled PDF export for this shared resume.
+          </p>
+        )}
+
+        <footer className="mt-6 flex justify-center print:hidden">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-surface/85 px-3.5 py-1.5 text-xs font-medium text-ink-muted transition hover:border-accent/40 hover:text-ink dark:border-white/[0.08]"
+          >
+            Built with Resume Buddy by SkillBridge
+          </Link>
+        </footer>
+      </main>
     </div>
-    {!settings.pdf && <p className="hidden print:block">The owner disabled PDF export for this shared resume.</p>}
-    <footer className="mt-5 text-center text-sm text-ink-muted print:hidden"><Link href="/" className="hover:underline">Created with Resume Buddy</Link></footer>
-  </main>;
+  );
 }

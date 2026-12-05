@@ -96,8 +96,10 @@ export async function apiFetch<T>(
     const message =
       errorObj.error ||
       (response.status === 401
-        ? "Your session is missing or expired. Please sign in again."
-        : `Request failed with status ${response.status}.`);
+        ? "Your session expired. Please sign in again."
+        : response.status === 429
+          ? "Too many requests. Please wait a moment and try again."
+          : "Something went wrong while completing that request. Please try again.");
 
     if (onErrorToast) {
       onErrorToast(message);
@@ -142,6 +144,7 @@ export type ProfileUpdatePayload = Partial<
     | "linkedin_url"
     | "github_url"
     | "portfolio_url"
+    | "social_links"
     | "summary"
     | "languages"
   >

@@ -7,8 +7,8 @@ import {
 } from "@/lib/resume/document";
 import type { MasterBankItem, ResumeLayout, ResumeTemplateId, TailoredResumeContact, TailoredResumeContent } from "@/types/resume";
 
-export const inputClass = "w-full min-h-10 rounded-xl border border-border bg-canvas/55 px-3 py-2 text-sm text-ink transition focus:border-accent/60 focus:bg-surface";
-export const smallButton = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold transition hover:border-accent/35 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40";
+export const inputClass = "w-full min-h-10 rounded-xl border border-border bg-canvas/55 px-3 py-2 text-sm text-ink placeholder:text-ink-muted/60 transition focus:border-accent/60 focus:bg-surface focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#14141B] dark:[color-scheme:dark]";
+export const smallButton = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold text-ink transition hover:border-accent/35 hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:hover:border-purple-400/45 dark:hover:bg-white/[0.04]";
 
 export function TextField({ label, value, max, onChange, multiline = false, type = "text" }: {
   label: string; value: string | null; max: number; onChange: (value: string) => void; multiline?: boolean; type?: string;

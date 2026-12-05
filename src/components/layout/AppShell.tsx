@@ -7,6 +7,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   FileText,
+  Globe,
+  HelpCircle,
   Loader2,
   LogOut,
   LayoutTemplate,
@@ -24,20 +26,23 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { SNAPPY_SPRING } from "@/lib/motion";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "My Resumes", icon: FileText },
-  { href: "/profile", label: "Career Profile", icon: UserRound },
+  { href: "/dashboard", label: "Resumes", icon: FileText },
+  { href: "/published", label: "Published", icon: Globe },
+  { href: "/preview", label: "Templates", icon: LayoutTemplate },
+  { href: "/profile", label: "Profile", icon: UserRound },
 ] as const;
 
 function isNavItemActive(href: string, pathname: string): boolean {
   if (href === "/dashboard") {
     return (
       pathname === "/dashboard" ||
-      pathname === "/published" ||
       pathname.startsWith("/resumes/") ||
       pathname === "/tailor" ||
       pathname === "/create"
     );
   }
+  if (href === "/published") return pathname === "/published";
+  if (href === "/preview") return pathname === "/preview";
   return pathname === "/profile" || pathname === "/master-bank";
 }
 
@@ -157,18 +162,18 @@ export function AppShell({
 
       {/* Sticky 64px Frosted Top Navigation Bar */}
       <header className="sticky top-0 z-40 h-16 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85 print:hidden">
-        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-2 px-3 sm:px-4 lg:gap-4 lg:px-8">
           {/* Left: Geometric Brand Mark + Title */}
           <Link
             href="/dashboard"
-            className="flex shrink-0 items-center gap-2.5 transition hover:opacity-90"
+            className="flex shrink-0 items-center gap-2 transition hover:opacity-90 lg:gap-2.5"
           >
             <BrandMark size={32} />
             <div className="flex items-baseline gap-1.5">
-              <span className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
+              <span className="font-display text-sm font-bold tracking-tight text-ink sm:text-base lg:text-lg">
                 Resume Buddy
               </span>
-              <span className="hidden text-xs font-medium text-ink-muted lg:inline">
+              <span className="hidden text-xs font-medium text-ink-muted xl:inline">
                 by SkillBridge
               </span>
             </div>
@@ -177,7 +182,7 @@ export function AppShell({
           {/* Center: Segmented Navigation with Sliding Lavender Pill */}
           <nav
             aria-label="Primary navigation"
-            className="hidden items-center gap-1 rounded-2xl border border-border/80 bg-canvas/80 p-1 dark:border-white/[0.08] dark:bg-[#0B0B0F]/80 md:flex"
+            className="hidden items-center gap-0.5 rounded-2xl border border-border/80 bg-canvas/80 p-1 dark:border-white/[0.08] dark:bg-[#0B0B0F]/80 md:flex lg:gap-1"
           >
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -188,7 +193,7 @@ export function AppShell({
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`relative flex items-center gap-2 rounded-xl px-4 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors lg:gap-2 lg:px-3.5 ${
                     active
                       ? "text-accent dark:text-purple-300"
                       : "text-ink-muted hover:text-ink"
@@ -201,7 +206,7 @@ export function AppShell({
                       className="absolute inset-0 rounded-xl border border-accent/20 bg-accent-soft shadow-2xs dark:border-purple-400/25 dark:bg-purple-500/20"
                     />
                   ) : null}
-                  <Icon className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                  <Icon className="relative z-10 hidden h-3.5 w-3.5 shrink-0 lg:block" />
                   <span className="relative z-10">{item.label}</span>
                 </Link>
               );
@@ -209,21 +214,22 @@ export function AppShell({
           </nav>
 
           {/* Right: Theme Switcher + Primary + Create Resume CTA + User Avatar Popover */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:gap-2.5">
             <ThemeSwitcher layoutId="app-theme-pill" />
 
             <motion.div whileTap={{ scale: 0.98 }} className="hidden md:block">
               <Link
                 href="/create"
                 aria-label="Create Resume"
-                className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700"
+                className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-xl bg-accent px-2.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-purple-700 lg:px-3.5 xl:px-4"
               >
                 <span
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
                 />
                 <Plus className="h-3.5 w-3.5 shrink-0" />
-                <span className="hidden lg:inline">Create Resume</span>
+                <span className="hidden lg:inline">Create</span>
+                <span className="hidden xl:inline">Resume</span>
               </Link>
             </motion.div>
 
@@ -236,7 +242,7 @@ export function AppShell({
                 aria-label="Account menu"
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
-                className="inline-flex items-center gap-2 rounded-full border border-border bg-surface py-1 pr-2.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/40 dark:border-white/[0.08] dark:bg-elevated dark:hover:border-purple-400/45"
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface py-1 pr-2 pl-1 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/40 dark:border-white/[0.08] dark:bg-elevated dark:hover:border-purple-400/45 lg:gap-2 lg:pr-2.5"
               >
                 {showPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -301,6 +307,15 @@ export function AppShell({
                       >
                         <Settings2 aria-hidden="true" className="size-3.5 text-ink-muted" />
                         Account Settings
+                      </Link>
+                      <Link
+                        href="/help"
+                        role="menuitem"
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition hover:bg-canvas hover:text-accent dark:hover:text-purple-300"
+                      >
+                        <HelpCircle aria-hidden="true" className="size-3.5 text-ink-muted" />
+                        Help &amp; FAQ
                       </Link>
 
                       {isGuest ? (

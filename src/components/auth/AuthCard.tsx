@@ -198,15 +198,7 @@ export function AuthCard({ onSuccess, compact = false, showGuest = true }: AuthC
 
         {!isConfigured ? (
           <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-relaxed text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200">
-            Firebase client environment variables (
-            <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium dark:bg-amber-500/20">
-              NEXT_PUBLIC_FIREBASE_*
-            </code>
-            ) are not configured yet. Populate{" "}
-            <code className="rounded bg-amber-100/80 px-1 py-0.5 font-medium dark:bg-amber-500/20">
-              .env.local
-            </code>{" "}
-            to activate sign-in.
+            Account sign-in is temporarily unavailable in this preview environment.
           </div>
         ) : null}
 

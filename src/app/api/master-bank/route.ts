@@ -89,16 +89,34 @@ export async function PATCH(request: Request) {
         });
       }
 
-      const { data: profile, error } = await supabase
-        .from("profiles")
-        .update(parsed.profile)
-        .eq("id", authUser.uid)
-        .select("*")
-        .single<Profile>();
+      const runUpdate = (updates: typeof parsed.profile) =>
+        supabase
+          .from("profiles")
+          .update(updates)
+          .eq("id", authUser.uid)
+          .select("*")
+          .single<Profile>();
+
+      let { data: profile, error } = await runUpdate(parsed.profile);
+      if (
+        error &&
+        "social_links" in parsed.profile &&
+        /social_links|schema cache|column/i.test(error.message ?? "")
+      ) {
+        const rest = { ...parsed.profile };
+        delete rest.social_links;
+        if (Object.keys(rest).length === 0) {
+          return NextResponse.json({
+            status: "ok",
+            profile: authUser.profile,
+          });
+        }
+        ({ data: profile, error } = await runUpdate(rest));
+      }
 
       if (error || !profile) {
         throw new Error(
-          `Failed to update profile: ${error?.message ?? "Unknown DB error"}`
+          `Failed to update profile: ${error?.message ?? "Unknown database error"}`
         );
       }
 
@@ -128,10 +146,10 @@ export async function PATCH(request: Request) {
       .maybeSingle<MasterBankItem>();
 
     if (error) {
-      throw new Error(`Failed to update Master Bank item: ${error.message}`);
+      throw new Error(`Failed to update profile entry: ${error.message}`);
     }
     if (!item) {
-      throw new HttpError("Master Bank item not found.", 404);
+      throw new HttpError("Profile entry not found.", 404);
     }
 
     return NextResponse.json({ status: "ok", item });
@@ -159,10 +177,10 @@ export async function DELETE(request: Request) {
     }
 
     if (!rawId) {
-      throw new HttpError("Missing Master Bank item ID.", 400);
+      throw new HttpError("Missing profile entry ID.", 400);
     }
 
-    const itemId = parseUuidParam(rawId, "Master Bank item");
+    const itemId = parseUuidParam(rawId, "profile entry");
     const supabase = getSupabaseServerClient();
 
     const { data: deleted, error } = await supabase
@@ -174,10 +192,10 @@ export async function DELETE(request: Request) {
       .maybeSingle<{ id: string }>();
 
     if (error) {
-      throw new Error(`Failed to delete Master Bank item: ${error.message}`);
+      throw new Error(`Failed to delete profile entry: ${error.message}`);
     }
     if (!deleted) {
-      throw new HttpError("Master Bank item not found.", 404);
+      throw new HttpError("Profile entry not found.", 404);
     }
 
     return NextResponse.json({ status: "ok", deleted_id: deleted.id });

@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { formatProjectHeading } from "@/components/templates/formatters";
+import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface ClassicAtsTemplateProps {
@@ -82,13 +83,17 @@ export function ClassicAtsTemplate({
         }
       : undefined;
 
+  const safePortfolio = safeResumeUrl(contact.portfolio_url);
+  const safeGithub = safeResumeUrl(contact.github_url);
+  const safeLinkedin = safeResumeUrl(contact.linkedin_url);
+
   const contactLine = [
     contact.location,
     contact.phone,
     contact.email,
-    contact.portfolio_url?.replace(/^https?:\/\//i, ""),
-    contact.github_url?.replace(/^https?:\/\//i, ""),
-    contact.linkedin_url?.replace(/^https?:\/\//i, ""),
+    safePortfolio ? formatLinkLabel(safePortfolio) : null,
+    safeGithub ? formatLinkLabel(safeGithub) : null,
+    safeLinkedin ? formatLinkLabel(safeLinkedin) : null,
   ]
     .filter(Boolean)
     .join("  •  ");

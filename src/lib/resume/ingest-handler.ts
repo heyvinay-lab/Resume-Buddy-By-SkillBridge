@@ -152,7 +152,7 @@ async function defaultSaveDraft({
 
   if (maxError) {
     throw new Error(
-      `Failed to read Master Bank sort order: ${maxError.message}`
+      `Failed to read Career Profile sort order: ${maxError.message}`
     );
   }
 

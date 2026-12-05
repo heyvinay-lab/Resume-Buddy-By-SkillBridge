@@ -156,9 +156,25 @@ export async function persistMasterBankEntries(params: {
   items: MasterBankInsertInput[];
 }): Promise<{ profile: Profile; items: MasterBankItem[] }> {
   const { supabase, userId, profileUpdates, items } = params;
-  const { data, error } = await supabase.rpc("save_career_entries", {
-    p_uid: userId, p_profile: profileUpdates ?? {}, p_items: items,
-  });
+  const runRpc = (profilePatch: ProfilePatchInput | Record<string, never>) =>
+    supabase.rpc("save_career_entries", {
+      p_uid: userId,
+      p_profile: profilePatch,
+      p_items: items,
+    });
+
+  let { data, error } = await runRpc(profileUpdates ?? {});
+  if (
+    error &&
+    profileUpdates &&
+    "social_links" in profileUpdates &&
+    /social_links|column/i.test(error.message ?? "")
+  ) {
+    const rest = { ...profileUpdates };
+    delete rest.social_links;
+    ({ data, error } = await runRpc(rest));
+  }
+
   if (error || !data) throw new Error("Could not save career profile entries.");
   return data as { profile: Profile; items: MasterBankItem[] };
 }

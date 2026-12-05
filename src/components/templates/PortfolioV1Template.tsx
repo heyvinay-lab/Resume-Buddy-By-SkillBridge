@@ -1,4 +1,4 @@
-import { safeResumeUrl } from "@/lib/resume/links";
+import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { CSSProperties } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -91,7 +91,7 @@ const SPACING_TOKENS: Record<
 };
 
 function stripProtocol(url: string): string {
-  return url.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  return formatLinkLabel(url);
 }
 
 function formatDateRange(

@@ -34,6 +34,7 @@ export function buildBaseResumeContent(
       linkedin_url: profile.linkedin_url,
       github_url: profile.github_url,
       portfolio_url: profile.portfolio_url,
+      ...(profile.social_links?.length ? { social_links: profile.social_links } : {}),
     },
     qr_target_url: profile.portfolio_url ?? profile.linkedin_url ?? null,
     summary: profile.summary ?? "",

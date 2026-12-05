@@ -48,8 +48,14 @@ export const UuidSchema = z.string().uuid();
 
 const resumeUrl = z.string().trim().max(500).refine(
   (value) => !value || Boolean(safeResumeUrl(value)),
-  "Enter an HTTP or HTTPS URL.",
+  "Enter a valid HTTP, HTTPS, or mailto link.",
 );
+
+export const SocialLinkSchema = z.object({
+  id: UuidSchema,
+  label: z.string().trim().max(60),
+  url: resumeUrl.refine((value) => Boolean(value), "Enter a valid link URL."),
+});
 
 // ============================================================================
 // Metadata & Entity Validation Schemas
@@ -82,6 +88,7 @@ export const ProfileUpdateSchema = z
     linkedin_url: resumeUrl.nullable().optional(),
     github_url: resumeUrl.nullable().optional(),
     portfolio_url: resumeUrl.nullable().optional(),
+    social_links: z.array(SocialLinkSchema).max(12).optional(),
     summary: z.string().trim().max(2500).nullable().optional(),
     languages: z.array(LanguageEntrySchema).max(12).optional(),
   })
@@ -220,6 +227,8 @@ export const parsedResumeGeminiSchema: Schema = {
               "skill",
               "certification",
               "achievement",
+              "volunteer",
+              "publication",
             ],
           },
           title: { type: Type.STRING },

@@ -144,7 +144,7 @@ export function ResumeImportModal({
           type: savedItems.length > 0 ? "success" : "info",
           message:
             savedItems.length > 0
-              ? `Auto-saved ${savedItems.length} item(s) via ${res.provider_used}.`
+              ? `Saved ${savedItems.length} item(s) to your Profile.`
               : "Profile saved, but no individual career entries were detected.",
         });
         resetAll();
@@ -156,7 +156,7 @@ export function ResumeImportModal({
       setRows(res.draft.items.map((item) => ({ selected: true, item })));
       showToast({
         type: "success",
-        message: `Extracted ${res.draft.items.length} draft item(s) via ${res.provider_used}. Review and save below.`,
+        message: `Extracted ${res.draft.items.length} draft item(s). Review and save below.`,
       });
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {

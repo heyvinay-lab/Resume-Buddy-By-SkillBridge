@@ -244,27 +244,3 @@
   .resume-flow-header { break-inside: avoid; }
   .resume-flow-entry h3 { break-after: avoid; }
 }
-
-@media screen and (max-width: 639px) {
-  .public-resume-paper .resume-viewport {
-    height: auto !important;
-    overflow: visible;
-  }
-
-  .public-resume-paper .resume-paper-layer {
-    width: 100% !important;
-    position: relative;
-    transform: none !important;
-  }
-
-  .public-resume-paper .resume-container {
-    width: 100%;
-    min-height: 0;
-    padding: 1.15rem;
-    overflow-wrap: anywhere;
-  }
-
-  .public-resume-paper .resume-flow .resume-flow-sections { columns: 1; }
-  .public-resume-paper .resume-flow-header address { gap: 3px 8px; }
-  .public-resume-paper .resume-flow-entry-heading { flex-wrap: wrap; }
-}

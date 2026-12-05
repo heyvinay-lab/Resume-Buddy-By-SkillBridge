@@ -159,7 +159,7 @@ export function MasterBankItemModal({
               value={itemType}
               onChange={(e) => setItemType(e.target.value as MasterBankItemType)}
               disabled={Boolean(editingItem)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none disabled:bg-canvas"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:disabled:bg-canvas/70 dark:[color-scheme:dark]"
             >
               {(Object.keys(ITEM_TYPE_LABELS) as MasterBankItemType[]).map((key) => (
                 <option key={key} value={key}>
@@ -229,7 +229,7 @@ export function MasterBankItemModal({
                   value={endDate}
                   onChange={(e) => setEndDate(e.target.value)}
                   placeholder={isCurrent ? "Present" : "Aug 2025"}
-                  className="w-full rounded-xl border border-border px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none disabled:bg-canvas"
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none disabled:bg-canvas dark:border-white/10 dark:bg-[#0B0B0F] dark:disabled:bg-canvas/70"
                 />
               </div>
               <div>
@@ -346,7 +346,7 @@ export function MasterBankItemModal({
                 value={bulletsText}
                 onChange={(e) => setBulletsText(e.target.value)}
                 placeholder="Built an offline Android media triage app with Jetpack Compose..."
-                className="w-full rounded-xl border border-border px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F]"
               />
             </div>
           ) : null}

@@ -86,7 +86,7 @@ export default function TailorPage() {
         </select>
         </label>
       </div>
-      <p className="text-sm leading-6 text-ink-muted">The job description and selected career text are sent to the AI provider. Review suggestions before adding them to the draft.</p>
+      <p className="text-sm leading-6 text-ink-muted">The job description and selected career text are processed to suggest relevant highlights. You control every suggested edit before adding it.</p>
       {error && <p className="text-sm text-red-700 dark:text-red-300" role="alert">{error}</p>}
       <button className={`${actionClass} justify-self-start disabled:cursor-not-allowed disabled:opacity-55`}
         disabled={busy || !resumes || (!source && !profileReady) || description.trim().length < 40}>

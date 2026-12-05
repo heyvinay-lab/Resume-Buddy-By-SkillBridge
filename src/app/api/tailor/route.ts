@@ -11,6 +11,7 @@ import { buildBaseResumeContent } from "@/lib/resume/base-resume";
 import { ENTRY_SECTIONS, type EntrySection } from "@/lib/resume/document";
 import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { MasterBankItem, TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -41,8 +42,18 @@ export async function POST(request: Request) {
     const items = groups.flatMap((group) => hidden.has(group) ? [] : (original[group] ?? [])
       .filter((item) => item.metadata.visible !== false && Boolean(item.title.trim())));
     const summary = hidden.has("summary") ? "" : original.summary;
-    if (!items.length && !summary.trim()) {
-      throw new HttpError("Add career information or select a resume that has content before tailoring.", 400);
+    const hasCoreItems = (["experience", "projects", "education", "skills"] as const).some(
+      (group) =>
+        !hidden.has(group) &&
+        (original[group] ?? []).some(
+          (item) => item.metadata.visible !== false && Boolean(item.title.trim())
+        )
+    );
+    if ((!items.length || !hasCoreItems) && !summary.trim()) {
+      throw new HttpError(
+        "Add experience, projects, education, skills, or a summary (or choose a saved resume) before tailoring.",
+        400
+      );
     }
 
     const profile = { ...user.profile, ...original.contact, summary, languages: original.languages };
@@ -76,12 +87,31 @@ export async function POST(request: Request) {
     const role = input.role_title || (appearsInSource(input.job_description, detectedRole) ? detectedRole : undefined);
     const company = input.company_name || (appearsInSource(input.job_description, detectedCompany) ? detectedCompany : undefined);
     const title = [role || "Tailored Resume", company].filter(Boolean).join(" — ").slice(0, 200);
-    const result = await db.from("tailored_resumes").insert({
-      user_id: user.uid, title, kind: "tailored", template_id: input.template_id, spacing_mode: grounded.spacing_mode,
-      tailored_content: content, diff_items: grounded.diff_items, job_title: role,
-      job_description: input.job_description, analysis_source: original, ats_score_before: before.score, ats_score_after: after.score,
-      missing_skills: after.missing.map((skill) => ({ skill, importance: "preferred", context: "Term found in the job description." })),
-    }).select("*").single<TailoredResume>();
+    const result = await withSpacingModeFallback(grounded.spacing_mode, async (effectiveMode) =>
+      db
+        .from("tailored_resumes")
+        .insert({
+          user_id: user.uid,
+          title,
+          kind: "tailored",
+          template_id: input.template_id,
+          spacing_mode: effectiveMode ?? "standard",
+          tailored_content: content,
+          diff_items: grounded.diff_items,
+          job_title: role,
+          job_description: input.job_description,
+          analysis_source: original,
+          ats_score_before: before.score,
+          ats_score_after: after.score,
+          missing_skills: after.missing.map((skill) => ({
+            skill,
+            importance: "preferred",
+            context: "Term found in the job description.",
+          })),
+        })
+        .select("*")
+        .single<TailoredResume>()
+    );
     if (result.error || !result.data) throw new Error("Could not create tailored resume.");
     return NextResponse.json({
       status: "ok", provider_used: generated.provider, model: generated.model, matched_keywords: after.matched, resume: result.data,

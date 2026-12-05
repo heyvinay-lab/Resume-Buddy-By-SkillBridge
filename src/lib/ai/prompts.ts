@@ -28,7 +28,7 @@ export function buildResumeParsingPrompts(
     "1. Extract ONLY facts, roles, dates, institutions, degrees, URLs, skills, and achievements explicitly present in the input text.",
     "2. NEVER invent missing dates, metrics, GPAs, employers, URLs, summaries, or skills.",
     "3. Populate `profile` accurately (`full_name`, `email`, `phone`, `location`, `linkedin_url`, `github_url`, `portfolio_url`, `summary`, `languages`). If a profile summary/about/headline paragraph is present, include it cleanly in `profile.summary` (otherwise `null`).",
-    "4. Classify each career entry accurately using `item_type`: `'experience'`, `'project'`, `'education'`, `'skill'`, `'certification'`, or `'achievement'`.",
+    "4. Classify each career entry accurately using `item_type`: `'experience'`, `'project'`, `'education'`, `'skill'`, `'certification'`, `'achievement'`, `'volunteer'`, or `'publication'`.",
     "5. Group technical skills into logical categories using `item_type: 'skill'` (e.g., `title: 'Programming Languages'`, `title: 'Frameworks & Libraries'`, `title: 'Cloud & Databases'`) with individual skills in `tags`.",
     "6. Preserve URLs and extra structured details in `metadata` (`live_url`, `github_url`, `gpa_or_score`, `issuer`, `year_label`). Set `is_current: true` when dates indicate `Present` or `Current`.",
     "7. Copy factual wording and bullets verbatim so the extracted draft can be checked against the original text.",

@@ -31,8 +31,8 @@ const PAGES = {
     title: "Privacy Policy",
     intro: "This policy describes the information Resume Buddy uses to provide the service.",
     sections: [
-      ["Information you provide", "Firebase manages sign-in and assigns an account identifier. Resume Buddy stores the career profile, resumes, publication settings, and job descriptions you save in your workspace."],
-      ["AI requests", "When you use import or AI assistance, the request sends the relevant extracted text or career and job information to the configured Gemini or Groq provider for processing."],
+      ["Information you provide", "Our authentication provider manages sign-in and assigns a secure account identifier. Resume Buddy stores the career profile, resumes, publication settings, and job descriptions you save in your workspace."],
+      ["AI requests", "When you use resume import or AI writing assistance, the request sends the relevant extracted text or career and job information to our AI processing partners."],
       ["Public resumes", "Your resumes start private. Publishing makes the selected version and visible contact fields available to people with the link. Search engine indexing is off by default. Unpublishing or revoking a link stops access through Resume Buddy."],
       ["Security and deletion", "The service uses limited rate-control records to prevent abuse. You can revoke individual links, delete resumes, or delete your workspace in Account Settings. Minimal account deletion records help finish sign-in cleanup and prevent retired sessions from recreating data."],
     ],
