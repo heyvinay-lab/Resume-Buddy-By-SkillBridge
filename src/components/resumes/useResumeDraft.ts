@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiClientError, patchResumeById } from "@/lib/api/client";
+import { resolveEffectiveSpacing } from "@/lib/resume/spacing-preference";
 import type { TailoredResume } from "@/types/resume";
 
 export type SaveStatus = "saved" | "pending" | "saving" | "failed" | "conflict";
@@ -41,10 +42,11 @@ export function useResumeDraft(initial: TailoredResume) {
             ...(snapshot.diff_items !== before.diff_items ? { diff_items: snapshot.diff_items } : {}),
           });
           if (!mounted.current) return;
-          saved.current = response.resume;
+          const resolved = resolveEffectiveSpacing(response.resume);
+          saved.current = resolved;
           if (latest.current === snapshot) {
-            latest.current = response.resume;
-            setDraft(response.resume);
+            latest.current = resolved;
+            setDraft(resolved);
           }
         } catch (failure) {
           if (!mounted.current) return;

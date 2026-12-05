@@ -1,5 +1,26 @@
 import type { PostgrestError } from "@supabase/supabase-js";
-import type { SpacingMode } from "@/types/resume";
+import { DEFAULT_RESUME_LAYOUT, fitModeFromSpacing } from "@/lib/resume/document";
+import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
+
+/**
+ * Stamps `tailored_content.layout.fit_mode` inside JSONB so Smart Auto Fit and
+ * Compact Fit survive DB column fallback cleanly on pre-migration schemas.
+ */
+export function syncContentFitMode(
+  content: TailoredResumeContent,
+  spacingMode: SpacingMode
+): TailoredResumeContent {
+  const nextFitMode = fitModeFromSpacing(spacingMode);
+  const currentLayout = content.layout ?? DEFAULT_RESUME_LAYOUT;
+  if (currentLayout.fit_mode === nextFitMode) return content;
+  return {
+    ...content,
+    layout: {
+      ...currentLayout,
+      fit_mode: nextFitMode,
+    },
+  };
+}
 
 function isSpacingCheckViolation(error: PostgrestError | null): boolean {
   if (!error) return false;

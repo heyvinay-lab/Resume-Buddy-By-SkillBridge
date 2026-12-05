@@ -9,7 +9,8 @@ import {
   verifyAuthenticatedRequest,
 } from "@/lib/auth/verify";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
-import { withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
+import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
 import type { TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -114,6 +115,27 @@ export async function PATCH(request: Request, context: RouteContext) {
         existing.tailored_content,
         changedDiffs
       );
+    }
+
+    if (updates.spacing_mode !== undefined) {
+      updates.tailored_content = syncContentFitMode(
+        updates.tailored_content ?? existing.tailored_content,
+        updates.spacing_mode
+      );
+    } else if (
+      updates.tailored_content &&
+      updates.tailored_content.layout?.fit_mode === undefined
+    ) {
+      const existingMode = resolveEffectiveSpacingMode(
+        existing.spacing_mode,
+        existing.tailored_content.layout
+      );
+      if (existingMode !== "standard" || existing.tailored_content.layout?.fit_mode) {
+        updates.tailored_content = syncContentFitMode(
+          updates.tailored_content,
+          existingMode
+        );
+      }
     }
 
     const {

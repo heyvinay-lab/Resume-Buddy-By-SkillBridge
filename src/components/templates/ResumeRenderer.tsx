@@ -1,13 +1,17 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
+import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import {
-  clearAutoFitVars,
-  measureNaturalContainerHeight,
-  solveAndApplyAutoFit,
+  A4_WIDTH_PX,
+  MM_TO_PX,
+  PRINT_MULTI_MARGIN_MM,
+  PRINT_PAGE_BODY_PX,
+  countExpectedSections,
+  solveSmartAutoFit,
+  type FitMetricsReport,
 } from "@/lib/resume/auto-fit";
 import type {
   ResumeTemplateId,
@@ -15,14 +19,11 @@ import type {
   TailoredResumeContent,
 } from "@/types/resume";
 
-// 210mm A4 width at 96 CSS DPI ≈ 793.7px; 297mm height ≈ 1122.52px (+6px tolerance)
-const A4_RENDER_WIDTH_PX = 794;
-const A4_MAX_HEIGHT_PX = 1128;
-
 export interface OverflowReport {
   overflows: boolean;
   heightMm: number;
   isA4Width: boolean;
+  metrics?: FitMetricsReport;
 }
 
 interface ResumeRendererProps {
@@ -30,7 +31,9 @@ interface ResumeRendererProps {
   spacingMode: SpacingMode;
   content: TailoredResumeContent;
   onOverflowChange?: (report: OverflowReport) => void;
+  onOptimizingChange?: (optimizing: boolean) => void;
   interactiveLinks?: boolean;
+  headingTag?: "h1" | "h2";
   className?: string;
 }
 
@@ -40,101 +43,231 @@ interface ScaleLayoutState {
 }
 
 /**
- * Shared proportional A4 zoom-to-fit renderer used across Studio, Preview,
- * Onboarding, and Dashboard cards. Internally renders a locked 794px A4
- * sheet and proportionally scales it with `transform-origin: top left`
- * whenever the host container is narrower than 794px.
+ * Shared proportional A4 Smart Auto Fit renderer used across Studio,
+ * Template Preview, Public Shared Resume, Onboarding, and Dashboard cards.
+ * Zoom scale applies exclusively via `transform: scale3d(...)` on the outer
+ * paper wrapper so typography/spacing layout metrics remain identical across
+ * mobile, desktop, print, and PDF export.
  */
 export function ResumeRenderer({
   templateId,
   spacingMode,
   content,
   onOverflowChange,
+  onOptimizingChange,
   interactiveLinks = true,
+  headingTag = "h2",
   className = "",
 }: ResumeRendererProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
-  const [legacyOverflow, setLegacyOverflow] = useState(false);
-  const legacy = !content.layout && !content.volunteer?.length && !content.publications?.length &&
-    !content.custom_sections?.length && !content.contact.social_links?.length &&
-    (templateId === "portfolio-v1" || templateId === "classic-ats") && !legacyOverflow;
+  const hasSolvedVisibleRef = useRef(false);
+  const prevStructuralKeyRef = useRef<string>("");
+
+  const [fitMetrics, setFitMetrics] = useState<FitMetricsReport | null>(null);
   const [layout, setLayout] = useState<ScaleLayoutState>({
     scale: 1,
     sheetHeightPx: 1123,
   });
 
+  const useDedicatedMarkup =
+    !content.volunteer?.length &&
+    !content.publications?.length &&
+    !content.custom_sections?.length &&
+    !content.contact.social_links?.length &&
+    !(content.layout?.section_order?.length) &&
+    (templateId === "portfolio-v1" || templateId === "classic-ats");
+
+  const expectedSectionCount = useMemo(
+    () => countExpectedSections(content, templateId, useDedicatedMarkup),
+    [content, templateId, useDedicatedMarkup]
+  );
+
+  const structuralKey = `${templateId}:${spacingMode}:${JSON.stringify(content.layout ?? null)}`;
+  const contentKey = useMemo(() => JSON.stringify(content), [content]);
+
+  const onOverflowRef = useRef(onOverflowChange);
+  const onOptimizingRef = useRef(onOptimizingChange);
+  useEffect(() => {
+    onOverflowRef.current = onOverflowChange;
+    onOptimizingRef.current = onOptimizingChange;
+  }, [onOverflowChange, onOptimizingChange]);
+
+  // Helper to update container height & scale ONLY (zero layout side-effects)
+  const syncStageScale = () => {
+    const stage = stageRef.current;
+    const container = paperRef.current?.querySelector(".resume-container");
+    if (!stage || !(container instanceof HTMLElement)) return false;
+
+    const containerWidth = stage.clientWidth;
+    if (containerWidth <= 0) return false;
+
+    const sheetHeightPx = container.offsetHeight;
+    const nextScale =
+      containerWidth < A4_WIDTH_PX ? containerWidth / A4_WIDTH_PX : 1;
+
+    setLayout((prev) => {
+      if (
+        Math.abs(prev.scale - nextScale) < 0.002 &&
+        Math.abs(prev.sheetHeightPx - sheetHeightPx) < 1
+      ) {
+        return prev;
+      }
+      return { scale: nextScale, sheetHeightPx };
+    });
+    return true;
+  };
+
+  // Core synchronous/debounced layout optimization pass
   useLayoutEffect(() => {
     const stage = stageRef.current;
-    const paper = paperRef.current;
-    const container = paper?.querySelector(".resume-container");
-    if (!stage || !paper || !(container instanceof HTMLElement)) return;
+    const container = paperRef.current?.querySelector(".resume-container");
+    if (!stage || !(container instanceof HTMLElement)) return;
 
+    let cancelled = false;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
     let rafId = 0;
 
-    const recompute = () => {
-      const containerWidth = stage.clientWidth;
-      if (containerWidth <= 0) return;
-
-      const naturalHeightPx =
-        spacingMode === "auto" && legacy
-          ? solveAndApplyAutoFit(container)
-          : (() => {
-              clearAutoFitVars(container);
-              return measureNaturalContainerHeight(container);
-            })();
-
-      if (legacy && naturalHeightPx > A4_MAX_HEIGHT_PX) setLegacyOverflow(true);
-
-      const sheetHeightPx = container.offsetHeight;
-      const nextScale =
-        containerWidth < A4_RENDER_WIDTH_PX
-          ? containerWidth / A4_RENDER_WIDTH_PX
-          : 1;
-
-      if (onOverflowChange) {
-        const heightMm = Math.round((naturalHeightPx * 25.4) / 96);
-        onOverflowChange({
-          overflows: naturalHeightPx > A4_MAX_HEIGHT_PX,
-          heightMm,
-          isA4Width: true,
-        });
+    const runSolve = () => {
+      if (cancelled) return;
+      if (stage.clientWidth <= 0 || container.clientWidth <= 0) {
+        hasSolvedVisibleRef.current = false;
+        return;
       }
 
-      setLayout((prev) => {
+      const solved = solveSmartAutoFit(container, {
+        spacingMode,
+        templateId,
+        layout: content.layout,
+        expectedSectionCount,
+      });
+
+      hasSolvedVisibleRef.current = true;
+      onOptimizingRef.current?.(false);
+
+      setFitMetrics((prev) => {
         if (
-          Math.abs(prev.scale - nextScale) < 0.002 &&
-          Math.abs(prev.sheetHeightPx - sheetHeightPx) < 1
+          prev &&
+          prev.naturalHeightPx === solved.naturalHeightPx &&
+          prev.bodyFontPt === solved.bodyFontPt &&
+          prev.marginTopMm === solved.marginTopMm &&
+          prev.sectionGapPx === solved.sectionGapPx &&
+          prev.colLeftGapPx === solved.colLeftGapPx &&
+          prev.colRightGapPx === solved.colRightGapPx &&
+          prev.statusKind === solved.statusKind &&
+          prev.pageCount === solved.pageCount
         ) {
           return prev;
         }
-        return {
-          scale: nextScale,
-          sheetHeightPx,
-        };
+        return solved;
+      });
+
+      onOverflowRef.current?.({
+        overflows: solved.overflows,
+        heightMm: solved.heightMm,
+        isA4Width: true,
+        metrics: solved,
+      });
+
+      rafId = window.requestAnimationFrame(syncStageScale);
+    };
+
+    const isStructuralChange = prevStructuralKeyRef.current !== structuralKey;
+    prevStructuralKeyRef.current = structuralKey;
+
+    if (isStructuralChange || !hasSolvedVisibleRef.current) {
+      // Immediate pre-paint fit calculation on mount, template swap, or mode toggle
+      runSolve();
+    } else {
+      // Debounced recalculation while actively typing in the editor
+      onOptimizingRef.current?.(true);
+      debounceTimer = setTimeout(() => {
+        rafId = window.requestAnimationFrame(runSolve);
+      }, 85);
+    }
+
+    // Re-measure cleanly once custom web fonts finish loading
+    let fontDone = false;
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => {
+        if (cancelled || fontDone) return;
+        fontDone = true;
+        if (stage.clientWidth > 0 && container.clientWidth > 0) {
+          runSolve();
+        }
+      });
+    }
+
+    return () => {
+      cancelled = true;
+      if (debounceTimer) clearTimeout(debounceTimer);
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [structuralKey, contentKey, spacingMode, templateId, content.layout, expectedSectionCount]);
+
+  // Dedicated ResizeObserver on outer stage width ONLY (prevents infinite loops & responds to 0->visible tab switches)
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+
+    let rafId = 0;
+    const handleResize = () => {
+      window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(() => {
+        if (stage.clientWidth <= 0) {
+          hasSolvedVisibleRef.current = false;
+          return;
+        }
+        if (!hasSolvedVisibleRef.current) {
+          const container = paperRef.current?.querySelector(".resume-container");
+          if (container instanceof HTMLElement && container.clientWidth > 0) {
+            const solved = solveSmartAutoFit(container, {
+              spacingMode,
+              templateId,
+              layout: content.layout,
+              expectedSectionCount,
+            });
+            hasSolvedVisibleRef.current = true;
+            setFitMetrics(solved);
+            onOverflowRef.current?.({
+              overflows: solved.overflows,
+              heightMm: solved.heightMm,
+              isA4Width: true,
+              metrics: solved,
+            });
+          }
+        }
+        syncStageScale();
       });
     };
 
-    recompute();
-
-    const observer = new ResizeObserver(() => {
-      window.cancelAnimationFrame(rafId);
-      rafId = window.requestAnimationFrame(recompute);
-    });
+    handleResize();
+    const observer = new ResizeObserver(handleResize);
     observer.observe(stage);
-    window.addEventListener("resize", recompute);
+    window.addEventListener("resize", handleResize);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener("resize", recompute);
+      window.removeEventListener("resize", handleResize);
     };
-  }, [onOverflowChange, templateId, spacingMode, content, legacy]);
+  }, [spacingMode, templateId, content.layout, expectedSectionCount]);
+
+  const pageCount = fitMetrics?.pageCount ?? 1;
+  const isMultipage = pageCount > 1;
+
+  const pageGuideOffsets = useMemo(() => {
+    if (!isMultipage || !fitMetrics) return [];
+    const offsets: number[] = [];
+    const printMarginPx = Math.round(PRINT_MULTI_MARGIN_MM * MM_TO_PX);
+    for (let p = 1; p < fitMetrics.pageCount; p++) {
+      offsets.push(printMarginPx + p * PRINT_PAGE_BODY_PX);
+    }
+    return offsets;
+  }, [isMultipage, fitMetrics]);
 
   const scaledHeight =
-    layout.scale < 1
-      ? Math.ceil(layout.sheetHeightPx * layout.scale)
-      : undefined;
+    layout.scale < 1 ? Math.ceil(layout.sheetHeightPx * layout.scale) : undefined;
 
   return (
     <div ref={stageRef} className={`w-full print:w-auto ${className}`}>
@@ -145,7 +278,7 @@ export function ResumeRenderer({
         <div
           ref={paperRef}
           style={{
-            width: `${A4_RENDER_WIDTH_PX}px`,
+            width: `${A4_WIDTH_PX}px`,
             transform:
               layout.scale < 1
                 ? `scale3d(${layout.scale}, ${layout.scale}, 1)`
@@ -156,24 +289,48 @@ export function ResumeRenderer({
           className={
             layout.scale < 1
               ? "resume-paper-layer absolute top-0 left-0 isolate will-change-transform print:!static print:!mx-auto print:!w-[210mm] print:!transform-none"
-              : "resume-paper-layer mx-auto print:!mx-auto print:!w-[210mm] print:!transform-none"
+              : "resume-paper-layer relative mx-auto print:!mx-auto print:!w-[210mm] print:!transform-none"
           }
         >
-          {!legacy ? (
-            <StructuredTemplate content={content} templateId={templateId} spacingMode={spacingMode} interactiveLinks={interactiveLinks} />
+          {!useDedicatedMarkup ? (
+            <StructuredTemplate
+              content={content}
+              templateId={templateId}
+              spacingMode={spacingMode}
+              interactiveLinks={interactiveLinks}
+              multipage={isMultipage}
+              headingTag={headingTag}
+            />
           ) : templateId === "classic-ats" ? (
             <ClassicAtsTemplate
               content={content}
               spacingMode={spacingMode}
               interactiveLinks={interactiveLinks}
+              multipage={isMultipage}
             />
           ) : (
             <PortfolioV1Template
               content={content}
               spacingMode={spacingMode}
               interactiveLinks={interactiveLinks}
+              multipage={isMultipage}
             />
           )}
+
+          {pageGuideOffsets.map((topPx, idx) => (
+            <div
+              key={topPx}
+              aria-hidden="true"
+              style={{ top: `${topPx}px` }}
+              className="pointer-events-none absolute inset-x-0 z-20 flex items-center select-none print:hidden"
+            >
+              <div className="h-px flex-1 border-t border-dashed border-accent/55" />
+              <span className="rounded-full border border-accent/35 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-accent shadow-xs">
+                Page {idx + 2} begins
+              </span>
+              <div className="h-px flex-1 border-t border-dashed border-accent/55" />
+            </div>
+          ))}
         </div>
       </div>
     </div>

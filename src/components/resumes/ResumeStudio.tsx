@@ -12,9 +12,11 @@ import {
   type EditorView,
 } from "@/components/navigation/EditorHeader";
 import { DiffStudioPanel } from "@/components/resumes/DiffStudioPanel";
+import { LayoutControlsPanel } from "@/components/resumes/LayoutControlsPanel";
 import { PublicationPanel } from "@/components/resumes/PublicationPanel";
-import { inputClass, ResumeFields, smallButton } from "@/components/resumes/ResumeFields";
+import { ResumeFields, smallButton } from "@/components/resumes/ResumeFields";
 import { useResumeDraft } from "@/components/resumes/useResumeDraft";
+import { FitStatusBadge } from "@/components/templates/FitStatusBadge";
 import { ResumeRenderer, type OverflowReport } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -22,8 +24,13 @@ import { applyDiffDecisionsToContent } from "@/lib/ai/verify-tailoring";
 import { apiFetch, createResume, fetchResumeById } from "@/lib/api/client";
 import { SNAPPY_SPRING } from "@/lib/motion";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
-import { resolveEffectiveSpacing } from "@/lib/resume/spacing-preference";
-import type { ResumeLayout, ResumeTemplateId, SpacingMode, TailoredResume } from "@/types/resume";
+import {
+  buildLayoutCustomizationPatch,
+  buildResetFormattingPatch,
+  buildSpacingModePatch,
+  resolveEffectiveSpacing,
+} from "@/lib/resume/spacing-preference";
+import type { ResumeLayout, SpacingMode, TailoredResume } from "@/types/resume";
 import { AtsScorePanel } from "./AtsScorePanel";
 
 type StudioView = EditorView | "share";
@@ -77,11 +84,13 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
   const [view, setView] = useState<EditorView>(initialView === "share" ? "content" : initialView);
   const [sharing, setSharing] = useState(initialView === "share");
   const shareDialog = useRef<HTMLDialogElement>(null);
-  const [overflow, setOverflow] = useState(false);
+  const [overflowReport, setOverflowReport] = useState<OverflowReport | null>(null);
+  const [optimizing, setOptimizing] = useState(false);
   const [copying, setCopying] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const copyId = useRef<string | null>(null);
-  const onOverflow = useCallback((report: OverflowReport) => setOverflow(report.overflows), []);
+  const onOverflow = useCallback((report: OverflowReport) => setOverflowReport(report), []);
+  const onOptimizing = useCallback((busy: boolean) => setOptimizing(busy), []);
 
   useEffect(() => {
     const handler = () => {
@@ -96,9 +105,20 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
   }, [sharing]);
 
   const layout = draft.tailored_content.layout ?? DEFAULT_RESUME_LAYOUT;
-  const updateLayout = (patch: Partial<ResumeLayout>) => change({
-    tailored_content: { ...draft.tailored_content, layout: { ...layout, ...patch } },
-  });
+  const handleLayoutPatch = (
+    patch: Partial<ResumeLayout>,
+    promoteToManual = false
+  ) => {
+    change(buildLayoutCustomizationPatch(draft, patch, promoteToManual));
+  };
+
+  const handleSpacingModeChange = (mode: SpacingMode) => {
+    change(buildSpacingModePatch(draft, mode));
+  };
+
+  const handleResetDefaults = () => {
+    change(buildResetFormattingPatch(draft));
+  };
 
   const saveCopy = async () => {
     if (copying) return;
@@ -139,6 +159,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
         canUndo={canUndo}
         canRedo={canRedo}
         copying={copying}
+        fitMetrics={overflowReport?.metrics ?? null}
         onChange={change}
         onFlush={flush}
         onUndo={undo}
@@ -185,37 +206,17 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
                         </span>
                         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-ink-muted transition group-open:rotate-180" />
                       </summary>
-                      <div className="grid gap-3 border-t border-border/80 p-3.5 sm:grid-cols-2">
-                        <label className="grid gap-1 text-sm font-medium">Template
-                          <select className={inputClass} value={draft.template_id} onChange={(event) => change({ template_id: event.target.value as ResumeTemplateId })}>
-                            {TEMPLATE_REGISTRY.map(({ id, name }) => <option value={id} key={id}>{name}</option>)}
-                          </select>
-                        </label>
-                        <label className="grid gap-1 text-sm font-medium">Spacing preset
-                          <select className={inputClass} value={draft.spacing_mode} onChange={(event) => change({ spacing_mode: event.target.value as SpacingMode })}>
-                            <option value="auto">Auto Fit</option><option value="compact">Compact</option><option value="standard">Standard</option><option value="relaxed">Relaxed</option>
-                          </select>
-                        </label>
-                        <label className="grid gap-1 text-sm font-medium">Typeface
-                          <select className={inputClass} value={layout.font} onChange={(event) => updateLayout({ font: event.target.value as ResumeLayout["font"] })}>
-                            <option value="default">Template default</option><option value="serif">Serif</option><option value="mono">Monospace</option>
-                          </select>
-                        </label>
-                        <label className="grid gap-1 text-sm font-medium">Accent color
-                          <input type="color" className="h-11 w-20 rounded-lg border border-border bg-canvas p-1" value={layout.accent_color}
-                            onChange={(event) => updateLayout({ accent_color: event.target.value })} />
-                        </label>
-                        {([
-                          ["font_size", "Type size", 9, 14, 0.5, "pt"],
-                          ["margin_mm", "Page margins", 8, 25, 1, "mm"],
-                          ["section_gap", "Section spacing", 6, 24, 1, "px"],
-                        ] as const).map(([key, label, min, max, step, unit]) => (
-                          <label key={key} className="grid gap-1 text-sm font-medium sm:col-span-2">
-                            <span>{label} ({layout[key]} {unit})</span>
-                            <input className="h-8 accent-accent" type="range" min={min} max={max} step={step} value={layout[key]}
-                              onChange={(event) => updateLayout({ [key]: event.target.valueAsNumber })} />
-                          </label>
-                        ))}
+                      <div className="border-t border-border/80 p-3.5">
+                        <LayoutControlsPanel
+                          templateId={draft.template_id}
+                          spacingMode={draft.spacing_mode}
+                          layout={layout}
+                          fitMetrics={overflowReport?.metrics ?? null}
+                          onTemplateChange={(template_id) => change({ template_id })}
+                          onSpacingModeChange={handleSpacingModeChange}
+                          onLayoutPatch={handleLayoutPatch}
+                          onResetDefaults={handleResetDefaults}
+                        />
                       </div>
                     </details>
                     <ResumeFields content={draft.tailored_content} template={draft.template_id} userId={draft.user_id}
@@ -258,9 +259,9 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
           <section aria-label="Live resume preview" className={`${view === "preview" ? "lg:col-span-10 lg:col-start-2" : "hidden lg:col-span-7 lg:block"} studio-desk-bg min-w-0 rounded-3xl border border-border p-3 shadow-sm sm:p-4 print:!block print:border-0 print:bg-white print:p-0`}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2 px-1 print:hidden">
               <h2 className="font-display text-sm font-bold">Live preview</h2>
-              <p className="text-xs text-ink-muted" role="status">{overflow ? "Continues onto additional A4 pages" : "Fits one A4 page"}</p>
+              <FitStatusBadge metrics={overflowReport?.metrics} optimizing={optimizing} />
             </div>
-            <ResumeRenderer key={draft.template_id} templateId={draft.template_id} spacingMode={draft.spacing_mode} content={draft.tailored_content} onOverflowChange={onOverflow} />
+            <ResumeRenderer key={draft.template_id} templateId={draft.template_id} spacingMode={draft.spacing_mode} content={draft.tailored_content} onOverflowChange={onOverflow} onOptimizingChange={onOptimizing} />
           </section>
         </div>
       </main>

@@ -509,46 +509,50 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
     expect(typeof body.timestamp).toBe("string");
   });
 
-  it("Auto Fit expands short resumes proportionally without exceeding fontScale 1.08", () => {
+  it("Smart Auto Fit expands moderately short resumes within 10-12pt typography and 12-20mm margins", () => {
     const vars = new Map<string, string>();
     const mockEl = {
       clientWidth: 794,
+      scrollWidth: 794,
       style: {
         minHeight: "1123px",
         setProperty: (k: string, v: string) => vars.set(k, v),
         removeProperty: (k: string) => vars.delete(k),
       },
       get scrollHeight() {
-        const padY = Number.parseFloat((vars.get("--rb-page-pad") ?? "26px").split(" ")[0]);
-        const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "14px");
-        const itemGap = Number.parseFloat(vars.get("--rb-item-gap") ?? "10px");
-        const bulletGap = Number.parseFloat(vars.get("--rb-bullet-gap") ?? "2px");
-        const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.44");
-        const fontScale = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
-        // Model a shorter 1-project + 2-edu resume starting ~680px at baseline tokens
+        const bodyPt = Number.parseFloat(vars.get("--rb-body-size") ?? "10.5");
+        const marginMm = Number.parseFloat(vars.get("--rb-pad-top") ?? "14");
+        const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "15");
+        const entryGap = Number.parseFloat(vars.get("--rb-item-gap") ?? "10");
+        const bulletGap = Number.parseFloat(vars.get("--rb-bullet-gap") ?? "4");
+        const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.42");
+        // Model a ~760px resume expanding cleanly via readable font, margins, and rhythm
         return Math.round(
-          680 +
-            (padY - 26) * 2 +
-            (sectionGap - 14) * 3.5 +
-            (itemGap - 10) * 3 +
-            (bulletGap - 2) * 4 +
-            (lineHeight - 1.44) * 180 +
-            (fontScale - 1) * 550
+          760 +
+            (bodyPt - 10.5) * 110 +
+            (marginMm - 14) * 18 +
+            (sectionGap - 15) * 5.5 +
+            (entryGap - 10) * 4 +
+            (bulletGap - 4) * 5 +
+            (lineHeight - 1.42) * 320
         );
       },
     } as unknown as HTMLElement;
 
     const finalHeight = solveAndApplyAutoFit(mockEl);
-    const fontScale = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
-    const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "14");
-    const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.44");
+    const bodyPt = Number.parseFloat(vars.get("--rb-body-size") ?? "10.5");
+    const marginMm = Number.parseFloat(vars.get("--rb-pad-top") ?? "14");
+    const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "15");
+    const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.42");
 
-    expect(fontScale).toBeLessThanOrEqual(1.08);
-    expect(fontScale).toBeGreaterThan(1);
-    expect(sectionGap).toBeGreaterThan(28);
-    expect(lineHeight).toBeGreaterThan(1.6);
-    expect(finalHeight).toBeGreaterThanOrEqual(1050);
-    expect(finalHeight).toBeLessThanOrEqual(1114);
+    expect(bodyPt).toBeGreaterThanOrEqual(10);
+    expect(bodyPt).toBeLessThanOrEqual(12);
+    expect(marginMm).toBeGreaterThanOrEqual(12);
+    expect(marginMm).toBeLessThanOrEqual(20);
+    expect(sectionGap).toBeLessThanOrEqual(28);
+    expect(lineHeight).toBeLessThanOrEqual(1.56);
+    expect(finalHeight).toBeGreaterThanOrEqual(1010);
+    expect(finalHeight).toBeLessThanOrEqual(1116);
   });
 
   it("resolveEffectiveSpacing applies Auto Fit on pre-migration standard rows unless manually overridden", () => {

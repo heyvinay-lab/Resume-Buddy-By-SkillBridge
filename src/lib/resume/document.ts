@@ -15,9 +15,39 @@ export const ENTRY_SECTIONS = {
 export type EntrySection = keyof typeof ENTRY_SECTIONS;
 
 export const DEFAULT_RESUME_LAYOUT: ResumeLayout = {
-  section_order: [], hidden_sections: [],
-  font: "default", font_size: 10, accent_color: "#4c237a", margin_mm: 13, section_gap: 14,
+  section_order: [],
+  hidden_sections: [],
+  font: "default",
+  font_size: 10.5,
+  accent_color: "#4c237a",
+  margin_mm: 14,
+  section_gap: 14,
+  line_height: 1.42,
+  entry_gap: 10,
+  paragraph_gap: 4,
+  heading_scale: 1.06,
 };
+
+export function fitModeFromSpacing(
+  mode: "auto" | "compact" | "standard" | "relaxed"
+): NonNullable<ResumeLayout["fit_mode"]> {
+  if (mode === "auto") return "smart";
+  if (mode === "compact") return "compact";
+  return "manual";
+}
+
+/**
+ * Resets typography, margins, spacing, and accent color back to defaults
+ * while preserving user-configured section ordering and hidden sections.
+ */
+export function resetFormattingLayout(current?: ResumeLayout): ResumeLayout {
+  return {
+    ...DEFAULT_RESUME_LAYOUT,
+    fit_mode: "smart",
+    section_order: current?.section_order ?? [],
+    hidden_sections: current?.hidden_sections ?? [],
+  };
+}
 
 const preferredOrder: Partial<Record<ResumeTemplateId, string[]>> = {
   technical: ["summary", "skills", "experience", "projects"],
