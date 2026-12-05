@@ -20,10 +20,10 @@ export function resolveEffectiveSpacingMode(
   spacingMode: SpacingMode,
   layout?: ResumeLayout
 ): SpacingMode {
-  if (spacingMode === "standard" && layout?.fit_mode) {
-    if (layout.fit_mode === "smart") return "auto";
-    if (layout.fit_mode === "compact") return "compact";
-    if (layout.fit_mode === "manual") return "standard";
+  if (spacingMode === "standard") {
+    if (layout?.fit_mode === "manual") return "standard";
+    if (layout?.fit_mode === "compact") return "compact";
+    return "auto";
   }
   return spacingMode;
 }
@@ -128,33 +128,24 @@ export function recordManualSpacingPreference(
  *   as `"auto"` so shorter resumes fill the A4 sheet consistently everywhere.
  */
 export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume {
-  const layoutResolved = resolveEffectiveSpacingMode(
-    resume.spacing_mode,
-    resume.tailored_content?.layout
-  );
-
-  if (layoutResolved === "auto") {
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage.removeItem(`${AUTO_KEY_PREFIX}${resume.id}`);
-        window.localStorage.removeItem(`${MANUAL_KEY_PREFIX}${resume.id}`);
-      } catch {
-        // Ignore storage failures
+  const fitMode = resume.tailored_content?.layout?.fit_mode;
+  if (resume.spacing_mode === "standard" && fitMode) {
+    if (fitMode === "smart") {
+      if (typeof window !== "undefined") {
+        try {
+          window.localStorage.removeItem(`${AUTO_KEY_PREFIX}${resume.id}`);
+          window.localStorage.removeItem(`${MANUAL_KEY_PREFIX}${resume.id}`);
+        } catch {
+          // Ignore storage failures
+        }
       }
+      return { ...resume, spacing_mode: "auto" };
     }
-    return resume.spacing_mode === "auto"
-      ? resume
-      : { ...resume, spacing_mode: "auto" };
+    if (fitMode === "compact") return { ...resume, spacing_mode: "compact" };
+    if (fitMode === "manual") return resume;
   }
 
-  if (layoutResolved !== resume.spacing_mode) {
-    return { ...resume, spacing_mode: layoutResolved };
-  }
-
-  if (
-    resume.spacing_mode === "standard" &&
-    resume.tailored_content?.layout?.fit_mode === "manual"
-  ) {
+  if (resume.spacing_mode === "auto") {
     return resume;
   }
 
@@ -176,8 +167,6 @@ export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume 
       // Ignore storage failures
     }
   }
-
-  if (resume.revision !== undefined) return resume;
 
   if (resume.spacing_mode === "standard") {
     return { ...resume, spacing_mode: "auto" };

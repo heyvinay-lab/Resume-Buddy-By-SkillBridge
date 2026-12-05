@@ -96,7 +96,7 @@ export default function HomePage() {
                 </AuthAwareLink>
               </div>
               <div aria-hidden="true" className="studio-desk-bg h-32 min-w-0 overflow-hidden rounded-2xl border border-accent/20 px-5 pt-3 sm:h-35">
-                <ResumeThumbnail templateId="classic-ats" spacingMode="standard" content={SAMPLE_PORTFOLIO_RESUME} />
+                <ResumeThumbnail templateId="classic-ats" spacingMode="auto" content={SAMPLE_PORTFOLIO_RESUME} />
               </div>
             </div>
           </section>

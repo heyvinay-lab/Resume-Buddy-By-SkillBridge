@@ -541,18 +541,21 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
 
     const finalHeight = solveAndApplyAutoFit(mockEl);
     const bodyPt = Number.parseFloat(vars.get("--rb-body-size") ?? "10.5");
-    const marginMm = Number.parseFloat(vars.get("--rb-pad-top") ?? "14");
-    const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "15");
+    const fontScale = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
+    const pagePadY = Number.parseFloat(vars.get("--rb-page-pad-y") ?? "32");
+    const sectionGap = Number.parseFloat(vars.get("--rb-section-gap") ?? "16");
     const lineHeight = Number.parseFloat(vars.get("--rb-line-height") ?? "1.42");
 
     expect(bodyPt).toBeGreaterThanOrEqual(10);
     expect(bodyPt).toBeLessThanOrEqual(12);
-    expect(marginMm).toBeGreaterThanOrEqual(12);
-    expect(marginMm).toBeLessThanOrEqual(20);
-    expect(sectionGap).toBeLessThanOrEqual(28);
-    expect(lineHeight).toBeLessThanOrEqual(1.56);
-    expect(finalHeight).toBeGreaterThanOrEqual(1010);
-    expect(finalHeight).toBeLessThanOrEqual(1116);
+    expect(fontScale).toBeGreaterThanOrEqual(1);
+    expect(fontScale).toBeLessThanOrEqual(1.12);
+    expect(pagePadY).toBeGreaterThanOrEqual(22);
+    expect(pagePadY).toBeLessThanOrEqual(52);
+    expect(sectionGap).toBeLessThanOrEqual(54);
+    expect(lineHeight).toBeLessThanOrEqual(1.64);
+    expect(finalHeight).toBeGreaterThanOrEqual(1040);
+    expect(finalHeight).toBeLessThanOrEqual(1118);
   });
 
   it("resolveEffectiveSpacing applies Auto Fit on pre-migration standard rows unless manually overridden", () => {

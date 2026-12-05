@@ -5,6 +5,8 @@ import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
 import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import {
+  A4_HEIGHT_PX,
+  A4_PAGE_BREAK_THRESHOLD_PX,
   A4_WIDTH_PX,
   MM_TO_PX,
   PRINT_MULTI_MARGIN_MM,
@@ -62,12 +64,13 @@ export function ResumeRenderer({
   const stageRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLDivElement>(null);
   const hasSolvedVisibleRef = useRef(false);
+  const lastStageWidthRef = useRef(0);
   const prevStructuralKeyRef = useRef<string>("");
 
   const [fitMetrics, setFitMetrics] = useState<FitMetricsReport | null>(null);
   const [layout, setLayout] = useState<ScaleLayoutState>({
     scale: 1,
-    sheetHeightPx: 1123,
+    sheetHeightPx: A4_HEIGHT_PX,
   });
 
   const useDedicatedMarkup =
@@ -93,7 +96,6 @@ export function ResumeRenderer({
     onOptimizingRef.current = onOptimizingChange;
   }, [onOverflowChange, onOptimizingChange]);
 
-  // Helper to update container height & scale ONLY (zero layout side-effects)
   const syncStageScale = () => {
     const stage = stageRef.current;
     const container = paperRef.current?.querySelector(".resume-container");
@@ -101,8 +103,9 @@ export function ResumeRenderer({
 
     const containerWidth = stage.clientWidth;
     if (containerWidth <= 0) return false;
+    lastStageWidthRef.current = containerWidth;
 
-    const sheetHeightPx = container.offsetHeight;
+    const sheetHeightPx = Math.max(A4_HEIGHT_PX, container.offsetHeight);
     const nextScale =
       containerWidth < A4_WIDTH_PX ? containerWidth / A4_WIDTH_PX : 1;
 
@@ -118,7 +121,7 @@ export function ResumeRenderer({
     return true;
   };
 
-  // Core synchronous/debounced layout optimization pass
+  // Re-run bounded Auto-Fit solver only when content, template, mode, or layout visibility/order changes
   useLayoutEffect(() => {
     const stage = stageRef.current;
     const container = paperRef.current?.querySelector(".resume-container");
@@ -149,8 +152,8 @@ export function ResumeRenderer({
         if (
           prev &&
           prev.naturalHeightPx === solved.naturalHeightPx &&
-          prev.bodyFontPt === solved.bodyFontPt &&
-          prev.marginTopMm === solved.marginTopMm &&
+          prev.fontScale === solved.fontScale &&
+          prev.pagePadYPx === solved.pagePadYPx &&
           prev.sectionGapPx === solved.sectionGapPx &&
           prev.colLeftGapPx === solved.colLeftGapPx &&
           prev.colRightGapPx === solved.colRightGapPx &&
@@ -169,24 +172,21 @@ export function ResumeRenderer({
         metrics: solved,
       });
 
-      rafId = window.requestAnimationFrame(syncStageScale);
+      syncStageScale();
     };
 
     const isStructuralChange = prevStructuralKeyRef.current !== structuralKey;
     prevStructuralKeyRef.current = structuralKey;
 
     if (isStructuralChange || !hasSolvedVisibleRef.current) {
-      // Immediate pre-paint fit calculation on mount, template swap, or mode toggle
       runSolve();
     } else {
-      // Debounced recalculation while actively typing in the editor
       onOptimizingRef.current?.(true);
       debounceTimer = setTimeout(() => {
         rafId = window.requestAnimationFrame(runSolve);
       }, 85);
     }
 
-    // Re-measure cleanly once custom web fonts finish loading
     let fontDone = false;
     if (typeof document !== "undefined" && document.fonts?.ready) {
       void document.fonts.ready.then(() => {
@@ -203,21 +203,36 @@ export function ResumeRenderer({
       if (debounceTimer) clearTimeout(debounceTimer);
       window.cancelAnimationFrame(rafId);
     };
-  }, [structuralKey, contentKey, spacingMode, templateId, content.layout, expectedSectionCount]);
+  }, [
+    structuralKey,
+    contentKey,
+    spacingMode,
+    templateId,
+    content.layout,
+    expectedSectionCount,
+  ]);
 
-  // Dedicated ResizeObserver on outer stage width ONLY (prevents infinite loops & responds to 0->visible tab switches)
+  // Observe ONLY width changes on outer stage (prevents vertical height ResizeObserver loops)
   useLayoutEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
 
     let rafId = 0;
-    const handleResize = () => {
+    const handleWidthChange = () => {
       window.cancelAnimationFrame(rafId);
       rafId = window.requestAnimationFrame(() => {
-        if (stage.clientWidth <= 0) {
+        const nextWidth = stage.clientWidth;
+        if (nextWidth <= 0) {
+          lastStageWidthRef.current = 0;
           hasSolvedVisibleRef.current = false;
           return;
         }
+
+        const widthChanged = Math.abs(nextWidth - lastStageWidthRef.current) >= 1;
+        if (!widthChanged && hasSolvedVisibleRef.current) {
+          return;
+        }
+
         if (!hasSolvedVisibleRef.current) {
           const container = paperRef.current?.querySelector(".resume-container");
           if (container instanceof HTMLElement && container.clientWidth > 0) {
@@ -241,30 +256,35 @@ export function ResumeRenderer({
       });
     };
 
-    handleResize();
-    const observer = new ResizeObserver(handleResize);
+    handleWidthChange();
+    const observer = new ResizeObserver(handleWidthChange);
     observer.observe(stage);
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleWidthChange);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       observer.disconnect();
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("resize", handleWidthChange);
     };
   }, [spacingMode, templateId, content.layout, expectedSectionCount]);
 
-  const pageCount = fitMetrics?.pageCount ?? 1;
-  const isMultipage = pageCount > 1;
+  // Strict Section 4 rule: determine page count strictly from inner content height
+  const measuredContentHeight = fitMetrics?.naturalHeightPx ?? 0;
+  const pageCount =
+    measuredContentHeight > A4_PAGE_BREAK_THRESHOLD_PX
+      ? Math.max(2, Math.ceil(measuredContentHeight / A4_HEIGHT_PX))
+      : 1;
+  const isMultipage = pageCount >= 2;
 
   const pageGuideOffsets = useMemo(() => {
     if (!isMultipage || !fitMetrics) return [];
     const offsets: number[] = [];
     const printMarginPx = Math.round(PRINT_MULTI_MARGIN_MM * MM_TO_PX);
-    for (let p = 1; p < fitMetrics.pageCount; p++) {
+    for (let p = 1; p < pageCount; p++) {
       offsets.push(printMarginPx + p * PRINT_PAGE_BODY_PX);
     }
     return offsets;
-  }, [isMultipage, fitMetrics]);
+  }, [isMultipage, fitMetrics, pageCount]);
 
   const scaledHeight =
     layout.scale < 1 ? Math.ceil(layout.sheetHeightPx * layout.scale) : undefined;

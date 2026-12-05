@@ -108,7 +108,8 @@
       isolation: auto !important;
     }
 
-    .resume-container {
+    .resume-container,
+    .resume-page-sheet {
       width: 210mm !important;
       max-width: 210mm !important;
       margin: 0 auto !important;
@@ -118,11 +119,17 @@
       color: #111827 !important;
       opacity: 1 !important;
       transform: none !important;
+      min-height: 0 !important;
+    }
+
+    .resume-content-measure {
+      height: auto !important;
+      min-height: 0 !important;
     }
 
     .resume-container[data-multipage="false"],
     .resume-container:not([data-multipage="true"]) {
-      min-height: 296.5mm !important;
+      min-height: 0 !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }
@@ -135,13 +142,33 @@
       break-inside: auto !important;
       page-break-inside: auto !important;
     }
+
+    .resume-container[data-multipage="true"] .resume-content-measure {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+    }
   }
 }
 
-.resume-container[data-typeface="serif"] {
+.resume-page-sheet {
+  width: 794px;
+  min-height: 1122px;
+  background: #ffffff;
+  color: #171725;
+}
+
+.resume-content-measure {
+  height: auto !important;
+  min-height: 0 !important;
+  width: 100%;
+}
+
+.resume-container[data-typeface="serif"],
+.resume-container[data-typeface="serif"] .resume-content-measure {
   font-family: Georgia, "Times New Roman", serif !important;
 }
-.resume-container[data-typeface="mono"] {
+.resume-container[data-typeface="mono"],
+.resume-container[data-typeface="mono"] .resume-content-measure {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
 }
 
@@ -182,12 +209,15 @@
 .resume-flow {
   --resume-accent: #4c237a;
   --resume-font-size: 10.5pt;
-  width: 794px;
-  min-height: 1123px;
-  padding: var(--resume-margin, 14mm 15mm);
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+  padding: var(--rb-page-pad-y, 32px) var(--rb-page-pad-x, 34px);
   background: white;
   color: #171725;
-  font-size: var(--rb-body-size, var(--resume-font-size, 10.5pt));
+  font-size: calc(var(--rb-base-font, 10.5pt) * var(--rb-font-scale, 1));
   line-height: var(--rb-line-height, 1.42);
   overflow-wrap: anywhere;
 }
@@ -195,91 +225,151 @@
 .resume-flow h2, .resume-flow h3 { font-weight: 700; }
 .resume-flow p { orphans: 2; widows: 2; }
 .resume-flow a { text-decoration: underline; text-underline-offset: 0.15em; }
-.resume-flow ul { margin-block: var(--rb-bullet-gap, 4px); }
+.resume-flow ul {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--rb-bullet-gap, 4px) * 0.75);
+  margin-block: var(--rb-bullet-gap, 4px) 0;
+}
 .resume-flow li { orphans: 2; widows: 2; }
-.resume-flow li + li { margin-top: calc(var(--rb-bullet-gap, 4px) * 0.5); }
 .resume-flow-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-block-end: var(--rb-header-gap, 14px);
-  padding-block-end: calc(var(--rb-header-gap, 14px) * 0.72);
+  margin-block-end: var(--rb-header-gap, 16px);
+  padding-block-end: calc(var(--rb-header-gap, 16px) * 0.72);
   border-block-end: 1px solid #334155;
   break-inside: avoid;
 }
 .resume-flow-header h1,
 .resume-flow-header h2 {
   line-height: 1.08;
-  font-size: calc(2.35em * var(--rb-heading-scale, 1));
+  font-size: calc(2.2em * var(--rb-heading-scale, 1.06));
   font-weight: 700;
   letter-spacing: -0.025em;
 }
 .resume-flow-header address {
   display: flex;
   flex-wrap: wrap;
-  gap: 3px 12px;
-  margin-top: 6px;
+  gap: calc(var(--rb-bullet-gap, 4px) * 0.75) 1.1em;
+  margin-top: calc(var(--rb-bullet-gap, 4px) * 1.25);
   color: #404257;
   font-size: 0.94em;
   font-style: normal;
 }
-.resume-flow-sections > section + section { margin-top: var(--rb-section-gap, var(--resume-gap, 14px)); }
-.resume-flow-sections > section > h2 {
+.resume-flow-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-section-gap, 16px);
+}
+.resume-flow-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  column-gap: var(--rb-col-gap, 24px);
+  align-items: start;
+}
+.resume-flow-col {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+.resume-flow-col-left {
+  gap: var(--rb-col1-gap, var(--rb-section-gap, 16px));
+}
+.resume-flow-col-right {
+  gap: var(--rb-col2-gap, var(--rb-section-gap, 16px));
+  border-inline-start: 1px solid #e4e2ea;
+  padding-inline-start: calc(var(--rb-col-gap, 24px) * 0.65);
+}
+.resume-flow section > h2 {
   color: var(--resume-accent);
-  font-size: calc(1.03em * var(--rb-heading-scale, 1));
+  font-size: calc(1.02em * var(--rb-heading-scale, 1.06));
   letter-spacing: 0.045em;
   margin-bottom: var(--rb-heading-gap, 6px);
+  padding-bottom: 0.16em;
   break-after: avoid;
 }
 .resume-flow-entry + .resume-flow-entry { margin-top: var(--rb-item-gap, 10px); }
+.resume-flow-entry h3 { font-size: 1.02em; font-weight: 700; color: #111827; }
 .resume-flow-entry-heading {
   display: flex;
   justify-content: space-between;
   gap: 8px;
   break-after: avoid;
 }
-.resume-flow-entry-heading > span { text-align: end; white-space: nowrap; color: #404257; }
-.resume-flow-tags { color: #404257; }
+.resume-flow-entry-heading > span { text-align: end; white-space: nowrap; color: #404257; font-size: 0.92em; }
+.resume-flow-tags { color: #404257; font-size: 0.92em; margin-top: calc(var(--rb-bullet-gap, 4px) * 0.4); }
+.resume-flow-skill-title {
+  color: var(--resume-accent) !important;
+  font-size: 0.92em !important;
+  margin-bottom: calc(var(--rb-bullet-gap, 4px) * 0.75);
+}
+.resume-flow-skill-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-skill-gap, 6px);
+}
+.resume-flow-skill-chip {
+  font-size: 0.88em;
+  line-height: 1.25;
+  padding: 0.18em 0.55em;
+  border-radius: 4px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+  font-weight: 500;
+}
 
 .resume-flow[data-template="classic-ats"] .resume-flow-header { border-color: var(--resume-accent); }
-.resume-flow[data-template="classic-ats"] .resume-flow-sections h2 {
+.resume-flow[data-template="classic-ats"] section > h2 {
   color: #171725; text-transform: uppercase; border-block-end: 1px solid #b3b5bf;
 }
 .resume-flow[data-template="modern-professional"] .resume-flow-header {
-  border-block-end: 0; border-inline-start: 5px solid var(--resume-accent); padding: 13px 18px; background: #f6f2fa;
+  border-block-end: 0;
+  border-inline-start: 5px solid var(--resume-accent);
+  padding: 0.85em 1.2em;
+  background: #f6f2fa;
 }
-.resume-flow[data-template="minimal"] .resume-flow-header { border: 0; }
-.resume-flow[data-template="minimal"] .resume-flow-sections > section + section { border-top: 1px solid #dddce2; padding-top: 0.6em; }
+.resume-flow[data-template="minimal"] .resume-flow-header { border: 0; padding-block-end: 0; }
+.resume-flow[data-template="minimal"] .resume-flow-sections > section + section {
+  border-top: 1px solid #e2e1e7;
+  padding-top: calc(var(--rb-section-gap, 16px) * 0.45);
+}
 .resume-flow[data-template="executive"] { font-family: Georgia, serif; }
-.resume-flow[data-template="executive"] .resume-flow-header { justify-content: center; text-align: center; border-block-end: 3px double var(--resume-accent); }
+.resume-flow[data-template="executive"] .resume-flow-header {
+  justify-content: center;
+  text-align: center;
+  border-block-end: 3px double var(--resume-accent);
+}
 .resume-flow[data-template="executive"] .resume-flow-header address { justify-content: center; }
 .resume-flow[data-template="technical"] .resume-flow-header h1,
-.resume-flow[data-template="technical"] .resume-flow-header h2 { font-family: ui-monospace, monospace; font-size: calc(2.15em * var(--rb-heading-scale, 1)); }
-.resume-flow[data-template="technical"] .resume-flow-sections > section > h2 { border-left: 3px solid var(--resume-accent); padding-left: 7px; }
-.resume-flow[data-template="student"] .resume-flow-header { border-block-end: 2px solid var(--resume-accent); }
-.resume-flow[data-template="student"] .resume-flow-entry-heading { flex-direction: column; gap: 0; }
-.resume-flow[data-template="student"] .resume-flow-entry-heading > span { text-align: start; font-size: 0.94em; }
-.resume-flow[data-template="creative"] .resume-flow-header { color: #fff; background: #292038; padding: 20px; border: 0; }
-.resume-flow[data-template="creative"] .resume-flow-header address { color: #f3ecff; }
-.resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-sections {
-  columns: 2;
-  column-gap: var(--rb-col-gap, 24px);
-  column-rule: 1px solid #dedce4;
-  column-fill: balance;
+.resume-flow[data-template="technical"] .resume-flow-header h2 {
+  font-family: ui-monospace, monospace;
+  font-size: calc(2.05em * var(--rb-heading-scale, 1.06));
 }
+.resume-flow[data-template="technical"] section > h2 {
+  border-left: 3px solid var(--resume-accent);
+  padding-left: 7px;
+}
+.resume-flow[data-template="student"] .resume-flow-header {
+  border-block-end: 2px solid var(--resume-accent);
+}
+.resume-flow[data-template="student"] .resume-flow-entry-heading { flex-direction: column; gap: 0; }
+.resume-flow[data-template="student"] .resume-flow-entry-heading > span { text-align: start; font-size: 0.92em; }
+.resume-flow[data-template="creative"] .resume-flow-header {
+  color: #fff;
+  background: #292038;
+  padding: 1.15em 1.3em;
+  border: 0;
+  border-radius: 6px;
+}
+.resume-flow[data-template="creative"] .resume-flow-header address { color: #f3ecff; }
 .resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: wrap; }
 .resume-flow[data-typeface="serif"] { font-family: Georgia, "Times New Roman", serif; }
 .resume-flow[data-typeface="mono"] { font-family: var(--font-mono), ui-monospace, monospace; }
 
 @media print {
-  .resume-container.resume-flow[data-multipage="true"] {
-    page: resume-multipage;
-    min-height: 0 !important;
-    padding-block: 0 !important;
-    break-inside: auto;
-    page-break-inside: auto;
-  }
   .resume-flow-header { break-inside: avoid; }
   .resume-flow-entry h3 { break-after: avoid; }
 }

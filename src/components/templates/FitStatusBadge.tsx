@@ -1,6 +1,12 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, FileStack, Loader2, Minimize2 } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  FileStack,
+  Loader2,
+  Minimize2,
+} from "lucide-react";
 import type { FitMetricsReport, FitStatusKind } from "@/lib/resume/auto-fit";
 
 interface FitStatusBadgeProps {
@@ -24,6 +30,38 @@ const TONE_MAP: Record<FitStatusKind, string> = {
     "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300",
 };
 
+function formatPillLabel(
+  metrics?: FitMetricsReport | null,
+  optimizing = false
+): string {
+  if (optimizing) return "Optimizing layout";
+  if (!metrics) return "1 Page · Auto-Fitted";
+
+  if (metrics.statusKind === "overflow") {
+    return metrics.pageCount >= 2
+      ? `${metrics.pageCount} Pages · Tight Fit (${metrics.heightMm}mm)`
+      : `Content overflow (${metrics.heightMm}mm)`;
+  }
+
+  if (metrics.pageCount >= 2) {
+    return `${metrics.pageCount} Pages · Multi-Page A4`;
+  }
+
+  if (metrics.statusKind === "underfilled") {
+    return `1 Page · Underfilled (${metrics.utilizationPct}% fill)`;
+  }
+
+  if (metrics.mode === "compact") {
+    return `1 Page · Compact Fit (${metrics.utilizationPct}% fill)`;
+  }
+
+  if (metrics.mode === "manual") {
+    return `1 Page · Manual (${metrics.utilizationPct}% fill)`;
+  }
+
+  return `1 Page · Auto-Fitted (${metrics.utilizationPct}% fill)`;
+}
+
 export function FitStatusBadge({
   metrics,
   optimizing = false,
@@ -32,15 +70,11 @@ export function FitStatusBadge({
   const statusKind: FitStatusKind = optimizing
     ? "optimizing"
     : metrics?.statusKind ?? "optimized-single";
-  const label = optimizing
-    ? "Optimizing layout"
-    : metrics?.statusLabel ?? "Optimized for one A4 page";
+  const label = formatPillLabel(metrics, optimizing);
 
   const detail =
     !optimizing && metrics
-      ? metrics.pageCount === 1
-        ? `${metrics.utilizationPct}% fill · ${metrics.bodyFontPt}pt`
-        : `${metrics.heightMm}mm`
+      ? `${metrics.bodyFontPt}pt · ${metrics.pagePadYPx}px pad`
       : null;
 
   return (
@@ -48,13 +82,16 @@ export function FitStatusBadge({
       role="status"
       title={
         metrics
-          ? `${label} (${metrics.heightMm}mm · ${metrics.utilizationPct}% fill · ${metrics.bodyFontPt}pt · ${metrics.marginTopMm}mm margin)`
+          ? `${metrics.statusLabel} (${metrics.heightMm}mm · ${metrics.utilizationPct}% fill · ${metrics.bodyFontPt}pt · scale ${metrics.fontScale})`
           : label
       }
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors ${TONE_MAP[statusKind]}`}
     >
       {statusKind === "optimizing" ? (
-        <Loader2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0 animate-spin" />
+        <Loader2
+          aria-hidden="true"
+          className="h-3.5 w-3.5 shrink-0 animate-spin"
+        />
       ) : statusKind === "optimized-single" ? (
         <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
       ) : statusKind === "overflow" ? (
@@ -66,7 +103,7 @@ export function FitStatusBadge({
       )}
       <span>{label}</span>
       {!compact && detail ? (
-        <span className="hidden opacity-75 sm:inline">· {detail}</span>
+        <span className="hidden opacity-75 sm:inline"> · {detail}</span>
       ) : null}
     </span>
   );

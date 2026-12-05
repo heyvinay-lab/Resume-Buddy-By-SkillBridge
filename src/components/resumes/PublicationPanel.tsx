@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui/ToastProvider";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { apiFetch } from "@/lib/api/client";
 import { CONTACT_OPTIONS, DEFAULT_PUBLICATION, projectPublication, type PublicationSummary } from "@/lib/resume/publication";
+import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
 import type { TailoredResume } from "@/types/resume";
 import { inputClass, smallButton } from "./ResumeFields";
 
@@ -147,7 +148,17 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
       </div>
 
       {!saved && <p role="status" className="text-sm text-ink-muted">Save your draft before publishing.</p>}
-      {document && <ResumeRenderer templateId={document.template_id} spacingMode={document.spacing_mode} content={document.tailored_content} interactiveLinks={false} />}
+      {document && (
+        <ResumeRenderer
+          templateId={document.template_id}
+          spacingMode={resolveEffectiveSpacingMode(
+            document.spacing_mode,
+            document.tailored_content.layout
+          )}
+          content={document.tailored_content}
+          interactiveLinks={false}
+        />
+      )}
 
       {url && (
         <>

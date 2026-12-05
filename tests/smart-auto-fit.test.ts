@@ -6,7 +6,12 @@ import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template"
 import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import { ResumeLayoutSchema } from "@/lib/ai/schemas";
 import {
+  A4_PAGE_BREAK_THRESHOLD_PX,
   A4_SAFE_SINGLE_MAX_PX,
+  A4_TARGET_MAX_PX,
+  A4_TARGET_MIN_PX,
+  FONT_SCALE_FLOOR,
+  FONT_SCALE_MAX,
   countExpectedSections,
   solveSmartAutoFit,
 } from "@/lib/resume/auto-fit";
@@ -49,13 +54,17 @@ function makeSyntheticResumeEl({
   renderedSectionCount?: number;
 }) {
   const vars = new Map<string, string>();
+  let measureReads = 0;
   const getVars = () => ({
     bodyPt: Number.parseFloat(vars.get("--rb-body-size") ?? "10.5"),
-    marginMm: Number.parseFloat(vars.get("--rb-pad-top") ?? "14"),
-    sectionGap: Number.parseFloat(vars.get("--rb-section-gap") ?? "15"),
-    col1Gap: Number.parseFloat(vars.get("--rb-col1-gap") ?? "15"),
-    col2Gap: Number.parseFloat(vars.get("--rb-col2-gap") ?? "15"),
+    fontScale: Number.parseFloat(vars.get("--rb-font-scale") ?? "1"),
+    pagePadY: Number.parseFloat(vars.get("--rb-page-pad-y") ?? "32"),
+    headerGap: Number.parseFloat(vars.get("--rb-header-gap") ?? "16"),
+    sectionGap: Number.parseFloat(vars.get("--rb-section-gap") ?? "16"),
+    col1Gap: Number.parseFloat(vars.get("--rb-col1-gap") ?? "16"),
+    col2Gap: Number.parseFloat(vars.get("--rb-col2-gap") ?? "16"),
     entryGap: Number.parseFloat(vars.get("--rb-item-gap") ?? "10"),
+    bulletGap: Number.parseFloat(vars.get("--rb-bullet-gap") ?? "4"),
     lineHeight: Number.parseFloat(vars.get("--rb-line-height") ?? "1.42"),
   });
 
@@ -64,9 +73,8 @@ function makeSyntheticResumeEl({
       const v = getVars();
       const gap = isLeft ? v.col1Gap : v.col2Gap;
       return Math.round(
-        base +
-          (v.bodyPt - 10.5) * 35 +
-          (gap - 15) * Math.max(0, sections - 1) +
+        base * v.fontScale +
+          (gap - 16) * Math.max(0, sections - 1) +
           (v.lineHeight - 1.42) * 140
       );
     },
@@ -79,13 +87,32 @@ function makeSyntheticResumeEl({
   const leftCol = leftBase > 0 ? makeCol(leftBase, true, leftSections) : null;
   const rightCol = rightBase > 0 ? makeCol(rightBase, false, rightSections) : null;
 
-  const el = {
-    clientWidth: 794,
-    scrollWidth,
-    style: {
-      minHeight: "1123px",
-      setProperty: (k: string, v: string) => vars.set(k, v),
-      removeProperty: (k: string) => vars.delete(k),
+  const computeNaturalHeight = () => {
+    measureReads++;
+    const v = getVars();
+    if (leftCol && rightCol) {
+      const headerPx = 110 + (v.headerGap - 16);
+      return (
+        headerPx +
+        v.pagePadY * 2 +
+        Math.max(leftCol.scrollHeight, rightCol.scrollHeight)
+      );
+    }
+    return Math.round(
+      baseHeightPx * Math.pow(v.fontScale, 1.05) +
+        (v.pagePadY - 32) * 2 +
+        (v.headerGap - 16) +
+        (v.sectionGap - 16) * slopePerSectionGap +
+        (v.entryGap - 10) * 3.5 +
+        (v.bulletGap - 4) * 3 +
+        (v.lineHeight - 1.42) * 240 +
+        ((v.bodyPt - 10.5 * v.fontScale) * slopePerPt)
+    );
+  };
+
+  const measureEl = {
+    get scrollHeight() {
+      return computeNaturalHeight();
     },
     querySelector: (selector: string) => {
       if (selector === '[data-rb-col="left"]') return leftCol;
@@ -93,81 +120,115 @@ function makeSyntheticResumeEl({
       return null;
     },
     querySelectorAll: () => Array.from({ length: renderedSectionCount }),
+  };
+
+  const el = {
+    clientWidth: 794,
+    scrollWidth,
+    style: {
+      minHeight: "1122px",
+      setProperty: (k: string, v: string) => vars.set(k, v),
+      removeProperty: (k: string) => vars.delete(k),
+    },
+    querySelector: (selector: string) => {
+      if (selector === ".resume-content-measure") return measureEl;
+      if (selector === '[data-rb-col="left"]') return leftCol;
+      if (selector === '[data-rb-col="right"]') return rightCol;
+      return null;
+    },
+    querySelectorAll: () => Array.from({ length: renderedSectionCount }),
+    // Outer page sheet stays >= 1122px while inner .resume-content-measure returns true height
     get scrollHeight() {
-      const v = getVars();
-      if (leftCol && rightCol) {
-        const headerPx = 110 + Math.round(v.marginMm * 2 * 3.7795);
-        return (
-          headerPx +
-          Math.round((v.marginMm - 14) * slopePerMarginMm * 0.4) +
-          Math.max(leftCol.scrollHeight, rightCol.scrollHeight)
-        );
-      }
-      return Math.round(
-        baseHeightPx +
-          (v.bodyPt - 10.5) * slopePerPt +
-          (v.marginMm - 14) * slopePerMarginMm +
-          (v.sectionGap - 15) * slopePerSectionGap +
-          (v.entryGap - 10) * 3.5 +
-          (v.lineHeight - 1.42) * 240
-      );
+      return Math.max(1122, computeNaturalHeight());
     },
   } as unknown as HTMLElement;
 
-  return { el, vars };
+  void slopePerMarginMm;
+  return { el, vars, getMeasureReads: () => measureReads };
 }
 
 describe("Smart A4 Auto Fit Engine", () => {
-  it("reports Underfilled page honestly on sparse resumes without artificial distortion", () => {
-    const { el } = makeSyntheticResumeEl({ baseHeightPx: 410 });
+  it("reports Underfilled page honestly on ultra-sparse stubs without artificial stretching", () => {
+    const { el, getMeasureReads } = makeSyntheticResumeEl({
+      baseHeightPx: 410,
+      renderedSectionCount: 2,
+    });
     const result = solveSmartAutoFit(el, { spacingMode: "auto" });
 
     expect(result.statusKind).toBe("underfilled");
     expect(result.statusLabel).toBe("Underfilled page");
-    expect(result.bodyFontPt).toBeLessThanOrEqual(12);
-    expect(result.lineHeight).toBeLessThanOrEqual(1.56);
-    expect(result.marginTopMm).toBeLessThanOrEqual(20);
+    expect(result.fontScale).toBeLessThanOrEqual(FONT_SCALE_MAX);
+    expect(result.lineHeight).toBeLessThanOrEqual(1.64);
+    expect(result.pagePadYPx).toBeLessThanOrEqual(46);
     expect(result.pageCount).toBe(1);
     expect(result.overflows).toBe(false);
+    expect(getMeasureReads()).toBeLessThanOrEqual(11);
   });
 
-  it("expands moderately underfilled resumes into 90-100% A4 fill with Optimized status", () => {
-    const { el, vars } = makeSyntheticResumeEl({ baseHeightPx: 775 });
+  it("expands shorter resumes (summary + 1 project + 2 edu ~740px) into 93-98.5% A4 fill with pageCount=1", () => {
+    const { el, vars, getMeasureReads } = makeSyntheticResumeEl({
+      baseHeightPx: 740,
+      renderedSectionCount: 6,
+    });
     const result = solveSmartAutoFit(el, { spacingMode: "auto" });
 
     expect(result.statusKind).toBe("optimized-single");
     expect(result.statusLabel).toBe("Optimized for one A4 page");
-    expect(result.bodyFontPt).toBeGreaterThanOrEqual(10);
-    expect(result.bodyFontPt).toBeLessThanOrEqual(12);
-    expect(result.marginTopMm).toBeGreaterThanOrEqual(12);
-    expect(result.marginTopMm).toBeLessThanOrEqual(20);
-    expect(result.utilizationPct).toBeGreaterThanOrEqual(90);
+    expect(result.t).toBeGreaterThan(0);
+    expect(result.fontScale).toBeGreaterThan(1.0);
+    expect(result.fontScale).toBeLessThanOrEqual(FONT_SCALE_MAX);
+    expect(result.lineHeight).toBeLessThanOrEqual(1.64);
+    expect(result.utilizationPct).toBeGreaterThanOrEqual(93);
+    expect(result.utilizationPct).toBeLessThanOrEqual(99);
+    expect(result.naturalHeightPx).toBeGreaterThanOrEqual(A4_TARGET_MIN_PX);
     expect(result.naturalHeightPx).toBeLessThanOrEqual(A4_SAFE_SINGLE_MAX_PX);
-    expect(vars.get("--rb-body-size")).toBe(`${result.bodyFontPt}pt`);
+    expect(result.pageCount).toBe(1);
+    expect(vars.get("--rb-font-scale")).toBe(String(result.fontScale));
+    expect(vars.get("--rb-page-pad-y")).toBe(`${result.pagePadYPx}px`);
+    expect(getMeasureReads()).toBeLessThanOrEqual(11);
   });
 
-  it("compresses slightly overflowing resumes into a single page while preserving readable bounds", () => {
-    const { el } = makeSyntheticResumeEl({ baseHeightPx: 1185 });
+  it("binary-searches moderate content cleanly inside 1055-1105px in <=10 passes", () => {
+    const { el, getMeasureReads } = makeSyntheticResumeEl({
+      baseHeightPx: 940,
+      renderedSectionCount: 6,
+    });
     const result = solveSmartAutoFit(el, { spacingMode: "auto" });
 
     expect(result.statusKind).toBe("optimized-single");
     expect(result.pageCount).toBe(1);
-    expect(result.bodyFontPt).toBeGreaterThanOrEqual(9.8);
-    expect(result.marginTopMm).toBeGreaterThanOrEqual(12);
+    expect(result.naturalHeightPx).toBeGreaterThanOrEqual(A4_TARGET_MIN_PX);
     expect(result.naturalHeightPx).toBeLessThanOrEqual(A4_SAFE_SINGLE_MAX_PX);
+    expect(result.naturalHeightPx).toBeLessThanOrEqual(A4_TARGET_MAX_PX + 10);
+    expect(getMeasureReads()).toBeLessThanOrEqual(11);
   });
 
-  it("flows long multi-page resumes comfortably onto two A4 pages instead of cramping", () => {
-    const { el } = makeSyntheticResumeEl({ baseHeightPx: 1750 });
+  it("compresses slightly overflowing resumes (~1250px) cleanly onto pageCount=1 above 0.84 scale floor", () => {
+    const { el, getMeasureReads } = makeSyntheticResumeEl({ baseHeightPx: 1250 });
+    const result = solveSmartAutoFit(el, { spacingMode: "auto" });
+
+    expect(result.statusKind).toBe("optimized-single");
+    expect(result.pageCount).toBe(1);
+    expect(result.t).toBeLessThan(0);
+    expect(result.fontScale).toBeGreaterThanOrEqual(FONT_SCALE_FLOOR);
+    expect(result.pagePadYPx).toBeGreaterThanOrEqual(22);
+    expect(result.naturalHeightPx).toBeLessThanOrEqual(A4_SAFE_SINGLE_MAX_PX);
+    expect(getMeasureReads()).toBeLessThanOrEqual(11);
+  });
+
+  it("refuses to crush heavy senior CVs (~2000px) below 0.84 and enters pageCount=2 at clean baseline", () => {
+    const { el } = makeSyntheticResumeEl({ baseHeightPx: 2000 });
     const result = solveSmartAutoFit(el, { spacingMode: "auto" });
 
     expect(result.statusKind).toBe("fits-two-pages");
     expect(result.statusLabel).toBe("Fits two A4 pages");
     expect(result.pageCount).toBe(2);
-    expect(result.bodyFontPt).toBeGreaterThanOrEqual(10);
+    expect(result.t).toBe(0);
+    expect(result.fontScale).toBe(1);
+    expect(result.naturalHeightPx).toBeGreaterThan(A4_PAGE_BREAK_THRESHOLD_PX);
   });
 
-  it("balances shorter column spacing independently in two-column layouts", () => {
+  it("balances shorter and taller columns in two-column layouts evenly toward full A4 fill", () => {
     const { el } = makeSyntheticResumeEl({
       baseHeightPx: 980,
       leftBase: 760,
@@ -186,13 +247,13 @@ describe("Smart A4 Auto Fit Engine", () => {
   });
 
   it("prioritizes page minimization cleanly in Compact Fit mode", () => {
-    const { el } = makeSyntheticResumeEl({ baseHeightPx: 1225 });
+    const { el } = makeSyntheticResumeEl({ baseHeightPx: 1250 });
     const result = solveSmartAutoFit(el, { spacingMode: "compact" });
 
     expect(result.mode).toBe("compact");
     expect(result.pageCount).toBe(1);
     expect(result.statusKind).toBe("optimized-single");
-    expect(result.bodyFontPt).toBeGreaterThanOrEqual(9.25);
+    expect(result.fontScale).toBeGreaterThanOrEqual(FONT_SCALE_FLOOR);
   });
 
   it("guards against horizontal clipping and missing expected sections", () => {
@@ -278,6 +339,9 @@ describe("Smart A4 Auto Fit Engine", () => {
     );
     expect(portfolioHtml).toContain("Taylor Engineer");
     expect(portfolioHtml).toContain('data-template="portfolio-v1"');
+    expect(portfolioHtml).toContain("resume-page-sheet");
+    expect(portfolioHtml).toContain("resume-content-measure");
+    expect(portfolioHtml).not.toMatch(/\b(sm|md|lg|xl):/);
     expect(portfolioHtml).not.toContain("Hidden Cert Secret Title");
 
     const classicHtml = renderToStaticMarkup(
@@ -288,6 +352,9 @@ describe("Smart A4 Auto Fit Engine", () => {
     );
     expect(classicHtml).toContain("Taylor Engineer");
     expect(classicHtml).toContain('data-template="classic-ats"');
+    expect(classicHtml).toContain("resume-page-sheet");
+    expect(classicHtml).toContain("resume-content-measure");
+    expect(classicHtml).not.toMatch(/\b(sm|md|lg|xl):/);
     expect(classicHtml).not.toContain("Hidden Cert Secret Title");
 
     for (const templateId of RESUME_TEMPLATE_IDS) {
@@ -300,7 +367,10 @@ describe("Smart A4 Auto Fit Engine", () => {
         })
       );
       expect(flowHtml).toContain(`data-template="${templateId}"`);
+      expect(flowHtml).toContain("resume-page-sheet");
+      expect(flowHtml).toContain("resume-content-measure");
       expect(flowHtml).toContain("Taylor Engineer");
+      expect(flowHtml).not.toMatch(/\b(sm|md|lg|xl):/);
       expect(flowHtml).not.toContain("Hidden Cert Secret Title");
     }
   });
