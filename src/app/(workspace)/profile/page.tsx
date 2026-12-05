@@ -209,8 +209,9 @@ export default function ProfilePage() {
 
   return (
     <AppShell
-      title="Profile"
+      title="Career Profile"
       subtitle="All your permanent career details in one place. Creating tailored resumes never modifies anything here."
+      breadcrumbs={[{ label: "My Resumes", href: "/dashboard" }, { label: "Career Profile" }]}
       actions={
         <>
           <button

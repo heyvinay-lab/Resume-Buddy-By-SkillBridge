@@ -32,7 +32,9 @@ import {
 } from "@/components/resume/ResumeSourceInput";
 import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
-import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
+import { BrandIdentity } from "@/components/navigation/BrandIdentity";
+import { HeaderFrame } from "@/components/navigation/HeaderFrame";
+import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
@@ -926,68 +928,55 @@ export default function OnboardingPage() {
 
   return (
     <div className="min-h-screen bg-canvas text-ink">
-      {/* Distraction-free Studio Header */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/85 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/85">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={30} />
-            <div className="flex items-baseline gap-2">
-              <span className="font-display text-base font-bold tracking-tight text-ink sm:text-lg">
-                Resume Buddy
-              </span>
-              <span className="hidden text-xs font-medium text-ink-muted sm:inline">
-                by SkillBridge
-              </span>
-            </div>
-          </div>
+      <HeaderFrame maxWidth="7xl" sticky skipToId="main-content">
+        <BrandIdentity href="/dashboard" size={30} bylineVisibility="sm" />
 
-          {/* 2-Step Animated Progress Pill */}
-          <div className="hidden items-center gap-2 rounded-full border border-border bg-canvas px-2 py-1 dark:border-white/[0.08] dark:bg-[#0B0B0F] sm:flex">
-            <button
-              type="button"
-              onClick={() => setStep(1)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                step === 1
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              1. Import or Start
-            </button>
-            <div className="relative h-1 w-8 overflow-hidden rounded-full bg-border dark:bg-white/15">
-              <motion.div
-                className="h-full rounded-full bg-accent"
-                animate={{ width: step === 2 ? "100%" : "25%" }}
-                transition={EDITORIAL_TRANSITION}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => setStep(2)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                step === 2
-                  ? "bg-accent text-white shadow-xs"
-                  : "text-ink-muted hover:text-ink"
-              }`}
-            >
-              2. Review &amp; Live Preview
-            </button>
+        {/* 2-Step Animated Progress Pill */}
+        <div className="hidden items-center gap-2 rounded-full border border-border bg-canvas px-2 py-1 dark:border-white/[0.08] dark:bg-[#0B0B0F] sm:flex">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              step === 1
+                ? "bg-accent text-white shadow-xs"
+                : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            1. Import or Start
+          </button>
+          <div className="relative h-1 w-8 overflow-hidden rounded-full bg-border dark:bg-white/15">
+            <motion.div
+              className="h-full rounded-full bg-accent"
+              animate={{ width: step === 2 ? "100%" : "25%" }}
+              transition={EDITORIAL_TRANSITION}
+            />
           </div>
-
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher layoutId="onboarding-theme-pill" />
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink dark:border-white/10"
-            >
-              Skip for now
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setStep(2)}
+            className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+              step === 2
+                ? "bg-accent text-white shadow-xs"
+                : "text-ink-muted hover:text-ink"
+            }`}
+          >
+            2. Review &amp; Live Preview
+          </button>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="flex items-center gap-2">
+          <ThemeSwitcher layoutId="onboarding-theme-pill" />
+          <button
+            type="button"
+            onClick={handleSkip}
+            className="min-h-9 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-ink/30 hover:text-ink dark:border-white/10"
+          >
+            Skip for now
+          </button>
+        </div>
+      </HeaderFrame>
+
+      <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <AnimatePresence mode="wait" initial={false}>
           {step === 1 ? (
             <motion.div
@@ -999,7 +988,7 @@ export default function OnboardingPage() {
               className="mx-auto max-w-2xl space-y-6 py-4"
             >
               <div className="space-y-2.5 text-center">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft/80 px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-purple-800 dark:border-purple-400/25 dark:text-purple-200">
                   <Sparkles className="h-3.5 w-3.5" />
                   Step 1 of 2 · Permanent Profile Setup
                 </span>

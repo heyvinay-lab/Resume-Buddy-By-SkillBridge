@@ -20,6 +20,7 @@ import {
   signUpWithEmail,
   subscribeToAuthState,
 } from "@/lib/firebase/client";
+import { writeAuthHint } from "@/lib/auth/session-hint";
 
 export interface AuthContextValue {
   user: User | null;
@@ -49,10 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (nextUser?.isAnonymous) {
         setUser(null);
         setLoading(false);
+        writeAuthHint(false);
         void signOutFirebase().catch(() => {});
         return;
       }
       setUser(nextUser);
+      writeAuthHint(Boolean(nextUser));
       setLoading(false);
     });
 

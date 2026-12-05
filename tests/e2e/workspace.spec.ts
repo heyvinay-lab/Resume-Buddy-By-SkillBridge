@@ -19,11 +19,11 @@ async function signInWithEmailUi(page: Page, request: APIRequestContext) {
   const { email, headers } = await account(request);
   await page.goto("/sign-in?next=%2Fcreate%3Fmode%3Dblank");
   await page.getByLabel("Email address").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign In with Email" }).click();
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
   const creation = page.waitForResponse((res) => res.url().endsWith("/api/resumes") && res.request().method() === "POST");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
   const response = await creation;
   expect(response.status()).toBe(201);
   const { resume } = await response.json();
@@ -37,9 +37,17 @@ test("homepage navigation, theme, and template preview at mobile width", async (
   await expect(page.getByRole("heading", { name: /one permanent profile/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Create My Resume" })).toBeInViewport();
   await expect(page.getByText(/guest/i)).toHaveCount(0);
-  await page.getByRole("button", { name: /switch to light mode/i }).click();
-  await page.getByRole("button", { name: /switch to dark mode/i }).click();
-  await expect(page.getByRole("link", { name: "Templates", exact: true })).toHaveAttribute("href", "/preview");
+  await page.getByRole("button", { name: /color theme/i }).click();
+  await page.getByRole("menuitemradio", { name: "Light" }).click();
+  await page.getByRole("button", { name: /color theme/i }).click();
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
+  await expect(
+    page
+      .getByRole("navigation", { name: "Mobile marketing navigation" })
+      .getByRole("link", { name: "Templates", exact: true })
+  ).toHaveAttribute("href", "/preview");
+  await page.keyboard.press("Escape");
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("/preview?template=technical");
   await expect(page.locator("html")).toHaveClass(/dark/);
@@ -71,7 +79,12 @@ test("editor and workspace actions fit the four review widths", async ({ page, r
     await expect(page.getByRole("group", { name: "Workspace view" })).toHaveCount(1);
     await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-    await page.getByRole("button", { name: "Share", exact: true }).click();
+    if (width < 640) {
+      await page.getByRole("button", { name: "More editor actions" }).click();
+      await page.getByRole("menuitem", { name: "Share & Publish" }).click();
+    } else {
+      await page.getByRole("button", { name: "Share", exact: true }).click();
+    }
     const sharing = page.getByRole("dialog", { name: "Share resume" });
     await expect(sharing).toBeVisible();
     const bounds = await sharing.boundingBox();

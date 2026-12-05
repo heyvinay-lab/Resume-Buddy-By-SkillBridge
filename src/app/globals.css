@@ -67,6 +67,11 @@
       margin: 0;
     }
 
+    @page resume-multipage {
+      size: A4 portrait;
+      margin: 12mm 0;
+    }
+
     *,
     *::before,
     *::after {
@@ -113,18 +118,41 @@
       color: #111827 !important;
       opacity: 1 !important;
       transform: none !important;
+    }
+
+    .resume-container[data-multipage="false"],
+    .resume-container:not([data-multipage="true"]) {
+      min-height: 296.5mm !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }
 
-    .resume-container:not(.resume-flow) {
-      min-height: 297mm !important;
+    .resume-container[data-multipage="true"] {
+      page: resume-multipage;
+      min-height: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
     }
   }
 }
 
-.resume-container[data-spacing="auto"] {
-  padding: var(--rb-page-pad, 26px 34px);
+.resume-container[data-typeface="serif"] {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
+.resume-container[data-typeface="mono"] {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace !important;
+}
+
+.resume-entry-block {
+  break-inside: avoid-page;
+  page-break-inside: avoid;
+}
+
+.resume-container section > h2 {
+  break-after: avoid-page;
+  page-break-after: avoid;
 }
 
 :focus-visible {
@@ -153,32 +181,40 @@
 
 .resume-flow {
   --resume-accent: #4c237a;
-  --resume-font-size: 10pt;
+  --resume-font-size: 10.5pt;
   width: 794px;
   min-height: 1123px;
-  padding: var(--resume-margin);
+  padding: var(--resume-margin, 14mm 15mm);
   background: white;
   color: #171725;
-  font-size: var(--resume-font-size);
-  line-height: 1.45;
+  font-size: var(--rb-body-size, var(--resume-font-size, 10.5pt));
+  line-height: var(--rb-line-height, 1.42);
   overflow-wrap: anywhere;
 }
 
 .resume-flow h2, .resume-flow h3 { font-weight: 700; }
 .resume-flow p { orphans: 2; widows: 2; }
 .resume-flow a { text-decoration: underline; text-underline-offset: 0.15em; }
-.resume-flow ul { margin-block: 0.3em; }
+.resume-flow ul { margin-block: var(--rb-bullet-gap, 4px); }
 .resume-flow li { orphans: 2; widows: 2; }
+.resume-flow li + li { margin-top: calc(var(--rb-bullet-gap, 4px) * 0.5); }
 .resume-flow-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
-  margin-block-end: calc(var(--resume-gap) + 8px);
-  padding-block-end: 11px;
+  margin-block-end: var(--rb-header-gap, 14px);
+  padding-block-end: calc(var(--rb-header-gap, 14px) * 0.72);
   border-block-end: 1px solid #334155;
+  break-inside: avoid;
 }
-.resume-flow-header h2 { line-height: 1.08; font-size: 2.65em; letter-spacing: -0.025em; }
+.resume-flow-header h1,
+.resume-flow-header h2 {
+  line-height: 1.08;
+  font-size: calc(2.35em * var(--rb-heading-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
 .resume-flow-header address {
   display: flex;
   flex-wrap: wrap;
@@ -188,15 +224,15 @@
   font-size: 0.94em;
   font-style: normal;
 }
-.resume-flow-sections > section + section { margin-top: var(--resume-gap); }
+.resume-flow-sections > section + section { margin-top: var(--rb-section-gap, var(--resume-gap, 14px)); }
 .resume-flow-sections > section > h2 {
   color: var(--resume-accent);
-  font-size: 1.03em;
+  font-size: calc(1.03em * var(--rb-heading-scale, 1));
   letter-spacing: 0.045em;
-  margin-bottom: 0.35em;
+  margin-bottom: var(--rb-heading-gap, 6px);
   break-after: avoid;
 }
-.resume-flow-entry + .resume-flow-entry { margin-top: 0.5em; }
+.resume-flow-entry + .resume-flow-entry { margin-top: var(--rb-item-gap, 10px); }
 .resume-flow-entry-heading {
   display: flex;
   justify-content: space-between;
@@ -218,7 +254,8 @@
 .resume-flow[data-template="executive"] { font-family: Georgia, serif; }
 .resume-flow[data-template="executive"] .resume-flow-header { justify-content: center; text-align: center; border-block-end: 3px double var(--resume-accent); }
 .resume-flow[data-template="executive"] .resume-flow-header address { justify-content: center; }
-.resume-flow[data-template="technical"] .resume-flow-header h2 { font-family: ui-monospace, monospace; font-size: 2.3em; }
+.resume-flow[data-template="technical"] .resume-flow-header h1,
+.resume-flow[data-template="technical"] .resume-flow-header h2 { font-family: ui-monospace, monospace; font-size: calc(2.15em * var(--rb-heading-scale, 1)); }
 .resume-flow[data-template="technical"] .resume-flow-sections > section > h2 { border-left: 3px solid var(--resume-accent); padding-left: 7px; }
 .resume-flow[data-template="student"] .resume-flow-header { border-block-end: 2px solid var(--resume-accent); }
 .resume-flow[data-template="student"] .resume-flow-entry-heading { flex-direction: column; gap: 0; }
@@ -226,18 +263,20 @@
 .resume-flow[data-template="creative"] .resume-flow-header { color: #fff; background: #292038; padding: 20px; border: 0; }
 .resume-flow[data-template="creative"] .resume-flow-header address { color: #f3ecff; }
 .resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-sections {
-  columns: 2; column-gap: 25px; column-rule: 1px solid #dedce4;
+  columns: 2;
+  column-gap: var(--rb-col-gap, 24px);
+  column-rule: 1px solid #dedce4;
+  column-fill: balance;
 }
 .resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: wrap; }
 .resume-flow[data-typeface="serif"] { font-family: Georgia, "Times New Roman", serif; }
-.resume-flow[data-typeface="mono"] { font-family: ui-monospace, monospace; }
+.resume-flow[data-typeface="mono"] { font-family: var(--font-mono), ui-monospace, monospace; }
 
 @media print {
-  @page resume-document { size: A4; margin: 10mm 0; }
-  .resume-container.resume-flow {
-    page: resume-document;
+  .resume-container.resume-flow[data-multipage="true"] {
+    page: resume-multipage;
     min-height: 0 !important;
-    padding-block: 0;
+    padding-block: 0 !important;
     break-inside: auto;
     page-break-inside: auto;
   }

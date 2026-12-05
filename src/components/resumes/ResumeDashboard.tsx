@@ -139,6 +139,11 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
             ? `Welcome back, ${user.displayName.split(" ")[0]}`
             : "Build, tailor, and organize versions of your resume."
       }
+      breadcrumbs={
+        publishedOnly
+          ? [{ label: "My Resumes", href: "/dashboard" }, { label: "Published Resumes" }]
+          : [{ label: "Workspace" }, { label: "My Resumes" }]
+      }
     >
       <div className="space-y-5 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -258,15 +263,11 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                       : "border-border hover:border-accent/35"
                   }`}
                 >
-                  <Link
-                    href={path}
-                    aria-label={`Open ${resume.title}`}
+                  <div
+                    aria-hidden="true"
                     className="studio-desk-bg block overflow-hidden rounded-t-2xl border-b border-border/80 p-4 dark:border-white/[0.08]"
                   >
-                    <div
-                      aria-hidden="true"
-                      className="aspect-[210/297] w-full overflow-hidden rounded-lg transition-transform duration-300 group-hover:scale-[1.015]"
-                    >
+                    <div className="aspect-[210/297] w-full overflow-hidden rounded-lg transition-transform duration-300 group-hover:scale-[1.015]">
                       <ResumeThumbnail
                         templateId={resume.template_id}
                         spacingMode={resume.spacing_mode}
@@ -274,12 +275,15 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                         className="h-full w-full"
                       />
                     </div>
-                  </Link>
+                  </div>
 
                   <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
                     <div className="flex items-start justify-between gap-2">
                       <h2 className="min-w-0 break-words font-display text-base leading-snug font-bold text-ink">
-                        <Link href={path} className="transition-colors group-hover:text-accent dark:group-hover:text-purple-300">
+                        <Link
+                          href={path}
+                          className="transition-colors after:absolute after:inset-0 after:z-0 group-hover:text-accent dark:group-hover:text-purple-300"
+                        >
                           {resume.title}
                         </Link>
                       </h2>
@@ -306,7 +310,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                       <time dateTime={resume.updated_at}>{new Date(resume.updated_at).toLocaleDateString()}</time>
                     </p>
 
-                    <div className="flex items-center gap-2 border-t border-border/80 pt-3 dark:border-white/[0.08]">
+                    <div className="relative z-10 flex items-center gap-2 border-t border-border/80 pt-3 dark:border-white/[0.08]">
                       <Link className={isBase ? cardPrimaryButton : cardSecondaryButton} href={path}>
                         <Pencil aria-hidden="true" className="size-3.5" />
                         <span>{isBase ? "Open & Edit" : "Edit"}</span>

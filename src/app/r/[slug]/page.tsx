@@ -3,12 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
+import { PublicResumeHeader } from "@/components/navigation/PublicResumeHeader";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
-import { PrintResumeButton } from "@/components/resumes/PrintResumeButton";
-import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
-import { BrandMark } from "@/components/ui/MotionPrimitives";
 import { SITE_URL } from "@/lib/config/site";
 import { projectPublication, PublicationSettingsSchema, type PublicationRow, type PublishedDocument } from "@/lib/resume/publication";
+import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
 import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClientOrNull } from "@/lib/supabase/server";
 
@@ -59,20 +58,15 @@ export default async function PublicResume({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-canvas text-ink print:min-h-0 print:bg-white">
-      <main className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:max-w-none print:p-0">
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
-          <div className="flex items-center gap-2.5">
-            <BrandMark size={28} />
-            <h1 className="font-display text-lg font-bold tracking-tight sm:text-xl">
-              Shared resume
-            </h1>
-          </div>
-          <div className="flex items-center gap-2">
-            <ThemeSwitcher layoutId="public-resume-theme-pill" />
-            {settings.pdf && <PrintResumeButton />}
-          </div>
-        </header>
+      <PublicResumeHeader
+        candidateName={resume.tailored_content.contact.full_name}
+        allowPdf={settings.pdf}
+      />
 
+      <main
+        id="public-resume-document"
+        className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:max-w-none print:p-0"
+      >
         <div
           className={`public-resume-paper studio-desk-bg rounded-3xl border border-border p-3 shadow-sm dark:border-white/[0.08] sm:p-5 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none ${
             settings.pdf ? "" : "print:hidden"
@@ -80,8 +74,9 @@ export default async function PublicResume({ params }: Props) {
         >
           <ResumeRenderer
             templateId={resume.template_id}
-            spacingMode={resume.spacing_mode}
+            spacingMode={resolveEffectiveSpacingMode(resume.spacing_mode, resume.tailored_content.layout)}
             content={resume.tailored_content}
+            headingTag="h1"
           />
         </div>
 

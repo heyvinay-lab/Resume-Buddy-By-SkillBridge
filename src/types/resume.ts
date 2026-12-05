@@ -17,6 +17,11 @@ export interface ResumeLayout {
   accent_color: string;
   margin_mm: number;
   section_gap: number;
+  line_height?: number;
+  entry_gap?: number;
+  paragraph_gap?: number;
+  heading_scale?: number;
+  fit_mode?: "smart" | "compact" | "manual";
 }
 
 export interface ResumeCustomSection {

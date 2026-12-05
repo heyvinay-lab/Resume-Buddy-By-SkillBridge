@@ -1,97 +1,16 @@
-import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { CSSProperties } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatProjectHeading } from "@/components/templates/formatters";
+import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
+import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface PortfolioV1TemplateProps {
   content: TailoredResumeContent;
   spacingMode: SpacingMode;
   interactiveLinks?: boolean;
-}
-
-const SPACING_TOKENS: Record<
-  SpacingMode,
-  {
-    containerPad: string;
-    headerPad: string;
-    nameSize: string;
-    colGap: string;
-    sectionGap: string;
-    headingMargin: string;
-    bodyText: string;
-    itemSpace: string;
-    bulletSpace: string;
-    chipWrapGap: string;
-    linkGap: string;
-    chipText: string;
-  }
-> = {
-  auto: {
-    containerPad: "",
-    headerPad:
-      "gap-3 pb-[var(--rb-header-pad,10px)] mb-[var(--rb-section-gap,14px)]",
-    nameSize:
-      "[font-size:calc(2.15rem*var(--rb-font-scale,1))] mb-[calc(6px*var(--rb-font-scale,1))]",
-    colGap: "gap-6",
-    sectionGap: "gap-[var(--rb-section-gap,14px)]",
-    headingMargin: "pb-1 mb-[var(--rb-heading-gap,8px)]",
-    bodyText:
-      "[font-size:calc(9.4pt*var(--rb-font-scale,1))] [line-height:var(--rb-line-height,1.44)]",
-    itemSpace: "mb-[var(--rb-item-gap,10px)] last:mb-0",
-    bulletSpace: "space-y-[var(--rb-bullet-gap,2px)]",
-    chipWrapGap: "gap-x-1.5 gap-y-[var(--rb-bullet-gap,6px)]",
-    linkGap: "gap-[var(--rb-bullet-gap,4px)]",
-    chipText:
-      "[font-size:calc(9pt*var(--rb-font-scale,1))] px-2 py-0.5",
-  },
-  compact: {
-    containerPad: "px-[28px] py-[18px] print:pt-[14px] print:px-[22px] print:pb-[8px]",
-    headerPad: "pb-2 mb-3 gap-2",
-    nameSize: "text-3xl mb-1.5",
-    colGap: "gap-4",
-    sectionGap: "gap-2.5",
-    headingMargin: "pb-0.5 mb-1.5",
-    bodyText: "text-[8.75pt] leading-snug",
-    itemSpace: "mb-2",
-    bulletSpace: "space-y-0.5",
-    chipWrapGap: "gap-1.5",
-    linkGap: "gap-1",
-    chipText: "text-[8.5pt] px-1.5 py-0.5",
-  },
-  standard: {
-    containerPad: "p-[28px_36px] print:pt-[20px] print:px-[26px] print:pb-0",
-    headerPad: "pb-3 mb-4 gap-3",
-    nameSize: "text-4xl mb-2",
-    colGap: "gap-6",
-    sectionGap: "gap-4",
-    headingMargin: "pb-1 mb-2.5",
-    bodyText: "text-[9.5pt] leading-relaxed",
-    itemSpace: "mb-3",
-    bulletSpace: "space-y-0.5",
-    chipWrapGap: "gap-1.5",
-    linkGap: "gap-1",
-    chipText: "text-[9.5pt] px-2 py-0.5",
-  },
-  relaxed: {
-    containerPad: "px-[40px] py-[32px] print:pt-[24px] print:px-[30px] print:pb-0",
-    headerPad: "pb-4 mb-5 gap-4",
-    nameSize: "text-4xl mb-2.5",
-    colGap: "gap-7",
-    sectionGap: "gap-5",
-    headingMargin: "pb-1 mb-3",
-    bodyText: "text-[10pt] leading-relaxed",
-    itemSpace: "mb-4",
-    bulletSpace: "space-y-0.5",
-    chipWrapGap: "gap-1.5",
-    linkGap: "gap-1",
-    chipText: "text-[9.5pt] px-2.5 py-0.5",
-  },
-};
-
-function stripProtocol(url: string): string {
-  return formatLinkLabel(url);
+  multipage?: boolean;
 }
 
 function formatDateRange(
@@ -109,65 +28,125 @@ export function PortfolioV1Template({
   content,
   spacingMode,
   interactiveLinks = true,
+  multipage = false,
 }: PortfolioV1TemplateProps) {
-  const t = SPACING_TOKENS[spacingMode];
+  const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
+  const hidden = new Set(layout.hidden_sections ?? []);
   const { contact } = content;
-  const qrUrl = safeResumeUrl(content.qr_target_url || contact.portfolio_url || contact.linkedin_url);
+  const qrUrl = safeResumeUrl(
+    content.qr_target_url || contact.portfolio_url || contact.linkedin_url
+  );
+  const accentColor =
+    content.layout?.accent_color &&
+    content.layout.accent_color !== DEFAULT_RESUME_LAYOUT.accent_color
+      ? content.layout.accent_color
+      : "#7f13ec";
 
-  const autoSectionHeadingStyle: CSSProperties | undefined =
-    spacingMode === "auto"
-      ? { fontSize: "calc(9.5pt * var(--rb-font-scale, 1))" }
-      : undefined;
-  const autoExpHeadingStyle: CSSProperties | undefined =
-    spacingMode === "auto"
-      ? { fontSize: "calc(10.5pt * var(--rb-font-scale, 1))" }
-      : undefined;
-  const autoSubheadingStyle: CSSProperties | undefined =
-    spacingMode === "auto"
-      ? { fontSize: "calc(10pt * var(--rb-font-scale, 1))" }
-      : undefined;
-  const autoMetaStyle: CSSProperties | undefined =
-    spacingMode === "auto"
-      ? {
-          fontSize: "calc(9.1pt * var(--rb-font-scale, 1))",
-          lineHeight: "var(--rb-line-height, 1.44)",
-        }
-      : undefined;
+  const isManual = spacingMode === "standard" || spacingMode === "relaxed";
+  const fallbackMargin = `${layout.margin_mm}mm`;
+  const fallbackFontSize = isManual ? `${layout.font_size}pt` : "10.5pt";
+
+  const containerStyle = {
+    "--resume-accent": accentColor,
+    padding: `var(--rb-pad-top, ${fallbackMargin}) var(--rb-pad-right, ${fallbackMargin}) var(--rb-pad-bottom, ${fallbackMargin}) var(--rb-pad-left, ${fallbackMargin})`,
+    fontSize: `var(--rb-body-size, ${fallbackFontSize})`,
+    lineHeight: "var(--rb-line-height, 1.42)",
+  } as CSSProperties;
+
+  const headerStyle: CSSProperties = {
+    paddingBottom: "calc(var(--rb-header-pad, 14px) * 0.72)",
+    marginBottom: "var(--rb-header-pad, 14px)",
+  };
+
+  const nameStyle: CSSProperties = {
+    fontSize: "calc(2.05 * var(--rb-body-size, 10.5pt) * var(--rb-heading-scale, 1.06))",
+    lineHeight: 1.1,
+    marginBottom: "4px",
+  };
+
+  const sectionHeadingStyle: CSSProperties = {
+    fontSize: "calc(0.92 * var(--rb-body-size, 10.5pt) * var(--rb-heading-scale, 1.06))",
+    marginBottom: "var(--rb-heading-gap, 6px)",
+    paddingBottom: "3px",
+  };
+
+  const entryHeadingStyle: CSSProperties = {
+    fontSize: "calc(1.04 * var(--rb-body-size, 10.5pt))",
+    lineHeight: 1.28,
+  };
+
+  const metaStyle: CSSProperties = {
+    fontSize: "calc(0.9 * var(--rb-body-size, 10.5pt))",
+    lineHeight: "var(--rb-line-height, 1.42)",
+  };
+
+  const bodyTextStyle: CSSProperties = {
+    fontSize: "var(--rb-body-size, 10.5pt)",
+    lineHeight: "var(--rb-line-height, 1.42)",
+  };
+
+  const entryBlockStyle: CSSProperties = {
+    marginBottom: "var(--rb-item-gap, 10px)",
+  };
+
+  const bulletListStyle: CSSProperties = {
+    gap: "var(--rb-bullet-gap, 3px)",
+  };
+
+  const chipStyle: CSSProperties = {
+    fontSize: "calc(0.86 * var(--rb-body-size, 10.5pt))",
+    padding: "2px 7px",
+  };
+
+  const visibleExperience = content.experience.filter((item) => item.metadata?.visible !== false);
+  const visibleProjects = content.projects.filter((item) => item.metadata?.visible !== false);
+  const visibleEducation = content.education.filter((item) => item.metadata?.visible !== false);
+  const visibleSkills = content.skills.filter((item) => item.metadata?.visible !== false);
+  const visibleCertifications = content.certifications.filter((item) => item.metadata?.visible !== false);
+  const visibleAchievements = content.achievements.filter((item) => item.metadata?.visible !== false);
+  const visibleLanguages = content.languages.filter((lang) => lang.name);
 
   return (
     <article
+      data-template="portfolio-v1"
       data-spacing={spacingMode}
-      className={`resume-container w-[794px] min-h-[1123px] shrink-0 bg-white font-display text-left text-gray-800 shadow-2xl dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-[297mm] print:shadow-none ${t.containerPad}`}
+      data-typeface={layout.font}
+      data-multipage={multipage ? "true" : "false"}
+      style={containerStyle}
+      aria-label="Resume document"
+      className="resume-container w-[794px] min-h-[1123px] shrink-0 bg-white font-display text-left text-gray-800 shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:shadow-none"
     >
       {/* Header */}
       <header
-        className={`flex flex-row items-start justify-between border-b-2 border-slate-800 ${t.headerPad}`}
+        style={headerStyle}
+        className="flex flex-row items-start justify-between gap-3 border-b-2 border-slate-800"
       >
         <div className="min-w-0 flex-1">
           <h1
-            className={`font-bold uppercase tracking-wider text-slate-800 ${t.nameSize}`}
+            style={nameStyle}
+            className="font-bold uppercase tracking-wider text-slate-800"
           >
             {contact.full_name || "Your Name"}
           </h1>
           <div
-            style={autoMetaStyle}
-            className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-slate-600"
+            style={metaStyle}
+            className="flex flex-wrap gap-x-4 gap-y-1 font-medium text-slate-600"
           >
             {contact.location ? (
               <div className="flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[var(--resume-accent)]" />
                 <span>{contact.location}</span>
               </div>
             ) : null}
             {contact.phone ? (
               <div className="flex items-center gap-1.5">
-                <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[var(--resume-accent)]" />
                 <span>{contact.phone}</span>
               </div>
             ) : null}
             {contact.email ? (
               <div className="flex items-center gap-1.5">
-                <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                <Mail className="h-3.5 w-3.5 shrink-0 text-[var(--resume-accent)]" />
                 <span>{contact.email}</span>
               </div>
             ) : null}
@@ -175,10 +154,10 @@ export function PortfolioV1Template({
         </div>
 
         {qrUrl ? (
-          <div className="ml-4 h-[76px] w-[76px] shrink-0 border border-primary/20 bg-white p-1 print:h-[60px] print:w-[60px]">
+          <div className="ml-4 h-[74px] w-[74px] shrink-0 border border-[var(--resume-accent)]/25 bg-white p-1 print:h-[60px] print:w-[60px]">
             <QRCodeSVG
               value={qrUrl}
-              size={68}
+              size={66}
               level="M"
               fgColor="#1e293b"
               bgColor="#ffffff"
@@ -189,62 +168,77 @@ export function PortfolioV1Template({
         ) : null}
       </header>
 
-      {/* Two-Column Body (63% Left / 37% Right Locked) */}
-      <div className={`grid grid-cols-[minmax(0,63fr)_minmax(0,37fr)] ${t.colGap}`}>
+      {/* Two-Column Body (63% Left / 37% Right) */}
+      <div
+        style={{ columnGap: "var(--rb-col-gap, 24px)" }}
+        className="grid grid-cols-[minmax(0,63fr)_minmax(0,37fr)] items-start"
+      >
         {/* Left Column (63%) */}
-        <div className={`flex min-w-0 flex-col ${t.sectionGap}`}>
-          {content.summary ? (
+        <div
+          data-rb-col="left"
+          style={{ gap: "var(--rb-col1-gap, var(--rb-section-gap, 15px))" }}
+          className="flex min-w-0 flex-col"
+        >
+          {!hidden.has("summary") && content.summary ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Professional Summary
               </h2>
-              <p className={`text-left text-gray-700 ${t.bodyText}`}>
+              <p
+                style={bodyTextStyle}
+                className="whitespace-pre-wrap text-left text-gray-700"
+              >
                 {content.summary}
               </p>
             </section>
           ) : null}
 
-          {content.experience.length > 0 ? (
+          {!hidden.has("experience") && visibleExperience.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Professional Experience
               </h2>
-              {content.experience.map((job) => {
+              {visibleExperience.map((job) => {
                 const dateLabel = formatDateRange(
                   job.start_date,
                   job.end_date,
                   job.is_current
                 );
                 return (
-                  <div key={job.id} className={t.itemSpace}>
+                  <div
+                    key={job.id}
+                    style={entryBlockStyle}
+                    className="resume-entry-block last:!mb-0"
+                  >
                     <h3
-                      style={autoExpHeadingStyle}
-                      className="text-[10.5pt] font-bold text-black"
+                      style={entryHeadingStyle}
+                      className="font-bold text-black"
                     >
                       {job.title}
                     </h3>
                     <div
-                      style={autoMetaStyle}
-                      className="mb-1 flex justify-between text-[9.5pt] font-medium text-slate-500"
+                      style={metaStyle}
+                      className="mb-1 flex flex-wrap justify-between gap-x-2 font-medium text-slate-500"
                     >
                       <span>
                         {[job.subtitle, job.location].filter(Boolean).join(" • ")}
                       </span>
-                      {dateLabel ? <span>{dateLabel}</span> : null}
+                      {dateLabel ? <span className="shrink-0">{dateLabel}</span> : null}
                     </div>
                     {job.bullets.length > 0 ? (
                       <ul
-                        className={`ml-4 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
+                        style={{ ...bulletListStyle, ...bodyTextStyle }}
+                        className="ml-4 flex flex-col list-disc text-gray-700"
                       >
-                        {job.bullets.map((point, idx) => (
-                          <li key={idx}>{point}</li>
-                        ))}
+                        {job.bullets.map((point, idx) =>
+                          point ? <li key={idx}>{point}</li> : null
+                        )}
                       </ul>
                     ) : null}
                   </div>
@@ -253,19 +247,23 @@ export function PortfolioV1Template({
             </section>
           ) : null}
 
-          {content.projects.length > 0 ? (
+          {!hidden.has("projects") && visibleProjects.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-xs font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Projects
               </h2>
-              {content.projects.map((proj) => (
-                <div key={proj.id} className={t.itemSpace}>
+              {visibleProjects.map((proj) => (
+                <div
+                  key={proj.id}
+                  style={entryBlockStyle}
+                  className="resume-entry-block last:!mb-0"
+                >
                   <h3
-                    style={autoSubheadingStyle}
-                    className="text-[10pt] font-bold text-black"
+                    style={entryHeadingStyle}
+                    className="font-bold text-black"
                   >
                     {formatProjectHeading(proj.title, proj.subtitle)}
                     {proj.metadata.live_url ? (
@@ -274,30 +272,33 @@ export function PortfolioV1Template({
                           href={safeResumeUrl(proj.metadata.live_url)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="ml-1.5 text-xs text-primary no-underline"
+                          className="ml-1.5 text-xs text-[var(--resume-accent)] no-underline"
                         >
                           ↗
                         </a>
                       ) : (
-                        <span className="ml-1.5 text-xs text-primary">↗</span>
+                        <span className="ml-1.5 text-xs text-[var(--resume-accent)]">
+                          ↗
+                        </span>
                       )
                     ) : null}
                   </h3>
                   {proj.tags.length > 0 ? (
                     <p
-                      style={autoMetaStyle}
-                      className="mb-1 text-[8.75pt] font-medium text-slate-600"
+                      style={metaStyle}
+                      className="mb-1 font-medium text-slate-600"
                     >
                       {proj.tags.join(", ")}
                     </p>
                   ) : null}
                   {proj.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
+                      style={{ ...bulletListStyle, ...bodyTextStyle }}
+                      className="ml-4 flex flex-col list-disc text-gray-700"
                     >
-                      {proj.bullets.map((bullet, idx) => (
-                        <li key={idx}>{bullet}</li>
-                      ))}
+                      {proj.bullets.map((bullet, idx) =>
+                        bullet ? <li key={idx}>{bullet}</li> : null
+                      )}
                     </ul>
                   ) : null}
                 </div>
@@ -305,48 +306,46 @@ export function PortfolioV1Template({
             </section>
           ) : null}
 
-          {content.education.length > 0 ? (
+          {!hidden.has("education") && visibleEducation.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Education
               </h2>
-              {content.education.map((edu) => {
+              {visibleEducation.map((edu) => {
                 const yearText =
                   edu.metadata.year_label ||
                   formatDateRange(edu.start_date, edu.end_date, edu.is_current);
                 const detailLine = edu.metadata.gpa_or_score || edu.bullets[0];
                 return (
-                  <div key={edu.id} className={t.itemSpace}>
+                  <div
+                    key={edu.id}
+                    style={entryBlockStyle}
+                    className="resume-entry-block last:!mb-0"
+                  >
                     <h3
-                      style={autoSubheadingStyle}
-                      className="text-[10pt] font-bold text-black"
+                      style={entryHeadingStyle}
+                      className="font-bold text-black"
                     >
                       {edu.title}
                     </h3>
                     {edu.subtitle ? (
                       <div
-                        style={autoMetaStyle}
-                        className="text-[9.5pt] font-semibold text-slate-800"
+                        style={metaStyle}
+                        className="font-semibold text-slate-800"
                       >
                         {edu.subtitle}
                       </div>
                     ) : null}
                     {detailLine ? (
-                      <div
-                        style={autoMetaStyle}
-                        className="text-[9pt] text-slate-600"
-                      >
+                      <div style={metaStyle} className="text-slate-600">
                         {detailLine}
                       </div>
                     ) : null}
                     {yearText ? (
-                      <div
-                        style={autoMetaStyle}
-                        className="text-[8.75pt] italic text-slate-500"
-                      >
+                      <div style={metaStyle} className="italic text-slate-500">
                         {yearText}
                       </div>
                     ) : null}
@@ -358,28 +357,40 @@ export function PortfolioV1Template({
         </div>
 
         {/* Right Column (37%) */}
-        <div className={`flex min-w-0 flex-col ${t.sectionGap}`}>
-          {content.skills.length > 0 ? (
+        <div
+          data-rb-col="right"
+          style={{ gap: "var(--rb-col2-gap, var(--rb-section-gap, 15px))" }}
+          className="flex min-w-0 flex-col"
+        >
+          {!hidden.has("skills") && visibleSkills.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Technical Skills
               </h2>
-              {content.skills.map((cat) => (
-                <div key={cat.id} className={t.itemSpace}>
+              {visibleSkills.map((cat) => (
+                <div
+                  key={cat.id}
+                  style={entryBlockStyle}
+                  className="resume-entry-block last:!mb-0"
+                >
                   <span
-                    style={autoMetaStyle}
-                    className="mb-1 block text-[9.5pt] font-bold text-primary"
+                    style={metaStyle}
+                    className="mb-1 block font-bold text-[var(--resume-accent)]"
                   >
                     {cat.title}
                   </span>
-                  <div className={`flex flex-wrap ${t.chipWrapGap}`}>
+                  <div
+                    style={{ columnGap: "6px", rowGap: "var(--rb-bullet-gap, 4px)" }}
+                    className="flex flex-wrap"
+                  >
                     {cat.tags.map((skill) => (
                       <span
                         key={skill}
-                        className={`h-fit rounded border border-slate-200 bg-slate-100 font-medium leading-none text-slate-700 ${t.chipText}`}
+                        style={chipStyle}
+                        className="h-fit rounded border border-slate-200 bg-slate-100 font-medium leading-none text-slate-700"
                       >
                         {skill}
                       </span>
@@ -390,37 +401,42 @@ export function PortfolioV1Template({
             </section>
           ) : null}
 
-          {content.certifications.length > 0 ? (
+          {!hidden.has("certifications") && visibleCertifications.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Certifications
               </h2>
-              {content.certifications.map((cert) => (
-                <div key={cert.id} className={t.itemSpace}>
+              {visibleCertifications.map((cert) => (
+                <div
+                  key={cert.id}
+                  style={entryBlockStyle}
+                  className="resume-entry-block last:!mb-0"
+                >
                   <h3
-                    style={autoSubheadingStyle}
-                    className="text-[10pt] font-bold text-black"
+                    style={entryHeadingStyle}
+                    className="font-bold text-black"
                   >
                     {cert.title}
                   </h3>
                   {cert.subtitle ? (
                     <div
-                      style={autoMetaStyle}
-                      className="text-[9.5pt] font-semibold text-slate-800"
+                      style={metaStyle}
+                      className="font-semibold text-slate-800"
                     >
                       {cert.subtitle}
                     </div>
                   ) : null}
                   {cert.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 mt-1 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
+                      style={{ ...bulletListStyle, ...bodyTextStyle }}
+                      className="ml-4 mt-1 flex flex-col list-disc text-gray-700"
                     >
-                      {cert.bullets.map((b, idx) => (
-                        <li key={idx}>{b}</li>
-                      ))}
+                      {cert.bullets.map((b, idx) =>
+                        b ? <li key={idx}>{b}</li> : null
+                      )}
                     </ul>
                   ) : null}
                 </div>
@@ -428,37 +444,39 @@ export function PortfolioV1Template({
             </section>
           ) : null}
 
-          {content.achievements.length > 0 ? (
+          {!hidden.has("achievements") && visibleAchievements.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Achievements
               </h2>
-              {content.achievements.map((ach) => (
-                <div key={ach.id} className={t.itemSpace}>
+              {visibleAchievements.map((ach) => (
+                <div
+                  key={ach.id}
+                  style={entryBlockStyle}
+                  className="resume-entry-block last:!mb-0"
+                >
                   <h3
-                    style={autoSubheadingStyle}
-                    className="text-[9.5pt] font-bold text-black"
+                    style={entryHeadingStyle}
+                    className="font-bold text-black"
                   >
                     {ach.title}
                   </h3>
                   {ach.subtitle ? (
-                    <div
-                      style={autoMetaStyle}
-                      className="text-[8.75pt] text-slate-600"
-                    >
+                    <div style={metaStyle} className="text-slate-600">
                       {ach.subtitle}
                     </div>
                   ) : null}
                   {ach.bullets.length > 0 ? (
                     <ul
-                      className={`ml-4 mt-0.5 list-disc text-gray-700 ${t.bulletSpace} ${t.bodyText}`}
+                      style={{ ...bulletListStyle, ...bodyTextStyle }}
+                      className="ml-4 mt-0.5 flex flex-col list-disc text-gray-700"
                     >
-                      {ach.bullets.map((b, idx) => (
-                        <li key={idx}>{b}</li>
-                      ))}
+                      {ach.bullets.map((b, idx) =>
+                        b ? <li key={idx}>{b}</li> : null
+                      )}
                     </ul>
                   ) : null}
                 </div>
@@ -466,19 +484,23 @@ export function PortfolioV1Template({
             </section>
           ) : null}
 
-          {content.languages.length > 0 ? (
+          {!hidden.has("languages") && visibleLanguages.length > 0 ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Languages
               </h2>
-              <div className={`flex flex-wrap ${t.chipWrapGap}`}>
-                {content.languages.map((lang, idx) => (
+              <div
+                style={{ columnGap: "6px", rowGap: "var(--rb-bullet-gap, 4px)" }}
+                className="flex flex-wrap"
+              >
+                {visibleLanguages.map((lang, idx) => (
                   <span
                     key={`${lang.name}-${idx}`}
-                    className={`rounded border border-slate-200 bg-slate-100 font-medium text-slate-700 ${t.chipText}`}
+                    style={chipStyle}
+                    className="rounded border border-slate-200 bg-slate-100 font-medium text-slate-700"
                   >
                     {lang.name} ({lang.proficiency})
                   </span>
@@ -490,63 +512,39 @@ export function PortfolioV1Template({
           {contact.portfolio_url || contact.github_url || contact.linkedin_url ? (
             <section>
               <h2
-                style={autoSectionHeadingStyle}
-                className={`border-b border-gray-200 text-sm font-bold uppercase tracking-widest text-slate-800 ${t.headingMargin}`}
+                style={sectionHeadingStyle}
+                className="border-b border-gray-200 font-bold uppercase tracking-widest text-slate-800"
               >
                 Links
               </h2>
               <div
-                style={autoMetaStyle}
-                className={`flex flex-col text-[9.25pt] ${t.linkGap}`}
+                style={{ ...metaStyle, gap: "var(--rb-bullet-gap, 4px)" }}
+                className="flex min-w-0 flex-col"
               >
-                {contact.portfolio_url ? (
-                  interactiveLinks ? (
-                    <a
-                      href={safeResumeUrl(contact.portfolio_url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                    >
-                      {stripProtocol(contact.portfolio_url)}
-                    </a>
-                  ) : (
-                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
-                      {stripProtocol(contact.portfolio_url)}
-                    </span>
-                  )
-                ) : null}
-                {contact.github_url ? (
-                  interactiveLinks ? (
-                    <a
-                      href={safeResumeUrl(contact.github_url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                    >
-                      {stripProtocol(contact.github_url)}
-                    </a>
-                  ) : (
-                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
-                      {stripProtocol(contact.github_url)}
-                    </span>
-                  )
-                ) : null}
-                {contact.linkedin_url ? (
-                  interactiveLinks ? (
-                    <a
-                      href={safeResumeUrl(contact.linkedin_url)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-fit border-b border-dotted border-primary font-semibold text-primary hover:opacity-80"
-                    >
-                      {stripProtocol(contact.linkedin_url)}
-                    </a>
-                  ) : (
-                    <span className="w-fit border-b border-dotted border-primary font-semibold text-primary">
-                      {stripProtocol(contact.linkedin_url)}
-                    </span>
-                  )
-                ) : null}
+                {[contact.portfolio_url, contact.github_url, contact.linkedin_url]
+                  .filter((raw): raw is string => Boolean(raw && safeResumeUrl(raw)))
+                  .map((raw, idx) => {
+                    const safe = safeResumeUrl(raw)!;
+                    const label = formatLinkLabel(safe);
+                    return interactiveLinks ? (
+                      <a
+                        key={`${idx}-${safe}`}
+                        href={safe}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="max-w-full w-fit break-words border-b border-dotted border-[var(--resume-accent)] font-semibold text-[var(--resume-accent)] hover:opacity-80"
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <span
+                        key={`${idx}-${safe}`}
+                        className="max-w-full w-fit break-words border-b border-dotted border-[var(--resume-accent)] font-semibold text-[var(--resume-accent)]"
+                      >
+                        {label}
+                      </span>
+                    );
+                  })}
               </div>
             </section>
           ) : null}

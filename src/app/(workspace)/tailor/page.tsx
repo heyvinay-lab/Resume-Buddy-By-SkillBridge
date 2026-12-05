@@ -53,7 +53,7 @@ export default function TailorPage() {
     }
   }
 
-  return <AppShell title="Tailor for a job" subtitle="Create a separate resume using your existing career information.">
+  return <AppShell title="Tailor for a job" subtitle="Create a separate resume using your existing career information." breadcrumbs={[{ label: "My Resumes", href: "/dashboard" }, { label: "Tailor for a job" }]}>
     <form onSubmit={submit} className="workspace-enter mx-auto grid max-w-3xl gap-5 rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-7">
       <div className="grid gap-2 rounded-2xl border border-border bg-canvas/65 px-4 py-3">
         <p className="flex items-center gap-2 text-xs text-ink-muted">
