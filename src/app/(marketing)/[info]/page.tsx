@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarketingFooter, MarketingHeader } from "@/components/home/MarketingChrome";
+import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
 
 const PAGES = {
   about: {
@@ -73,9 +74,12 @@ export default async function Page({ params }: Props) {
 
   return <>
     <MarketingHeader />
-    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-3xl px-4 py-12 sm:px-8 sm:py-17">
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{page.title}</h1>
-      <p className="mt-4 text-lg leading-7 text-ink-muted">{page.intro}</p>
+    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-3xl px-4 py-10 sm:px-8 sm:py-14">
+      <ContextualPageHeader
+        title={page.title}
+        subtitle={page.intro}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: page.title }]}
+      />
       {page.sections.map(([title, detail]) => <section className="mt-7 border-t border-border pt-5" key={title}>
         <h2 className="font-display text-xl font-bold">{title}</h2><p className="mt-2 leading-7 text-ink-muted">{detail}</p>
       </section>)}

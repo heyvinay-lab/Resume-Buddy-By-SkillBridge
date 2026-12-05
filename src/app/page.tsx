@@ -50,7 +50,7 @@ export default function HomePage() {
         <div aria-hidden="true" className="pointer-events-none absolute top-0 left-1/2 -z-10 h-96 w-full max-w-4xl -translate-x-1/2 bg-[radial-gradient(ellipse_at_top,rgba(127,19,236,0.13),transparent_68%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(127,19,236,0.16),transparent_68%)]" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData }} />
         <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-7 lg:py-14">
-          <section id="builder" className="workspace-enter min-w-0 space-y-4 lg:col-span-7">
+          <section id="features" className="workspace-enter min-w-0 space-y-4 lg:col-span-7 scroll-mt-20">
             <p className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:text-purple-300">
               <Sparkles aria-hidden="true" className="size-3.5" /> AI Resume Studio
             </p>
@@ -100,7 +100,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section id="how-it-works" aria-label="How it works" className="workspace-enter grid gap-2.5 sm:grid-cols-3 lg:col-span-7">
+          <section id="how-it-works" aria-label="How it works" className="workspace-enter scroll-mt-20 grid gap-2.5 sm:grid-cols-3 lg:col-span-7">
             {steps.map(({ icon: Icon, title, detail }) => (
               <div key={title} className="rounded-2xl border border-border bg-surface/85 p-3.5 shadow-2xs">
                 <h2 className="flex items-center gap-2 font-display text-xs font-bold"><Icon aria-hidden="true" className="size-3.5 shrink-0 text-accent dark:text-purple-300" />{title}</h2>

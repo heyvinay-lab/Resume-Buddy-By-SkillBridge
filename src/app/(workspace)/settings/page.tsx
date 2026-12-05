@@ -39,7 +39,7 @@ export default function SettingsPage() {
     }
   }
 
-  return <AppShell title="Account Settings" subtitle="Manage the account linked to your workspace.">
+  return <AppShell title="Account Settings" subtitle="Manage the account linked to your workspace." breadcrumbs={[{ label: "My Resumes", href: "/dashboard" }, { label: "Account Settings" }]}>
     <div className="workspace-enter max-w-2xl space-y-4">
       <section className="rounded-2xl border border-border bg-surface p-5 shadow-2xs">
         <h2 className="font-display font-bold">Sign-in</h2>

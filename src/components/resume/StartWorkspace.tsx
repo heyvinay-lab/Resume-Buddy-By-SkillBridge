@@ -6,7 +6,10 @@ import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { actionClass, MarketingFooter, MarketingHeader, secondaryClass } from "@/components/home/MarketingChrome";
+import { actionClass, MarketingFooter, secondaryClass } from "@/components/home/MarketingChrome";
+import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
+import { MarketingHeader } from "@/components/navigation/MarketingHeader";
+import { WorkspaceHeader } from "@/components/navigation/WorkspaceHeader";
 import { MIN_PASTE_NON_WS_CHARS, ResumeSourceInput, countNonWhitespaceChars, type ResumeInputTab } from "@/components/resume/ResumeSourceInput";
 import { ApiClientError, createResume, ingestResume } from "@/lib/api/client";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
@@ -64,15 +67,38 @@ export function StartWorkspace({ mode }: { mode?: keyof typeof OPTIONS }) {
 
   const eligible = method === "file" ? Boolean(file) : countNonWhitespaceChars(raw) >= MIN_PASTE_NON_WS_CHARS;
   const needsSignIn = Boolean(mode && !auth.loading && !auth.user && auth.isConfigured);
+  const breadcrumbs = auth.user
+    ? mode
+      ? [
+          { label: "My Resumes", href: "/dashboard" },
+          { label: "Create resume", href: "/create" },
+          { label: OPTIONS[mode].title },
+        ]
+      : [{ label: "My Resumes", href: "/dashboard" }, { label: "Create resume" }]
+    : mode
+      ? [
+          { label: "Home", href: "/" },
+          { label: "Create resume", href: "/create" },
+          { label: OPTIONS[mode].title },
+        ]
+      : [{ label: "Home", href: "/" }, { label: "Create resume" }];
 
   return <>
-    <MarketingHeader />
-    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-      {mode && <Link href="/create" className="mb-5 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-ink-muted hover:text-ink"><ArrowLeft className="size-4" />Choose another starting point</Link>}
-      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{mode ? OPTIONS[mode].title : "How would you like to start?"}</h1>
-      <p className="mt-3 max-w-xl text-base leading-7 text-ink-muted">
-        {mode ? OPTIONS[mode].description : "Choose a starting point. Sign in with Google or email to create, save, and manage your resumes."}
-      </p>
+    {auth.user ? <WorkspaceHeader /> : <MarketingHeader />}
+    <main id="main-content" className="workspace-enter mx-auto min-h-[65vh] max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      <ContextualPageHeader
+        title={mode ? OPTIONS[mode].title : "Create resume"}
+        subtitle={mode ? OPTIONS[mode].description : "Choose a starting point. Sign in with Google or email to create, save, and manage your resumes."}
+        breadcrumbs={breadcrumbs}
+        actions={
+          mode ? (
+            <Link href="/create" className={secondaryClass}>
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              All starting points
+            </Link>
+          ) : undefined
+        }
+      />
       {!mode && <div className="mt-6 grid gap-4 sm:grid-cols-3">
         {(Object.entries(OPTIONS) as Array<[keyof typeof OPTIONS, typeof OPTIONS[keyof typeof OPTIONS]]>).map(([key, option]) => (
           <Link key={key} href={`/create?mode=${key}`} className="group flex flex-col items-start rounded-2xl border border-border bg-surface p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-md sm:p-5">
