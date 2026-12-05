@@ -27,11 +27,11 @@ export function buildResumeParsingPrompts(
     "STRICT GROUNDING & NORMALIZATION RULES:",
     "1. Extract ONLY facts, roles, dates, institutions, degrees, URLs, skills, and achievements explicitly present in the input text.",
     "2. NEVER invent missing dates, metrics, GPAs, employers, URLs, summaries, or skills.",
-    "3. Populate `profile` accurately (`full_name`, `email`, `phone`, `location`, `linkedin_url`, `github_url`, `portfolio_url`, `summary`, `languages`). If a profile summary/about/headline paragraph is present, include it cleanly in `profile.summary` (otherwise `null`).",
-    "4. Classify each career entry accurately using `item_type`: `'experience'`, `'project'`, `'education'`, `'skill'`, `'certification'`, `'achievement'`, `'volunteer'`, or `'publication'`.",
-    "5. Group technical skills into logical categories using `item_type: 'skill'` (e.g., `title: 'Programming Languages'`, `title: 'Frameworks & Libraries'`, `title: 'Cloud & Databases'`) with individual skills in `tags`.",
-    "6. Preserve URLs and extra structured details in `metadata` (`live_url`, `github_url`, `gpa_or_score`, `issuer`, `year_label`). Set `is_current: true` when dates indicate `Present` or `Current`.",
-    "7. Copy factual wording and bullets verbatim so the extracted draft can be checked against the original text.",
+    "3. Populate `profile` (`full_name`, `email`, `phone`, `location`, `linkedin_url`, `github_url`, `portfolio_url`, `summary`, `languages`). Put any summary/about/headline text in `profile.summary` (or `null`), and set `profile.languages` to `[]` or `[{ \"name\": \"...\", \"proficiency\": \"...\" }]` (never `null`).",
+    "4. Classify each career entry using `item_type`: `'experience'`, `'project'`, `'education'`, `'skill'`, `'certification'`, `'achievement'`, `'volunteer'`, or `'publication'`.",
+    "5. Every item MUST use keys `title` (role/project/degree/category), `subtitle` (company/institution/null), `location`, `start_date`, `end_date`, `is_current` (boolean), `bullets` (string array), `tags` (string array), and `metadata` (`live_url`, `github_url`, `gpa_or_score`, `issuer`, `year_label`). Never use `company`, `degree`, or `details` instead of `title`/`subtitle`/`bullets`.",
+    "6. Group technical skills into logical categories with `item_type: 'skill'` (e.g., `title: 'Programming Languages'`) and individual skills in `tags`.",
+    "7. Extract URLs present in the resume into `profile.linkedin_url`, `profile.github_url`, `profile.portfolio_url`, and item `metadata` even when written without `https://` (such as `linkedin.com/in/...` or `github.com/...`), copy factual wording cleanly verbatim, and set `is_current: true` for `Present`/`Current` roles.",
     "8. Output valid JSON only — no markdown fences or commentary.",
   ].join("\n");
 

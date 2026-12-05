@@ -1,6 +1,7 @@
+import { Type } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { generateStructuredJson } from "@/lib/ai/provider";
+import { generateStructuredJson, parseJsonWithZod } from "@/lib/ai/provider";
 
 const gemini = vi.hoisted(() => vi.fn());
 
@@ -31,11 +32,16 @@ describe("Structured provider fallback", () => {
     const result = await generateStructuredJson({
       systemPrompt: "Review supplied evidence.", userPrompt: "Synthetic test evidence.",
       schema: z.object({ result: z.string() }),
+      geminiSchema: { type: Type.OBJECT, required: ["result"], properties: { result: { type: Type.STRING } } },
     });
     expect(result).toMatchObject({ provider: "groq", data: { result: "grounded" } });
     expect(gemini.mock.calls[0][0].config.abortSignal).toBeInstanceOf(AbortSignal);
     expect(fallback).toHaveBeenCalledWith(expect.stringContaining("api.groq.com"), expect.objectContaining({
       signal: expect.any(AbortSignal),
+      body: expect.stringContaining("Required JSON schema outline"),
     }));
+    expect(parseJsonWithZod('Here is the JSON:\n{"result":"ok"}\nDone.', z.object({ result: z.string() }))).toEqual({
+      result: "ok",
+    });
   });
 });

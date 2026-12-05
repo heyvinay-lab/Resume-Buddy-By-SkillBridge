@@ -1,6 +1,6 @@
 import "server-only";
 
-import { GoogleGenAI, type Schema } from "@google/genai";
+import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { z } from "zod";
 
 export type AIProviderName = "gemini" | "groq";
@@ -41,7 +41,7 @@ export interface GenerateStructuredResult<T> {
 
 /**
  * Extracts raw JSON from a model response, tolerating accidental markdown
- * ```json fences that open-weight models occasionally emit.
+ * ```json fences or brief preamble/suffix text around the outermost object.
  */
 export function parseJsonWithZod<T>(rawText: string, schema: z.ZodType<T>): T {
   const cleaned = rawText
@@ -50,8 +50,54 @@ export function parseJsonWithZod<T>(rawText: string, schema: z.ZodType<T>): T {
     .replace(/\s*```$/i, "")
     .trim();
 
-  const parsed: unknown = JSON.parse(cleaned);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(cleaned);
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start >= 0 && end > start) {
+      parsed = JSON.parse(cleaned.slice(start, end + 1));
+    } else {
+      throw new SyntaxError("Model output did not contain a valid JSON object.");
+    }
+  }
   return schema.parse(parsed);
+}
+
+function summarizeAiError(error: unknown): string {
+  if (error instanceof z.ZodError) {
+    return `ZodError(${error.issues.slice(0, 4).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(", ")})`;
+  }
+  if (error instanceof Error) {
+    return error.message.slice(0, 240);
+  }
+  return "Unknown error";
+}
+
+function formatGeminiSchemaOutline(schema: Schema, depth = 0): unknown {
+  if (depth > 4) return "any";
+  const nullable = schema.nullable ? " | null" : "";
+  if (schema.enum?.length) {
+    return schema.enum.map((v) => JSON.stringify(v)).join(" | ") + nullable;
+  }
+  if (schema.type === Type.OBJECT && schema.properties) {
+    const req = new Set(schema.required ?? []);
+    const out: Record<string, unknown> = {};
+    for (const [k, prop] of Object.entries(schema.properties)) {
+      const label = req.has(k) ? k : `${k}?`;
+      out[label] = formatGeminiSchemaOutline(prop, depth + 1);
+    }
+    return out;
+  }
+  if (schema.type === Type.ARRAY && schema.items) {
+    return [formatGeminiSchemaOutline(schema.items, depth + 1)];
+  }
+  const scalar =
+    schema.type === Type.INTEGER ? "integer" :
+    schema.type === Type.NUMBER ? "number" :
+    schema.type === Type.BOOLEAN ? "boolean" : "string";
+  return `${scalar}${nullable}`;
 }
 
 async function callGeminiStructured<T>(
@@ -96,6 +142,9 @@ async function callGroqStructured<T>(
   }
 
   const model = process.env.GROQ_MODEL?.trim() || "openai/gpt-oss-120b";
+  const schemaHint = options.geminiSchema
+    ? `\nRequired JSON schema outline:\n${JSON.stringify(formatGeminiSchemaOutline(options.geminiSchema))}`
+    : "";
   const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -110,7 +159,7 @@ async function callGroqStructured<T>(
       messages: [
         {
           role: "system",
-          content: `${options.systemPrompt}\nRespond strictly with a single valid JSON object.`,
+          content: `${options.systemPrompt}\nRespond strictly with a single valid JSON object matching the exact requested keys.${schemaHint}`,
         },
         {
           role: "user",
@@ -159,18 +208,18 @@ export async function generateStructuredJson<T>(
   if (hasGemini) {
     try {
       return await callGeminiStructured(options);
-    } catch {
+    } catch (error) {
       attempts.push({ provider: "gemini" });
-      console.warn("[AI] Gemini request failed.");
+      console.warn("[AI] Gemini request failed:", summarizeAiError(error));
     }
   }
 
   if (hasGroq) {
     try {
       return await callGroqStructured(options);
-    } catch {
+    } catch (error) {
       attempts.push({ provider: "groq" });
-      console.warn("[AI] Groq request failed.");
+      console.warn("[AI] Groq request failed:", summarizeAiError(error));
     }
   }
 

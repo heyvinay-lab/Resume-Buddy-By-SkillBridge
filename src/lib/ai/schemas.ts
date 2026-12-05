@@ -1,6 +1,6 @@
 import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import { safeResumeUrl } from "@/lib/resume/links";
+import { normalizeImportedUrl, safeResumeUrl } from "@/lib/resume/links";
 import { RESUME_TEMPLATE_IDS, type TailorAIResponse } from "@/types/resume";
 
 // ============================================================================
@@ -160,7 +160,180 @@ export const MasterBankPatchSchema = z.discriminatedUnion("kind", [
 // PDF Parsed Draft Schema (AI Extraction -> User Review)
 // ============================================================================
 
-export const ParsedResumeDraftSchema = z.object({
+const IMPORTED_ITEM_TYPE_ALIASES: Record<
+  string,
+  z.infer<typeof MasterBankItemTypeSchema>
+> = {
+  education: "education",
+  educations: "education",
+  academic: "education",
+  academics: "education",
+  experience: "experience",
+  experiences: "experience",
+  work: "experience",
+  employment: "experience",
+  project: "project",
+  projects: "project",
+  skill: "skill",
+  skills: "skill",
+  technical_skills: "skill",
+  certification: "certification",
+  certifications: "certification",
+  certificate: "certification",
+  certificates: "certification",
+  achievement: "achievement",
+  achievements: "achievement",
+  award: "achievement",
+  awards: "achievement",
+  honor: "achievement",
+  honors: "achievement",
+  volunteer: "volunteer",
+  volunteering: "volunteer",
+  volunteer_experience: "volunteer",
+  publication: "publication",
+  publications: "publication",
+};
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function cleanStr(value: unknown, maxLen: number): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim().slice(0, maxLen);
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+function cleanStrArray(value: unknown, maxItemLen: number, maxItems: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const out: string[] = [];
+  for (const entry of value) {
+    const cleaned = cleanStr(entry, maxItemLen);
+    if (cleaned) out.push(cleaned);
+    if (out.length >= maxItems) break;
+  }
+  return out;
+}
+
+function cleanImportedUrl(value: unknown): string | null {
+  return typeof value === "string" ? normalizeImportedUrl(value) : null;
+}
+
+function normalizeRawParsedResumeDraft(raw: unknown): unknown {
+  const root = asRecord(raw);
+  if (!root || (!("profile" in root) && !("items" in root))) return raw;
+
+  const rawProfile = asRecord(root.profile) ?? {};
+  const rawEmail = cleanStr(rawProfile.email, 200);
+  const email = rawEmail ? rawEmail.replace(/^mailto:/i, "").trim().slice(0, 200) || null : null;
+
+  const languages = Array.isArray(rawProfile.languages)
+    ? rawProfile.languages
+        .flatMap((entry) => {
+          const obj = asRecord(entry);
+          if (!obj) return [];
+          const name = cleanStr(obj.name ?? obj.language, 80);
+          const proficiency = cleanStr(obj.proficiency ?? obj.level, 80);
+          return name && proficiency ? [{ name, proficiency }] : [];
+        })
+        .slice(0, 12)
+    : [];
+
+  const profile = {
+    full_name: cleanStr(rawProfile.full_name ?? rawProfile.name, 160) ?? "",
+    email,
+    phone: cleanStr(rawProfile.phone, 50),
+    location: cleanStr(rawProfile.location, 160),
+    linkedin_url: cleanImportedUrl(rawProfile.linkedin_url),
+    github_url: cleanImportedUrl(rawProfile.github_url),
+    portfolio_url: cleanImportedUrl(rawProfile.portfolio_url ?? rawProfile.website_url),
+    summary: cleanStr(rawProfile.summary, 2000),
+    languages,
+  };
+
+  const rawItems = Array.isArray(root.items) ? root.items : [];
+  const items: Array<Record<string, unknown>> = [];
+
+  for (let idx = 0; idx < rawItems.length && items.length < 60; idx++) {
+    const obj = asRecord(rawItems[idx]);
+    if (!obj) continue;
+
+    const rawType = typeof obj.item_type === "string"
+      ? obj.item_type.trim().toLowerCase().replace(/[\s-]+/g, "_")
+      : typeof obj.type === "string"
+        ? obj.type.trim().toLowerCase().replace(/[\s-]+/g, "_")
+        : "";
+    const itemType = IMPORTED_ITEM_TYPE_ALIASES[rawType];
+    if (!itemType) continue;
+
+    const bullets = cleanStrArray(
+      obj.bullets ?? obj.details ?? obj.highlights ?? obj.responsibilities,
+      800,
+      20
+    );
+    const tags = cleanStrArray(obj.tags ?? obj.skills ?? obj.keywords, 80, 40);
+    const rawTitle = cleanStr(
+      obj.title ?? obj.role ?? obj.position ?? obj.degree ?? obj.project_name ?? obj.name,
+      240
+    );
+    const title = rawTitle ?? (itemType === "skill" && tags.length > 0 ? "Skills" : null);
+    if (!title) continue;
+
+    const rawMeta = asRecord(obj.metadata) ?? {};
+    const metadata: Record<string, string | boolean> = {};
+
+    const liveUrl = cleanImportedUrl(rawMeta.live_url ?? obj.live_url);
+    if (liveUrl) metadata.live_url = liveUrl;
+    const githubUrl = cleanImportedUrl(rawMeta.github_url ?? obj.github_url);
+    if (githubUrl) metadata.github_url = githubUrl;
+    const secondaryGithubUrl = cleanImportedUrl(
+      rawMeta.secondary_github_url ?? obj.secondary_github_url
+    );
+    if (secondaryGithubUrl) metadata.secondary_github_url = secondaryGithubUrl;
+
+    const gpaOrScore = cleanStr(rawMeta.gpa_or_score ?? obj.gpa_or_score, 120);
+    if (gpaOrScore) metadata.gpa_or_score = gpaOrScore;
+    const issuer = cleanStr(rawMeta.issuer ?? obj.issuer, 160);
+    if (issuer) metadata.issuer = issuer;
+    const yearLabel = cleanStr(rawMeta.year_label ?? obj.year_label, 80);
+    if (yearLabel) metadata.year_label = yearLabel;
+    const credentialId = cleanStr(rawMeta.credential_id ?? obj.credential_id, 120);
+    if (credentialId) metadata.credential_id = credentialId;
+    if (typeof rawMeta.visible === "boolean") metadata.visible = rawMeta.visible;
+
+    const rawSortOrder = obj.sort_order;
+    const sortOrder =
+      typeof rawSortOrder === "number" &&
+      Number.isInteger(rawSortOrder) &&
+      rawSortOrder >= 0 &&
+      rawSortOrder <= 10_000
+        ? rawSortOrder
+        : Math.min(idx, 10_000);
+
+    items.push({
+      item_type: itemType,
+      title,
+      subtitle: cleanStr(
+        obj.subtitle ?? obj.company ?? obj.organization ?? obj.institution ?? obj.employer,
+        240
+      ),
+      location: cleanStr(obj.location, 160),
+      start_date: cleanStr(obj.start_date ?? obj.start_year, 60),
+      end_date: cleanStr(obj.end_date ?? obj.end_year, 60),
+      is_current: obj.is_current === true,
+      bullets,
+      tags,
+      metadata,
+      sort_order: sortOrder,
+    });
+  }
+
+  return { profile, items };
+}
+
+const RawParsedResumeDraftSchema = z.object({
   profile: z.object({
     full_name: z.string().trim().max(160).default(""),
     email: z.string().trim().max(200).nullable().default(null),
@@ -175,7 +348,12 @@ export const ParsedResumeDraftSchema = z.object({
   items: z.array(MasterBankItemInputSchema).max(60).default([]),
 });
 
-export type ParsedResumeDraft = z.infer<typeof ParsedResumeDraftSchema>;
+export const ParsedResumeDraftSchema = z.preprocess(
+  normalizeRawParsedResumeDraft,
+  RawParsedResumeDraftSchema
+);
+
+export type ParsedResumeDraft = z.infer<typeof RawParsedResumeDraftSchema>;
 
 export const ResumeRawTextIngestSchema = z.object({
   raw_text: z.string().max(40_000),
@@ -284,8 +462,8 @@ export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
     max_project_items: z.number().int().min(0).max(6),
     max_bullets_per_item: z.number().int().min(1).max(6),
   }),
-  detected_company_name: z.string().trim().max(160).optional().default(""),
-  detected_role_title: z.string().trim().max(160).optional().default(""),
+  detected_company_name: z.preprocess((v) => v ?? "", z.string().trim().max(160)),
+  detected_role_title: z.preprocess((v) => v ?? "", z.string().trim().max(160)),
   selected_item_ids: z.object({
     experience: z.array(z.string().trim().min(1)),
     projects: z.array(z.string().trim().min(1)),

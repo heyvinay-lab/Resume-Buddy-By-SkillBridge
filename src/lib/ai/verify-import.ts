@@ -1,11 +1,20 @@
 import { appearsInSource } from "@/lib/ai/grounding";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
-import { safeResumeUrl } from "@/lib/resume/links";
+import { normalizeImportedUrl } from "@/lib/resume/links";
 
 export function verifyImportedDraft(draft: ParsedResumeDraft, source: string): ParsedResumeDraft {
   const present = (value: string | null | undefined): value is string => appearsInSource(source, value);
   const keep = (value: string | null | undefined) => present(value) ? value : null;
-  const url = (value: string | null) => present(value) && safeResumeUrl(value) ? value : null;
+  const url = (value: string | null | undefined): string | null => {
+    const normalized = normalizeImportedUrl(value);
+    if (!normalized) return null;
+    const withoutSlash = normalized.replace(/\/+$/, "");
+    const bare = withoutSlash.replace(/^https?:\/\//i, "");
+    const withoutWww = bare.replace(/^www\./i, "");
+    return present(normalized) || present(withoutSlash) || present(bare) || present(withoutWww)
+      ? normalized
+      : null;
+  };
   const profile = draft.profile;
 
   return {
@@ -24,9 +33,13 @@ export function verifyImportedDraft(draft: ParsedResumeDraft, source: string): P
       const tags = item.tags.filter(present);
       const title = keep(item.title) ?? (item.item_type === "skill" && tags.length ? "Skills" : "");
       if (!title) return [];
+      const liveUrl = url(item.metadata.live_url);
+      const githubUrl = url(item.metadata.github_url);
+      const secondaryGithubUrl = url(item.metadata.secondary_github_url);
       const metadata = {
-        ...(item.metadata.live_url && url(item.metadata.live_url) ? { live_url: item.metadata.live_url } : {}),
-        ...(item.metadata.github_url && url(item.metadata.github_url) ? { github_url: item.metadata.github_url } : {}),
+        ...(liveUrl ? { live_url: liveUrl } : {}),
+        ...(githubUrl ? { github_url: githubUrl } : {}),
+        ...(secondaryGithubUrl ? { secondary_github_url: secondaryGithubUrl } : {}),
         ...(present(item.metadata.issuer) ? { issuer: item.metadata.issuer } : {}),
         ...(present(item.metadata.year_label) ? { year_label: item.metadata.year_label } : {}),
         ...(present(item.metadata.gpa_or_score) ? { gpa_or_score: item.metadata.gpa_or_score } : {}),

@@ -1,7 +1,11 @@
 import { crc32 } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
-import { ResumeRawTextIngestSchema } from "@/lib/ai/schemas";
+import {
+  ParsedResumeDraftSchema,
+  ResumeRawTextIngestSchema,
+} from "@/lib/ai/schemas";
+import { verifyImportedDraft } from "@/lib/ai/verify-import";
 import type { AuthenticatedUser } from "@/lib/auth/verify";
 import { sanitizeDraftForPersistence } from "@/lib/master-bank/persist";
 import {
@@ -465,5 +469,63 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
       }
     );
     expect(errRes.status).toBe(422);
+  });
+
+  it("normalizes bare resume URLs, nullable arrays, and fallback model keys while preserving grounding", () => {
+    const rawGroqStyle = {
+      profile: {
+        full_name: "Alex Example",
+        email: "mailto:alex@example.com",
+        linkedin_url: "linkedin.com/in/alex-example",
+        github_url: "www.github.com/alexexample",
+        portfolio_url: "alex.dev",
+        summary: "Software engineer building TypeScript tools.",
+        languages: null,
+      },
+      items: [
+        {
+          item_type: "Experience",
+          title: "Software Engineer",
+          company: "Acme Corp",
+          start_year: "2023",
+          end_year: "Present",
+          is_current: true,
+          details: ["Built resume parser.", "   "],
+          tags: ["TypeScript", ""],
+          metadata: null,
+        },
+        {
+          item_type: "project",
+          title: "Resume Buddy",
+          live_url: "app.example.dev",
+          github_url: "javascript:alert(1)",
+          bullets: ["Shipped PDF importer."],
+        },
+      ],
+    };
+
+    const parsed = ParsedResumeDraftSchema.parse(rawGroqStyle);
+    expect(parsed.profile.linkedin_url).toBe("https://linkedin.com/in/alex-example");
+    expect(parsed.profile.github_url).toBe("https://www.github.com/alexexample");
+    expect(parsed.profile.portfolio_url).toBe("https://alex.dev/");
+    expect(parsed.profile.email).toBe("alex@example.com");
+    expect(parsed.profile.languages).toEqual([]);
+    expect(parsed.items).toHaveLength(2);
+    expect(parsed.items[0].subtitle).toBe("Acme Corp");
+    expect(parsed.items[0].bullets).toEqual(["Built resume parser."]);
+    expect(parsed.items[1].metadata.live_url).toBe("https://app.example.dev/");
+    expect(parsed.items[1].metadata.github_url).toBeUndefined();
+
+    const verified = verifyImportedDraft(
+      parsed,
+      "Alex Example alex@example.com linkedin.com/in/alex-example www.github.com/alexexample alex.dev Software engineer building TypeScript tools. Software Engineer Acme Corp 2023 Present Built resume parser. TypeScript Resume Buddy app.example.dev Shipped PDF importer."
+    );
+    expect(verified.profile.linkedin_url).toBe("https://linkedin.com/in/alex-example");
+    expect(verified.profile.github_url).toBe("https://www.github.com/alexexample");
+    expect(verified.profile.portfolio_url).toBe("https://alex.dev/");
+    expect(verified.items[1].metadata.live_url).toBe("https://app.example.dev/");
+
+    // Unrelated payloads lacking both profile and items still fail schema validation
+    expect(() => ParsedResumeDraftSchema.parse({ unexpected: true })).toThrow();
   });
 });

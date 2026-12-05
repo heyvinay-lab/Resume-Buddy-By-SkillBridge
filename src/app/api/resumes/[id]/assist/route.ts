@@ -9,6 +9,9 @@ import { enforceQuota } from "@/lib/security/quota";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { DiffItem, DiffSection, TailoredResume } from "@/types/resume";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 const Result = z.object({ suggestions: z.array(z.object({
   source: z.number().int().min(0).max(24), text: z.string().min(1).max(1200),
 })).max(20) });
