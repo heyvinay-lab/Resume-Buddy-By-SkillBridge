@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/ui/MotionPrimitives";
+import { Logo } from "@/components/ui/Logo";
 
 interface BrandIdentityProps {
   href?: string | null;
@@ -27,18 +27,16 @@ export function BrandIdentity({
 }: BrandIdentityProps) {
   const inner = (
     <>
-      <span className="shrink-0">
-        <BrandMark size={size} />
-      </span>
-      <span className={`flex min-w-0 items-baseline gap-1.5 ${wordmarkClassName}`}>
-        <span className="whitespace-nowrap font-display text-sm font-bold tracking-tight text-ink min-[360px]:text-base sm:text-lg">
+      <Logo size={size} className="shrink-0" />
+      <span className={`flex min-w-0 items-baseline gap-1.5 whitespace-nowrap ${wordmarkClassName}`}>
+        <span className="font-display text-base font-semibold tracking-tight text-ink min-[360px]:text-lg sm:text-xl">
           Resume Buddy
         </span>
         {bylineVisibility !== "never" ? (
           <>
             {" "}
             <span
-              className={`shrink-0 whitespace-nowrap text-xs font-medium text-ink-muted ${BYLINE_CLASS[bylineVisibility]}`}
+              className={`shrink-0 text-xs font-normal text-ink-muted ${BYLINE_CLASS[bylineVisibility]}`}
             >
               by SkillBridge
             </span>
@@ -60,9 +58,14 @@ export function BrandIdentity({
   return (
     <Link
       href={href}
+      aria-label={href === "/" && !srSuffix ? "Resume Buddy home" : undefined}
       className={`inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-2.5 ${className}`}
     >
       {inner}
     </Link>
   );
+}
+
+export function BrandLogo() {
+  return <BrandIdentity href="/" size={30} bylineVisibility="sm" />;
 }
