@@ -7,7 +7,6 @@ import {
   ArrowUp,
   Edit3,
   FileUp,
-  Loader2,
   Lock,
   Plus,
   Trash2,
@@ -17,6 +16,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { MasterBankItemModal } from "@/components/master-bank/MasterBankItemModal";
 import { ProfileEditorCard } from "@/components/master-bank/ProfileEditorCard";
 import { ResumeImportModal } from "@/components/master-bank/ResumeImportModal";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   createMasterBankItems,
@@ -241,7 +241,7 @@ export default function ProfilePage() {
     >
       {loading ? (
         <div className="flex h-60 items-center justify-center rounded-2xl border border-border bg-surface">
-          <Loader2 className="h-5 w-5 animate-spin text-accent" />
+          <BrandLoader variant="card" label="Loading your career profile…" />
         </div>
       ) : (
         <div className="space-y-6">

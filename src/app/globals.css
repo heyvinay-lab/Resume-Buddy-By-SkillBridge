@@ -26,6 +26,7 @@
     --desk-bg: #f7f6f2;
     --desk-dot: #dbd5c9;
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     color-scheme: light;
   }
@@ -236,7 +237,7 @@
 @keyframes rb-logo-spine-enter {
   from {
     opacity: 0;
-    transform: translate3d(-5px, 0, 0) scale(0.95);
+    transform: translate3d(0, 4px, 0) scale(0.92);
   }
   to {
     opacity: 1;
@@ -247,7 +248,7 @@
 @keyframes rb-logo-top-enter {
   from {
     opacity: 0;
-    transform: translate3d(6px, -2px, 0) scale(0.94);
+    transform: translate3d(6px, -3px, 0) scale(0.91);
   }
   to {
     opacity: 1;
@@ -258,7 +259,7 @@
 @keyframes rb-logo-bottom-enter {
   from {
     opacity: 0;
-    transform: translate3d(6px, 2px, 0) scale(0.94);
+    transform: translate3d(6px, 3px, 0) scale(0.91);
   }
   to {
     opacity: 1;
@@ -266,14 +267,72 @@
   }
 }
 
-@keyframes rb-logo-wave {
+@keyframes rb-brand-wordmark-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-6px, 0, 0);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes rb-logo-load-spine {
   0%, 100% {
-    opacity: 0.45;
-    transform: translate3d(0, 0, 0) scale(0.97);
+    opacity: 0.44;
+    transform: translate3d(0, 1px, 0) scale(0.96, 0.91);
+  }
+  26% {
+    opacity: 1;
+    transform: translate3d(-1.5px, 0, 0) scale(1, 1.02);
+  }
+  58% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+
+@keyframes rb-logo-load-top {
+  0%, 100% {
+    opacity: 0.36;
+    transform: translate3d(-3px, 1.5px, 0) scale(0.91);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(2.5px, -1.5px, 0) scale(1.03);
+  }
+  58% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-load-bottom {
+  0%, 100% {
+    opacity: 0.36;
+    transform: translate3d(-3px, -1.5px, 0) scale(0.91);
+  }
+  30% {
+    opacity: 1;
+    transform: translate3d(2.5px, 1.5px, 0) scale(1.03);
+  }
+  58% {
+    opacity: 0.94;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-halo-breathe {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
   }
   45% {
-    opacity: 1;
-    transform: translate3d(2px, 0, 0) scale(1);
+    opacity: 0.9;
+    transform: scale(1.06);
   }
 }
 
@@ -286,9 +345,22 @@
   }
 }
 
+@keyframes rb-logo-reduced-pulse {
+  0%, 100% {
+    opacity: 0.52;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 .rb-logo {
   transform-origin: center;
   transition: transform 160ms var(--ease-out);
+}
+
+.rb-logo-halo {
+  animation: rb-logo-halo-breathe 1.38s var(--ease-in-out) infinite;
 }
 
 .rb-logo-spine,
@@ -329,54 +401,75 @@
   transition-delay: 0ms;
 }
 
+.rb-brand-wordmark-enter {
+  animation: rb-brand-wordmark-enter 280ms var(--ease-expo) 80ms both;
+}
+
 .rb-logo[data-motion="entrance"] .rb-logo-group-spine {
   transform-box: fill-box;
-  transform-origin: left center;
-  animation: rb-logo-spine-enter 260ms var(--ease-out) 0ms both;
+  transform-origin: center;
+  animation: rb-logo-spine-enter 300ms var(--ease-expo) 0ms both;
 }
 
 .rb-logo[data-motion="entrance"] .rb-logo-group-top {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: rb-logo-top-enter 260ms var(--ease-out) 42ms both;
+  animation: rb-logo-top-enter 300ms var(--ease-expo) 48ms both;
 }
 
 .rb-logo[data-motion="entrance"] .rb-logo-group-bottom {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: rb-logo-bottom-enter 260ms var(--ease-out) 76ms both;
+  animation: rb-logo-bottom-enter 300ms var(--ease-expo) 88ms both;
 }
 
 .rb-logo[data-motion="loading"] .rb-logo-group-spine {
   transform-box: fill-box;
-  transform-origin: left center;
-  animation: rb-logo-wave 1.15s var(--ease-in-out) 0ms infinite;
+  transform-origin: center;
+  animation: rb-logo-load-spine 1.36s var(--ease-expo) 0ms infinite;
 }
 
 .rb-logo[data-motion="loading"] .rb-logo-group-top {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: rb-logo-wave 1.15s var(--ease-in-out) 140ms infinite;
+  animation: rb-logo-load-top 1.36s var(--ease-expo) 120ms infinite;
 }
 
 .rb-logo[data-motion="loading"] .rb-logo-group-bottom {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: rb-logo-wave 1.15s var(--ease-in-out) 250ms infinite;
+  animation: rb-logo-load-bottom 1.36s var(--ease-expo) 240ms infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rb-brand-wordmark-enter {
+    animation-name: rb-logo-fade;
+    animation-duration: 180ms !important;
+    animation-delay: 0ms;
+    filter: none !important;
+    transform: none !important;
+  }
   .rb-logo[data-motion="entrance"] .rb-logo-group-spine,
   .rb-logo[data-motion="entrance"] .rb-logo-group-top,
   .rb-logo[data-motion="entrance"] .rb-logo-group-bottom {
     animation-name: rb-logo-fade;
+    animation-duration: 180ms !important;
     animation-delay: 0ms;
+    transform: none !important;
   }
   .rb-logo[data-motion="loading"] .rb-logo-group-spine,
   .rb-logo[data-motion="loading"] .rb-logo-group-top,
   .rb-logo[data-motion="loading"] .rb-logo-group-bottom {
-    animation-name: rb-logo-fade;
-    transform: none;
+    animation-name: rb-logo-reduced-pulse;
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
+    transform: none !important;
+  }
+  .rb-logo-halo {
+    animation-name: rb-logo-reduced-pulse;
+    animation-duration: 1.8s !important;
+    animation-iteration-count: infinite !important;
+    transform: none !important;
   }
   .rb-brand-interactive:hover .rb-logo-spine,
   .rb-brand-interactive:hover .rb-logo-top,

@@ -28,7 +28,8 @@ import {
   MIN_PASTE_NON_WS_CHARS,
   type ResumeInputTab,
 } from "@/components/resume/ResumeSourceInput";
-import { AnimatedCheckIcon, BrandMark } from "@/components/ui/MotionPrimitives";
+import { BrandLoader } from "@/components/ui/BrandLoader";
+import { AnimatedCheckIcon } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
   ApiClientError,
@@ -445,14 +446,15 @@ export function OnboardingStudio({
 
   if (authLoading || (!user && isConfigured) || (Boolean(user) && initializing)) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-ink">
-        <BrandMark size={32} motion="loading" />
-        <p className="text-xs font-medium text-ink-muted">
-          {!authLoading && !user && isConfigured
+      <BrandLoader
+        variant="screen"
+        size={38}
+        label={
+          !authLoading && !user && isConfigured
             ? "Redirecting to sign in..."
-            : "Preparing your onboarding studio..."}
-        </p>
-      </div>
+            : "Preparing your onboarding studio..."
+        }
+      />
     );
   }
 

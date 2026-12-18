@@ -2,8 +2,8 @@
 
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { AuthGateView } from "@/components/auth/AuthGateView";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
   ContextualPageHeader,
@@ -43,13 +43,11 @@ export function AppShell({
 
   if (loading || (!user && isConfigured)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-3 shadow-xs dark:border-white/[0.1]">
-          <Loader2 className="h-4 w-4 animate-spin text-accent" />
-          <span className="text-sm font-medium text-ink-muted">
-            {loading ? "Loading your workspace..." : "Redirecting to sign in..."}
-          </span>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
+        <BrandLoader
+          variant="pill"
+          label={loading ? "Loading your workspace..." : "Redirecting to sign in..."}
+        />
       </div>
     );
   }

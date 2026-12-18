@@ -31,7 +31,9 @@ export function BrandIdentity({
     <>
       <Logo size={size} motion={animateLogo} className="shrink-0" />
       <span
-        className={`flex min-w-0 flex-col justify-center whitespace-nowrap ${wordmarkClassName}`}
+        className={`flex min-w-0 flex-col justify-center whitespace-nowrap ${
+          animateLogo === "entrance" ? "rb-brand-wordmark-enter" : ""
+        } ${wordmarkClassName}`.trim()}
       >
         <span className="font-display text-[15px] font-semibold leading-tight tracking-tight text-ink min-[360px]:text-base sm:text-[17px]">
           Resume Buddy

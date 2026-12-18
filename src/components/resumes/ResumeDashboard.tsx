@@ -11,6 +11,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { ResumeThumbnail } from "@/components/resume/ResumeThumbnail";
 import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import { useToast } from "@/components/ui/ToastProvider";
 import { createResume, deleteResumeById, fetchOnboardingStatus, fetchResumes } from "@/lib/api/client";
 import { readOnboardingDismissed, writeOnboardingDismissed } from "@/lib/auth/onboarding-status";
@@ -255,11 +256,13 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
         {error && <p role="alert" className="text-sm text-red-700 dark:text-red-300">{error}</p>}
 
         {(!selected || checkingOnboarding) && !error && (
-          <div role="status" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <span className="sr-only">Loading resumes</span>
-            {[1, 2, 3].map((index) => (
-              <div key={index} className="h-96 animate-pulse rounded-2xl border border-border bg-surface/80" />
-            ))}
+          <div className="space-y-4">
+            <BrandLoader variant="inline" label="Loading your resumes…" />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((index) => (
+                <div key={index} className="h-96 animate-pulse rounded-2xl border border-border bg-surface/80" />
+              ))}
+            </div>
           </div>
         )}
 

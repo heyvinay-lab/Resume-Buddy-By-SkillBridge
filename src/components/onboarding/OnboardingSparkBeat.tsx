@@ -6,12 +6,12 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Loader2,
   Plus,
   Sparkles,
   Wand2,
   X,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
 import {
   countNonWhitespaceChars,
   MIN_PASTE_NON_WS_CHARS,
@@ -174,13 +174,15 @@ export function OnboardingSparkBeat({
             transition={EDITORIAL_TRANSITION}
             className="space-y-6 rounded-3xl border border-accent/25 bg-surface p-7 text-center shadow-[0_16px_48px_-14px_rgba(52,211,153,0.16)] sm:p-9"
           >
-            <motion.div
-              animate={{ scale: [1, 1.06, 1] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
-            >
-              <Loader2 className="h-6 w-6 animate-spin" />
-            </motion.div>
+            <div className="relative mx-auto flex h-14 w-14 items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="rb-logo-halo pointer-events-none absolute -inset-2 rounded-full bg-emerald-400/14 dark:bg-emerald-400/12"
+              />
+              <div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/25 bg-accent-soft dark:border-emerald-400/20 dark:bg-emerald-500/15">
+                <Logo size={28} motion="loading" />
+              </div>
+            </div>
 
             <div className="space-y-1.5">
               <h2 className="font-display text-lg font-bold text-ink">

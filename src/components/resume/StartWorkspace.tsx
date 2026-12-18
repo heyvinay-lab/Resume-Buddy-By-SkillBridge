@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, FilePlus, Loader2, Sparkles, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, FilePlus, Sparkles, Upload } from "lucide-react";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -86,13 +87,11 @@ export function StartWorkspace({
 
   if (auth.loading || (!auth.user && auth.isConfigured)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas text-ink">
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-5 py-3 shadow-xs dark:border-white/[0.1]">
-          <Loader2 className="h-4 w-4 animate-spin text-accent" />
-          <span className="text-sm font-medium text-ink-muted">
-            {auth.loading ? "Checking your session..." : "Redirecting to sign in..."}
-          </span>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
+        <BrandLoader
+          variant="pill"
+          label={auth.loading ? "Checking your session..." : "Redirecting to sign in..."}
+        />
       </div>
     );
   }

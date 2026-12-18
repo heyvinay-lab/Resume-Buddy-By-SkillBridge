@@ -19,6 +19,7 @@ import { useResumeDraft } from "@/components/resumes/useResumeDraft";
 import { FitStatusBadge } from "@/components/templates/FitStatusBadge";
 import { ResumeRenderer, type OverflowReport } from "@/components/templates/ResumeRenderer";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import { useToast } from "@/components/ui/ToastProvider";
 import { applyDiffDecisionsToContent } from "@/lib/ai/verify-tailoring";
 import { apiFetch, createResume, fetchResumeById } from "@/lib/api/client";
@@ -63,13 +64,14 @@ export function ResumeStudio({ id, initialView }: { id: string; initialView: Stu
       ) : resume && resume.id === id && resume.user_id === uid ? (
         <StudioEditor key={`${resume.id}:${resume.user_id}`} initial={resume} initialView={initialView} />
       ) : (
-        <div role="status" className="print:hidden">
-          <span className="sr-only">Loading resume</span>
+        <div className="print:hidden">
           <div className="px-3 pt-3 sm:px-6 sm:pt-4">
             <div className="mx-auto h-14 max-w-7xl animate-pulse rounded-full border border-border/90 bg-surface/90 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] sm:h-[60px] dark:border-white/[0.11] dark:bg-[#14141B]/90" />
           </div>
           <div className="mx-auto mt-6 grid max-w-7xl gap-4 px-3 sm:px-6 lg:grid-cols-12 lg:px-8">
-            <div className="h-96 animate-pulse rounded-3xl bg-surface lg:col-span-5" />
+            <div className="flex h-96 items-center justify-center rounded-3xl border border-border/80 bg-surface lg:col-span-5">
+              <BrandLoader variant="card" label="Opening your resume studio…" />
+            </div>
             <div className="hidden h-96 animate-pulse rounded-3xl bg-surface lg:col-span-7 lg:block" />
           </div>
         </div>
