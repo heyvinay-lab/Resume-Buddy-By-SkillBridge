@@ -5,9 +5,7 @@ import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
 import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import {
-  MM_TO_PX,
   PAPER_DIMENSIONS,
-  PRINT_MULTI_MARGIN_MM,
   countExpectedSections,
   resolvePaperSize,
   solveSmartAutoFit,
@@ -296,12 +294,11 @@ export function ResumeRenderer({
   const pageGuideOffsets = useMemo(() => {
     if (!isMultipage || !fitMetrics) return [];
     const offsets: number[] = [];
-    const printMarginPx = Math.round(PRINT_MULTI_MARGIN_MM * MM_TO_PX);
     for (let p = 1; p < pageCount; p++) {
-      offsets.push(printMarginPx + p * paper.printPageBodyPx);
+      offsets.push(p * paper.heightPx);
     }
     return offsets;
-  }, [isMultipage, fitMetrics, pageCount, paper.printPageBodyPx]);
+  }, [isMultipage, fitMetrics, pageCount, paper.heightPx]);
 
   const scaledHeight =
     layout.scale < 1 ? Math.ceil(layout.sheetHeightPx * layout.scale) : undefined;
@@ -361,11 +358,10 @@ export function ResumeRenderer({
               style={{ top: `${topPx}px` }}
               className="pointer-events-none absolute inset-x-0 z-20 flex items-center select-none print:hidden"
             >
-              <div className="h-px flex-1 border-t border-dashed border-[#047857]/55" />
-              <span className="rounded-full border border-[#047857]/35 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#047857] shadow-xs">
+              <div className="h-px flex-1 border-t border-dashed border-[#047857]/45" />
+              <span className="mr-3 rounded-full border border-[#047857]/35 bg-white/95 px-2 py-0.5 text-[9.5px] font-semibold text-[#047857] shadow-xs">
                 Page {idx + 2} begins
               </span>
-              <div className="h-px flex-1 border-t border-dashed border-[#047857]/55" />
             </div>
           ))}
         </div>

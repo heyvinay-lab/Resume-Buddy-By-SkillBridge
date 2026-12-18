@@ -288,10 +288,10 @@ export function PortfolioV1Template({
                         style={entryBlockStyle}
                         className="resume-entry-block last:!mb-0"
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <div className="flex items-baseline justify-between gap-x-3">
                           <h3
                             style={entryHeadingStyle}
-                            className="font-bold text-slate-900"
+                            className="min-w-0 flex-1 font-bold text-slate-900"
                           >
                             {job.title}
                           </h3>
@@ -343,10 +343,10 @@ export function PortfolioV1Template({
                         style={entryBlockStyle}
                         className="resume-entry-block last:!mb-0"
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <div className="flex items-baseline justify-between gap-x-3">
                           <h3
                             style={entryHeadingStyle}
-                            className="font-bold text-slate-900"
+                            className="min-w-0 flex-1 font-bold text-slate-900"
                           >
                             {formatProjectHeading(proj.title, proj.subtitle)}
                             {liveHref ? (
@@ -415,10 +415,10 @@ export function PortfolioV1Template({
                         style={entryBlockStyle}
                         className="resume-entry-block last:!mb-0"
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+                        <div className="flex items-baseline justify-between gap-x-3">
                           <h3
                             style={entryHeadingStyle}
-                            className="font-bold text-slate-900"
+                            className="min-w-0 flex-1 font-bold text-slate-900"
                           >
                             {edu.title}
                           </h3>

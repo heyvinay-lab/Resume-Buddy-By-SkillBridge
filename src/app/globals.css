@@ -710,7 +710,8 @@
   color: #334155;
   font-weight: 500;
 }
-.resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: wrap; }
+.resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: nowrap; align-items: baseline; }
+.resume-flow-entry-heading > .min-w-0 { flex: 1 1 0%; }
 .resume-flow[data-typeface="serif"] { font-family: Georgia, "Times New Roman", serif; }
 .resume-flow[data-typeface="mono"] { font-family: var(--font-mono), ui-monospace, monospace; }
 

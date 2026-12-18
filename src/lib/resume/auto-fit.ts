@@ -94,7 +94,7 @@ export function resolvePaperSize(layout?: Pick<ResumeLayout, "paper_size"> | nul
 }
 
 export const BASE_FONT_PT = 10.5;
-export const FONT_SCALE_FLOOR = 0.84;
+export const FONT_SCALE_FLOOR = 0.81;
 export const FONT_SCALE_MAX = 1.12;
 
 const MAX_SOLVER_PASSES = 10;
@@ -224,20 +224,24 @@ export function tokensForT(rawT: number): FitTokens {
     };
   }
 
-  // Negative t in [-1, 0): tighten gaps/padding first, then scale down font cleanly to 0.84
+  // Negative t in [-1, 0): tighten gaps/padding first, then scale down font cleanly to 0.81 (~8.5pt)
   const s = -t;
   const gapK = Math.min(1, s / 0.58);
+  const tightK = Math.max(0, (s - 0.58) / 0.42);
   const fontK = Math.max(0, (s - 0.2) / 0.8);
 
   const fontScale = roundTo(lerp(1.0, FONT_SCALE_FLOOR, fontK), 4);
   const bodyFontPt = roundTo(BASE_FONT_PT * fontScale, 2);
-  const headingScale = roundTo(lerp(1.06, 0.98, fontK), 3);
-  const lineHeight = roundTo(lerp(1.42, 1.28, gapK), 3);
-  const pagePadYPx = Math.round(lerp(32, 22, gapK));
-  const pagePadXPx = Math.round(lerp(34, 28, gapK));
+  const headingScale = roundTo(lerp(1.06, 0.96, fontK), 3);
+  const lineHeight = roundTo(
+    lerp(1.42, 1.28, gapK) - tightK * 0.04,
+    3
+  );
+  const pagePadYPx = Math.round(lerp(32, 22, gapK) - tightK * 4);
+  const pagePadXPx = Math.round(lerp(34, 28, gapK) - tightK * 2);
   const marginTopMm = roundTo(pagePadYPx / MM_TO_PX, 1);
   const marginSideMm = roundTo(pagePadXPx / MM_TO_PX, 1);
-  const sectionGapPx = Math.round(lerp(16, 10, gapK));
+  const sectionGapPx = Math.round(lerp(16, 10, gapK) - tightK * 2);
 
   return {
     t: roundTo(t, 4),
@@ -252,10 +256,10 @@ export function tokensForT(rawT: number): FitTokens {
     marginRightMm: marginSideMm,
     marginBottomMm: marginTopMm,
     marginSideMm,
-    headerGapPx: Math.round(lerp(16, 10, gapK)),
+    headerGapPx: Math.round(lerp(16, 10, gapK) - tightK * 2),
     sectionGapPx,
     headingGapPx: Math.round(lerp(6, 4, gapK)),
-    entryGapPx: Math.round(lerp(10, 6, gapK)),
+    entryGapPx: Math.round(lerp(10, 6, gapK) - tightK * 1),
     paragraphGapPx: roundTo(lerp(4, 2, gapK), 1),
     skillGapPx: roundTo(lerp(6, 4, gapK), 1),
     colLeftGapPx: sectionGapPx,

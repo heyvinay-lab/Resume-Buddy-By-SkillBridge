@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
 import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
+import { formatResumeDateRange } from "@/components/templates/formatters";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import type { PdfInspectionResult } from "@/lib/pdf/inspect-pdf";
 import { analyzeResume } from "@/lib/resume/analysis";
@@ -138,6 +139,22 @@ describe("A4 & US Letter Paper Dimensions + Auto-Fit", () => {
     expect(PAPER_DIMENSIONS.a4.heightPx).toBe(1122);
     expect(PAPER_DIMENSIONS.letter.widthPx).toBe(LETTER_WIDTH_PX);
     expect(PAPER_DIMENSIONS.letter.heightPx).toBe(LETTER_HEIGHT_PX);
+    expect(
+      formatResumeDateRange({
+        start_date: "2023",
+        end_date: "2023",
+        is_current: false,
+        metadata: {},
+      })
+    ).toBe("2023");
+    expect(
+      formatResumeDateRange({
+        start_date: "2023",
+        end_date: "2027",
+        is_current: false,
+        metadata: {},
+      })
+    ).toBe("2023 – 2027");
   });
 
   it("optimizes US Letter layout within 1052px safe ceiling when paper_size is letter", () => {

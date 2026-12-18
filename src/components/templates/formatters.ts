@@ -38,8 +38,16 @@ export function formatResumeDateRange(
   const end = item.end_date?.trim() || null;
 
   if (!start && !end && !item.is_current) return "";
-  if (start && item.is_current) return `${start} – Present`;
-  if (start && end) return `${start} – ${end}`;
+  if (start && item.is_current) {
+    if (end && /^(present|current|ongoing)$/i.test(end)) {
+      return `${start} – Present`;
+    }
+    return `${start} – Present`;
+  }
+  if (start && end) {
+    if (start.toLowerCase() === end.toLowerCase()) return end;
+    return `${start} – ${end}`;
+  }
   if (end) return end;
   return start ?? "";
 }
