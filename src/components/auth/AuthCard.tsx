@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useId, useRef, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Eye,
@@ -10,6 +10,7 @@ import {
   Mail,
 } from "lucide-react";
 import { authMessage } from "@/lib/firebase/client";
+import { GoogleOneTap } from "@/components/auth/GoogleOneTap";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { GoogleIcon } from "@/components/ui/GoogleIcon";
 import { useToast } from "@/components/ui/ToastProvider";
@@ -24,6 +25,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
   const {
     isConfigured,
     signInGoogle,
+    signInGoogleCredential,
     signInEmail,
     signUpEmail,
     resetPassword,
@@ -39,13 +41,32 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [resetSentEmail, setResetSentEmail] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<
-    "google" | "email" | "reset" | null
+    "google" | "one-tap" | "email" | "reset" | null
   >(null);
 
-  const handleAuthError = (err: unknown) => {
-    const message = authMessage(err);
-    showToast({ type: "error", message });
-  };
+  const handleAuthError = useCallback(
+    (err: unknown) => {
+      const message = authMessage(err);
+      showToast({ type: "error", message });
+    },
+    [showToast]
+  );
+
+  const onOneTapCredential = useCallback(
+    async (idToken: string, rawNonce?: string) => {
+      setBusyAction("one-tap");
+      try {
+        await signInGoogleCredential(idToken, rawNonce);
+        showToast({ type: "success", message: "Signed in with Google." });
+        await onSuccess?.();
+      } catch (err) {
+        handleAuthError(err);
+      } finally {
+        setBusyAction(null);
+      }
+    },
+    [handleAuthError, onSuccess, showToast, signInGoogleCredential]
+  );
 
   const onGoogle = async () => {
     setBusyAction("google");
@@ -115,6 +136,10 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
 
   return (
     <div className={compact ? "space-y-4" : "relative"}>
+      <GoogleOneTap
+        disabled={compact || busyAction !== null}
+        onCredential={onOneTapCredential}
+      />
       {!compact ? (
         <div
           aria-hidden="true"
@@ -181,12 +206,14 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
           transition={SNAPPY_SPRING}
           className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-border bg-white px-4 py-3 text-sm font-semibold text-slate-950 shadow-[0_1px_2px_rgba(20,20,19,0.06),0_6px_16px_-6px_rgba(20,20,19,0.08)] transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50 dark:border-transparent dark:bg-white dark:text-slate-950 dark:shadow-sm dark:hover:bg-slate-100"
         >
-          {busyAction === "google" ? (
+          {busyAction === "google" || busyAction === "one-tap" ? (
             <Loader2 className="h-4 w-4 animate-spin text-accent" />
           ) : (
             <GoogleIcon className="h-4 w-4" />
           )}
-          Continue with Google
+          {busyAction === "one-tap"
+            ? "Signing in with Google..."
+            : "Continue with Google"}
         </motion.button>
 
         <div className="relative my-5 flex items-center">

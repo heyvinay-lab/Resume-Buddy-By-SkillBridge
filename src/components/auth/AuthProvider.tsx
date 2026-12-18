@@ -16,10 +16,18 @@ import {
   sendPasswordReset,
   signInWithEmail,
   signInWithGoogle,
+  signInWithGoogleCredential,
   signOutFirebase,
   signUpWithEmail,
   subscribeToAuthState,
 } from "@/lib/firebase/client";
+import {
+  cancelGoogleOneTapPrompt,
+  clearOneTapCooldown,
+  disableGoogleOneTapAutoSelect,
+  ONE_TAP_SIGNOUT_COOLDOWN_MS,
+  setOneTapCooldown,
+} from "@/lib/auth/one-tap";
 import { writeAuthHint } from "@/lib/auth/session-hint";
 
 export interface AuthContextValue {
@@ -27,6 +35,7 @@ export interface AuthContextValue {
   loading: boolean;
   isConfigured: boolean;
   signInGoogle: () => Promise<void>;
+  signInGoogleCredential: (idToken: string, rawNonce?: string) => Promise<void>;
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (email: string, password: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
@@ -63,14 +72,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isConfigured]);
 
   const signInGoogle = useCallback(async () => {
+    cancelGoogleOneTapPrompt();
+    clearOneTapCooldown();
     await signInWithGoogle();
   }, []);
 
+  const signInGoogleCredential = useCallback(
+    async (idToken: string, rawNonce?: string) => {
+      clearOneTapCooldown();
+      await signInWithGoogleCredential(idToken, rawNonce);
+    },
+    []
+  );
+
   const signInEmail = useCallback(async (email: string, password: string) => {
+    cancelGoogleOneTapPrompt();
     await signInWithEmail(email, password);
   }, []);
 
   const signUpEmail = useCallback(async (email: string, password: string) => {
+    cancelGoogleOneTapPrompt();
     await signUpWithEmail(email, password);
   }, []);
 
@@ -79,6 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
+    disableGoogleOneTapAutoSelect();
+    setOneTapCooldown(ONE_TAP_SIGNOUT_COOLDOWN_MS);
     await signOutFirebase();
     setUser(null);
   }, []);
@@ -94,6 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       isConfigured,
       signInGoogle,
+      signInGoogleCredential,
       signInEmail,
       signUpEmail,
       resetPassword,
@@ -105,6 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       isConfigured,
       signInGoogle,
+      signInGoogleCredential,
       signInEmail,
       signUpEmail,
       resetPassword,

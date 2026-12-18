@@ -9,8 +9,10 @@ import {
   EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
+  OAuthProvider,
   onIdTokenChanged,
   sendPasswordResetEmail,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -48,9 +50,17 @@ export function getFirebaseClientApp(): FirebaseApp {
 }
 
 const emulatorUrl = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL;
+
+export function isFirebaseEmulatorConfigured(): boolean {
+  return Boolean(
+    firebaseConfig.projectId?.startsWith("demo-") &&
+      emulatorUrl &&
+      /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(emulatorUrl)
+  );
+}
+
 function connectLocalEmulator(auth: Auth) {
-  if (!auth.emulatorConfig && firebaseConfig.projectId?.startsWith("demo-") && emulatorUrl &&
-    /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(emulatorUrl)) {
+  if (!auth.emulatorConfig && isFirebaseEmulatorConfigured() && emulatorUrl) {
     connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true });
   }
   return auth;
@@ -97,6 +107,17 @@ export async function signInWithGoogle(): Promise<UserCredential> {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   return signInWithPopup(auth, provider);
+}
+
+export async function signInWithGoogleCredential(
+  idToken: string,
+  rawNonce?: string
+): Promise<UserCredential> {
+  const auth = getFirebaseClientAuth();
+  const credential = rawNonce
+    ? new OAuthProvider("google.com").credential({ idToken, rawNonce })
+    : GoogleAuthProvider.credential(idToken);
+  return signInWithCredential(auth, credential);
 }
 
 export async function signInWithEmail(
