@@ -164,7 +164,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
           role="menu"
           aria-label="Account options"
           onKeyDown={handleMenuKeyDown}
-          className="absolute right-0 z-50 mt-2 w-64 origin-top-right rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
+          className="absolute right-0 z-50 mt-2.5 w-64 origin-top-right rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
         >
           <div className="border-b border-border/80 px-3 py-2.5 dark:border-white/[0.08]">
             <p className="truncate text-sm font-semibold text-ink">

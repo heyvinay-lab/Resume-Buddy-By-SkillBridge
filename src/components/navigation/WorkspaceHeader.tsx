@@ -78,7 +78,7 @@ export function WorkspaceHeader({
 
         <nav
           aria-label="Workspace navigation"
-          className="hidden items-center gap-1 rounded-2xl border border-border/80 bg-canvas/80 p-1 lg:flex dark:border-white/[0.08] dark:bg-[#0B0B0F]/80"
+          className="hidden items-center gap-1 rounded-full border border-border/80 bg-canvas/80 p-1 lg:flex dark:border-white/[0.08] dark:bg-[#0B0B0F]/80"
         >
           {WORKSPACE_NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -88,7 +88,7 @@ export function WorkspaceHeader({
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 xl:px-3 ${
+                className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 xl:px-3.5 ${
                   active
                     ? "bg-accent-soft text-accent shadow-2xs ring-1 ring-accent/20 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/25"
                     : "text-ink-muted hover:text-ink"
@@ -108,7 +108,7 @@ export function WorkspaceHeader({
           <Link
             href="/create"
             aria-label="New Resume"
-            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:inline-flex"
+            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:inline-flex"
           >
             <Plus aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>New Resume</span>
@@ -122,7 +122,7 @@ export function WorkspaceHeader({
             onClick={() => setDrawerOpen(true)}
             aria-label="Open workspace navigation"
             aria-expanded={drawerOpen}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] sm:h-10 sm:w-10 lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] sm:h-10 sm:w-10 lg:hidden"
           >
             <Menu aria-hidden="true" className="h-4 w-4" />
           </button>
@@ -140,7 +140,7 @@ export function WorkspaceHeader({
           <Link
             href="/create"
             onClick={() => setDrawerOpen(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             New Resume

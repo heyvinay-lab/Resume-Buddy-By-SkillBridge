@@ -104,7 +104,7 @@ export function ThemeSwitcher({
           onClick={cycleTheme}
           aria-label={`Color theme: ${currentOption.label}. Switch theme`}
           title={`${currentOption.label} — tap to switch`}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300"
         >
           <ActiveIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
         </button>
@@ -113,7 +113,7 @@ export function ThemeSwitcher({
         <div
           role="radiogroup"
           aria-label="Color theme"
-          className="hidden items-center gap-0.5 rounded-xl border border-border bg-canvas/85 p-0.5 lg:inline-flex dark:border-white/[0.08] dark:bg-[#0B0B0F]"
+          className="hidden items-center gap-0.5 rounded-full border border-border bg-canvas/85 p-0.5 lg:inline-flex dark:border-white/[0.08] dark:bg-[#0B0B0F]"
         >
           {THEME_OPTIONS.map((option) => {
             const Icon = option.icon;
@@ -125,7 +125,7 @@ export function ThemeSwitcher({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => setTheme(option.value)}
-                className={`relative isolate inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+                className={`relative isolate inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
                   selected ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -133,7 +133,7 @@ export function ThemeSwitcher({
                   <motion.span
                     layoutId={layoutId}
                     transition={SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-lg bg-surface shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
+                    className="absolute inset-0 -z-10 rounded-full bg-surface shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
                   />
                 ) : null}
                 <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
@@ -211,7 +211,7 @@ export function ThemeSwitcher({
         aria-controls={open ? menuId : undefined}
         aria-label={`Color theme: ${currentOption.label}`}
         title={`Color theme: ${currentOption.label}`}
-        className={`inline-flex items-center justify-center gap-1 rounded-xl border border-border bg-surface text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-emerald-400/45 dark:hover:text-emerald-300 ${
+        className={`inline-flex items-center justify-center gap-1 rounded-full border border-border bg-surface text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-emerald-400/45 dark:hover:text-emerald-300 ${
           compact
             ? "h-9 px-1.5 min-[360px]:px-2"
             : "min-h-10 px-2 min-[360px]:px-2.5 sm:min-h-9 sm:px-3"
@@ -234,7 +234,7 @@ export function ThemeSwitcher({
           id={menuId}
           role="menu"
           aria-label="Select color theme"
-          className={`absolute top-full z-50 mt-2 w-44 rounded-2xl border border-border bg-elevated p-1.5 shadow-lg dark:border-white/[0.1] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)] ${
+          className={`absolute top-full z-50 mt-2.5 w-44 rounded-2xl border border-border bg-elevated p-1.5 shadow-lg dark:border-white/[0.1] dark:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.8)] ${
             align === "left" ? "left-0" : "right-0"
           }`}
         >

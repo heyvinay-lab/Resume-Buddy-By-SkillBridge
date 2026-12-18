@@ -141,6 +141,9 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(liveWithPdfHtml).toContain("Jordan Candidate");
     expect(liveWithPdfHtml).toContain("Save as PDF");
     expect(liveWithPdfHtml).toContain("Shared via");
+    expect(liveWithPdfHtml).toContain("rounded-full");
+    expect(liveWithPdfHtml).toContain("pointer-events-none");
+    expect(liveWithPdfHtml).toContain("backdrop-blur-md");
   });
 
   it("handles auth session hints safely in SSR and browser storage contexts", () => {

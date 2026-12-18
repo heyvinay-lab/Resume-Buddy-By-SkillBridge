@@ -62,10 +62,10 @@ interface EditorHeaderProps {
 }
 
 const iconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
+  "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
 
 const toolbarBtnStyle =
-  "min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
+  "min-h-9 items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
 
 export function EditorHeader({
   draft,
@@ -188,15 +188,15 @@ export function EditorHeader({
   }[status];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/95 backdrop-blur-md dark:border-white/[0.08] dark:bg-[#14141B]/95 print:hidden">
+    <header className="sticky top-0 z-40 pointer-events-none px-3 pt-3 sm:px-6 sm:pt-4 print:hidden">
       <a
         href="#editor-workspace"
-        className="sr-only rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-md ring-2 ring-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+        className="sr-only pointer-events-auto rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-md ring-2 ring-accent focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 dark:bg-elevated"
       >
         Skip to editor
       </a>
 
-      <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-1.5 px-3 py-2 sm:min-h-16 sm:gap-2 sm:px-6 sm:py-2.5 md:flex-nowrap lg:px-8">
+      <div className="pointer-events-auto mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-1.5 rounded-3xl border border-border/90 bg-surface/90 px-3 py-2 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] backdrop-blur-md transition-colors duration-150 dark:border-white/[0.11] dark:bg-[#14141B]/90 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.7)] sm:min-h-[60px] sm:gap-2 sm:px-4 sm:py-1.5 md:flex-nowrap md:rounded-full">
         {/* Left: Back to Dashboard + Autosave Status */}
         <div className="order-1 flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Link
@@ -213,7 +213,7 @@ export function EditorHeader({
                 event.preventDefault();
               }
             }}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-border bg-surface px-2 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-2.5 dark:border-white/[0.1]"
+            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-3 dark:border-white/[0.1]"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span className="hidden xl:inline">My Resumes</span>
@@ -240,7 +240,7 @@ export function EditorHeader({
               <button
                 type="button"
                 onClick={() => void onFlush()}
-                className="inline-flex h-8 shrink-0 items-center rounded-lg border border-border bg-surface px-2 text-[11px] font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent dark:border-white/[0.1]"
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface px-2.5 text-[11px] font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent dark:border-white/[0.1]"
               >
                 Save now
               </button>
@@ -249,7 +249,7 @@ export function EditorHeader({
               <button
                 type="button"
                 onClick={() => void onFlush()}
-                className="inline-flex h-8 shrink-0 items-center rounded-lg border border-red-300 bg-red-50 px-2 text-[11px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200"
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-red-300 bg-red-50 px-2.5 text-[11px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200"
               >
                 Retry save
               </button>
@@ -266,7 +266,7 @@ export function EditorHeader({
                     window.location.reload();
                   }
                 }}
-                className="inline-flex h-8 shrink-0 items-center rounded-lg border border-red-300 bg-red-50 px-2 text-[11px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200"
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-red-300 bg-red-50 px-2.5 text-[11px] font-semibold text-red-800 dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-200"
               >
                 Reload
               </button>
@@ -283,7 +283,7 @@ export function EditorHeader({
             value={draft.title}
             onChange={(event) => onChange({ title: event.target.value })}
             placeholder="Untitled resume"
-            className="h-9 w-full min-w-0 rounded-xl border border-border/80 bg-canvas/70 px-3 font-display text-sm font-bold text-ink transition-colors duration-150 hover:border-border focus:border-accent focus:bg-surface focus:outline-none dark:border-white/[0.1] dark:bg-[#0B0B0F]"
+            className="h-9 w-full min-w-0 rounded-full border border-border/80 bg-canvas/70 px-3.5 font-display text-sm font-bold text-ink transition-colors duration-150 hover:border-border focus:border-accent focus:bg-surface focus:outline-none dark:border-white/[0.1] dark:bg-[#0B0B0F]"
           />
         </div>
 
@@ -340,7 +340,7 @@ export function EditorHeader({
                 id={designPopoverId}
                 role="dialog"
                 aria-label="Design controls"
-                className="fixed inset-x-3 top-16 z-50 rounded-2xl border border-border bg-elevated p-4 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-2 md:w-80"
+                className="fixed inset-x-3 top-28 z-50 rounded-2xl border border-border bg-elevated p-4 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-3 md:w-80"
               >
                 <div className="mb-3 flex items-center justify-between border-b border-border/80 pb-2 dark:border-white/[0.08]">
                   <span className="font-display text-sm font-bold text-ink">
@@ -435,7 +435,7 @@ export function EditorHeader({
             onClick={onExportPdf}
             aria-label="Save as PDF"
             title="Save as A4 PDF"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-2 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-2.5 lg:px-3"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-3.5 lg:px-4"
           >
             <Printer aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="lg:hidden">PDF</span>
@@ -474,7 +474,7 @@ export function EditorHeader({
                 id={overflowMenuId}
                 role="menu"
                 aria-label="More editor actions"
-                className="absolute right-0 z-50 mt-2 w-60 rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
+                className="absolute right-0 z-50 mt-3 w-60 rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
               >
                 <div className="space-y-0.5 lg:hidden">
                   <button

@@ -143,7 +143,7 @@ export function OnboardingHeader({
           type="button"
           onClick={onSkip}
           disabled={skipping}
-          className="inline-flex min-h-9 items-center whitespace-nowrap rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-60 sm:px-3 dark:border-white/10 dark:bg-elevated dark:hover:text-ink"
+          className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-accent/40 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-60 sm:px-3.5 dark:border-white/10 dark:bg-elevated dark:hover:text-ink"
         >
           {skipping ? "Skipping…" : "Skip for now"}
         </button>

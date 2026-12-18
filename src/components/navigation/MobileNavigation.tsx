@@ -106,7 +106,7 @@ export function MobileNavigation({
             type="button"
             onClick={onClose}
             aria-label={`Close ${title}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-canvas/70 text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-canvas/70 text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1]"
           >
             <X aria-hidden="true" className="h-4 w-4" />
           </button>

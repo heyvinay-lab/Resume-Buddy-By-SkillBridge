@@ -65,7 +65,9 @@ export function ResumeStudio({ id, initialView }: { id: string; initialView: Stu
       ) : (
         <div role="status" className="print:hidden">
           <span className="sr-only">Loading resume</span>
-          <div className="h-14 border-b border-border/80 bg-surface sm:h-16" />
+          <div className="px-3 pt-3 sm:px-6 sm:pt-4">
+            <div className="mx-auto h-14 max-w-7xl animate-pulse rounded-full border border-border/90 bg-surface/90 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] sm:h-[60px] dark:border-white/[0.11] dark:bg-[#14141B]/90" />
+          </div>
           <div className="mx-auto mt-6 grid max-w-7xl gap-4 px-3 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="h-96 animate-pulse rounded-3xl bg-surface lg:col-span-5" />
             <div className="hidden h-96 animate-pulse rounded-3xl bg-surface lg:col-span-7 lg:block" />

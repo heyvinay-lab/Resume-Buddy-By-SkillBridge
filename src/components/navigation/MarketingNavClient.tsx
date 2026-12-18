@@ -34,7 +34,7 @@ export function MarketingCenterNav() {
   return (
     <nav
       aria-label="Primary marketing navigation"
-      className="hidden items-center gap-1 rounded-2xl border border-border/70 bg-canvas/70 p-1 lg:flex dark:border-white/[0.08] dark:bg-[#0B0B0F]/70"
+      className="hidden items-center gap-1 rounded-full border border-border/70 bg-canvas/70 p-1 lg:flex dark:border-white/[0.08] dark:bg-[#0B0B0F]/70"
     >
       {MARKETING_NAV_LINKS.map((item) => {
         const isCurrent = item.matchPath
@@ -47,7 +47,7 @@ export function MarketingCenterNav() {
             href={item.href}
             prefetch={false}
             aria-current={isCurrent ? "page" : undefined}
-            className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+            className={`whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
               isCurrent
                 ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-emerald-300 dark:ring-white/10"
                 : "text-ink-muted hover:text-ink"
@@ -80,7 +80,7 @@ export function MarketingNavActions() {
           {isSignedIn ? (
             <Link
               href="/dashboard"
-              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] dark:hover:text-emerald-300"
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-canvas/70 px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:text-emerald-300"
             >
               Dashboard
             </Link>
@@ -88,7 +88,7 @@ export function MarketingNavActions() {
             <Link
               href="/sign-in"
               prefetch={false}
-              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
             >
               Sign in
             </Link>
@@ -97,7 +97,7 @@ export function MarketingNavActions() {
           <Link
             href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <span>Build my resume</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export function MarketingNavActions() {
           onClick={() => setDrawerOpen(true)}
           aria-label="Open navigation menu"
           aria-expanded={drawerOpen}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] lg:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-border bg-canvas/70 text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] dark:bg-white/[0.04] lg:hidden"
         >
           <Menu aria-hidden="true" className="h-4 w-4" />
         </button>
@@ -150,7 +150,7 @@ export function MarketingNavActions() {
             href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
             onClick={() => setDrawerOpen(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
           >
             <span>Build my resume</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -160,7 +160,7 @@ export function MarketingNavActions() {
             <Link
               href="/dashboard"
               onClick={() => setDrawerOpen(false)}
-              className="flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent/40 dark:border-white/[0.1]"
+              className="flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent/40 dark:border-white/[0.1]"
             >
               Dashboard
             </Link>
@@ -169,7 +169,7 @@ export function MarketingNavActions() {
               href="/sign-in"
               prefetch={false}
               onClick={() => setDrawerOpen(false)}
-              className="flex min-h-11 w-full items-center justify-center rounded-xl border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent/40 dark:border-white/[0.1]"
+              className="flex min-h-11 w-full items-center justify-center rounded-full border border-border bg-canvas px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:border-accent/40 dark:border-white/[0.1]"
             >
               Sign in
             </Link>

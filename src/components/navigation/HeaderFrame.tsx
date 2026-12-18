@@ -29,18 +29,18 @@ export function HeaderFrame({
     <header
       className={`${
         sticky ? "sticky top-0 z-40" : "relative z-30"
-      } border-b border-border/80 bg-surface/92 backdrop-blur-md transition-colors duration-150 dark:border-white/[0.08] dark:bg-[#14141B]/92 print:hidden ${className}`}
+      } pointer-events-none px-3 pt-3 sm:px-6 sm:pt-4 print:hidden ${className}`}
     >
       {skipToId ? (
         <a
           href={`#${skipToId}`}
-          className="sr-only rounded-lg bg-surface px-3 py-2 text-xs font-semibold text-ink shadow-md ring-2 ring-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50"
+          className="sr-only pointer-events-auto rounded-full bg-surface px-4 py-2 text-xs font-semibold text-ink shadow-md ring-2 ring-accent focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 dark:bg-elevated"
         >
           {skipLabel}
         </a>
       ) : null}
       <div
-        className={`mx-auto flex h-14 w-full items-center justify-between gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6 lg:px-8 ${MAX_WIDTH_CLASS[maxWidth]} ${innerClassName}`}
+        className={`pointer-events-auto mx-auto flex h-14 w-full items-center justify-between gap-2 rounded-full border border-border/90 bg-surface/90 px-3 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] backdrop-blur-md transition-colors duration-150 dark:border-white/[0.11] dark:bg-[#14141B]/90 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.7)] sm:h-[60px] sm:gap-3 sm:px-4 ${MAX_WIDTH_CLASS[maxWidth]} ${innerClassName}`}
       >
         {children}
       </div>
