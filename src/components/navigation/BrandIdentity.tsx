@@ -1,19 +1,20 @@
 import Link from "next/link";
-import { Logo } from "@/components/ui/Logo";
+import { Logo, type LogoMotion } from "@/components/ui/Logo";
 
 interface BrandIdentityProps {
   href?: string | null;
   size?: number;
   bylineVisibility?: "always" | "sm" | "xl" | "never";
+  animateLogo?: LogoMotion;
   wordmarkClassName?: string;
   srSuffix?: string;
   className?: string;
 }
 
 const BYLINE_CLASS = {
-  always: "inline",
-  sm: "hidden sm:inline",
-  xl: "hidden xl:inline",
+  always: "block",
+  sm: "hidden sm:block",
+  xl: "hidden xl:block",
   never: "hidden",
 } as const;
 
@@ -21,26 +22,26 @@ export function BrandIdentity({
   href = "/",
   size = 30,
   bylineVisibility = "sm",
+  animateLogo = "none",
   wordmarkClassName = "",
   srSuffix,
   className = "",
 }: BrandIdentityProps) {
   const inner = (
     <>
-      <Logo size={size} className="shrink-0" />
-      <span className={`flex min-w-0 items-baseline gap-1.5 whitespace-nowrap ${wordmarkClassName}`}>
-        <span className="font-display text-base font-semibold tracking-tight text-ink min-[360px]:text-lg sm:text-xl">
+      <Logo size={size} motion={animateLogo} className="shrink-0" />
+      <span
+        className={`flex min-w-0 flex-col justify-center whitespace-nowrap ${wordmarkClassName}`}
+      >
+        <span className="font-display text-base font-semibold leading-tight tracking-tight text-ink min-[360px]:text-lg sm:text-[19px]">
           Resume Buddy
         </span>
         {bylineVisibility !== "never" ? (
-          <>
-            {" "}
-            <span
-              className={`shrink-0 text-xs font-normal text-ink-muted ${BYLINE_CLASS[bylineVisibility]}`}
-            >
-              by SkillBridge
-            </span>
-          </>
+          <span
+            className={`text-[10px] font-medium leading-tight tracking-[0.01em] text-ink-muted sm:text-[11px] ${BYLINE_CLASS[bylineVisibility]}`}
+          >
+            by SkillBridge
+          </span>
         ) : null}
       </span>
       {srSuffix ? <span className="sr-only"> {srSuffix}</span> : null}
@@ -59,7 +60,7 @@ export function BrandIdentity({
     <Link
       href={href}
       aria-label={href === "/" && !srSuffix ? "Resume Buddy home" : undefined}
-      className={`inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-2.5 ${className}`}
+      className={`rb-brand-interactive inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-2.5 ${className}`}
     >
       {inner}
     </Link>
@@ -67,5 +68,5 @@ export function BrandIdentity({
 }
 
 export function BrandLogo() {
-  return <BrandIdentity href="/" size={30} bylineVisibility="sm" />;
+  return <BrandIdentity href="/" size={30} bylineVisibility="always" animateLogo="entrance" />;
 }

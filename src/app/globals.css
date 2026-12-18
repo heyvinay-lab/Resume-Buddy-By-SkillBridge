@@ -24,6 +24,8 @@
   :root {
     --desk-bg: #f7f6f2;
     --desk-dot: #dbd5c9;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     color-scheme: light;
   }
 
@@ -206,6 +208,159 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@keyframes rb-logo-spine-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(-5px, 0, 0) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-top-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(6px, -2px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-bottom-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(6px, 2px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-wave {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0) scale(0.97);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(2px, 0, 0) scale(1);
+  }
+}
+
+@keyframes rb-logo-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.rb-logo {
+  transform-origin: center;
+  transition: transform 160ms var(--ease-out);
+}
+
+.rb-logo-spine,
+.rb-logo-top,
+.rb-logo-bottom {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition:
+    transform 200ms var(--ease-out) 0ms,
+    opacity 160ms ease 0ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-brand-interactive:hover .rb-logo-spine {
+    transform: translate3d(-1.5px, 0, 0);
+    transition-delay: 0ms;
+  }
+  .rb-brand-interactive:hover .rb-logo-top {
+    transform: translate3d(3px, -1.5px, 0);
+    transition-delay: 24ms;
+  }
+  .rb-brand-interactive:hover .rb-logo-bottom {
+    transform: translate3d(3px, 1.5px, 0);
+    transition-delay: 44ms;
+  }
+}
+
+.rb-brand-interactive:active .rb-logo {
+  transform: scale(0.94);
+  transition-duration: 110ms;
+}
+
+.rb-brand-interactive:active .rb-logo-spine,
+.rb-brand-interactive:active .rb-logo-top,
+.rb-brand-interactive:active .rb-logo-bottom {
+  transform: translate3d(0, 0, 0);
+  transition-duration: 100ms;
+  transition-delay: 0ms;
+}
+
+.rb-logo[data-motion="entrance"] .rb-logo-group-spine {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-spine-enter 260ms var(--ease-out) 0ms both;
+}
+
+.rb-logo[data-motion="entrance"] .rb-logo-group-top {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-top-enter 260ms var(--ease-out) 42ms both;
+}
+
+.rb-logo[data-motion="entrance"] .rb-logo-group-bottom {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-bottom-enter 260ms var(--ease-out) 76ms both;
+}
+
+.rb-logo[data-motion="loading"] .rb-logo-group-spine {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-wave 1.15s var(--ease-in-out) 0ms infinite;
+}
+
+.rb-logo[data-motion="loading"] .rb-logo-group-top {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-wave 1.15s var(--ease-in-out) 140ms infinite;
+}
+
+.rb-logo[data-motion="loading"] .rb-logo-group-bottom {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: rb-logo-wave 1.15s var(--ease-in-out) 250ms infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-logo[data-motion="entrance"] .rb-logo-group-spine,
+  .rb-logo[data-motion="entrance"] .rb-logo-group-top,
+  .rb-logo[data-motion="entrance"] .rb-logo-group-bottom {
+    animation-name: rb-logo-fade;
+    animation-delay: 0ms;
+  }
+  .rb-logo[data-motion="loading"] .rb-logo-group-spine,
+  .rb-logo[data-motion="loading"] .rb-logo-group-top,
+  .rb-logo[data-motion="loading"] .rb-logo-group-bottom {
+    animation-name: rb-logo-fade;
+    transform: none;
+  }
+  .rb-brand-interactive:hover .rb-logo-spine,
+  .rb-brand-interactive:hover .rb-logo-top,
+  .rb-brand-interactive:hover .rb-logo-bottom,
+  .rb-brand-interactive:active .rb-logo {
+    transform: none;
   }
 }
 

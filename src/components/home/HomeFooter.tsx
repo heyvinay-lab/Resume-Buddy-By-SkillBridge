@@ -15,7 +15,7 @@ export function HomeFooter() {
     <footer className="rb-home-divider border-t bg-surface/50 print:hidden dark:bg-[#0D0D12]">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 pt-10 pb-20 sm:flex-row sm:items-center sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
         <div className="space-y-1.5">
-          <BrandIdentity href="/" size={26} bylineVisibility="always" className="min-h-11" />
+          <BrandIdentity href="/" size={30} bylineVisibility="always" className="min-h-11" />
           <p className="text-xs text-ink-muted">
             Private career vault, grounded AI tailoring, and A4 PDF studio.
           </p>

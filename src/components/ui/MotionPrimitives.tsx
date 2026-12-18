@@ -2,15 +2,21 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { animate, motion, MotionConfig } from "framer-motion";
-import { Logo } from "@/components/ui/Logo";
+import { Logo, type LogoMotion } from "@/components/ui/Logo";
 import { EDITORIAL_EASE } from "@/lib/motion";
 
 export function MotionRoot({ children }: { children: ReactNode }) {
   return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }
 
-export function BrandMark({ size = 32 }: { size?: number }) {
-  return <Logo size={size} className="shrink-0" />;
+export function BrandMark({
+  size = 32,
+  motion = "none",
+}: {
+  size?: number;
+  motion?: LogoMotion;
+}) {
+  return <Logo size={size} motion={motion} className="shrink-0" />;
 }
 
 export function AnimatedNumber({

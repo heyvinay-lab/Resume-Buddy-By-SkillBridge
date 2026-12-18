@@ -8,7 +8,7 @@ import {
 export function MarketingHeader() {
   return (
     <HeaderFrame maxWidth="6xl" sticky skipToId="main-content">
-      <BrandIdentity href="/" size={30} bylineVisibility="sm" />
+      <BrandIdentity href="/" size={30} bylineVisibility="always" animateLogo="entrance" />
       <MarketingCenterNav />
       <MarketingNavActions />
     </HeaderFrame>
