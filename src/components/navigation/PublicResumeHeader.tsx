@@ -20,7 +20,7 @@ export function PublicResumeHeader({
       <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden sm:gap-3">
         <BrandIdentity
           href="/"
-          size={26}
+          size={22}
           bylineVisibility="never"
           wordmarkClassName="max-[419px]:sr-only"
           className="shrink-0"

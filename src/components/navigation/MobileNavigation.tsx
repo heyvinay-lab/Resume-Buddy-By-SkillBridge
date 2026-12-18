@@ -98,7 +98,7 @@ export function MobileNavigation({
         <div className="flex h-14 items-center justify-between border-b border-border/80 px-4 dark:border-white/[0.08]">
           <BrandIdentity
             href={brandHref}
-            size={28}
+            size={22}
             bylineVisibility="never"
           />
           <button

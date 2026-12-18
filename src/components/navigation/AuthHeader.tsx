@@ -26,7 +26,7 @@ export function AuthHeader({
       </Link>
 
       <div className="hidden sm:block">
-        <BrandIdentity href="/" size={28} bylineVisibility="never" />
+        <BrandIdentity href="/" size={22} bylineVisibility="never" />
       </div>
 
       <ThemeSwitcher layoutId={themeLayoutId} />

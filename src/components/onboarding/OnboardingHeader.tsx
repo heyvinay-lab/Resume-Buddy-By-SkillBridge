@@ -35,7 +35,7 @@ export function OnboardingHeader({
     <HeaderFrame maxWidth="7xl" sticky skipToId="main-content">
       <BrandIdentity
         href="/dashboard"
-        size={26}
+        size={22}
         bylineVisibility="xl"
         className="shrink-0"
       />

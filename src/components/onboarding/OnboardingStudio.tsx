@@ -446,7 +446,7 @@ export function OnboardingStudio({
   if (authLoading || (!user && isConfigured) || (Boolean(user) && initializing)) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-canvas text-ink">
-        <BrandMark size={38} motion="loading" />
+        <BrandMark size={32} motion="loading" />
         <p className="text-xs font-medium text-ink-muted">
           {!authLoading && !user && isConfigured
             ? "Redirecting to sign in..."

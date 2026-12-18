@@ -10,7 +10,7 @@ export function MotionRoot({ children }: { children: ReactNode }) {
 }
 
 export function BrandMark({
-  size = 32,
+  size = 24,
   motion = "none",
 }: {
   size?: number;

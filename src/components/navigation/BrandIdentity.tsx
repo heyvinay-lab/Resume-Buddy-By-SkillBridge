@@ -20,7 +20,7 @@ const BYLINE_CLASS = {
 
 export function BrandIdentity({
   href = "/",
-  size = 30,
+  size = 24,
   bylineVisibility = "sm",
   animateLogo = "none",
   wordmarkClassName = "",
@@ -33,12 +33,12 @@ export function BrandIdentity({
       <span
         className={`flex min-w-0 flex-col justify-center whitespace-nowrap ${wordmarkClassName}`}
       >
-        <span className="font-display text-base font-semibold leading-tight tracking-tight text-ink min-[360px]:text-lg sm:text-[19px]">
+        <span className="font-display text-[15px] font-semibold leading-tight tracking-tight text-ink min-[360px]:text-base sm:text-[17px]">
           Resume Buddy
         </span>
         {bylineVisibility !== "never" ? (
           <span
-            className={`text-[10px] font-medium leading-tight tracking-[0.01em] text-ink-muted sm:text-[11px] ${BYLINE_CLASS[bylineVisibility]}`}
+            className={`text-[10px] font-medium leading-tight tracking-[0.01em] text-ink-muted ${BYLINE_CLASS[bylineVisibility]}`}
           >
             by SkillBridge
           </span>
@@ -50,7 +50,7 @@ export function BrandIdentity({
 
   if (!href) {
     return (
-      <div className={`inline-flex min-w-0 items-center gap-2 min-[360px]:gap-2.5 ${className}`}>
+      <div className={`inline-flex min-w-0 items-center gap-2 ${className}`}>
         {inner}
       </div>
     );
@@ -60,7 +60,7 @@ export function BrandIdentity({
     <Link
       href={href}
       aria-label={href === "/" && !srSuffix ? "Resume Buddy home" : undefined}
-      className={`rb-brand-interactive inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-2.5 ${className}`}
+      className={`rb-brand-interactive inline-flex min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${className}`}
     >
       {inner}
     </Link>
@@ -68,5 +68,5 @@ export function BrandIdentity({
 }
 
 export function BrandLogo() {
-  return <BrandIdentity href="/" size={30} bylineVisibility="always" animateLogo="entrance" />;
+  return <BrandIdentity href="/" size={24} bylineVisibility="always" animateLogo="entrance" />;
 }

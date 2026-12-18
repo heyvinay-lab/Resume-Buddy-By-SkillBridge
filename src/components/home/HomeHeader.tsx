@@ -43,7 +43,7 @@ export function HomeHeader() {
       </a>
 
       <div className="pointer-events-auto mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-full border border-border/90 bg-surface/90 px-3 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] backdrop-blur-md transition-colors duration-150 dark:border-white/[0.11] dark:bg-[#14141B]/90 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.7)] sm:h-[60px] sm:px-4">
-        <BrandIdentity href="/" size={30} bylineVisibility="always" animateLogo="entrance" />
+        <BrandIdentity href="/" size={24} bylineVisibility="always" animateLogo="entrance" />
 
         <nav
           aria-label="Primary marketing navigation"

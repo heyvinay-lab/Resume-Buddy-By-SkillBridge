@@ -8,7 +8,7 @@ type LogoProps = SVGProps<SVGSVGElement> & {
 };
 
 export function Logo({
-  size = 32,
+  size = 24,
   motion = "none",
   className = "",
   ...props

@@ -71,7 +71,7 @@ export function WorkspaceHeader({
       <HeaderFrame maxWidth={maxWidth} sticky skipToId={skipToId}>
         <BrandIdentity
           href="/dashboard"
-          size={30}
+          size={24}
           bylineVisibility="never"
           srSuffix="dashboard"
         />

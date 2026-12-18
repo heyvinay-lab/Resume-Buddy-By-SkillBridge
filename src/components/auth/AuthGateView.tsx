@@ -26,7 +26,7 @@ export function AuthGateView({
         className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center space-y-6 px-4 py-10 sm:py-12"
       >
         <div className="flex justify-center">
-          <BrandIdentity href="/" size={34} bylineVisibility="always" animateLogo="entrance" />
+          <BrandIdentity href="/" size={28} bylineVisibility="always" animateLogo="entrance" />
         </div>
 
         {children ?? <AuthCard />}
