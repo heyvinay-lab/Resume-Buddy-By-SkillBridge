@@ -3,11 +3,15 @@
 import { useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ClipboardPaste,
   FileCheck2,
   FileUp,
   Info,
   Loader2,
+  SearchCheck,
 } from "lucide-react";
 import { apiFetch } from "@/lib/api/client";
 import { analyzeResume } from "@/lib/resume/analysis";
@@ -16,8 +20,21 @@ import type { PostExportValidationReport } from "@/lib/resume/pdf-validator";
 import type { TailoredResume } from "@/types/resume";
 import { inputClass } from "./ResumeFields";
 
-export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
-  const [job, setJob] = useState(resume.job_description ?? "");
+interface AtsScorePanelProps {
+  resume: TailoredResume;
+  onSwitchToDesign?: () => void;
+}
+
+type MetricKey = "completeness" | "format" | "quality";
+
+export function AtsScorePanel({
+  resume,
+  onSwitchToDesign,
+}: AtsScorePanelProps) {
+  const [jobInput, setJobInput] = useState(resume.job_description ?? "");
+  const [analyzedJob, setAnalyzedJob] = useState(resume.job_description ?? "");
+  const [pasteFeedback, setPasteFeedback] = useState<string | null>(null);
+  const [expandedMetric, setExpandedMetric] = useState<MetricKey | null>(null);
   const [pdfReport, setPdfReport] = useState<PostExportValidationReport | null>(
     null
   );
@@ -25,12 +42,76 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
   const [pdfError, setPdfError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const analysis = analyzeResume(resume.tailored_content, resume.template_id, job);
+  const analysis = analyzeResume(
+    resume.tailored_content,
+    resume.template_id,
+    analyzedJob
+  );
   const previous = resume.analysis_source
-    ? analyzeResume(resume.analysis_source, resume.template_id, job)
+    ? analyzeResume(resume.analysis_source, resume.template_id, analyzedJob)
     : null;
 
   const { documentCompatibility, jobRelevance } = analysis;
+
+  const metricRows: Array<{
+    key: MetricKey;
+    label: string;
+    score: number;
+    max: number;
+    hints: string[];
+    showDesignShortcut?: boolean;
+  }> = [
+    {
+      key: "completeness",
+      label: "Section completeness",
+      score: documentCompatibility.completenessScore,
+      max: documentCompatibility.completenessMax,
+      hints: analysis.suggestions.filter(
+        (s) =>
+          s.includes("name") ||
+          s.includes("contact") ||
+          s.includes("summary") ||
+          s.includes("experience") ||
+          s.includes("education") ||
+          s.includes("skills")
+      ),
+    },
+    {
+      key: "format",
+      label: "Formatting & typography",
+      score: documentCompatibility.formatScore,
+      max: documentCompatibility.formatMax,
+      hints: analysis.suggestions.filter(
+        (s) =>
+          s.includes("single-column") ||
+          s.includes("10 pt") ||
+          s.includes("selectable resume")
+      ),
+      showDesignShortcut: documentCompatibility.templateTier === "two-column",
+    },
+    {
+      key: "quality",
+      label: "Concise bullet quality",
+      score: documentCompatibility.contentQualityScore,
+      max: documentCompatibility.contentQualityMax,
+      hints: analysis.suggestions.filter((s) => s.includes("shorter")),
+    },
+  ];
+
+  const handlePasteClipboard = async () => {
+    setPasteFeedback(null);
+    try {
+      const text = await navigator.clipboard?.readText();
+      if (text?.trim()) {
+        setJobInput(text);
+        setAnalyzedJob(text);
+      } else {
+        setPasteFeedback("Clipboard is empty. Paste directly into the box below.");
+      }
+    } catch {
+      setPasteFeedback("Clipboard access blocked—paste directly with Ctrl+V / Cmd+V.");
+    }
+  };
 
   const handleInspectPdf = async (file: File) => {
     setPdfError(null);
@@ -69,69 +150,107 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
   };
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h2 className="font-display text-xl font-bold">
-          {analysis.hasJob ? "Estimated job match" : "Resume quality"}
-        </h2>
-        <p className="mt-1 text-xs leading-5 text-ink-muted">
-          Document parsing compatibility and job description relevance are scored
-          separately. Missing job skills never penalize your template score.
-        </p>
-      </div>
-
-      {/* 1. Document Compatibility (Independent of Job Description) */}
+    <div className="space-y-4">
+      {/* 1. Compact Document Compatibility Banner + Progress Bars */}
       <section
         aria-label="Document parsing compatibility"
         className="space-y-3 rounded-2xl border border-border bg-canvas/55 p-3.5 dark:border-white/[0.08]"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
               {documentCompatibility.badgeLabel}
             </p>
-            <h3 className="font-display text-base font-bold text-ink">
-              Document structure &amp; readability
-            </h3>
+            <h2 className="font-display text-lg font-bold text-ink">
+              {analysis.hasJob ? "Estimated job match" : "Resume quality"}
+            </h2>
           </div>
-          <span className="font-display text-2xl font-bold text-accent tabular-nums dark:text-emerald-300">
+          <span className="shrink-0 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 font-display text-lg font-bold text-emerald-800 tabular-nums dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300">
             {documentCompatibility.estimatedCompatibility}/100
           </span>
         </div>
 
-        <dl className="divide-y divide-border/80 text-xs dark:divide-white/[0.08]">
-          <div className="flex justify-between gap-2 py-2">
-            <dt className="text-ink-muted">Reading order structure</dt>
-            <dd className="font-medium text-ink">
-              {documentCompatibility.readingOrderLabel}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-2 py-2">
-            <dt className="text-ink-muted">Section completeness</dt>
-            <dd className="tabular-nums font-semibold">
-              {documentCompatibility.completenessScore} /{" "}
-              {documentCompatibility.completenessMax}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-2 py-2">
-            <dt className="text-ink-muted">Formatting &amp; typography</dt>
-            <dd className="tabular-nums font-semibold">
-              {documentCompatibility.formatScore} /{" "}
-              {documentCompatibility.formatMax}
-            </dd>
-          </div>
-          <div className="flex justify-between gap-2 py-2">
-            <dt className="text-ink-muted">Concise bullet quality</dt>
-            <dd className="tabular-nums font-semibold">
-              {documentCompatibility.contentQualityScore} /{" "}
-              {documentCompatibility.contentQualityMax}
-            </dd>
-          </div>
-        </dl>
-
-        <p className="text-xs leading-5 text-ink-muted">
-          {documentCompatibility.explanation}
+        <p className="text-[11px] leading-relaxed text-ink-muted">
+          {documentCompatibility.readingOrderLabel} · Missing job keywords never
+          penalize layout compatibility.
         </p>
+
+        <div className="space-y-2 pt-1">
+          {metricRows.map((metric) => {
+            const pct = metric.max > 0 ? Math.round((metric.score / metric.max) * 100) : 100;
+            const imperfect = pct < 100;
+            const isExpanded = expandedMetric === metric.key;
+
+            return (
+              <div
+                key={metric.key}
+                className="rounded-xl border border-border/80 bg-surface/85 px-3 py-2 dark:border-white/[0.08] dark:bg-elevated/60"
+              >
+                <button
+                  type="button"
+                  disabled={!imperfect}
+                  aria-expanded={imperfect ? isExpanded : undefined}
+                  onClick={() =>
+                    imperfect &&
+                    setExpandedMetric(isExpanded ? null : metric.key)
+                  }
+                  className={`flex w-full items-center justify-between gap-2 text-left text-xs ${
+                    imperfect ? "cursor-pointer" : "cursor-default"
+                  }`}
+                >
+                  <span className="font-semibold text-ink">{metric.label}</span>
+                  <span className="flex items-center gap-1.5 tabular-nums font-semibold text-ink-muted">
+                    <span>
+                      {metric.score}/{metric.max}
+                    </span>
+                    {imperfect ? (
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={`h-3.5 w-3.5 transition-transform ${
+                          isExpanded ? "rotate-180 text-accent" : ""
+                        }`}
+                      />
+                    ) : null}
+                  </span>
+                </button>
+
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-border/80 dark:bg-white/[0.09]">
+                  <div
+                    className={`h-full rounded-full transition-all duration-300 ${
+                      pct >= 100 ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                    style={{ width: `${Math.min(100, Math.max(4, pct))}%` }}
+                  />
+                </div>
+
+                {imperfect && isExpanded ? (
+                  <div className="mt-2 space-y-2 border-t border-border/70 pt-2 text-[11px] text-ink-muted dark:border-white/[0.08]">
+                    {metric.hints.length > 0 ? (
+                      <ul className="list-disc space-y-1 pl-4">
+                        {metric.hints.map((hint) => (
+                          <li key={hint}>{hint}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p>{documentCompatibility.explanation}</p>
+                    )}
+
+                    {metric.showDesignShortcut && onSwitchToDesign ? (
+                      <button
+                        type="button"
+                        onClick={onSwitchToDesign}
+                        className="inline-flex items-center gap-1 font-semibold text-accent hover:underline dark:text-emerald-300"
+                      >
+                        <span>Switch to a single-column template in Design</span>
+                        <ArrowRight aria-hidden="true" className="h-3 w-3" />
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* 2. Job Description Match */}
@@ -162,17 +281,49 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
           ) : null}
         </div>
 
-        <label className="grid gap-1 text-xs font-semibold text-ink-muted">
-          Job description (optional)
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="ats-job-description"
+              className="text-xs font-semibold text-ink-muted"
+            >
+              Job description (optional)
+            </label>
+            <button
+              type="button"
+              onClick={() => void handlePasteClipboard()}
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-accent/40 hover:text-ink dark:border-white/[0.1]"
+            >
+              <ClipboardPaste aria-hidden="true" className="h-3 w-3" />
+              <span>Paste</span>
+            </button>
+          </div>
           <textarea
+            id="ats-job-description"
             className={inputClass}
             rows={4}
-            value={job}
+            value={jobInput}
             maxLength={20000}
             placeholder="Paste the target job posting to inspect keyword coverage and evidence match..."
-            onChange={(event) => setJob(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value;
+              setJobInput(next);
+              setAnalyzedJob(next);
+            }}
           />
-        </label>
+          {pasteFeedback ? (
+            <p className="text-[11px] text-ink-muted">{pasteFeedback}</p>
+          ) : null}
+          <button
+            type="button"
+            disabled={!jobInput.trim()}
+            onClick={() => setAnalyzedJob(jobInput)}
+            className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-ink shadow-xs transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            <SearchCheck aria-hidden="true" className="h-3.5 w-3.5" />
+            <span>Analyze match</span>
+          </button>
+        </div>
 
         {jobRelevance.hasJob ? (
           <>
@@ -209,17 +360,6 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
           <p className="text-xs text-ink-muted">{jobRelevance.explanation}</p>
         )}
       </section>
-
-      {analysis.suggestions.length > 0 ? (
-        <div>
-          <h3 className="text-sm font-semibold">Actionable improvements</h3>
-          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs leading-5 text-ink-muted">
-            {analysis.suggestions.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
       {/* 3. Post-Export PDF Extraction & Reading-Order Validator */}
       <section

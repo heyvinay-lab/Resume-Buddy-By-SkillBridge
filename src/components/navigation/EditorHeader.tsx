@@ -9,35 +9,25 @@ import {
   Copy,
   Eye,
   FileText,
-  Gauge,
   Loader2,
   MoreHorizontal,
   PenLine,
   Printer,
   Redo2,
-  Settings2,
   Share2,
-  SlidersHorizontal,
-  Sparkles,
+  Trash2,
   Undo2,
   UserRound,
 } from "lucide-react";
 import { AccountMenu } from "@/components/navigation/AccountMenu";
-import { LayoutControlsPanel } from "@/components/resumes/LayoutControlsPanel";
-import type { FitMetricsReport } from "@/lib/resume/auto-fit";
-import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
-import {
-  buildLayoutCustomizationPatch,
-  buildResetFormattingPatch,
-  buildSpacingModePatch,
-} from "@/lib/resume/spacing-preference";
-import type {
-  ResumeLayout,
-  SpacingMode,
-  TailoredResume,
-} from "@/types/resume";
+import type { TailoredResume } from "@/types/resume";
 
-export type EditorView = "content" | "suggestions" | "analysis" | "preview";
+export type EditorView =
+  | "content"
+  | "design"
+  | "suggestions"
+  | "analysis"
+  | "preview";
 export type SaveStatus = "saved" | "pending" | "saving" | "failed" | "conflict";
 
 interface EditorHeaderProps {
@@ -48,7 +38,7 @@ interface EditorHeaderProps {
   canUndo: boolean;
   canRedo: boolean;
   copying: boolean;
-  fitMetrics?: FitMetricsReport | null;
+  deleting?: boolean;
   onChange: (patch: Partial<TailoredResume>) => void;
   onFlush: () => Promise<unknown> | void;
   onUndo: () => void;
@@ -58,6 +48,7 @@ interface EditorHeaderProps {
   onExportPdf: () => void;
   onExportDocx?: () => void;
   onDuplicate: () => void;
+  onDelete?: () => void;
 }
 
 const iconBtn =
@@ -74,7 +65,7 @@ export function EditorHeader({
   canUndo,
   canRedo,
   copying,
-  fitMetrics,
+  deleting = false,
   onChange,
   onFlush,
   onUndo,
@@ -84,32 +75,20 @@ export function EditorHeader({
   onExportPdf,
   onExportDocx,
   onDuplicate,
+  onDelete,
 }: EditorHeaderProps) {
-  const [designOpen, setDesignOpen] = useState(false);
   const [overflowOpen, setOverflowOpen] = useState(false);
 
-  const designContainerRef = useRef<HTMLDivElement>(null);
-  const designTriggerRef = useRef<HTMLButtonElement>(null);
   const overflowContainerRef = useRef<HTMLDivElement>(null);
   const overflowTriggerRef = useRef<HTMLButtonElement>(null);
-
-  const designPopoverId = useId();
   const overflowMenuId = useId();
 
   useEffect(() => {
-    if (!designOpen && !overflowOpen) return;
+    if (!overflowOpen) return;
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target as Node;
       if (
-        designOpen &&
-        designContainerRef.current &&
-        !designContainerRef.current.contains(target)
-      ) {
-        setDesignOpen(false);
-      }
-      if (
-        overflowOpen &&
         overflowContainerRef.current &&
         !overflowContainerRef.current.contains(target)
       ) {
@@ -119,19 +98,9 @@ export function EditorHeader({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      if (overflowOpen) {
-        event.preventDefault();
-        setOverflowOpen(false);
-        overflowTriggerRef.current?.focus();
-      } else if (designOpen) {
-        event.preventDefault();
-        setDesignOpen(false);
-        if (designTriggerRef.current && designTriggerRef.current.offsetParent !== null) {
-          designTriggerRef.current.focus();
-        } else {
-          overflowTriggerRef.current?.focus();
-        }
-      }
+      event.preventDefault();
+      setOverflowOpen(false);
+      overflowTriggerRef.current?.focus();
     };
 
     window.addEventListener("pointerdown", handlePointerDown);
@@ -140,23 +109,7 @@ export function EditorHeader({
       window.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [designOpen, overflowOpen]);
-
-  const layout = draft.tailored_content.layout ?? DEFAULT_RESUME_LAYOUT;
-  const handleLayoutPatch = (
-    patch: Partial<ResumeLayout>,
-    promoteToManual = false
-  ) => {
-    onChange(buildLayoutCustomizationPatch(draft, patch, promoteToManual));
-  };
-
-  const handleSpacingModeChange = (mode: SpacingMode) => {
-    onChange(buildSpacingModePatch(draft, mode));
-  };
-
-  const handleResetDefaults = () => {
-    onChange(buildResetFormattingPatch(draft));
-  };
+  }, [overflowOpen]);
 
   const statusMeta = {
     saved: {
@@ -196,7 +149,7 @@ export function EditorHeader({
       </a>
 
       <div className="pointer-events-auto mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-1.5 rounded-3xl border border-border/90 bg-surface/90 px-3 py-2 shadow-[0_8px_28px_-12px_rgba(20,20,19,0.12)] backdrop-blur-md transition-colors duration-150 dark:border-white/[0.11] dark:bg-[#14141B]/90 dark:shadow-[0_14px_34px_-12px_rgba(0,0,0,0.7)] sm:min-h-[60px] sm:gap-2 sm:px-4 sm:py-1.5 md:flex-nowrap md:rounded-full">
-        {/* Left: Back to Dashboard + Autosave Status */}
+        {/* Left: Back to My Resumes + Autosave Status */}
         <div className="order-1 flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
           <Link
             href="/dashboard"
@@ -273,8 +226,8 @@ export function EditorHeader({
           </div>
         </div>
 
-        {/* Center/Title: Single Unified Editable Resume Title */}
-        <div className="order-3 w-full min-w-0 md:order-2 md:min-w-[130px] md:flex-1 lg:min-w-[200px] xl:max-w-sm">
+        {/* Center: Editable Resume Title */}
+        <div className="order-3 w-full min-w-0 md:order-2 md:min-w-[140px] md:flex-1 lg:min-w-[200px] xl:max-w-sm">
           <input
             type="text"
             maxLength={200}
@@ -286,7 +239,7 @@ export function EditorHeader({
           />
         </div>
 
-        {/* Right: History + Design + Mode Shortcuts + Share + Export PDF + Theme + Account + Overflow */}
+        {/* Right: History + Preview + Share + Export PDF + Account + Document Utilities */}
         <div className="order-2 flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 md:order-3">
           {/* Undo / Redo */}
           <div className="hidden items-center gap-1 lg:flex">
@@ -312,84 +265,6 @@ export function EditorHeader({
             </button>
           </div>
 
-          {/* Design Controls Popover */}
-          <div ref={designContainerRef} className="relative">
-            <button
-              ref={designTriggerRef}
-              type="button"
-              onClick={() => {
-                setOverflowOpen(false);
-                setDesignOpen((prev) => !prev);
-              }}
-              aria-expanded={designOpen}
-              aria-controls={designOpen ? designPopoverId : undefined}
-              title="Template and design controls"
-              className={`hidden md:inline-flex ${toolbarBtnStyle} ${
-                designOpen
-                  ? "border-accent/45 bg-accent-soft/70 text-accent dark:text-emerald-300"
-                  : ""
-              }`}
-            >
-              <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5" />
-              <span>Design</span>
-            </button>
-
-            {designOpen ? (
-              <div
-                id={designPopoverId}
-                role="dialog"
-                aria-label="Design controls"
-                className="fixed inset-x-3 top-28 z-50 rounded-2xl border border-border bg-elevated p-4 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)] md:absolute md:inset-x-auto md:top-full md:right-0 md:mt-3 md:w-80"
-              >
-                <div className="mb-3 flex items-center justify-between border-b border-border/80 pb-2 dark:border-white/[0.08]">
-                  <span className="font-display text-sm font-bold text-ink">
-                    Template &amp; design
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDesignOpen(false);
-                      designTriggerRef.current?.focus();
-                    }}
-                    className="rounded-lg px-2 py-1 text-xs font-semibold text-ink-muted hover:text-ink"
-                  >
-                    Done
-                  </button>
-                </div>
-
-                <div className="max-h-[70dvh] overflow-y-auto pr-0.5">
-                  <LayoutControlsPanel
-                    compact
-                    templateId={draft.template_id}
-                    spacingMode={draft.spacing_mode}
-                    layout={layout}
-                    fitMetrics={fitMetrics}
-                    onTemplateChange={(template_id) => onChange({ template_id })}
-                    onSpacingModeChange={handleSpacingModeChange}
-                    onLayoutPatch={handleLayoutPatch}
-                    onResetDefaults={handleResetDefaults}
-                  />
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          {/* ATS Analysis Entry Point */}
-          <button
-            type="button"
-            onClick={() => onViewChange(view === "analysis" ? "content" : "analysis")}
-            aria-pressed={view === "analysis"}
-            aria-label="ATS & Gaps"
-            title="ATS & Gaps analysis"
-            className={`hidden lg:inline-flex ${toolbarBtnStyle} w-9 px-0 ${
-              view === "analysis"
-                ? "border-accent/45 bg-accent-soft text-accent dark:text-emerald-300"
-                : ""
-            }`}
-          >
-            <Gauge aria-hidden="true" className="h-3.5 w-3.5" />
-          </button>
-
           {/* Preview Toggle */}
           <button
             type="button"
@@ -397,7 +272,7 @@ export function EditorHeader({
             aria-pressed={view === "preview"}
             aria-label={view === "preview" ? "Exit A4 preview" : "Preview A4 sheet"}
             title={view === "preview" ? "Back to editor" : "Preview A4 sheet"}
-            className={`inline-flex ${toolbarBtnStyle} w-9 px-0 xl:w-auto xl:px-2.5 ${
+            className={`inline-flex ${toolbarBtnStyle} w-9 px-0 xl:w-auto xl:px-3 ${
               view === "preview"
                 ? "border-accent/45 bg-accent-soft text-accent dark:text-emerald-300"
                 : ""
@@ -422,7 +297,7 @@ export function EditorHeader({
             onClick={onOpenShare}
             aria-label="Share"
             title="Share and publication controls"
-            className={`hidden sm:inline-flex ${toolbarBtnStyle} w-9 px-0 xl:w-auto xl:px-2.5`}
+            className={`hidden sm:inline-flex ${toolbarBtnStyle} w-9 px-0 xl:w-auto xl:px-3`}
           >
             <Share2 aria-hidden="true" className="h-3.5 w-3.5" />
             <span className="hidden xl:inline">Share</span>
@@ -441,19 +316,17 @@ export function EditorHeader({
             <span className="hidden lg:inline">Save as PDF</span>
           </button>
 
-          <div className="hidden md:block">
-            <AccountMenu compact />
-          </div>
+          <AccountMenu
+            compact
+            onOpenTemplates={() => onViewChange("design")}
+          />
 
-          {/* Overflow Menu */}
+          {/* Document Utilities Overflow Menu */}
           <div ref={overflowContainerRef} className="relative">
             <button
               ref={overflowTriggerRef}
               type="button"
-              onClick={() => {
-                setDesignOpen(false);
-                setOverflowOpen((prev) => !prev);
-              }}
+              onClick={() => setOverflowOpen((prev) => !prev)}
               aria-label="More editor actions"
               aria-haspopup="menu"
               aria-expanded={overflowOpen}
@@ -469,7 +342,7 @@ export function EditorHeader({
                 id={overflowMenuId}
                 role="menu"
                 aria-label="More editor actions"
-                className="absolute right-0 z-50 mt-3 w-60 rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
+                className="absolute right-0 z-50 mt-3 w-56 rounded-2xl border border-border bg-elevated p-2 shadow-xl dark:border-white/[0.1] dark:shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85)]"
               >
                 <div className="space-y-0.5 lg:hidden">
                   <button
@@ -513,42 +386,6 @@ export function EditorHeader({
                 </div>
 
                 <div className="mt-1 space-y-0.5 border-t border-border/80 pt-1 lg:mt-0 lg:border-t-0 lg:pt-0 dark:border-white/[0.08]">
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setOverflowOpen(false);
-                      setDesignOpen(true);
-                    }}
-                    className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-ink hover:bg-canvas md:hidden"
-                  >
-                    <SlidersHorizontal aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-                    Template &amp; Design
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      onViewChange("suggestions");
-                      setOverflowOpen(false);
-                    }}
-                    className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-ink hover:bg-canvas"
-                  >
-                    <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-                    AI Edits
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      onViewChange("analysis");
-                      setOverflowOpen(false);
-                    }}
-                    className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-ink hover:bg-canvas lg:hidden"
-                  >
-                    <Gauge aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-                    ATS &amp; Gaps
-                  </button>
                   {onExportDocx ? (
                     <button
                       type="button"
@@ -576,18 +413,6 @@ export function EditorHeader({
                     <Copy aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
                     Duplicate resume
                   </button>
-                </div>
-
-                <div className="mt-1.5 space-y-0.5 border-t border-border/80 pt-1.5 dark:border-white/[0.08]">
-                  <Link
-                    href="/dashboard"
-                    role="menuitem"
-                    onClick={() => setOverflowOpen(false)}
-                    className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-ink hover:bg-canvas"
-                  >
-                    <FileText aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-                    My Resumes
-                  </Link>
                   <Link
                     href="/profile"
                     role="menuitem"
@@ -597,16 +422,25 @@ export function EditorHeader({
                     <UserRound aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
                     Career Profile
                   </Link>
-                  <Link
-                    href="/settings"
-                    role="menuitem"
-                    onClick={() => setOverflowOpen(false)}
-                    className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-xs font-semibold text-ink hover:bg-canvas"
-                  >
-                    <Settings2 aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-                    Account Settings
-                  </Link>
                 </div>
+
+                {onDelete ? (
+                  <div className="mt-1.5 border-t border-border/80 pt-1.5 dark:border-white/[0.08]">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      disabled={deleting}
+                      onClick={() => {
+                        setOverflowOpen(false);
+                        onDelete();
+                      }}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:opacity-45 dark:text-rose-300 dark:hover:bg-rose-500/15"
+                    >
+                      <Trash2 aria-hidden="true" className="h-3.5 w-3.5" />
+                      Delete resume
+                    </button>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </div>

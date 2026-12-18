@@ -92,10 +92,10 @@ test("editor and workspace actions fit the four review widths", async ({ page, r
     await expect(sharing).toBeHidden();
   }
 
-  await page.getByText("Layout and typography").click();
-  const templates = page.getByRole("combobox", { name: "Template", exact: true });
-  await expect(templates.locator("option")).toHaveCount(8);
-  await templates.selectOption("technical");
+  await page.getByRole("button", { name: "Design", exact: true }).click();
+  const templates = page.getByRole("radiogroup", { name: "Template", exact: true });
+  await expect(templates.getByRole("radio")).toHaveCount(8);
+  await templates.getByRole("radio", { name: /Technical/i }).click();
   await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
 
   await page.getByRole("button", { name: "ATS & Gaps" }).click();

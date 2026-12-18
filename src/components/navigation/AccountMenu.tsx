@@ -42,7 +42,13 @@ const APPEARANCE_OPTIONS: ReadonlyArray<{
   { value: "system", label: "System", icon: Monitor },
 ];
 
-export function AccountMenu({ compact = false }: { compact?: boolean }) {
+export function AccountMenu({
+  compact = false,
+  onOpenTemplates,
+}: {
+  compact?: boolean;
+  onOpenTemplates?: () => void;
+}) {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const { showToast } = useToast();
@@ -185,15 +191,30 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               <Settings2 aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
               Account Settings
             </Link>
-            <Link
-              href="/preview"
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
-            >
-              <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
-              Template gallery
-            </Link>
+            {onOpenTemplates ? (
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpen(false);
+                  onOpenTemplates();
+                }}
+                className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
+              >
+                <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+                Template gallery
+              </button>
+            ) : (
+              <Link
+                href="/preview"
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
+              >
+                <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+                Template gallery
+              </Link>
+            )}
             <Link
               href="/help"
               role="menuitem"

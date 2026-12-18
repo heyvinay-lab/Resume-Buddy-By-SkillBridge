@@ -147,7 +147,7 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(liveWithPdfHtml).toContain("backdrop-blur-md");
   });
 
-  it("renders compact global floating Light/Dark theme pill without top-bar clutter", () => {
+  it("renders compact Light/Dark theme pill for the landing page", () => {
     const ThemeWrap = ThemeProvider as ComponentType<{ children?: ReactNode }>;
     const pillHtml = renderToStaticMarkup(
       createElement(ThemeWrap, null, createElement(HomeThemeSwitcher))

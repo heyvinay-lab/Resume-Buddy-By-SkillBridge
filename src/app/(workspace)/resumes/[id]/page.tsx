@@ -7,5 +7,14 @@ export default async function Page({ params, searchParams }: {
   searchParams: Promise<{ view?: string }>;
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
-  return <ResumeStudio id={id} initialView={query.view === "share" ? "share" : query.view === "preview" ? "preview" : query.view === "suggestions" ? "suggestions" : "content"} />;
+  const viewParam = query.view;
+  const initialView =
+    viewParam === "share" ||
+    viewParam === "preview" ||
+    viewParam === "suggestions" ||
+    viewParam === "design" ||
+    viewParam === "analysis"
+      ? viewParam
+      : "content";
+  return <ResumeStudio id={id} initialView={initialView} />;
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { HeaderFrame } from "@/components/navigation/HeaderFrame";
+import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { PrintResumeButton } from "@/components/resumes/PrintResumeButton";
 
 interface PublicResumeHeaderProps {
@@ -37,11 +38,10 @@ export function PublicResumeHeader({
         </div>
       </div>
 
-      {allowPdf ? (
-        <div className="flex shrink-0 items-center">
-          <PrintResumeButton />
-        </div>
-      ) : null}
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <ThemeSwitcher layoutId="public-resume-theme-pill" compact />
+        {allowPdf ? <PrintResumeButton /> : null}
+      </div>
     </HeaderFrame>
   );
 }
