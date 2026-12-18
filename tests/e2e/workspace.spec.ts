@@ -37,10 +37,9 @@ test("homepage navigation, theme, and template preview at mobile width", async (
   await expect(page.getByRole("heading", { name: /one permanent profile/i })).toBeVisible();
   await expect(page.getByRole("link", { name: "Create My Resume" })).toBeInViewport();
   await expect(page.getByText(/guest/i)).toHaveCount(0);
-  await page.getByRole("button", { name: /color theme/i }).click();
-  await page.getByRole("menuitemradio", { name: "Light" }).click();
-  await page.getByRole("button", { name: /color theme/i }).click();
-  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  const themeSwitcher = page.getByRole("radiogroup", { name: "Color theme" });
+  await themeSwitcher.getByRole("radio", { name: "Light" }).click();
+  await themeSwitcher.getByRole("radio", { name: "Dark" }).click();
   await page.getByRole("button", { name: "Open navigation menu" }).click();
   await expect(
     page

@@ -12,7 +12,6 @@ import { ArrowRight, Menu } from "lucide-react";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { MARKETING_NAV_LINKS } from "@/components/navigation/MarketingNavClient";
 import { MobileNavigation } from "@/components/navigation/MobileNavigation";
-import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { readAuthHint, subscribeAuthHint } from "@/lib/auth/session-hint";
 
 export function HomeHeader() {
@@ -74,8 +73,6 @@ export function HomeHeader() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <ThemeSwitcher layoutId="home-theme-pill" />
-
           <div className="hidden items-center gap-1.5 md:flex">
             {isSignedIn ? (
               <Link
