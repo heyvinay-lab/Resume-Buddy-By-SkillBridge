@@ -26,8 +26,8 @@ const STAGES: readonly StageSpec[] = [
     id: "profile",
     step: "01",
     title: "Capture your permanent profile",
-    templateId: "classic-ats",
-    templateLabel: "Classic ATS · A4 Auto-Fit",
+    templateId: "portfolio-v1",
+    templateLabel: "Portfolio Two-Column A4 · Smart Fit",
     description:
       "Import an existing PDF or DOCX up to 4 MiB, paste LinkedIn notes, or fill four quick prompts. Your verified career history never gets overwritten.",
     ctaLabel: "Import an existing resume",

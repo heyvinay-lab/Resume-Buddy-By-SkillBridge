@@ -523,6 +523,31 @@
   border-radius: 6px;
 }
 .resume-flow[data-template="creative"] .resume-flow-header address { color: #f3ecff; }
+.resume-flow[data-template="portfolio-v1"] .resume-flow-header {
+  border-block-end: 2px solid #0f172a;
+}
+.resume-flow[data-template="portfolio-v1"] .resume-flow-header h1,
+.resume-flow[data-template="portfolio-v1"] .resume-flow-header h2 {
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.resume-flow[data-template="portfolio-v1"] section > h2 {
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  border-inline-start: 3px solid var(--resume-accent);
+  padding-inline-start: 7px;
+  border-block-end: 1px solid #e2e8f0;
+}
+.resume-flow[data-template="portfolio-v1"] .resume-flow-col-right {
+  border-inline-start-color: #e2e8f0;
+}
+.resume-flow[data-template="portfolio-v1"] a {
+  text-decoration: none;
+  color: #334155;
+  font-weight: 500;
+}
 .resume-flow:is([data-template="creative"], [data-template="portfolio-v1"]) .resume-flow-entry-heading { flex-wrap: wrap; }
 .resume-flow[data-typeface="serif"] { font-family: Georgia, "Times New Roman", serif; }
 .resume-flow[data-typeface="mono"] { font-family: var(--font-mono), ui-monospace, monospace; }

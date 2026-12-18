@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
       let content = emptyResume(authUser.profile.full_name);
       let title = "Untitled resume";
-      let templateId: TailoredResume["template_id"] = "classic-ats";
+      let templateId: TailoredResume["template_id"] = "portfolio-v1";
       let spacing: TailoredResume["spacing_mode"] = "auto";
       let kind: TailoredResume["kind"] = "manual";
       let jobTitle: string | null | undefined;

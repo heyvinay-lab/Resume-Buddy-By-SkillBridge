@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 export default async function Page({ searchParams }: { searchParams: Promise<{ template?: string }> }) {
   const { template } = await searchParams;
   const selected = RESUME_TEMPLATE_IDS.find((id) => id === template) as ResumeTemplateId | undefined;
-  return <TemplatePreview initialTemplate={selected ?? "classic-ats"} />;
+  return <TemplatePreview initialTemplate={selected ?? "portfolio-v1"} />;
 }
