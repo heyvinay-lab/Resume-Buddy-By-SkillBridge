@@ -12,7 +12,7 @@ export function BrandMark({ size = 32 }: { size?: number }) {
   return (
     <span
       style={{ width: size, height: size }}
-      className="relative inline-flex shrink-0 items-center justify-center rounded-xl bg-accent text-white shadow-xs"
+      className="relative inline-flex shrink-0 items-center justify-center rounded-xl bg-primary text-primary-ink shadow-xs"
       aria-hidden="true"
     >
       <svg

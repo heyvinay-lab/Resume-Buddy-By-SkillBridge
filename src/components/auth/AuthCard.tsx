@@ -118,7 +118,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
       {!compact ? (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-4 -inset-y-6 -z-10 hidden rounded-full bg-[radial-gradient(circle_at_center,#7f13ec_0%,transparent_72%)] opacity-15 blur-3xl dark:block"
+          className="pointer-events-none absolute inset-x-4 -inset-y-6 -z-10 hidden rounded-full bg-[radial-gradient(circle_at_center,#34D399_0%,transparent_72%)] opacity-15 blur-3xl dark:block"
         />
       ) : null}
 
@@ -247,7 +247,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
                 if (resetSentEmail) setResetSentEmail(null);
               }}
               placeholder="you@example.com"
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400"
             />
           </div>
 
@@ -264,7 +264,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
                   type="button"
                   onClick={onForgotPassword}
                   disabled={!isConfigured || busyAction !== null}
-                  className="text-xs font-medium text-accent transition-colors hover:text-purple-700 focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-purple-300 dark:hover:text-purple-200"
+                  className="text-xs font-medium text-accent transition-colors hover:text-emerald-800 focus:outline-none focus-visible:underline disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300 dark:hover:text-emerald-200"
                 >
                   {busyAction === "reset"
                     ? "Sending reset link..."
@@ -289,7 +289,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
                     ? "Enter your password"
                     : "Minimum 6 characters"
                 }
-                className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-3.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+                className="w-full rounded-xl border border-border bg-surface py-2.5 pr-10 pl-3.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400"
               />
               <button
                 type="button"
@@ -333,7 +333,7 @@ export function AuthCard({ onSuccess, compact = false }: AuthCardProps) {
                 : { scale: 0.99 }
             }
             transition={SNAPPY_SPRING}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/25 transition-colors hover:bg-primary-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busyAction === "email" ? (
               <Loader2 className="h-4 w-4 animate-spin" />

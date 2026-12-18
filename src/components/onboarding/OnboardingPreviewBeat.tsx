@@ -72,7 +72,7 @@ interface OnboardingPreviewBeatProps {
 }
 
 const inputFieldClass =
-  "w-full rounded-xl border border-border bg-canvas/55 px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]";
+  "w-full rounded-xl border border-border bg-canvas/55 px-3 py-2 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400 dark:focus:bg-[#0B0B0F]";
 
 export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
   const {
@@ -154,7 +154,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
         className="space-y-2.5 rounded-xl border border-border/80 bg-canvas/55 p-3 dark:border-white/[0.08] dark:bg-[#0B0B0F]"
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent dark:bg-purple-500/20 dark:text-purple-200">
+          <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-semibold text-accent dark:bg-emerald-500/20 dark:text-emerald-200">
             {config.heading}
           </span>
           <button
@@ -302,14 +302,14 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                 aria-selected={active}
                 onClick={() => setMobileTab(tabKey)}
                 className={`relative isolate flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-xs font-semibold transition-colors ${
-                  active ? "text-accent dark:text-purple-200" : "text-ink-muted"
+                  active ? "text-accent dark:text-emerald-200" : "text-ink-muted"
                 }`}
               >
                 {active ? (
                   <motion.span
                     layoutId="onboarding-beat3-mobile-tab"
                     transition={SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-lg bg-accent-soft ring-1 ring-accent/25 dark:bg-purple-500/20 dark:ring-purple-400/30"
+                    className="absolute inset-0 -z-10 rounded-lg bg-accent-soft ring-1 ring-accent/25 dark:bg-emerald-500/20 dark:ring-emerald-400/30"
                   />
                 ) : null}
                 <Icon aria-hidden="true" className="h-3.5 w-3.5" />
@@ -345,7 +345,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   Tap any template to transform your live A4 resume immediately.
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:bg-purple-500/20 dark:text-purple-200">
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:bg-emerald-500/20 dark:text-emerald-200">
                 <Sparkles aria-hidden="true" className="h-3 w-3" />
                 8 A4 Layouts
               </span>
@@ -369,7 +369,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                     onClick={() => onSelectTemplate(tpl.id)}
                     className={`group relative flex w-[166px] shrink-0 snap-start flex-col items-start rounded-2xl border p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:w-full ${
                       selected
-                        ? "border-accent bg-accent-soft/35 dark:border-purple-400 dark:bg-purple-500/15"
+                        ? "border-accent bg-accent-soft/35 dark:border-emerald-400 dark:bg-emerald-500/15"
                         : "border-border bg-canvas/65 hover:border-accent/40 hover:bg-surface dark:border-white/[0.08] dark:bg-[#0B0B0F]"
                     }`}
                   >
@@ -378,7 +378,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                         layoutId="onboarding-template-active-ring"
                         transition={SNAPPY_SPRING}
                         aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-accent dark:ring-purple-400"
+                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-accent dark:ring-emerald-400"
                       />
                     ) : null}
 
@@ -389,18 +389,18 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                         {isTwoCol ? (
                           <div className="grid grid-cols-[1.35fr_0.9fr] gap-1">
                             <div className="space-y-0.5">
-                              <div className="h-0.5 w-full rounded bg-purple-500/70" />
+                              <div className="h-0.5 w-full rounded bg-emerald-500/75" />
                               <div className="h-0.5 w-4/5 rounded bg-slate-300" />
                               <div className="h-0.5 w-full rounded bg-slate-300" />
                             </div>
                             <div className="space-y-0.5">
-                              <div className="h-1.5 w-full rounded-xs bg-purple-100" />
+                              <div className="h-1.5 w-full rounded-xs bg-emerald-100" />
                               <div className="h-0.5 w-4/5 rounded bg-slate-200" />
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-0.5">
-                            <div className="h-0.5 w-5 rounded bg-purple-500/70" />
+                            <div className="h-0.5 w-5 rounded bg-emerald-500/75" />
                             <div className="h-0.5 w-full rounded bg-slate-300" />
                             <div className="h-0.5 w-5/6 rounded bg-slate-300" />
                           </div>
@@ -412,7 +412,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                           {tpl.columns}-Col
                         </span>
                         {selected ? (
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-accent text-white">
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-ink">
                             <Check aria-hidden="true" className="h-3 w-3" />
                           </span>
                         ) : null}
@@ -496,7 +496,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-canvas/60"
                 >
                   <span className="flex items-center gap-2">
-                    <UserRound aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                    <UserRound aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                     Edit Name, Contact &amp; Links
                   </span>
                   <ChevronDown
@@ -614,7 +614,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-canvas/60"
                 >
                   <span className="flex items-center gap-2">
-                    <FileText aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                    <FileText aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                     Edit Professional Summary
                   </span>
                   <ChevronDown
@@ -654,7 +654,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-canvas/60"
                 >
                   <span className="flex items-center gap-2">
-                    <Pencil aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                    <Pencil aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                     Work Experience &amp; Projects ({workEntries.length})
                   </span>
                   <ChevronDown
@@ -680,7 +680,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                             key={kind}
                             type="button"
                             onClick={() => onAddEntry(kind)}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-purple-400/35 dark:bg-purple-500/15 dark:text-purple-200"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200"
                           >
                             <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                             <span>{CAREER_SECTION_MAP[kind].addLabel}</span>
@@ -701,7 +701,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-canvas/60"
                 >
                   <span className="flex items-center gap-2">
-                    <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                    <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                     Education, Skills &amp; Credentials ({credentialEntries.length})
                   </span>
                   <ChevronDown
@@ -735,7 +735,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                             key={kind}
                             type="button"
                             onClick={() => onAddEntry(kind)}
-                            className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-purple-400/35 dark:bg-purple-500/15 dark:text-purple-200"
+                            className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200"
                           >
                             <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                             <span>{CAREER_SECTION_MAP[kind].addLabel}</span>
@@ -756,7 +756,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                   className="flex min-h-11 w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-canvas/60"
                 >
                   <span className="flex items-center gap-2">
-                    <Globe aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                    <Globe aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                     Languages ({languages.filter((l) => l.name.trim()).length})
                   </span>
                   <ChevronDown
@@ -819,7 +819,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
                             { name: "", proficiency: "Professional" },
                           ])
                         }
-                        className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-purple-400/35 dark:bg-purple-500/15 dark:text-purple-200"
+                        className="inline-flex min-h-9 items-center gap-1 rounded-xl border border-dashed border-accent/40 bg-accent-soft/45 px-3 text-xs font-semibold text-accent hover:bg-accent-soft dark:border-emerald-400/35 dark:bg-emerald-500/15 dark:text-emerald-200"
                       >
                         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                         <span>Add Language</span>
@@ -881,7 +881,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
             type="button"
             onClick={onBack}
             disabled={submitting}
-            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent disabled:opacity-50 dark:border-white/10 dark:bg-elevated dark:hover:text-purple-300"
+            className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-4 text-xs font-semibold text-ink transition hover:border-accent/40 hover:text-accent disabled:opacity-50 dark:border-white/10 dark:bg-elevated dark:hover:text-emerald-300"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             <span>Back</span>
@@ -893,7 +893,7 @@ export function OnboardingPreviewBeat(props: OnboardingPreviewBeatProps) {
             whileHover={submitting ? undefined : { y: -1 }}
             whileTap={submitting ? undefined : { scale: 0.99 }}
             transition={SNAPPY_SPRING}
-            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none"
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/25 transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-55 sm:flex-none"
           >
             {submitting ? (
               <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />

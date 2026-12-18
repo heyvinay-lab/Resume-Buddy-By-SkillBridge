@@ -77,7 +77,7 @@ export function HomeHeader() {
             {isSignedIn ? (
               <Link
                 href="/dashboard"
-                className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-canvas/70 px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:text-purple-300"
+                className="inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-border bg-canvas/70 px-3.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:text-emerald-300"
               >
                 Dashboard
               </Link>
@@ -94,7 +94,7 @@ export function HomeHeader() {
             <Link
               href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
               prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <span>Build my resume</span>
               <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export function HomeHeader() {
                 onClick={() => setDrawerOpen(false)}
                 className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
                   isCurrent
-                    ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+                    ? "bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
                     : "text-ink hover:bg-canvas"
                 }`}
               >
@@ -148,7 +148,7 @@ export function HomeHeader() {
             href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
             onClick={() => setDrawerOpen(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             <span>Build my resume</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4" />

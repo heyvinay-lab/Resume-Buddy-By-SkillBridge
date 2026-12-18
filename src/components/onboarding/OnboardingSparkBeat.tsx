@@ -56,7 +56,7 @@ interface OnboardingSparkBeatProps {
 }
 
 const fieldInputClass =
-  "w-full rounded-xl border border-border bg-canvas/55 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400 dark:focus:bg-[#0B0B0F]";
+  "w-full rounded-xl border border-border bg-canvas/55 px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:bg-surface focus:outline-none focus:ring-2 focus:ring-accent/20 sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400 dark:focus:bg-[#0B0B0F]";
 
 export function OnboardingSparkBeat({
   initialFullName,
@@ -149,7 +149,7 @@ export function OnboardingSparkBeat({
       className="mx-auto max-w-2xl space-y-5 py-2 sm:py-5"
     >
       <div className="space-y-2 text-center">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:bg-purple-500/15 dark:text-purple-200">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-accent/25 bg-accent-soft px-3 py-1 text-xs font-semibold text-accent dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200">
           <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
           2 · Your Profile Spark
         </span>
@@ -172,12 +172,12 @@ export function OnboardingSparkBeat({
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
             transition={EDITORIAL_TRANSITION}
-            className="space-y-6 rounded-3xl border border-accent/25 bg-surface p-7 text-center shadow-[0_16px_48px_-14px_rgba(127,19,236,0.16)] sm:p-9"
+            className="space-y-6 rounded-3xl border border-accent/25 bg-surface p-7 text-center shadow-[0_16px_48px_-14px_rgba(52,211,153,0.16)] sm:p-9"
           >
             <motion.div
               animate={{ scale: [1, 1.06, 1] }}
               transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
             >
               <Loader2 className="h-6 w-6 animate-spin" />
             </motion.div>
@@ -193,7 +193,7 @@ export function OnboardingSparkBeat({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -4 }}
                   transition={EDITORIAL_TRANSITION}
-                  className="text-sm font-medium text-accent dark:text-purple-300"
+                  className="text-sm font-medium text-accent dark:text-emerald-300"
                 >
                   {EXTRACTION_STAGES[extractStage]}
                 </motion.p>
@@ -206,14 +206,14 @@ export function OnboardingSparkBeat({
                   key={label}
                   className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs transition-colors ${
                     idx <= extractStage
-                      ? "bg-accent-soft/65 font-semibold text-ink dark:bg-purple-500/15"
+                      ? "bg-accent-soft/65 font-semibold text-ink dark:bg-emerald-500/15"
                       : "text-ink-muted"
                   }`}
                 >
                   <CheckCircle2
                     className={`h-4 w-4 shrink-0 ${
                       idx <= extractStage
-                        ? "text-accent dark:text-purple-300"
+                        ? "text-accent dark:text-emerald-300"
                         : "text-border dark:text-white/20"
                     }`}
                   />
@@ -235,7 +235,7 @@ export function OnboardingSparkBeat({
               <span className="text-xs font-semibold text-ink">
                 Instant Resume Import
               </span>
-              <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:bg-purple-500/20 dark:text-purple-200">
+              <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[11px] font-semibold text-accent dark:bg-emerald-500/20 dark:text-emerald-200">
                 Fastest · Recommended
               </span>
             </div>
@@ -276,7 +276,7 @@ export function OnboardingSparkBeat({
                 whileHover={!autoFillReady || extracting ? undefined : { y: -1 }}
                 whileTap={!autoFillReady || extracting ? undefined : { scale: 0.99 }}
                 transition={SNAPPY_SPRING}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/25 transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Wand2 aria-hidden="true" className="h-4 w-4" />
                 <span>Bring My Profile to Life</span>
@@ -287,7 +287,7 @@ export function OnboardingSparkBeat({
               <button
                 type="button"
                 onClick={() => setSparkOpen(true)}
-                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-ink-muted underline-offset-4 transition hover:text-accent hover:underline dark:hover:text-purple-300"
+                className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-ink-muted underline-offset-4 transition hover:text-accent hover:underline dark:hover:text-emerald-300"
               >
                 <span>No resume handy? Start fresh in 20 sec</span>
                 <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -376,7 +376,7 @@ export function OnboardingSparkBeat({
                       }}
                       className={`min-h-8 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                         headline === role
-                          ? "border-accent bg-accent-soft text-accent dark:border-purple-400 dark:bg-purple-500/20 dark:text-purple-200"
+                          ? "border-accent bg-accent-soft text-accent dark:border-emerald-400 dark:bg-emerald-500/20 dark:text-emerald-200"
                           : "border-border bg-canvas text-ink-muted hover:border-accent/40 hover:text-ink dark:border-white/10"
                       }`}
                     >
@@ -410,7 +410,7 @@ export function OnboardingSparkBeat({
                         onClick={() => setEntryKind(kindKey)}
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                           entryKind === kindKey
-                            ? "bg-surface text-accent shadow-2xs dark:bg-elevated dark:text-purple-300"
+                            ? "bg-surface text-accent shadow-2xs dark:bg-elevated dark:text-emerald-300"
                             : "text-ink-muted hover:text-ink"
                         }`}
                       >
@@ -495,7 +495,7 @@ export function OnboardingSparkBeat({
                     {skills.map((skill) => (
                       <span
                         key={skill}
-                        className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent dark:border-purple-400/25 dark:bg-purple-500/20 dark:text-purple-200"
+                        className="inline-flex items-center gap-1 rounded-full border border-accent/25 bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent dark:border-emerald-400/25 dark:bg-emerald-500/20 dark:text-emerald-200"
                       >
                         <span>{skill}</span>
                         <button
@@ -541,7 +541,7 @@ export function OnboardingSparkBeat({
                 whileHover={{ y: -1 }}
                 whileTap={{ scale: 0.99 }}
                 transition={SNAPPY_SPRING}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/25 transition-colors hover:bg-purple-700"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/25 transition-colors hover:bg-primary-hover"
               >
                 <span>See My Live Resume</span>
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />

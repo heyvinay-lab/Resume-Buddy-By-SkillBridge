@@ -302,7 +302,7 @@ export function InlineContentEditor({
                 <button
                   type="button"
                   onClick={() => addBullet(sec.key, itemIdx)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline dark:text-purple-300"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline dark:text-emerald-300"
                 >
                   <Plus className="h-3 w-3" />
                   Add bullet

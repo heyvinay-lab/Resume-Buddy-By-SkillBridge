@@ -80,7 +80,7 @@ export function OnboardingStoryBeat({
     >
       {/* Greeting + Editorial Headline */}
       <div className="space-y-3 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft/80 py-1 pr-3 pl-1.5 text-xs font-semibold text-accent shadow-2xs dark:border-purple-400/25 dark:bg-purple-500/15 dark:text-purple-200">
+        <div className="inline-flex items-center gap-2 rounded-full border border-accent/25 bg-accent-soft/80 py-1 pr-3 pl-1.5 text-xs font-semibold text-accent shadow-2xs dark:border-emerald-400/25 dark:bg-emerald-500/15 dark:text-emerald-200">
           {avatarUrl && !avatarBroken ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -94,7 +94,7 @@ export function OnboardingStoryBeat({
           ) : (
             <span
               aria-hidden="true"
-              className="inline-flex h-5.5 w-5.5 items-center justify-center rounded-full bg-accent text-[11px] font-bold text-white"
+              className="inline-flex h-5.5 w-5.5 items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-ink"
             >
               {initialChar}
             </span>
@@ -107,7 +107,7 @@ export function OnboardingStoryBeat({
           className="font-display text-3xl leading-[1.12] font-bold tracking-tight text-ink sm:text-4xl"
         >
           Build your profile once.{" "}
-          <span className="text-accent dark:text-purple-300">
+          <span className="text-accent dark:text-[#34D399]">
             Tailor and share resumes anywhere.
           </span>
         </h1>
@@ -142,7 +142,7 @@ export function OnboardingStoryBeat({
                 }}
                 className={`relative isolate min-h-10 rounded-xl px-2 py-1.5 text-[11px] leading-tight transition-colors sm:px-3 sm:text-xs ${
                   active
-                    ? "font-semibold text-accent dark:text-purple-200"
+                    ? "font-semibold text-accent dark:text-emerald-200"
                     : "font-medium text-ink-muted hover:text-ink"
                 }`}
               >
@@ -150,7 +150,7 @@ export function OnboardingStoryBeat({
                   <motion.span
                     layoutId="onboarding-story-pill"
                     transition={SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-xl bg-surface shadow-xs ring-1 ring-accent/25 dark:bg-elevated dark:ring-purple-400/30"
+                    className="absolute inset-0 -z-10 rounded-xl bg-surface shadow-xs ring-1 ring-accent/25 dark:bg-elevated dark:ring-emerald-400/30"
                   />
                 ) : null}
                 <span className="sm:hidden">{item.mobileLabel}</span>
@@ -175,7 +175,7 @@ export function OnboardingStoryBeat({
                 <div className="mx-auto w-full max-w-md rounded-2xl border border-border bg-surface p-4 shadow-sm dark:border-white/[0.1]">
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-ink">
-                      <Lock aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                      <Lock aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                       Career Profile Vault
                     </span>
                     <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-200">
@@ -197,7 +197,7 @@ export function OnboardingStoryBeat({
                         transition={{ ...SNAPPY_SPRING, delay: cardIdx * 0.06 }}
                         className="flex items-center gap-2 rounded-xl border border-border/80 bg-canvas/75 px-2.5 py-2 dark:border-white/[0.08] dark:bg-[#0B0B0F]"
                       >
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300">
+                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300">
                           <Icon aria-hidden="true" className="h-3.5 w-3.5" />
                         </span>
                         <div className="min-w-0">
@@ -228,7 +228,7 @@ export function OnboardingStoryBeat({
                       {["Next.js", "TypeScript", "API"].map((k) => (
                         <span
                           key={k}
-                          className="rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent dark:bg-purple-500/20 dark:text-purple-200"
+                          className="rounded-md bg-accent-soft px-1.5 py-0.5 text-[10px] font-semibold text-accent dark:bg-emerald-500/20 dark:text-emerald-200"
                         >
                           {k}
                         </span>
@@ -240,13 +240,13 @@ export function OnboardingStoryBeat({
                     <motion.div
                       animate={prefersReduced ? undefined : { scale: [1, 1.08, 1] }}
                       transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-accent text-white shadow-md shadow-accent/30"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-ink shadow-md shadow-primary/30"
                     >
                       <Sparkles aria-hidden="true" className="h-4 w-4" />
                     </motion.div>
                   </div>
 
-                  <div className="relative overflow-hidden rounded-2xl border border-accent/35 bg-surface p-3.5 shadow-sm dark:border-purple-400/35">
+                  <div className="relative overflow-hidden rounded-2xl border border-accent/35 bg-surface p-3.5 shadow-sm dark:border-emerald-400/35">
                     {!prefersReduced ? (
                       <motion.div
                         aria-hidden="true"
@@ -263,7 +263,7 @@ export function OnboardingStoryBeat({
                         <AnimatedNumber from={72} value={92} suffix="%" />
                       </span>
                     </div>
-                    <p className="mt-2 rounded-lg border border-accent/20 bg-accent-soft/50 px-2.5 py-1.5 text-[11px] leading-relaxed text-ink dark:border-purple-400/25 dark:bg-purple-500/15">
+                    <p className="mt-2 rounded-lg border border-accent/20 bg-accent-soft/50 px-2.5 py-1.5 text-[11px] leading-relaxed text-ink dark:border-emerald-400/25 dark:bg-emerald-500/15">
                       Built Next.js &amp; TypeScript workspace APIs cutting latency across core routes.
                     </p>
                   </div>
@@ -289,7 +289,7 @@ export function OnboardingStoryBeat({
                     <div className="flex items-start justify-between gap-1 border-b border-slate-200 pb-2">
                       <div className="space-y-1">
                         <div className="h-2 w-16 rounded-full bg-slate-800" />
-                        <div className="h-1.5 w-11 rounded-full bg-purple-600" />
+                        <div className="h-1.5 w-11 rounded-full bg-emerald-500" />
                       </div>
                       <QrCode aria-hidden="true" className="h-5 w-5 text-slate-700" />
                     </div>
@@ -301,7 +301,7 @@ export function OnboardingStoryBeat({
                         <div className="h-1.5 w-4/5 rounded-full bg-slate-200" />
                       </div>
                       <div className="space-y-1.5">
-                        <div className="h-2 w-full rounded bg-purple-100" />
+                        <div className="h-2 w-full rounded bg-emerald-100" />
                         <div className="h-2 w-4/5 rounded bg-slate-100" />
                         <div className="h-2 w-full rounded bg-slate-100" />
                       </div>
@@ -310,7 +310,7 @@ export function OnboardingStoryBeat({
 
                   <div className="space-y-2 text-center sm:text-left">
                     <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-ink shadow-2xs dark:border-white/10">
-                      <Link2 aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-purple-300" />
+                      <Link2 aria-hidden="true" className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
                       <span className="font-mono text-[11px]">/r/your-name</span>
                     </div>
                     <div className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
@@ -319,7 +319,7 @@ export function OnboardingStoryBeat({
                           key={chip}
                           className="inline-flex items-center gap-1 rounded-full border border-border/80 bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-ink-muted dark:border-white/10"
                         >
-                          <FileText aria-hidden="true" className="h-3 w-3 text-accent dark:text-purple-300" />
+                          <FileText aria-hidden="true" className="h-3 w-3 text-accent dark:text-emerald-300" />
                           {chip}
                         </span>
                       ))}
@@ -333,7 +333,7 @@ export function OnboardingStoryBeat({
           {/* Caption bar */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-3 dark:border-white/[0.08]">
             <div className="space-y-0.5">
-              <p className="text-[11px] font-bold tracking-wider text-accent uppercase dark:text-purple-300">
+              <p className="text-[11px] font-bold tracking-wider text-accent uppercase dark:text-emerald-300">
                 {STORY_CHAPTERS[chapter].badge}
               </p>
               <p className="text-sm font-semibold text-ink">
@@ -346,7 +346,7 @@ export function OnboardingStoryBeat({
                   key={item.id}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
                     chapter === idx
-                      ? "w-6 bg-accent dark:bg-purple-400"
+                      ? "w-6 bg-primary"
                       : "w-1.5 bg-border dark:bg-white/20"
                   }`}
                 />
@@ -364,7 +364,7 @@ export function OnboardingStoryBeat({
           whileHover={{ y: -1.5 }}
           whileTap={{ scale: 0.985 }}
           transition={SNAPPY_SPRING}
-          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-accent px-6 py-3 text-sm font-semibold text-white shadow-md shadow-accent/25 transition-colors hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:w-auto sm:min-w-[260px]"
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-6 py-3 text-sm font-semibold text-primary-ink shadow-md shadow-primary/25 transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:w-auto sm:min-w-[260px]"
         >
           <span>Build My Profile (30 sec)</span>
           <ArrowRight aria-hidden="true" className="h-4 w-4" />

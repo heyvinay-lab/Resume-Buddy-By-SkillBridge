@@ -116,7 +116,7 @@ export function HomeStudioShowcase() {
               onKeyDown={(event) => handleKeyDown(event, index)}
               className={`group flex w-full cursor-pointer flex-col rounded-2xl border p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 sm:p-5 ${
                 selected
-                  ? "border-accent/45 bg-surface shadow-[0_14px_34px_-16px_rgba(127,19,236,0.2)] dark:border-purple-400/40 dark:bg-elevated"
+                  ? "border-accent/45 bg-surface shadow-[0_14px_34px_-16px_rgba(52,211,153,0.22)] dark:border-emerald-400/40 dark:bg-elevated"
                   : "border-border/85 bg-surface/55 hover:border-border hover:bg-surface dark:border-white/[0.08] dark:bg-surface/40 dark:hover:bg-surface/80"
               }`}
             >
@@ -125,7 +125,7 @@ export function HomeStudioShowcase() {
                   <span
                     className={
                       selected
-                        ? "text-accent dark:text-purple-300"
+                        ? "text-accent dark:text-emerald-300"
                         : "text-ink-muted"
                     }
                   >
@@ -138,7 +138,7 @@ export function HomeStudioShowcase() {
                   aria-hidden="true"
                   className={`size-4 shrink-0 transition-colors duration-150 ${
                     selected
-                      ? "text-accent dark:text-purple-300"
+                      ? "text-accent dark:text-emerald-300"
                       : "text-ink-muted group-hover:text-ink"
                   }`}
                 />
@@ -167,7 +167,7 @@ export function HomeStudioShowcase() {
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="size-2 shrink-0 rounded-full bg-accent dark:bg-purple-400"
+              className="size-2 shrink-0 rounded-full bg-primary"
             />
             <span className="truncate font-display text-xs font-semibold text-ink sm:text-sm">
               {current.templateLabel}
@@ -177,7 +177,7 @@ export function HomeStudioShowcase() {
           {current.requiresAuth ? (
             <AuthAwareLink
               href={current.ctaHref}
-              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:text-purple-300"
+              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:text-emerald-300"
             >
               <span>{current.ctaLabel}</span>
               <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -186,7 +186,7 @@ export function HomeStudioShowcase() {
             <Link
               href={current.ctaHref}
               prefetch={false}
-              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:text-purple-300"
+              className="inline-flex min-h-9 items-center gap-1.5 text-xs font-semibold text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:text-emerald-300"
             >
               <span>{current.ctaLabel}</span>
               <ArrowRight aria-hidden="true" className="size-3.5" />

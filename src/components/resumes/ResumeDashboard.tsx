@@ -22,8 +22,8 @@ type DashboardFilter = "all" | "base" | "tailored" | "published";
 
 const cardButtonBase =
   "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45";
-const cardPrimaryButton = `${cardButtonBase} bg-accent text-white shadow-xs shadow-accent/15 hover:bg-purple-700`;
-const cardSecondaryButton = `${cardButtonBase} border border-border bg-surface text-ink hover:border-accent/40 hover:bg-canvas dark:border-white/10 dark:hover:border-purple-400/45 dark:hover:bg-white/[0.04]`;
+const cardPrimaryButton = `${cardButtonBase} bg-primary text-primary-ink shadow-xs shadow-primary/20 hover:bg-primary-hover`;
+const cardSecondaryButton = `${cardButtonBase} border border-border bg-surface text-ink hover:border-accent/40 hover:bg-canvas dark:border-white/10 dark:hover:border-emerald-400/45 dark:hover:bg-white/[0.04]`;
 const menuItem =
   "flex min-h-10 w-full items-center gap-2 rounded-lg px-3 text-left text-xs font-semibold text-ink transition hover:bg-canvas dark:hover:bg-white/[0.06] disabled:opacity-50";
 
@@ -190,7 +190,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                     <motion.span
                       layoutId="dashboard-filter-pill"
                       transition={SNAPPY_SPRING}
-                      className="absolute inset-0 -z-10 rounded-xl border border-accent/20 bg-accent-soft dark:border-purple-400/25 dark:bg-purple-500/20"
+                      className="absolute inset-0 -z-10 rounded-xl border border-accent/20 bg-accent-soft dark:border-emerald-400/25 dark:bg-emerald-500/20"
                     />
                   )}
                   <span>{tab.label}</span>
@@ -209,7 +209,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                     href={tab.href}
                     aria-current={active ? "page" : undefined}
                     className={`relative isolate inline-flex min-h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
-                      active ? "text-accent dark:text-purple-300" : "text-ink-muted hover:text-ink"
+                      active ? "text-accent dark:text-emerald-300" : "text-ink-muted hover:text-ink"
                     }`}
                   >
                     {pillContent}
@@ -228,7 +228,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                     }
                   }}
                   className={`relative isolate inline-flex min-h-8 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-colors ${
-                    active ? "text-accent dark:text-purple-300" : "text-ink-muted hover:text-ink"
+                    active ? "text-accent dark:text-emerald-300" : "text-ink-muted hover:text-ink"
                   }`}
                 >
                   {pillContent}
@@ -246,7 +246,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                 placeholder="Find a resume"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="min-h-9 w-full rounded-xl border border-border bg-surface py-1.5 pr-3 pl-9 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+                className="min-h-9 w-full rounded-xl border border-border bg-surface py-1.5 pr-3 pl-9 text-base text-ink placeholder:text-ink-muted/65 focus:border-accent focus:outline-none sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400"
               />
             </label>
           )}
@@ -265,7 +265,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
 
         {filter === "published" && selected?.length === 0 && (
           <div className="rounded-2xl border border-border bg-surface p-6 shadow-sm dark:border-white/[0.08]">
-            <Share2 className="size-5 text-accent dark:text-purple-300" aria-hidden="true" />
+            <Share2 className="size-5 text-accent dark:text-emerald-300" aria-hidden="true" />
             <h2 className="mt-3 font-display text-xl font-semibold">No published resumes</h2>
             <p className="my-3 text-sm text-ink-muted">Open a resume and select Share when it is ready to publish.</p>
             <Link className={cardPrimaryButton} href="/dashboard">Open My Resumes</Link>
@@ -293,7 +293,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                   {...cardHoverMotion}
                   className={`group relative flex h-full min-w-0 flex-col rounded-2xl border bg-surface shadow-2xs transition-shadow hover:shadow-md dark:border-white/[0.08] ${
                     isBase
-                      ? "border-accent/45 ring-1 ring-accent/20 dark:border-purple-400/40"
+                      ? "border-accent/45 ring-1 ring-accent/20 dark:border-emerald-400/40"
                       : "border-border hover:border-accent/35"
                   }`}
                 >
@@ -316,7 +316,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                       <h2 className="min-w-0 break-words font-display text-base leading-snug font-bold text-ink">
                         <Link
                           href={path}
-                          className="transition-colors after:absolute after:inset-0 after:z-0 group-hover:text-accent dark:group-hover:text-purple-300"
+                          className="transition-colors after:absolute after:inset-0 after:z-0 group-hover:text-accent dark:group-hover:text-emerald-300"
                         >
                           {resume.title}
                         </Link>
@@ -326,7 +326,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                           resume.published
                             ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-200"
                             : isBase
-                              ? "border-accent/20 bg-accent-soft text-accent dark:border-purple-400/25 dark:text-purple-300"
+                              ? "border-accent/20 bg-accent-soft text-accent dark:border-emerald-400/25 dark:text-emerald-300"
                               : "border-border bg-canvas text-ink-muted dark:border-white/10"
                         }`}
                       >
@@ -416,7 +416,7 @@ export function ResumeDashboard({ publishedOnly = false }: { publishedOnly?: boo
                 variants={staggerItem}
                 className="flex h-full min-h-72 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface/45 p-6 text-center dark:border-white/12 dark:bg-surface/30"
               >
-                <span className="grid size-12 place-items-center rounded-2xl border border-accent/20 bg-accent-soft text-accent dark:border-purple-400/25 dark:text-purple-300">
+                <span className="grid size-12 place-items-center rounded-2xl border border-accent/20 bg-accent-soft text-accent dark:border-emerald-400/25 dark:text-emerald-300">
                   <Sparkles aria-hidden="true" className="size-5" />
                 </span>
                 <div className="space-y-1">

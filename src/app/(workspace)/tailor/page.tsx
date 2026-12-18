@@ -57,7 +57,7 @@ export default function TailorPage() {
     <form onSubmit={submit} className="workspace-enter mx-auto grid max-w-3xl gap-5 rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-7">
       <div className="grid gap-2 rounded-2xl border border-border bg-canvas/65 px-4 py-3">
         <p className="flex items-center gap-2 text-xs text-ink-muted">
-          <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0 text-accent dark:text-purple-300" />
+          <LockKeyhole aria-hidden="true" className="size-3.5 shrink-0 text-accent dark:text-emerald-300" />
           Tailoring creates a separate resume from the information you select.
         </p>
         <label className="grid gap-1.5 text-xs font-semibold">Use career information from
@@ -77,8 +77,8 @@ export default function TailorPage() {
       <p className="-mt-3 text-right text-xs tabular-nums text-ink-muted">{description.length.toLocaleString()} / 20,000 characters</p>
       <div className="grid gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 font-display text-sm font-bold"><FileText aria-hidden="true" className="size-4 text-accent dark:text-purple-300" />Resume layout</span>
-          <Link href="/preview" className="text-xs font-semibold text-accent hover:underline dark:text-purple-300">Preview Templates</Link>
+          <span className="flex items-center gap-1.5 font-display text-sm font-bold"><FileText aria-hidden="true" className="size-4 text-accent dark:text-emerald-300" />Resume layout</span>
+          <Link href="/preview" className="text-xs font-semibold text-accent hover:underline dark:text-emerald-300">Preview Templates</Link>
         </div>
         <label className="grid gap-1.5 text-xs font-semibold"><span className="sr-only">Template</span>
         <select disabled={busy} className={inputClass} value={template} onChange={(event) => setTemplate(event.target.value as ResumeTemplateId)}>

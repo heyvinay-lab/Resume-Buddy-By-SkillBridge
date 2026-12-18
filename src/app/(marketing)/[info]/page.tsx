@@ -84,7 +84,7 @@ export default async function Page({ params }: Props) {
         <h2 className="font-display text-xl font-bold">{title}</h2><p className="mt-2 leading-7 text-ink-muted">{detail}</p>
       </section>)}
       {info === "contact" && (email
-        ? <a className="mt-5 inline-block font-semibold text-violet-700 underline dark:text-violet-300" href={`mailto:${email}`}>{email}</a>
+        ? <a className="mt-5 inline-block font-semibold text-accent underline dark:text-emerald-300" href={`mailto:${email}`}>{email}</a>
         : <p className="mt-5 text-ink-muted">The support inbox is unavailable in this environment. Visit <Link className="underline" href="/help">Help</Link> for self-service guidance.</p>)}
       {(info === "privacy" || info === "terms") && <Link href="/contact" className="mt-6 inline-block font-semibold underline">Contact support</Link>}
     </main>

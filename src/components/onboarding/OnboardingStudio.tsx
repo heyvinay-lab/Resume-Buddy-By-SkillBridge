@@ -550,9 +550,9 @@ export function OnboardingStudio({
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={EDITORIAL_TRANSITION}
-              className="flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-surface px-8 py-7 text-center shadow-2xl dark:border-purple-400/25"
+              className="flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-surface px-8 py-7 text-center shadow-2xl dark:border-emerald-400/25"
             >
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-white shadow-md shadow-accent/30">
+              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-ink shadow-md shadow-primary/30">
                 <AnimatedCheckIcon className="h-6 w-6" />
               </span>
               <h2 className="font-display text-lg font-bold text-ink">

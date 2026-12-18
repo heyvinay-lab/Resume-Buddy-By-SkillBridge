@@ -99,7 +99,7 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
                 onClick={() => setSettings({ ...settings, mode: modeValue })}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-purple-300 dark:ring-white/10"
+                    ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-emerald-300 dark:ring-white/10"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -142,7 +142,7 @@ export function PublicationPanel({ resume, saved }: { resume: TailoredResume; sa
 
       <div className="flex flex-wrap gap-2">
         <button type="button" className={smallButton} onClick={() => setPreview(!preview)}>{preview ? "Hide preview" : "Preview current draft"}</button>
-        <button type="button" className="rounded-lg bg-accent px-3 py-2 text-sm font-semibold text-white transition hover:bg-purple-700 disabled:opacity-50" disabled={busy || !saved}
+        <button type="button" className="rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-primary-ink transition hover:bg-primary-hover disabled:opacity-50" disabled={busy || !saved}
           onClick={() => send("publish")}>{data?.published ? "Publish latest version" : "Publish resume"}</button>
         {data?.published && settingsOnly && <button type="button" className={smallButton} disabled={busy} onClick={() => send("settings")}>Save settings</button>}
       </div>

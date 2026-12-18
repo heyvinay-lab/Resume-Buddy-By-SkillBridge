@@ -344,11 +344,11 @@ export function ResumeRenderer({
               style={{ top: `${topPx}px` }}
               className="pointer-events-none absolute inset-x-0 z-20 flex items-center select-none print:hidden"
             >
-              <div className="h-px flex-1 border-t border-dashed border-accent/55" />
-              <span className="rounded-full border border-accent/35 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-accent shadow-xs">
+              <div className="h-px flex-1 border-t border-dashed border-[#047857]/55" />
+              <span className="rounded-full border border-[#047857]/35 bg-white/95 px-2.5 py-0.5 text-[10px] font-semibold text-[#047857] shadow-xs">
                 Page {idx + 2} begins
               </span>
-              <div className="h-px flex-1 border-t border-dashed border-accent/55" />
+              <div className="h-px flex-1 border-t border-dashed border-[#047857]/55" />
             </div>
           ))}
         </div>

@@ -123,7 +123,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         aria-haspopup="menu"
         aria-controls={open ? menuId : undefined}
-        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface py-1 pr-1.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 min-[360px]:pr-2 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-purple-400/45 xl:gap-2 xl:pr-2.5"
+        className="inline-flex min-h-9 items-center gap-1 rounded-full border border-border bg-surface py-1 pr-1.5 pl-1 text-xs font-semibold text-ink shadow-2xs transition-colors duration-150 hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 min-[360px]:pr-2 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-emerald-400/45 xl:gap-2 xl:pr-2.5"
       >
         <span className="sr-only">Account menu </span>
         {showPhoto ? (
@@ -139,7 +139,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
         ) : (
           <span
             aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent dark:bg-purple-500/20 dark:text-purple-300"
+            className="flex h-7 w-7 items-center justify-center rounded-full bg-accent-soft text-[11px] font-bold text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
           >
             {initials}
           </span>
@@ -180,7 +180,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               href="/settings"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-purple-300"
+              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
             >
               <Settings2 aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
               Account Settings
@@ -189,7 +189,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               href="/preview"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-purple-300"
+              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
             >
               <LayoutTemplate aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
               Template gallery
@@ -198,7 +198,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
               href="/help"
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-purple-300"
+              className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-ink transition-colors duration-150 hover:bg-canvas hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:text-emerald-300"
             >
               <HelpCircle aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
               Support &amp; FAQ
@@ -225,7 +225,7 @@ export function AccountMenu({ compact = false }: { compact?: boolean }) {
                     onClick={() => setTheme(opt.value)}
                     className={`inline-flex min-h-8 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
                       active
-                        ? "bg-surface text-accent shadow-2xs ring-1 ring-border dark:bg-elevated dark:text-purple-300 dark:ring-white/10"
+                        ? "bg-surface text-accent shadow-2xs ring-1 ring-border dark:bg-elevated dark:text-emerald-300 dark:ring-white/10"
                         : "text-ink-muted hover:text-ink"
                     }`}
                   >

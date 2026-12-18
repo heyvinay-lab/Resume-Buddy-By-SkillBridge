@@ -182,9 +182,9 @@ export function ResumeSourceInput({
                 />
               ) : null}
               {isPasteTab ? (
-                <ClipboardPaste className="h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300" />
+                <ClipboardPaste className="h-3.5 w-3.5 shrink-0 text-accent dark:text-emerald-300" />
               ) : (
-                <FileUp className="h-3.5 w-3.5 shrink-0 text-accent dark:text-purple-300" />
+                <FileUp className="h-3.5 w-3.5 shrink-0 text-accent dark:text-emerald-300" />
               )}
               <span className="truncate sm:hidden">
                 {isPasteTab ? pasteTabShortLabel : fileTabShortLabel}
@@ -193,7 +193,7 @@ export function ResumeSourceInput({
                 {isPasteTab ? pasteTabLabel : fileTabLabel}
               </span>
               {isPasteTab && recommendedPasteBadge ? (
-                <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent dark:text-purple-300 sm:inline-block">
+                <span className="hidden rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-accent dark:text-emerald-300 sm:inline-block">
                   Recommended
                 </span>
               ) : null}
@@ -272,7 +272,7 @@ export function ResumeSourceInput({
                 onRawTextChange(e.target.value);
               }}
               placeholder={pastePlaceholder}
-              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-base leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400"
+              className="w-full rounded-xl border border-border bg-surface px-3.5 py-3 text-base leading-relaxed text-ink placeholder:text-ink-muted/60 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas sm:text-sm dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400"
             />
             <p className="mt-1.5 text-xs text-ink-muted">
               Works cleanly with copied PDF/Word text, LinkedIn exports, or rough
@@ -296,18 +296,18 @@ export function ResumeSourceInput({
                 dragging
                   ? {
                       scale: 1.01,
-                      boxShadow: "0 0 0 4px rgba(127, 19, 236, 0.14)",
+                      boxShadow: "0 0 0 4px rgba(52, 211, 153, 0.16)",
                     }
-                  : { scale: 1, boxShadow: "0 0 0 0 rgba(127, 19, 236, 0)" }
+                  : { scale: 1, boxShadow: "0 0 0 0 rgba(52, 211, 153, 0)" }
               }
               transition={SNAPPY_SPRING}
               className={`flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors ${
                 dragging
-                  ? "border-accent bg-accent-soft/45 dark:border-purple-400 dark:bg-purple-500/15"
-                  : "border-border bg-canvas/60 hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-[#0B0B0F]/65 dark:hover:border-purple-400/50 dark:hover:bg-purple-500/10"
+                  ? "border-accent bg-accent-soft/45 dark:border-emerald-400 dark:bg-emerald-500/15"
+                  : "border-border bg-canvas/60 hover:border-accent/55 hover:bg-accent-soft/20 dark:border-white/15 dark:bg-[#0B0B0F]/65 dark:hover:border-emerald-400/50 dark:hover:bg-emerald-500/10"
               } ${disabled ? "pointer-events-none opacity-60" : ""}`}
             >
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300">
                 <FileUp className="h-5 w-5" />
               </div>
               <div>
@@ -334,10 +334,10 @@ export function ResumeSourceInput({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.98 }}
                   transition={SNAPPY_SPRING}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5 dark:border-purple-400/30 dark:bg-purple-500/15"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-accent/30 bg-accent-soft/40 px-3.5 py-2.5 dark:border-emerald-400/30 dark:bg-emerald-500/15"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <FileCheck2 className="h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
+                    <FileCheck2 className="h-4 w-4 shrink-0 text-accent dark:text-emerald-300" />
                     <div className="min-w-0">
                       <p className="truncate text-xs font-semibold text-ink">
                         {selectedFile.name}

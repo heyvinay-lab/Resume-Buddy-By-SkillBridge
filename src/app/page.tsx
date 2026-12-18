@@ -88,7 +88,7 @@ export default function HomePage() {
   }).replace(/</g, "\\u003c");
 
   return (
-    <div className="rb-home-scope min-h-screen bg-canvas text-ink selection:bg-accent selection:text-white">
+    <div className="rb-home-scope min-h-screen bg-canvas text-ink selection:bg-primary selection:text-primary-ink">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: structuredData }}
@@ -123,7 +123,7 @@ export default function HomePage() {
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted sm:text-xs sm:tracking-[0.14em]">
                 <span
                   aria-hidden="true"
-                  className="inline-block size-1.5 shrink-0 rounded-full bg-accent dark:bg-purple-400"
+                  className="inline-block size-1.5 shrink-0 rounded-full bg-primary"
                 />
                 Career Vault · Grounded AI · A4 PDF
               </p>
@@ -136,7 +136,7 @@ export default function HomePage() {
                 <span className="text-ink-muted dark:text-zinc-400">
                   Tailored resumes{" "}
                 </span>
-                <span className="text-accent dark:text-purple-400">
+                <span className="text-accent dark:text-[#34D399]">
                   for every role.
                 </span>
               </h1>
@@ -148,7 +148,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
                 <AuthAwareLink
                   href="/create"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-6 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/20 transition-colors duration-150 hover:bg-purple-700 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/20 transition-colors duration-150 hover:bg-primary-hover active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
                 >
                   <span>Create My Resume</span>
                   <ArrowRight aria-hidden="true" className="size-4" />
@@ -168,7 +168,7 @@ export default function HomePage() {
                 {PROOF_METRICS.map(([num, label, desc]) => (
                   <div key={num} className="min-w-0 space-y-1">
                     <dt className="flex items-center gap-2 font-display text-xs font-bold tracking-tight text-ink">
-                      <span className="font-mono text-[11px] font-semibold text-accent dark:text-purple-300">
+                      <span className="font-mono text-[11px] font-semibold text-accent dark:text-emerald-300">
                         {num}
                       </span>
                       <span>{label}</span>
@@ -198,7 +198,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
             <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 sm:flex-row sm:items-end">
               <div className="max-w-2xl space-y-2">
-                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent dark:text-purple-300">
+                <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-accent dark:text-emerald-300">
                   Studio Workflow
                 </p>
                 <h2
@@ -215,7 +215,7 @@ export default function HomePage() {
               <Link
                 href="/preview"
                 prefetch={false}
-                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 transition-colors duration-150 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-purple-300"
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 transition-colors duration-150 hover:text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-emerald-300"
               >
                 <span>Open Template Gallery</span>
                 <ArrowRight aria-hidden="true" className="size-4" />
@@ -256,7 +256,7 @@ export default function HomePage() {
                     idx % 2 === 1 ? "md:border-l" : ""
                   } ${idx >= 2 ? "border-t" : idx === 1 ? "border-t md:border-t-0" : ""}`}
                 >
-                  <span className="font-mono text-xs font-semibold text-accent dark:text-purple-300">
+                  <span className="font-mono text-xs font-semibold text-accent dark:text-emerald-300">
                     {item.index}
                   </span>
                   <h3 className="mt-3 font-display text-lg font-bold tracking-tight text-ink">
@@ -294,7 +294,7 @@ export default function HomePage() {
                   <Link
                     href="/help"
                     prefetch={false}
-                    className="font-semibold text-ink underline underline-offset-4 transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-purple-300"
+                    className="font-semibold text-ink underline underline-offset-4 transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-emerald-300"
                   >
                     Help Guide
                   </Link>{" "}
@@ -305,11 +305,11 @@ export default function HomePage() {
               <div className="rb-home-faq rb-home-divider divide-y border-t lg:col-span-7">
                 {FAQS.map(([question, answer]) => (
                   <details key={question} className="group">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-left text-sm font-semibold text-ink transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-purple-300 sm:text-[15px]">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-left text-sm font-semibold text-ink transition-colors duration-150 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 dark:hover:text-emerald-300 sm:text-[15px]">
                       <span>{question}</span>
                       <Plus
                         aria-hidden="true"
-                        className="rb-home-faq-plus size-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:text-accent dark:group-hover:text-purple-300"
+                        className="rb-home-faq-plus size-4 shrink-0 text-ink-muted transition-transform duration-150 group-hover:text-accent dark:group-hover:text-emerald-300"
                       />
                     </summary>
                     <p className="max-w-[62ch] pb-4 text-sm leading-relaxed text-ink-muted">

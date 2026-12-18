@@ -61,10 +61,10 @@ interface EditorHeaderProps {
 }
 
 const iconBtn =
-  "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-purple-300";
+  "inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
 
 const toolbarBtnStyle =
-  "min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-purple-300";
+  "min-h-9 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-45 dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300";
 
 export function EditorHeader({
   draft,
@@ -325,7 +325,7 @@ export function EditorHeader({
               title="Template and design controls"
               className={`hidden md:inline-flex ${toolbarBtnStyle} ${
                 designOpen
-                  ? "border-accent/45 bg-accent-soft/70 text-accent dark:text-purple-300"
+                  ? "border-accent/45 bg-accent-soft/70 text-accent dark:text-emerald-300"
                   : ""
               }`}
             >
@@ -382,7 +382,7 @@ export function EditorHeader({
             title="ATS & Gaps analysis"
             className={`hidden lg:inline-flex ${toolbarBtnStyle} w-9 px-0 ${
               view === "analysis"
-                ? "border-accent/45 bg-accent-soft text-accent dark:text-purple-300"
+                ? "border-accent/45 bg-accent-soft text-accent dark:text-emerald-300"
                 : ""
             }`}
           >
@@ -398,7 +398,7 @@ export function EditorHeader({
             title={view === "preview" ? "Back to editor" : "Preview A4 sheet"}
             className={`inline-flex ${toolbarBtnStyle} w-9 px-0 xl:w-auto xl:px-2.5 ${
               view === "preview"
-                ? "border-accent/45 bg-accent-soft text-accent dark:text-purple-300"
+                ? "border-accent/45 bg-accent-soft text-accent dark:text-emerald-300"
                 : ""
             }`}
           >
@@ -433,7 +433,7 @@ export function EditorHeader({
             onClick={onExportPdf}
             aria-label="Save as PDF"
             title="Save as A4 PDF"
-            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-accent px-2 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-2.5 lg:px-3"
+            className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-2 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:px-2.5 lg:px-3"
           >
             <Printer aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span className="lg:hidden">PDF</span>

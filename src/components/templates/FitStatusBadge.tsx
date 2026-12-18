@@ -25,7 +25,7 @@ const TONE_MAP: Record<FitStatusKind, string> = {
   "fits-multi-pages":
     "border-border bg-surface text-ink-muted dark:border-white/15 dark:bg-elevated",
   optimizing:
-    "border-accent/25 bg-accent-soft text-purple-800 dark:border-purple-400/25 dark:text-purple-200",
+    "border-accent/25 bg-accent-soft text-emerald-800 dark:border-emerald-400/25 dark:text-emerald-200",
   overflow:
     "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300",
 };

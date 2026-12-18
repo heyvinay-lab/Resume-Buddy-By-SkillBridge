@@ -45,7 +45,7 @@ const FIT_MODES: ReadonlyArray<{
 ];
 
 const controlInputClass =
-  "min-h-9 w-full rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-purple-400";
+  "min-h-9 w-full rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400";
 
 export function LayoutControlsPanel({
   templateId,
@@ -118,7 +118,7 @@ export function LayoutControlsPanel({
                 onClick={() => onSpacingModeChange(option.value)}
                 className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                   active
-                    ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-purple-300 dark:ring-white/10"
+                    ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-emerald-300 dark:ring-white/10"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >

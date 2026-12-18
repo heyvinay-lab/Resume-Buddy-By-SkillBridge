@@ -2,8 +2,8 @@ import Link from "next/link";
 
 export { MarketingHeader } from "@/components/navigation/MarketingHeader";
 
-export const actionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-accent/15 transition hover:bg-purple-700 active:scale-[0.98]";
-export const secondaryClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-purple-400/45 dark:hover:text-purple-300";
+export const actionClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-ink shadow-sm shadow-primary/20 transition hover:bg-primary-hover active:scale-[0.98]";
+export const secondaryClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-emerald-400/45 dark:hover:text-emerald-300";
 
 const footerLinks = [
   ["/privacy", "Privacy Policy"], ["/terms", "Terms of Service"], ["/contact", "Contact"], ["/help", "Help"], ["/about", "About"],

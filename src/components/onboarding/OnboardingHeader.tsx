@@ -63,7 +63,7 @@ export function OnboardingHeader({
                     }}
                     transition={SNAPPY_SPRING}
                     style={{ transformOrigin: "left center" }}
-                    className="h-full w-full rounded-full bg-accent dark:bg-purple-400"
+                    className="h-full w-full rounded-full bg-primary"
                   />
                 ) : null}
               </div>
@@ -93,9 +93,9 @@ export function OnboardingHeader({
                 aria-current={isCurrent ? "step" : undefined}
                 className={`relative isolate inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
                   isCurrent
-                    ? "text-white"
+                    ? "text-primary-ink"
                     : isDone
-                      ? "text-accent hover:text-purple-700 dark:text-purple-300"
+                      ? "text-accent hover:text-emerald-800 dark:text-emerald-300"
                       : clickable
                         ? "text-ink-muted hover:text-ink"
                         : "cursor-default text-ink-muted/60"
@@ -105,7 +105,7 @@ export function OnboardingHeader({
                   <motion.span
                     layoutId="onboarding-stepper-active"
                     transition={SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-full bg-accent shadow-xs"
+                    className="absolute inset-0 -z-10 rounded-full bg-primary shadow-xs"
                   />
                 ) : null}
                 {isDone ? (
@@ -125,7 +125,7 @@ export function OnboardingHeader({
                     initial={false}
                     animate={{ width: beat > item.beat ? "100%" : "0%" }}
                     transition={SNAPPY_SPRING}
-                    className="h-full rounded-full bg-accent dark:bg-purple-400"
+                    className="h-full rounded-full bg-primary"
                   />
                 </div>
               ) : null}

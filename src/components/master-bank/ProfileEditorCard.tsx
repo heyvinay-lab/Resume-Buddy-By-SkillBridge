@@ -125,7 +125,7 @@ export function ProfileEditorCard({
         className="flex w-full items-center justify-between px-5 py-4 text-left"
       >
         <div>
-          <p className="text-xs font-semibold text-accent dark:text-purple-300">
+          <p className="text-xs font-semibold text-accent dark:text-emerald-300">
             Resume Header & Summary
           </p>
           <h2 className="font-display text-lg font-bold text-ink">
@@ -243,7 +243,7 @@ export function ProfileEditorCard({
                 type="button"
                 disabled={socialLinks.length >= 12}
                 onClick={addSocialLink}
-                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:opacity-45 dark:border-white/10 dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent disabled:opacity-45 dark:border-white/10 dark:bg-elevated dark:hover:border-emerald-400/50 dark:hover:text-emerald-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Social Link
@@ -316,7 +316,7 @@ export function ProfileEditorCard({
               <button
                 type="button"
                 onClick={addLanguage}
-                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent dark:border-white/10 dark:bg-elevated dark:hover:border-purple-400/50 dark:hover:text-purple-300"
+                className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-xs font-semibold text-ink hover:border-accent hover:text-accent dark:border-white/10 dark:bg-elevated dark:hover:border-emerald-400/50 dark:hover:text-emerald-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Language

@@ -52,7 +52,7 @@ function WorkspaceAccess() {
         {user && (
           <CheckCircle2
             aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-accent dark:text-purple-300"
+            className="mt-0.5 size-5 shrink-0 text-accent dark:text-emerald-300"
           />
         )}
         <div>

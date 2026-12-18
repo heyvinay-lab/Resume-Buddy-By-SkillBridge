@@ -217,7 +217,7 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => setImportModalOpen(true)}
-            className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-purple-400/30 dark:text-purple-300 dark:hover:bg-purple-500/25"
+            className="inline-flex items-center gap-2 rounded-xl border border-accent/40 bg-accent-soft/60 px-3.5 py-2 text-xs font-semibold text-accent transition hover:bg-accent-soft dark:border-emerald-400/30 dark:text-emerald-300 dark:hover:bg-emerald-500/25"
           >
             <FileUp className="h-3.5 w-3.5" />
             Import from Resume
@@ -231,7 +231,7 @@ export default function ProfilePage() {
               );
               setItemModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-purple-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Entry
@@ -246,7 +246,7 @@ export default function ProfilePage() {
       ) : (
         <div className="space-y-6">
           <div className="flex items-center gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs text-ink-muted">
-            <Lock className="h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
+            <Lock className="h-4 w-4 shrink-0 text-accent dark:text-emerald-300" />
             <span>
               <strong className="text-ink">Permanent source of truth:</strong>{" "}
               Job-tailored resumes read from this Profile to build separate A4
@@ -270,7 +270,7 @@ export default function ProfilePage() {
               onClick={() => setActiveFilter("all")}
               className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                 activeFilter === "all"
-                  ? "text-accent dark:text-purple-300"
+                  ? "text-accent dark:text-emerald-300"
                   : "border border-border bg-surface text-ink-muted hover:text-ink"
               }`}
             >
@@ -278,14 +278,14 @@ export default function ProfilePage() {
                 <motion.span
                   layoutId="profile-filter-pill"
                   transition={SNAPPY_SPRING}
-                  className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-purple-400/30 dark:bg-purple-500/20"
+                  className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-emerald-400/30 dark:bg-emerald-500/20"
                 />
               ) : null}
               <span>All Sections</span>
               <span
                 className={
                   activeFilter === "all"
-                    ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-purple-400/20 dark:text-purple-200"
+                    ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-emerald-400/20 dark:text-emerald-200"
                     : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                 }
               >
@@ -302,7 +302,7 @@ export default function ProfilePage() {
                   onClick={() => setActiveFilter(sec.type)}
                   className={`relative z-10 inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
                     active
-                      ? "text-accent dark:text-purple-300"
+                      ? "text-accent dark:text-emerald-300"
                       : "border border-border bg-surface text-ink-muted hover:text-ink"
                   }`}
                 >
@@ -310,14 +310,14 @@ export default function ProfilePage() {
                     <motion.span
                       layoutId="profile-filter-pill"
                       transition={SNAPPY_SPRING}
-                      className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-purple-400/30 dark:bg-purple-500/20"
+                      className="absolute inset-0 -z-10 rounded-xl border border-accent/25 bg-accent-soft shadow-xs dark:border-emerald-400/30 dark:bg-emerald-500/20"
                     />
                   ) : null}
                   <span>{sec.label}</span>
                   <span
                     className={
                       active
-                        ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-purple-400/20 dark:text-purple-200"
+                        ? "rounded-full bg-white/75 px-1.5 py-0.5 text-[11px] tabular-nums text-accent dark:bg-emerald-400/20 dark:text-emerald-200"
                         : "rounded-full bg-canvas px-1.5 py-0.5 text-[11px] tabular-nums text-ink-muted"
                     }
                   >
@@ -351,7 +351,7 @@ export default function ProfilePage() {
                         setModalDefaultType(sec.type);
                         setItemModalOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-purple-400/45 dark:hover:text-purple-300"
+                      className="inline-flex items-center gap-1 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:border-accent/45 hover:text-accent dark:hover:border-emerald-400/45 dark:hover:text-emerald-300"
                     >
                       <Plus className="h-3 w-3" />
                       Add {sec.label}

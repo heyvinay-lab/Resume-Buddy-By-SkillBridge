@@ -9,9 +9,11 @@
   --color-ink: #141413;
   --color-ink-muted: #57534e;
   --color-border: #e4e1d8;
-  --color-accent: #7f13ec;
-  --color-accent-soft: #f3e8ff;
-  --color-primary: #7f13ec;
+  --color-accent: #047857;
+  --color-accent-soft: #ecfdf5;
+  --color-primary: #34d399;
+  --color-primary-hover: #10b981;
+  --color-primary-ink: #052e16;
 
   --font-display: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
@@ -32,7 +34,8 @@
     --color-ink: #f4f4f6;
     --color-ink-muted: #a1a1b0;
     --color-border: rgba(255, 255, 255, 0.08);
-    --color-accent-soft: rgba(168, 85, 247, 0.16);
+    --color-accent: #34d399;
+    --color-accent-soft: rgba(52, 211, 153, 0.16);
     --desk-bg: #111118;
     --desk-dot: rgba(255, 255, 255, 0.06);
     color-scheme: dark;
@@ -183,7 +186,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid #a855f7;
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 

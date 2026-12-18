@@ -141,12 +141,12 @@ export function StartWorkspace({
                 href={templateId ? `/create?mode=${key}&template=${templateId}` : `/create?mode=${key}`}
                 className="group flex flex-col items-start rounded-2xl border border-border bg-surface p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-md sm:p-5 dark:border-white/[0.08]"
               >
-                <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent dark:text-purple-300">
+                <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent dark:text-emerald-300">
                   <option.icon aria-hidden="true" className="size-4" />
                 </span>
                 <strong className="mt-3 font-display">{option.title}</strong>
                 <span className="mt-2 text-sm leading-6 text-ink-muted">{option.description}</span>
-                <ArrowRight aria-hidden="true" className="mt-auto size-5 pt-1 text-violet-700 dark:text-violet-300" />
+                <ArrowRight aria-hidden="true" className="mt-auto size-5 pt-1 text-accent dark:text-emerald-300" />
               </Link>
             ))}
           </div>
@@ -178,7 +178,7 @@ export function StartWorkspace({
             <p className="text-sm text-ink-muted">{draft.items.length} career entries found. Open the editor to verify each entry and make changes.</p>
             <button
               type="button"
-              className="min-h-10 text-sm font-semibold text-violet-700 hover:underline dark:text-violet-300"
+              className="min-h-10 text-sm font-semibold text-accent hover:underline dark:text-emerald-300"
               onClick={() => setDraft(null)}
               disabled={pending}
             >

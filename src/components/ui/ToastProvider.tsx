@@ -84,7 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               ) : toast.type === "success" ? (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent dark:text-emerald-300" />
               )}
               <div className="flex-1 space-y-1">
                 <p className="text-xs leading-relaxed font-medium">

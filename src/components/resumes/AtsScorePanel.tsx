@@ -20,7 +20,7 @@ export function AtsScorePanel({ resume }: { resume: TailoredResume }) {
       <textarea className={inputClass} rows={4} value={job} maxLength={20000} onChange={(event) => setJob(event.target.value)} />
     </label>
     <div className="flex flex-wrap items-baseline gap-3 rounded-2xl border border-accent/20 bg-accent-soft/50 p-4">
-      <span className="font-display text-3xl font-bold text-accent tabular-nums dark:text-purple-300">{analysis.score}/100</span>
+      <span className="font-display text-3xl font-bold text-accent tabular-nums dark:text-emerald-300">{analysis.score}/100</span>
       {previous && <span className="text-sm text-ink-muted">Original: {previous.score}/100</span>}
     </div>
     <dl className="divide-y divide-border rounded-2xl border border-border bg-canvas/45 px-3.5 text-sm">

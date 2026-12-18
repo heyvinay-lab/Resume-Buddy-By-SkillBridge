@@ -49,7 +49,7 @@ export function MarketingCenterNav() {
             aria-current={isCurrent ? "page" : undefined}
             className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
               isCurrent
-                ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-purple-300 dark:ring-white/10"
+                ? "bg-surface text-accent shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:text-emerald-300 dark:ring-white/10"
                 : "text-ink-muted hover:text-ink"
             }`}
           >
@@ -80,7 +80,7 @@ export function MarketingNavActions() {
           {isSignedIn ? (
             <Link
               href="/dashboard"
-              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] dark:hover:text-purple-300"
+              className="inline-flex min-h-9 items-center whitespace-nowrap rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.1] dark:hover:text-emerald-300"
             >
               Dashboard
             </Link>
@@ -97,7 +97,7 @@ export function MarketingNavActions() {
           <Link
             href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
-            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+            className="inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
           >
             <span>Build my resume</span>
             <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
@@ -135,7 +135,7 @@ export function MarketingNavActions() {
                 onClick={() => setDrawerOpen(false)}
                 className={`flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors duration-150 ${
                   isCurrent
-                    ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+                    ? "bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
                     : "text-ink hover:bg-canvas"
                 }`}
               >
@@ -150,7 +150,7 @@ export function MarketingNavActions() {
             href={isSignedIn ? "/create" : "/sign-in?next=%2Fcreate"}
             prefetch={false}
             onClick={() => setDrawerOpen(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
           >
             <span>Build my resume</span>
             <ArrowRight aria-hidden="true" className="h-4 w-4" />

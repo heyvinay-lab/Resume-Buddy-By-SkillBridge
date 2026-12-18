@@ -18,7 +18,7 @@ const STATUS_BADGE: Record<DiffStatus, string> = {
   rejected:
     "bg-rose-100 text-rose-800 dark:border dark:border-rose-500/25 dark:bg-rose-500/15 dark:text-rose-300",
   edited:
-    "bg-accent-soft text-accent dark:border dark:border-purple-400/25 dark:text-purple-300",
+    "bg-accent-soft text-accent dark:border dark:border-emerald-400/25 dark:text-emerald-300",
 };
 
 export function DiffStudioPanel({
@@ -132,7 +132,7 @@ export function DiffStudioPanel({
                         rows={3}
                         value={editDraft}
                         onChange={(e) => setEditDraft(e.target.value)}
-                        className="w-full rounded-lg border border-accent bg-surface px-3 py-2 text-xs leading-relaxed text-ink focus:outline-none dark:border-purple-400 dark:bg-[#0B0B0F]"
+                        className="w-full rounded-lg border border-accent bg-surface px-3 py-2 text-xs leading-relaxed text-ink focus:outline-none dark:border-emerald-400 dark:bg-[#0B0B0F]"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -146,7 +146,7 @@ export function DiffStudioPanel({
                           type="button"
                           disabled={saving}
                           onClick={() => saveEdit(diff.id)}
-                          className="rounded-lg bg-accent px-2.5 py-1 text-[11px] font-semibold text-white"
+                          className="rounded-lg bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-ink hover:bg-primary-hover"
                         >
                           Save Edit
                         </button>
@@ -170,7 +170,7 @@ export function DiffStudioPanel({
                     {diff.matched_keywords.map((kw) => (
                       <span
                         key={kw}
-                        className="rounded-md bg-accent-soft/75 px-2 py-0.5 text-[11px] font-medium text-accent dark:border dark:border-purple-400/20 dark:text-purple-300"
+                        className="rounded-md bg-accent-soft/75 px-2 py-0.5 text-[11px] font-medium text-accent dark:border dark:border-emerald-400/20 dark:text-emerald-300"
                       >
                         {kw}
                       </span>
@@ -210,7 +210,7 @@ export function DiffStudioPanel({
                       type="button"
                       disabled={saving}
                       onClick={() => startEdit(diff)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-accent hover:text-accent dark:hover:border-purple-400/45 dark:hover:text-purple-300"
+                      className="inline-flex items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-[11px] font-semibold text-ink-muted transition hover:border-accent hover:text-accent dark:hover:border-emerald-400/45 dark:hover:text-emerald-300"
                     >
                       <Edit3 className="h-3 w-3" />
                       Edit

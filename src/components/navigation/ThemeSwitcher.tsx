@@ -104,7 +104,7 @@ export function ThemeSwitcher({
           onClick={cycleTheme}
           aria-label={`Color theme: ${currentOption.label}. Switch theme`}
           title={`${currentOption.label} — tap to switch`}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-purple-300"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300"
         >
           <ActiveIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
         </button>
@@ -211,7 +211,7 @@ export function ThemeSwitcher({
         aria-controls={open ? menuId : undefined}
         aria-label={`Color theme: ${currentOption.label}`}
         title={`Color theme: ${currentOption.label}`}
-        className={`inline-flex items-center justify-center gap-1 rounded-xl border border-border bg-surface text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-purple-400/45 dark:hover:text-purple-300 ${
+        className={`inline-flex items-center justify-center gap-1 rounded-xl border border-border bg-surface text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-emerald-400/45 dark:hover:text-emerald-300 ${
           compact
             ? "h-9 px-1.5 min-[360px]:px-2"
             : "min-h-10 px-2 min-[360px]:px-2.5 sm:min-h-9 sm:px-3"
@@ -258,7 +258,7 @@ export function ThemeSwitcher({
                 onKeyDown={(e) => handleMenuKeyDown(e, index)}
                 className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-left text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
                   selected
-                    ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+                    ? "bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
                     : "text-ink hover:bg-canvas"
                 }`}
               >

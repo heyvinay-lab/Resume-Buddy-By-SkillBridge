@@ -56,7 +56,7 @@ export function ResumeStudio({ id, initialView }: { id: string; initialView: Stu
         <div className="mx-auto mt-10 max-w-xl rounded-2xl border border-border bg-surface p-6">
           <h1 className="font-display text-xl font-bold">Could not open this resume</h1>
           <p className="mt-2 text-sm text-ink-muted" role="alert">{error}</p>
-          <Link href="/dashboard" className="mt-4 inline-flex min-h-10 items-center font-semibold text-accent hover:underline dark:text-purple-300">
+          <Link href="/dashboard" className="mt-4 inline-flex min-h-10 items-center font-semibold text-accent hover:underline dark:text-emerald-300">
             Back to My Resumes
           </Link>
         </div>
@@ -184,7 +184,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
                     type="button"
                     key={key}
                     aria-pressed={active}
-                    className={`relative isolate min-h-9 rounded-xl px-2.5 text-xs font-semibold sm:px-4 ${key === "preview" && view !== "preview" ? "lg:hidden" : ""} ${active ? "text-accent dark:text-purple-300" : "text-ink-muted hover:text-ink"}`}
+                    className={`relative isolate min-h-9 rounded-xl px-2.5 text-xs font-semibold sm:px-4 ${key === "preview" && view !== "preview" ? "lg:hidden" : ""} ${active ? "text-accent dark:text-emerald-300" : "text-ink-muted hover:text-ink"}`}
                     onClick={() => setView(key)}
                   >
                     {active && <motion.span layoutId="studio-view-pill" transition={SNAPPY_SPRING} className="absolute inset-0 -z-10 rounded-xl border border-accent/20 bg-accent-soft" />}

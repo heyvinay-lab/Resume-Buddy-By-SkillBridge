@@ -128,7 +128,7 @@ export function TemplatePreview({ initialTemplate }: { initialTemplate: ResumeTe
                     : buildSignInHref(`/create?template=${templateId}`)
                 }
                 prefetch={false}
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-accent px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
               >
                 <Plus aria-hidden="true" className="h-3.5 w-3.5" />
                 Use Template
@@ -177,7 +177,7 @@ export function TemplatePreview({ initialTemplate }: { initialTemplate: ResumeTe
                       onClick={() => setSpacingMode(modeOption.value)}
                       className={`relative z-10 min-h-8 rounded-lg px-2.5 py-1 text-xs transition-colors ${
                         active
-                          ? "font-semibold text-accent dark:text-purple-300"
+                          ? "font-semibold text-accent dark:text-emerald-300"
                           : "text-ink-muted hover:text-ink"
                       }`}
                     >

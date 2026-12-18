@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${spaceGrotesk.variable} ${inter.variable}`}>
       <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
-      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-accent selection:text-white print:bg-white print:text-black">
+      <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-primary selection:text-primary-ink print:bg-white print:text-black">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

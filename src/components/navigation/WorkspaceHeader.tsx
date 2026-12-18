@@ -90,7 +90,7 @@ export function WorkspaceHeader({
                 aria-current={active ? "page" : undefined}
                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 xl:px-3 ${
                   active
-                    ? "bg-accent-soft text-accent shadow-2xs ring-1 ring-accent/20 dark:bg-purple-500/20 dark:text-purple-300 dark:ring-purple-400/25"
+                    ? "bg-accent-soft text-accent shadow-2xs ring-1 ring-accent/20 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/25"
                     : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -108,7 +108,7 @@ export function WorkspaceHeader({
           <Link
             href="/create"
             aria-label="New Resume"
-            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:inline-flex"
+            className="hidden min-h-9 items-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:inline-flex"
           >
             <Plus aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             <span>New Resume</span>
@@ -140,7 +140,7 @@ export function WorkspaceHeader({
           <Link
             href="/create"
             onClick={() => setDrawerOpen(false)}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-white shadow-xs transition-colors duration-150 hover:bg-purple-700"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-ink shadow-xs transition-colors duration-150 hover:bg-primary-hover"
           >
             <Plus aria-hidden="true" className="h-4 w-4" />
             New Resume
@@ -158,7 +158,7 @@ export function WorkspaceHeader({
                   onClick={() => setDrawerOpen(false)}
                   className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors duration-150 ${
                     active
-                      ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+                      ? "bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
                       : "text-ink hover:bg-canvas"
                   }`}
                 >
@@ -176,7 +176,7 @@ export function WorkspaceHeader({
               onClick={() => setDrawerOpen(false)}
               className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-colors duration-150 ${
                 pathname === "/settings"
-                  ? "bg-accent-soft text-accent dark:bg-purple-500/20 dark:text-purple-300"
+                  ? "bg-accent-soft text-accent dark:bg-emerald-500/20 dark:text-emerald-300"
                   : "text-ink hover:bg-canvas"
               }`}
             >
