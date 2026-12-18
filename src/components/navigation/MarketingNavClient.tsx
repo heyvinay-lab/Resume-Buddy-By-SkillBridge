@@ -10,7 +10,6 @@ import {
 } from "react";
 import { ArrowRight, Menu } from "lucide-react";
 import { MobileNavigation } from "@/components/navigation/MobileNavigation";
-import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { readAuthHint, subscribeAuthHint } from "@/lib/auth/session-hint";
 
 export const MARKETING_NAV_LINKS = [
@@ -74,8 +73,6 @@ export function MarketingNavActions() {
   return (
     <>
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <ThemeSwitcher layoutId="marketing-theme-pill" />
-
         <div className="hidden items-center gap-2 md:flex">
           {isSignedIn ? (
             <Link

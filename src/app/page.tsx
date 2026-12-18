@@ -5,7 +5,6 @@ import { AuthAwareLink } from "@/components/home/AuthAwareLink";
 import { HomeFooter } from "@/components/home/HomeFooter";
 import { HomeHeader } from "@/components/home/HomeHeader";
 import { HomeStudioShowcase } from "@/components/home/HomeStudioShowcase";
-import { HomeThemeSwitcher } from "@/components/home/HomeThemeSwitcher";
 import { LandingAccess } from "@/components/home/LandingAccess";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/config/site";
 import "@/components/home/home-redesign.css";
@@ -324,7 +323,6 @@ export default function HomePage() {
       </main>
 
       <HomeFooter />
-      <HomeThemeSwitcher />
     </div>
   );
 }

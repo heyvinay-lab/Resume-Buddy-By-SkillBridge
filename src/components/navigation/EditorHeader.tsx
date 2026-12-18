@@ -23,7 +23,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { AccountMenu } from "@/components/navigation/AccountMenu";
-import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { LayoutControlsPanel } from "@/components/resumes/LayoutControlsPanel";
 import type { FitMetricsReport } from "@/lib/resume/auto-fit";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
@@ -442,10 +441,6 @@ export function EditorHeader({
             <span className="hidden lg:inline">Save as PDF</span>
           </button>
 
-          <div className="hidden sm:block">
-            <ThemeSwitcher layoutId="editor-theme-pill" compact />
-          </div>
-
           <div className="hidden md:block">
             <AccountMenu compact />
           </div>
@@ -611,11 +606,6 @@ export function EditorHeader({
                     <Settings2 aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
                     Account Settings
                   </Link>
-                </div>
-
-                <div className="mt-1.5 flex items-center justify-between border-t border-border/80 px-3 pt-2 sm:hidden dark:border-white/[0.08]">
-                  <span className="text-xs font-semibold text-ink-muted">Theme</span>
-                  <ThemeSwitcher layoutId="editor-mobile-theme-pill" showLabel compact />
                 </div>
               </div>
             ) : null}

@@ -19,7 +19,6 @@ import { AccountMenu } from "@/components/navigation/AccountMenu";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { HeaderFrame } from "@/components/navigation/HeaderFrame";
 import { MobileNavigation } from "@/components/navigation/MobileNavigation";
-import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import { useToast } from "@/components/ui/ToastProvider";
 
 export const WORKSPACE_NAV_ITEMS = [
@@ -103,8 +102,6 @@ export function WorkspaceHeader({
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 min-[360px]:gap-1.5 sm:gap-2">
-          <ThemeSwitcher layoutId="app-theme-pill" compact />
-
           <Link
             href="/create"
             aria-label="New Resume"

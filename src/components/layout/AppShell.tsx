@@ -71,7 +71,7 @@ export function AppShell({
       <WorkspaceHeader maxWidth={maxWidth} />
 
       <div
-        className={`mx-auto w-full px-3 py-6 sm:px-6 sm:py-8 lg:px-8 print:max-w-none print:p-0 ${
+        className={`mx-auto w-full px-3 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8 print:max-w-none print:p-0 ${
           maxWidth === "7xl" ? "max-w-7xl" : "max-w-6xl"
         }`}
       >

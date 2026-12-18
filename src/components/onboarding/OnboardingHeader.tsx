@@ -4,7 +4,6 @@ import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { HeaderFrame } from "@/components/navigation/HeaderFrame";
-import { ThemeSwitcher } from "@/components/navigation/ThemeSwitcher";
 import type { OnboardingBeat } from "@/components/onboarding/onboarding-types";
 import { SNAPPY_SPRING } from "@/lib/motion";
 
@@ -134,11 +133,7 @@ export function OnboardingHeader({
         })}
       </nav>
 
-      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-        <ThemeSwitcher
-          variant="adaptive"
-          layoutId="onboarding-theme-pill"
-        />
+      <div className="flex shrink-0 items-center">
         <button
           type="button"
           onClick={onSkip}

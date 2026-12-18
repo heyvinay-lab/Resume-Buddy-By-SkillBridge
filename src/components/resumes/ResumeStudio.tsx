@@ -192,7 +192,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
 
       <main
         id="editor-workspace"
-        className="mx-auto w-full max-w-7xl px-3 py-4 sm:px-6 sm:py-6 lg:px-8 print:max-w-none print:p-0"
+        className="mx-auto w-full max-w-7xl px-3 pt-4 pb-16 sm:px-6 sm:pt-6 sm:pb-16 lg:px-8 print:max-w-none print:p-0"
       >
         <div className="grid items-start gap-4 lg:grid-cols-12 lg:gap-x-6 print:block">
           <div className={`min-w-0 space-y-3 print:hidden ${view === "preview" ? "lg:col-span-10 lg:col-start-2" : "lg:col-span-5 lg:rounded-3xl lg:border lg:border-border lg:bg-surface lg:p-4 lg:shadow-2xs"}`}>

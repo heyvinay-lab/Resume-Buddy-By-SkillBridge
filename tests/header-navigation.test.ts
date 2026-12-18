@@ -1,6 +1,7 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { HomeThemeSwitcher } from "@/components/home/HomeThemeSwitcher";
 import { AuthHeader } from "@/components/navigation/AuthHeader";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
@@ -144,6 +145,19 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(liveWithPdfHtml).toContain("rounded-full");
     expect(liveWithPdfHtml).toContain("pointer-events-none");
     expect(liveWithPdfHtml).toContain("backdrop-blur-md");
+  });
+
+  it("renders compact global floating Light/Dark theme pill without top-bar clutter", () => {
+    const ThemeWrap = ThemeProvider as ComponentType<{ children?: ReactNode }>;
+    const pillHtml = renderToStaticMarkup(
+      createElement(ThemeWrap, null, createElement(HomeThemeSwitcher))
+    );
+    expect(pillHtml).toContain('role="radiogroup"');
+    expect(pillHtml).toContain('aria-label="Color theme"');
+    expect(pillHtml).toContain('aria-label="Light"');
+    expect(pillHtml).toContain('aria-label="Dark"');
+    expect(pillHtml).toContain("h-7 w-7");
+    expect(pillHtml).toContain("print:hidden");
   });
 
   it("handles auth session hints safely in SSR and browser storage contexts", () => {

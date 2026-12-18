@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Source_Serif_4, Space_Grotesk } from "next/font/google";
+import { HomeThemeSwitcher } from "@/components/home/HomeThemeSwitcher";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SITE_DESCRIPTION, SITE_URL } from "@/lib/config/site";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head><script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} /></head>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased selection:bg-primary selection:text-primary-ink print:bg-white print:text-black">
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider>
+          {children}
+          <HomeThemeSwitcher />
+        </ThemeProvider>
       </body>
     </html>
   );
