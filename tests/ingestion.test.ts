@@ -522,6 +522,37 @@ describe("Auto-Save Sanitization & Unified Ingestion Endpoint", () => {
     expect(verified.profile.portfolio_url).toBe("https://alex.dev/");
     expect(verified.items[1].metadata.live_url).toBe("https://app.example.dev/");
 
+    // Preserves is_current=true when Gemini leaves end_date null for "2025 - Present" entries
+    const withNullPresent = ParsedResumeDraftSchema.parse({
+      profile: { full_name: "Priya Nair", languages: [] },
+      items: [
+        {
+          item_type: "project",
+          title: "TransitPulse",
+          start_date: "2025",
+          end_date: null,
+          is_current: true,
+          bullets: ["Built GTFS search."],
+          tags: [],
+        },
+        {
+          item_type: "experience",
+          title: "Old Role",
+          start_date: "2021",
+          end_date: "2022",
+          is_current: true, // stale flag should NOT stay true when closed end_date=2022
+          bullets: ["Maintained APIs."],
+          tags: [],
+        },
+      ],
+    });
+    const verifiedPresent = verifyImportedDraft(
+      withNullPresent,
+      "Priya Nair TransitPulse 2025 - Present Built GTFS search. Old Role 2021 - 2022 Maintained APIs."
+    );
+    expect(verifiedPresent.items[0].is_current).toBe(true);
+    expect(verifiedPresent.items[1].is_current).toBe(false);
+
     // Unrelated payloads lacking both profile and items still fail schema validation
     expect(() => ParsedResumeDraftSchema.parse({ unexpected: true })).toThrow();
   });

@@ -5,6 +5,8 @@ import { normalizeImportedUrl } from "@/lib/resume/links";
 export function verifyImportedDraft(draft: ParsedResumeDraft, source: string): ParsedResumeDraft {
   const present = (value: string | null | undefined): value is string => appearsInSource(source, value);
   const keep = (value: string | null | undefined) => present(value) ? value : null;
+  const hasCurrentMarkerInSource =
+    /\b(?:present|current|ongoing|till date|to date)\b/i.test(source);
   const url = (value: string | null | undefined): string | null => {
     const normalized = normalizeImportedUrl(value);
     if (!normalized) return null;
@@ -48,7 +50,14 @@ export function verifyImportedDraft(draft: ParsedResumeDraft, source: string): P
         ...item, title, tags, metadata,
         subtitle: keep(item.subtitle), location: keep(item.location),
         start_date: keep(item.start_date), end_date: keep(item.end_date),
-        is_current: item.is_current && Boolean(item.end_date && /^(present|current|ongoing)$/i.test(item.end_date) && present(item.end_date)),
+        is_current:
+          item.is_current &&
+          ((!item.end_date && hasCurrentMarkerInSource) ||
+            Boolean(
+              item.end_date &&
+                /^(present|current|ongoing|till date|to date)$/i.test(item.end_date) &&
+                present(item.end_date)
+            )),
         bullets: item.bullets.filter(present),
       }];
     }),

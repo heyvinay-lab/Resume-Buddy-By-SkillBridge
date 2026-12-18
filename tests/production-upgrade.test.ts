@@ -32,9 +32,34 @@ describe("Production validation and data boundaries", () => {
 
   it("accepts supported wording and rejects introduced facts or changed meaning", () => {
     expect(supportedWording("Utilized SQL for reports", "Used SQL for reports.")).toBe(true);
+    expect(
+      supportedWording(
+        "Utilized TypeScript and Vitest to build API regression test suites covering 42 endpoints.",
+        "Built TypeScript and Vitest API regression test suites covering 42 endpoints."
+      )
+    ).toBe(true);
+    expect(
+      supportedWording(
+        "Responsible for designing responsive dashboards and testing navigation with support teams.",
+        "Designed responsive dashboards and tested navigation with support teams."
+      )
+    ).toBe(true);
+    expect(
+      supportedWording(
+        "Built checkout validation components and reduced latency by 28% using React memoization.",
+        "Reduced checkout latency by 28% with React memoization and validation components."
+      )
+    ).toBe(true);
+    // Reject hallucinated skills, inflated metrics, role exaggeration, and polarity flips
     expect(supportedWording("Assisted with a migration", "Led a migration")).toBe(false);
     expect(supportedWording("Improved throughput by 12%", "Improved throughput by 21%")).toBe(false);
     expect(supportedWording("Did not deploy to production", "Did deploy to production")).toBe(false);
+    expect(
+      supportedWording(
+        "Built checkout validation components and reduced latency by 28% using React memoization.",
+        "Implemented Next.js checkout optimizations reducing latency by 30% with PostgreSQL."
+      )
+    ).toBe(false);
   });
 
   it("computes comparable estimates and permits a lower score after changing visible content", () => {

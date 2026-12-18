@@ -254,7 +254,11 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
                         if (result.count) {
                           router.replace(`/resumes/${draft.id}?view=suggestions`);
                           editor.reload((await fetchResumeById(draft.id)).resume);
-                        } else showToast({ type: "info", message: "No supported wording changes found." });
+                          showToast({
+                            type: "success",
+                            message: `Added ${result.count} wording suggestion${result.count === 1 ? "" : "s"}.`,
+                          });
+                        } else showToast({ type: "info", message: "Your bullets already read crisply — no wording changes suggested." });
                       } catch (err) {
                         showToast({ type: "error", message: err instanceof Error ? err.message : "Writing review could not finish." });
                       } finally {

@@ -182,7 +182,9 @@ export function enforceGroundedTailoring(
       suggested_text: ai.tailored_summary.suggested_text,
       edited_text: null,
       matched_keywords: ai.tailored_summary.matched_keywords,
-      rationale: "Simplifies the wording of your existing summary.",
+      rationale:
+        ai.tailored_summary.rationale?.trim() ||
+        "Sharpens summary focus and alignment while preserving original facts.",
       status: "pending",
     },
   ] : [];
@@ -213,7 +215,9 @@ export function enforceGroundedTailoring(
       suggested_text: diff.suggested_text,
       edited_text: null,
       matched_keywords: diff.matched_keywords,
-      rationale: "Keeps the original claim and simplifies its wording.",
+      rationale:
+        diff.rationale?.trim() ||
+        "Strengthens active ATS phrasing while keeping original facts intact.",
       status: "pending",
     });
   }
