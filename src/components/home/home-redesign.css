@@ -1,0 +1,63 @@
+/* Scoped visual utilities exclusively for the public homepage (/). */
+.rb-home-scope {
+  --rb-home-hairline: rgba(20, 20, 19, 0.09);
+  --rb-home-glow: rgba(127, 19, 236, 0.085);
+  --rb-home-ring: rgba(20, 20, 19, 0.06);
+  --rb-home-ring-accent: rgba(127, 19, 236, 0.16);
+}
+
+.dark .rb-home-scope {
+  --rb-home-hairline: rgba(255, 255, 255, 0.09);
+  --rb-home-glow: rgba(127, 19, 236, 0.14);
+  --rb-home-ring: rgba(255, 255, 255, 0.06);
+  --rb-home-ring-accent: rgba(192, 132, 252, 0.2);
+}
+
+.rb-home-scope a,
+.rb-home-scope button,
+.rb-home-scope summary {
+  touch-action: manipulation;
+}
+
+/* Editorial radial hero backdrop inspired by quiet architectural studio framing */
+.rb-home-hero-backdrop {
+  background:
+    radial-gradient(
+      ellipse 72% 54% at 50% -6%,
+      var(--rb-home-glow) 0%,
+      transparent 72%
+    );
+}
+
+.rb-home-orbital-ring {
+  border-color: var(--rb-home-ring);
+  mask-image: radial-gradient(circle at 50% 42%, black 22%, transparent 74%);
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, black 22%, transparent 74%);
+}
+
+.rb-home-orbital-ring-accent {
+  border-color: var(--rb-home-ring-accent);
+  mask-image: linear-gradient(to bottom, black 10%, transparent 75%);
+  -webkit-mask-image: linear-gradient(to bottom, black 10%, transparent 75%);
+}
+
+.rb-home-divider {
+  border-color: var(--rb-home-hairline);
+}
+
+.rb-home-faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.rb-home-faq details[open] .rb-home-faq-plus {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-home-scope *,
+  .rb-home-scope *::before,
+  .rb-home-scope *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
