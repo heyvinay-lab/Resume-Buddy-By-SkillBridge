@@ -1,7 +1,12 @@
-import type { CSSProperties } from "react";
-import { formatProjectHeading } from "@/components/templates/formatters";
+import { Fragment, type CSSProperties } from "react";
+import {
+  collectSafeResumeLinks,
+  formatProjectHeading,
+  formatResumeDateRange,
+} from "@/components/templates/formatters";
+import { resolvePaperSize } from "@/lib/resume/auto-fit";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
-import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
+import { safeResumeUrl } from "@/lib/resume/links";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
 
 interface ClassicAtsTemplateProps {
@@ -14,10 +19,12 @@ interface ClassicAtsTemplateProps {
 export function ClassicAtsTemplate({
   content,
   spacingMode,
+  interactiveLinks = true,
   multipage = false,
 }: ClassicAtsTemplateProps) {
   const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
   const hidden = new Set(layout.hidden_sections ?? []);
+  const paperSize = resolvePaperSize(layout);
   const { contact } = content;
 
   const isManual = spacingMode === "standard" || spacingMode === "relaxed";
@@ -53,7 +60,7 @@ export function ClassicAtsTemplate({
   };
 
   const sectionHeadingStyle: CSSProperties = {
-    fontSize: "calc(0.98em * var(--rb-heading-scale, 1.06))",
+    fontSize: "calc(0.96em * var(--rb-heading-scale, 1.06))",
     marginBottom: "var(--rb-heading-gap, 6px)",
     paddingBottom: "0.18em",
   };
@@ -85,20 +92,12 @@ export function ClassicAtsTemplate({
     gap: "var(--rb-skill-gap, 6px)",
   };
 
-  const safePortfolio = safeResumeUrl(contact.portfolio_url);
-  const safeGithub = safeResumeUrl(contact.github_url);
-  const safeLinkedin = safeResumeUrl(contact.linkedin_url);
-
-  const contactLine = [
-    contact.location,
-    contact.phone,
-    contact.email,
-    safePortfolio ? formatLinkLabel(safePortfolio) : null,
-    safeGithub ? formatLinkLabel(safeGithub) : null,
-    safeLinkedin ? formatLinkLabel(safeLinkedin) : null,
-  ]
-    .filter(Boolean)
-    .join("  •  ");
+  const links = collectSafeResumeLinks(contact);
+  const contactTextParts = [
+    contact.location?.trim(),
+    contact.phone?.trim(),
+    contact.email?.trim(),
+  ].filter((val): val is string => Boolean(val));
 
   const visibleSkills = content.skills.filter(
     (item) => item.metadata?.visible !== false
@@ -112,25 +111,24 @@ export function ClassicAtsTemplate({
   const visibleEducation = content.education.filter(
     (item) => item.metadata?.visible !== false
   );
-  const visibleCertsAndAchievements = [
-    ...(!hidden.has("certifications")
-      ? content.certifications.filter((i) => i.metadata?.visible !== false)
-      : []),
-    ...(!hidden.has("achievements")
-      ? content.achievements.filter((i) => i.metadata?.visible !== false)
-      : []),
-  ];
+  const visibleCertifications = content.certifications.filter(
+    (item) => item.metadata?.visible !== false
+  );
+  const visibleAchievements = content.achievements.filter(
+    (item) => item.metadata?.visible !== false
+  );
   const visibleLanguages = content.languages.filter((l) => l.name);
 
   return (
     <article
       data-template="classic-ats"
+      data-paper={paperSize}
       data-spacing={spacingMode}
       data-typeface={layout.font}
       data-multipage={multipage ? "true" : "false"}
       style={containerStyle}
       aria-label="Resume document"
-      className="resume-container resume-page-sheet flex w-[794px] min-h-[1122px] shrink-0 flex-col bg-white font-sans text-left text-slate-900 shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-0 print:shadow-none"
+      className="resume-container resume-page-sheet flex shrink-0 flex-col bg-white font-sans text-left text-slate-900 shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:min-h-0 print:shadow-none"
     >
       <div
         className="resume-content-measure flex w-full flex-col"
@@ -143,16 +141,40 @@ export function ClassicAtsTemplate({
           <h1 style={nameStyle} className="font-bold tracking-tight text-slate-950">
             {contact.full_name || "Your Name"}
           </h1>
-          {contactLine ? (
-            <p
+          {contactTextParts.length > 0 || links.length > 0 ? (
+            <address
               style={{
                 ...metaStyle,
                 marginTop: "calc(var(--rb-bullet-gap, 4px) * 0.75)",
               }}
-              className="font-medium text-slate-700"
+              className="not-italic font-medium text-slate-700"
             >
-              {contactLine}
-            </p>
+              {contactTextParts.map((part, idx) => (
+                <Fragment key={`${part}-${idx}`}>
+                  {idx > 0 ? <span className="mx-2 text-slate-400">•</span> : null}
+                  <span>{part}</span>
+                </Fragment>
+              ))}
+              {links.map((item, idx) => (
+                <Fragment key={`${item.url}-${idx}`}>
+                  {contactTextParts.length > 0 || idx > 0 ? (
+                    <span className="mx-2 text-slate-400">•</span>
+                  ) : null}
+                  {interactiveLinks ? (
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-slate-800 underline decoration-slate-300 underline-offset-2 hover:text-black"
+                    >
+                      {item.display}
+                    </a>
+                  ) : (
+                    <span>{item.display}</span>
+                  )}
+                </Fragment>
+              ))}
+            </address>
           ) : null}
         </header>
 
@@ -203,34 +225,45 @@ export function ClassicAtsTemplate({
               Experience
             </h2>
             <div style={itemStackStyle} className="flex flex-col">
-              {visibleExperience.map((job) => (
-                <div key={job.id} className="resume-entry-block">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3
-                      style={entryHeadingStyle}
-                      className="font-bold text-slate-950"
-                    >
-                      {job.title}
-                      {job.subtitle ? ` — ${job.subtitle}` : ""}
-                    </h3>
-                    <span style={metaStyle} className="shrink-0 text-slate-600">
-                      {job.start_date
-                        ? `${job.start_date} – ${job.is_current ? "Present" : job.end_date || ""}`
-                        : ""}
-                    </span>
+              {visibleExperience.map((job) => {
+                const dateLabel = formatResumeDateRange(job);
+                const roleLine = [job.title, job.subtitle]
+                  .filter(Boolean)
+                  .join(" — ");
+                const headingLine = job.location
+                  ? [roleLine, job.location].filter(Boolean).join(", ")
+                  : roleLine;
+                return (
+                  <div key={job.id} className="resume-entry-block">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3
+                        style={entryHeadingStyle}
+                        className="font-bold text-slate-950"
+                      >
+                        {headingLine}
+                      </h3>
+                      {dateLabel ? (
+                        <span
+                          style={metaStyle}
+                          className="shrink-0 font-medium tabular-nums text-slate-600"
+                        >
+                          {dateLabel}
+                        </span>
+                      ) : null}
+                    </div>
+                    {job.bullets.length > 0 ? (
+                      <ul
+                        style={{ ...bulletListStyle, ...bodyTextStyle }}
+                        className="ml-4 flex list-disc flex-col text-slate-800"
+                      >
+                        {job.bullets.map((b, idx) =>
+                          b ? <li key={idx}>{b}</li> : null
+                        )}
+                      </ul>
+                    ) : null}
                   </div>
-                  {job.bullets.length > 0 ? (
-                    <ul
-                      style={{ ...bulletListStyle, ...bodyTextStyle }}
-                      className="ml-4 flex flex-col list-disc text-slate-800"
-                    >
-                      {job.bullets.map((b, idx) =>
-                        b ? <li key={idx}>{b}</li> : null
-                      )}
-                    </ul>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -244,34 +277,59 @@ export function ClassicAtsTemplate({
               Projects
             </h2>
             <div style={itemStackStyle} className="flex flex-col">
-              {visibleProjects.map((proj) => (
-                <div key={proj.id} className="resume-entry-block">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <h3
-                      style={entryHeadingStyle}
-                      className="font-bold text-slate-950"
-                    >
-                      {formatProjectHeading(proj.title, proj.subtitle)}
-                      {proj.tags.length > 0 ? (
-                        <span className="font-normal text-slate-600">
-                          {" "}
-                          | {proj.tags.join(", ")}
+              {visibleProjects.map((proj) => {
+                const dateLabel = formatResumeDateRange(proj);
+                const liveHref = safeResumeUrl(
+                  proj.metadata.live_url || proj.metadata.github_url
+                );
+                return (
+                  <div key={proj.id} className="resume-entry-block">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h3
+                        style={entryHeadingStyle}
+                        className="font-bold text-slate-950"
+                      >
+                        {interactiveLinks && liveHref ? (
+                          <a
+                            href={liveHref}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline decoration-slate-300 underline-offset-2 hover:text-black"
+                          >
+                            {formatProjectHeading(proj.title, proj.subtitle)}
+                          </a>
+                        ) : (
+                          formatProjectHeading(proj.title, proj.subtitle)
+                        )}
+                        {proj.tags.length > 0 ? (
+                          <span className="font-normal text-slate-600">
+                            {" "}
+                            | {proj.tags.join(", ")}
+                          </span>
+                        ) : null}
+                      </h3>
+                      {dateLabel ? (
+                        <span
+                          style={metaStyle}
+                          className="shrink-0 font-medium tabular-nums text-slate-600"
+                        >
+                          {dateLabel}
                         </span>
                       ) : null}
-                    </h3>
+                    </div>
+                    {proj.bullets.length > 0 ? (
+                      <ul
+                        style={{ ...bulletListStyle, ...bodyTextStyle }}
+                        className="ml-4 flex list-disc flex-col text-slate-800"
+                      >
+                        {proj.bullets.map((b, idx) =>
+                          b ? <li key={idx}>{b}</li> : null
+                        )}
+                      </ul>
+                    ) : null}
                   </div>
-                  {proj.bullets.length > 0 ? (
-                    <ul
-                      style={{ ...bulletListStyle, ...bodyTextStyle }}
-                      className="ml-4 flex flex-col list-disc text-slate-800"
-                    >
-                      {proj.bullets.map((b, idx) =>
-                        b ? <li key={idx}>{b}</li> : null
-                      )}
-                    </ul>
-                  ) : null}
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ) : null}
@@ -285,62 +343,106 @@ export function ClassicAtsTemplate({
               Education
             </h2>
             <div style={itemStackStyle} className="flex flex-col">
-              {visibleEducation.map((edu) => (
-                <div
-                  key={edu.id}
-                  className="resume-entry-block flex items-baseline justify-between gap-2"
-                >
-                  <div className="min-w-0">
-                    <h3
-                      style={entryHeadingStyle}
-                      className="font-bold text-slate-950"
-                    >
-                      {edu.title}
-                    </h3>
-                    <p style={bodyTextStyle} className="text-slate-700">
-                      {[
-                        edu.subtitle,
-                        edu.metadata.gpa_or_score || edu.bullets[0],
-                      ]
-                        .filter(Boolean)
-                        .join(" — ")}
-                    </p>
+              {visibleEducation.map((edu) => {
+                const dateLabel = formatResumeDateRange(edu);
+                return (
+                  <div
+                    key={edu.id}
+                    className="resume-entry-block flex items-baseline justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <h3
+                        style={entryHeadingStyle}
+                        className="font-bold text-slate-950"
+                      >
+                        {edu.title}
+                      </h3>
+                      <p style={bodyTextStyle} className="text-slate-700">
+                        {[
+                          edu.subtitle,
+                          edu.location,
+                          edu.metadata.gpa_or_score || edu.bullets[0],
+                        ]
+                          .filter(Boolean)
+                          .join(" — ")}
+                      </p>
+                    </div>
+                    {dateLabel ? (
+                      <span
+                        style={metaStyle}
+                        className="shrink-0 font-medium tabular-nums text-slate-600"
+                      >
+                        {dateLabel}
+                      </span>
+                    ) : null}
                   </div>
-                  <span style={metaStyle} className="shrink-0 text-slate-600">
-                    {edu.metadata.year_label ||
-                      (edu.start_date
-                        ? `${edu.start_date} – ${edu.is_current ? "Present" : edu.end_date || ""}`
-                        : "")}
-                  </span>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </section>
         ) : null}
 
-        {visibleCertsAndAchievements.length > 0 ? (
+        {!hidden.has("certifications") && visibleCertifications.length > 0 ? (
           <section>
             <h2
               style={sectionHeadingStyle}
               className="border-b border-slate-300 font-bold uppercase tracking-wider text-slate-900"
             >
-              Certifications &amp; Achievements
+              Certifications
             </h2>
             <ul
               style={{ ...bulletListStyle, ...bodyTextStyle }}
-              className="ml-4 flex flex-col list-disc text-slate-800"
+              className="ml-4 flex list-disc flex-col text-slate-800"
             >
-              {visibleCertsAndAchievements.map((item) => (
-                <li key={item.id}>
-                  <strong className="font-semibold text-slate-950">
-                    {item.title}
-                  </strong>
-                  {item.subtitle ? ` (${item.subtitle})` : ""}
-                  {item.bullets.length > 0
-                    ? ` — ${item.bullets.join("; ")}`
-                    : ""}
-                </li>
-              ))}
+              {visibleCertifications.map((item) => {
+                const certDate = formatResumeDateRange(item);
+                return (
+                  <li key={item.id}>
+                    <strong className="font-semibold text-slate-950">
+                      {item.title}
+                    </strong>
+                    {item.subtitle ? ` (${item.subtitle})` : ""}
+                    {certDate ? ` · ${certDate}` : ""}
+                    {item.metadata.credential_id
+                      ? ` · ID: ${item.metadata.credential_id}`
+                      : ""}
+                    {item.bullets.length > 0
+                      ? ` — ${item.bullets.join("; ")}`
+                      : ""}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
+
+        {!hidden.has("achievements") && visibleAchievements.length > 0 ? (
+          <section>
+            <h2
+              style={sectionHeadingStyle}
+              className="border-b border-slate-300 font-bold uppercase tracking-wider text-slate-900"
+            >
+              Achievements
+            </h2>
+            <ul
+              style={{ ...bulletListStyle, ...bodyTextStyle }}
+              className="ml-4 flex list-disc flex-col text-slate-800"
+            >
+              {visibleAchievements.map((item) => {
+                const achDate = formatResumeDateRange(item);
+                return (
+                  <li key={item.id}>
+                    <strong className="font-semibold text-slate-950">
+                      {item.title}
+                    </strong>
+                    {item.subtitle ? ` (${item.subtitle})` : ""}
+                    {achDate ? ` · ${achDate}` : ""}
+                    {item.bullets.length > 0
+                      ? ` — ${item.bullets.join("; ")}`
+                      : ""}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ) : null}
@@ -355,7 +457,9 @@ export function ClassicAtsTemplate({
             </h2>
             <p style={bodyTextStyle} className="text-slate-800">
               {visibleLanguages
-                .map((l) => `${l.name} (${l.proficiency})`)
+                .map((l) =>
+                  l.proficiency ? `${l.name} (${l.proficiency})` : l.name
+                )
                 .join("  •  ")}
             </p>
           </section>

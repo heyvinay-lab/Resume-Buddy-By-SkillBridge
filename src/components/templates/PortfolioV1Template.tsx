@@ -1,7 +1,11 @@
 import type { CSSProperties } from "react";
 import { ArrowUpRight, Code2, Globe, Link2, Mail, MapPin, Phone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import { formatProjectHeading } from "@/components/templates/formatters";
+import {
+  formatProjectHeading,
+  formatResumeDateRange,
+} from "@/components/templates/formatters";
+import { resolvePaperSize } from "@/lib/resume/auto-fit";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
 import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
 import type { SpacingMode, TailoredResumeContent } from "@/types/resume";
@@ -11,17 +15,6 @@ interface PortfolioV1TemplateProps {
   spacingMode: SpacingMode;
   interactiveLinks?: boolean;
   multipage?: boolean;
-}
-
-function formatDateRange(
-  startDate: string | null,
-  endDate: string | null,
-  isCurrent: boolean
-): string {
-  if (!startDate && !endDate && !isCurrent) return "";
-  if (startDate && isCurrent) return `${startDate} – Present`;
-  if (startDate && endDate) return `${startDate} – ${endDate}`;
-  return startDate ?? endDate ?? "";
 }
 
 function SectionHeading({
@@ -62,6 +55,7 @@ export function PortfolioV1Template({
 }: PortfolioV1TemplateProps) {
   const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
   const hidden = new Set(layout.hidden_sections ?? []);
+  const paperSize = resolvePaperSize(layout);
   const { contact } = content;
   const qrUrl = safeResumeUrl(
     content.qr_target_url || contact.portfolio_url || contact.linkedin_url
@@ -173,12 +167,13 @@ export function PortfolioV1Template({
   return (
     <article
       data-template="portfolio-v1"
+      data-paper={paperSize}
       data-spacing={spacingMode}
       data-typeface={layout.font}
       data-multipage={multipage ? "true" : "false"}
       style={containerStyle}
       aria-label="Resume document"
-      className="resume-container resume-page-sheet w-[794px] min-h-[1122px] shrink-0 bg-white font-display text-left text-slate-800 shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-0 print:shadow-none"
+      className="resume-container resume-page-sheet shrink-0 bg-white font-sans text-left text-slate-800 shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:min-h-0 print:shadow-none"
     >
       <div
         className="resume-content-measure flex w-full flex-col"
@@ -192,7 +187,7 @@ export function PortfolioV1Template({
           <div className="min-w-0 flex-1">
             <h1
               style={nameStyle}
-              className="font-bold uppercase tracking-[0.03em] text-slate-900"
+              className="font-display font-bold uppercase tracking-[0.03em] text-slate-900"
             >
               {contact.full_name || "Your Name"}
             </h1>
@@ -283,11 +278,7 @@ export function PortfolioV1Template({
                     style={sectionHeadingStyle}
                   />
                   {visibleExperience.map((job) => {
-                    const dateLabel = formatDateRange(
-                      job.start_date,
-                      job.end_date,
-                      job.is_current
-                    );
+                    const dateLabel = formatResumeDateRange(job);
                     const subMeta = [job.subtitle, job.location]
                       .filter(Boolean)
                       .join(" · ");
@@ -344,11 +335,7 @@ export function PortfolioV1Template({
                 <section>
                   <SectionHeading title="Projects" style={sectionHeadingStyle} />
                   {visibleProjects.map((proj) => {
-                    const dateLabel = formatDateRange(
-                      proj.start_date,
-                      proj.end_date,
-                      proj.is_current
-                    );
+                    const dateLabel = formatResumeDateRange(proj);
                     const liveHref = safeResumeUrl(proj.metadata.live_url);
                     return (
                       <div
@@ -419,13 +406,7 @@ export function PortfolioV1Template({
                 <section>
                   <SectionHeading title="Education" style={sectionHeadingStyle} />
                   {visibleEducation.map((edu) => {
-                    const yearText =
-                      edu.metadata.year_label ||
-                      formatDateRange(
-                        edu.start_date,
-                        edu.end_date,
-                        edu.is_current
-                      );
+                    const yearText = formatResumeDateRange(edu);
                     const detailLine =
                       edu.metadata.gpa_or_score || edu.bullets[0];
                     return (
@@ -540,11 +521,7 @@ export function PortfolioV1Template({
                     style={sectionHeadingStyle}
                   />
                   {visibleCertifications.map((cert) => {
-                    const certDate = formatDateRange(
-                      cert.start_date,
-                      cert.end_date,
-                      cert.is_current
-                    );
+                    const certDate = formatResumeDateRange(cert);
                     return (
                       <div
                         key={cert.id}
@@ -599,11 +576,7 @@ export function PortfolioV1Template({
                     style={sectionHeadingStyle}
                   />
                   {visibleAchievements.map((ach) => {
-                    const achDate = formatDateRange(
-                      ach.start_date,
-                      ach.end_date,
-                      ach.is_current
-                    );
+                    const achDate = formatResumeDateRange(ach);
                     return (
                       <div
                         key={ach.id}

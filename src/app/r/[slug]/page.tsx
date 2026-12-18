@@ -65,7 +65,7 @@ export default async function PublicResume({ params }: Props) {
 
       <main
         id="public-resume-document"
-        className="mx-auto max-w-[calc(210mm+3rem)] px-3 py-6 sm:px-6 print:max-w-none print:p-0"
+        className="mx-auto max-w-[calc(216mm+3rem)] px-3 py-6 sm:px-6 print:max-w-none print:p-0"
       >
         <div
           className={`public-resume-paper studio-desk-bg rounded-3xl border border-border p-3 shadow-sm dark:border-white/[0.08] sm:p-5 print:rounded-none print:border-0 print:bg-white print:p-0 print:shadow-none ${
@@ -77,6 +77,7 @@ export default async function PublicResume({ params }: Props) {
             spacingMode={resolveEffectiveSpacingMode(resume.spacing_mode, resume.tailored_content.layout)}
             content={resume.tailored_content}
             headingTag="h1"
+            syncPrintPageRule
           />
         </div>
 

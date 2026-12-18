@@ -26,6 +26,7 @@ export const DEFAULT_RESUME_LAYOUT: ResumeLayout = {
   entry_gap: 10,
   paragraph_gap: 4,
   heading_scale: 1.06,
+  paper_size: "a4",
 };
 
 export function fitModeFromSpacing(

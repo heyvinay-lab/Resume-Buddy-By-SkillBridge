@@ -5,6 +5,7 @@ import {
   type EntrySection,
 } from "@/lib/resume/document";
 import type {
+  PaperSize,
   ResumeLayout,
   ResumeTemplateId,
   SpacingMode,
@@ -15,6 +16,8 @@ import type {
 export const MM_TO_PX = 96 / 25.4;
 export const A4_WIDTH_PX = 794;
 export const A4_HEIGHT_PX = 1122;
+export const LETTER_WIDTH_PX = 816;
+export const LETTER_HEIGHT_PX = 1056;
 /** Hard 1-page ceiling so auto-fitted resumes never spill onto a trailing page 2. */
 export const A4_SAFE_SINGLE_MAX_PX = 1118;
 /** True multi-page spill threshold (> 1126px) to avoid false Page 2 lines on 1-page sheets. */
@@ -28,15 +31,71 @@ export const A4_TARGET_IDEAL_PX = 1086;
 /** Below ~78% utilization on sparse stubs, report "Underfilled page" honestly. */
 export const A4_UNDERFILL_FLOOR_PX = 875;
 
-export const BASE_FONT_PT = 10.5;
-export const FONT_SCALE_FLOOR = 0.84;
-export const FONT_SCALE_MAX = 1.12;
-
 /** Printable body budget per page during multi-page export (`297mm - 2 * 12mm` margins). */
 export const PRINT_MULTI_MARGIN_MM = 12;
 export const PRINT_PAGE_BODY_PX = Math.round(
   (297 - PRINT_MULTI_MARGIN_MM * 2) * MM_TO_PX
 );
+
+export interface PaperGeometry {
+  paperSize: PaperSize;
+  label: string;
+  widthPx: number;
+  heightPx: number;
+  widthMm: number;
+  heightMm: number;
+  safeSingleMaxPx: number;
+  breakThresholdPx: number;
+  triggerExpandPx: number;
+  targetMinPx: number;
+  targetMaxPx: number;
+  targetIdealPx: number;
+  underfillFloorPx: number;
+  printPageBodyPx: number;
+}
+
+export const PAPER_DIMENSIONS: Record<PaperSize, PaperGeometry> = {
+  a4: {
+    paperSize: "a4",
+    label: "A4",
+    widthPx: A4_WIDTH_PX,
+    heightPx: A4_HEIGHT_PX,
+    widthMm: 210,
+    heightMm: 297,
+    safeSingleMaxPx: A4_SAFE_SINGLE_MAX_PX,
+    breakThresholdPx: A4_PAGE_BREAK_THRESHOLD_PX,
+    triggerExpandPx: A4_TRIGGER_EXPAND_PX,
+    targetMinPx: A4_TARGET_MIN_PX,
+    targetMaxPx: A4_TARGET_MAX_PX,
+    targetIdealPx: A4_TARGET_IDEAL_PX,
+    underfillFloorPx: A4_UNDERFILL_FLOOR_PX,
+    printPageBodyPx: PRINT_PAGE_BODY_PX,
+  },
+  letter: {
+    paperSize: "letter",
+    label: "US Letter",
+    widthPx: LETTER_WIDTH_PX,
+    heightPx: LETTER_HEIGHT_PX,
+    widthMm: 215.9,
+    heightMm: 279.4,
+    safeSingleMaxPx: 1052,
+    breakThresholdPx: 1060,
+    triggerExpandPx: 985,
+    targetMinPx: 995,
+    targetMaxPx: 1040,
+    targetIdealPx: 1022,
+    underfillFloorPx: 825,
+    printPageBodyPx: Math.round((279.4 - PRINT_MULTI_MARGIN_MM * 2) * MM_TO_PX),
+  },
+};
+
+export function resolvePaperSize(layout?: Pick<ResumeLayout, "paper_size"> | null): PaperSize {
+  return layout?.paper_size === "letter" ? "letter" : "a4";
+}
+
+export const BASE_FONT_PT = 10.5;
+export const FONT_SCALE_FLOOR = 0.84;
+export const FONT_SCALE_MAX = 1.12;
 
 const MAX_SOLVER_PASSES = 10;
 const MAX_BALANCED_SECTION_GAP_PX = 62;
@@ -80,6 +139,7 @@ export interface FitTokens {
 
 export interface FitMetricsReport extends FitTokens {
   mode: FitMode;
+  paperSize: PaperSize;
   naturalHeightPx: number;
   innerContentPx: number;
   heightMm: number;
@@ -212,19 +272,21 @@ export function resolveFitMode(spacingMode?: SpacingMode): FitMode {
 
 export function formatFitStatusLabel(
   kind: FitStatusKind,
-  pageCount = 1
+  pageCount = 1,
+  paperSize: PaperSize = "a4"
 ): string {
+  const unit = PAPER_DIMENSIONS[paperSize].label;
   switch (kind) {
     case "optimizing":
       return "Optimizing layout";
     case "optimized-single":
-      return "Optimized for one A4 page";
+      return `Optimized for one ${unit} page`;
     case "underfilled":
       return "Underfilled page";
     case "fits-two-pages":
-      return "Fits two A4 pages";
+      return `Fits two ${unit} pages`;
     case "fits-multi-pages":
-      return `Fits ${pageCount} A4 pages`;
+      return `Fits ${pageCount} ${unit} pages`;
     case "overflow":
       return "Content overflow";
   }
@@ -490,9 +552,10 @@ function tokensFromManualLayout(
 function balanceAndFillSinglePage(
   el: HTMLElement,
   tokens: FitTokens,
-  initial: RawMeasurement
+  initial: RawMeasurement,
+  paper: PaperGeometry = PAPER_DIMENSIONS.a4
 ): { tokens: FitTokens; measured: RawMeasurement } {
-  if (initial.height > A4_SAFE_SINGLE_MAX_PX) {
+  if (initial.height > paper.safeSingleMaxPx) {
     return { tokens, measured: initial };
   }
 
@@ -508,10 +571,10 @@ function balanceAndFillSinglePage(
 
   if (
     tokens.t >= 0 &&
-    initial.height < A4_TARGET_MIN_PX &&
+    initial.height < paper.targetMinPx &&
     hasRealResumeContent
   ) {
-    const remainingToTarget = Math.max(0, A4_TARGET_IDEAL_PX - initial.height);
+    const remainingToTarget = Math.max(0, paper.targetIdealPx - initial.height);
 
     if (hasTwoCols) {
       const leftGaps = Math.max(0, initial.leftSections - 1);
@@ -646,12 +709,12 @@ function balanceAndFillSinglePage(
 
   applyAutoFitTokens(el, candidate);
   const after = measureDomState(el);
-  if (after.height <= A4_SAFE_SINGLE_MAX_PX) {
+  if (after.height <= paper.safeSingleMaxPx) {
     return { tokens: candidate, measured: after };
   }
 
-  // Fallback: scale extra deltas back proportionally so we never exceed A4_SAFE_SINGLE_MAX_PX
-  const overshoot = after.height - A4_TARGET_MAX_PX;
+  // Fallback: scale extra deltas back proportionally so we never exceed single page ceiling
+  const overshoot = after.height - paper.targetMaxPx;
   const totalGain = Math.max(1, after.height - initial.height);
   const keepRatio = clamp((totalGain - overshoot) / totalGain, 0, 0.85);
   const tonedDown: FitTokens = {
@@ -674,7 +737,7 @@ function balanceAndFillSinglePage(
 
   applyAutoFitTokens(el, tonedDown);
   const tonedMeasured = measureDomState(el);
-  if (tonedMeasured.height <= A4_SAFE_SINGLE_MAX_PX) {
+  if (tonedMeasured.height <= paper.safeSingleMaxPx) {
     return { tokens: tonedDown, measured: tonedMeasured };
   }
 
@@ -686,23 +749,24 @@ function classifyFitStatus(
   mode: FitMode,
   tokens: FitTokens,
   measured: RawMeasurement,
-  expectedSectionCount?: number
-): Omit<FitMetricsReport, keyof FitTokens | "mode" | "isA4Width"> {
+  expectedSectionCount?: number,
+  paper: PaperGeometry = PAPER_DIMENSIONS.a4
+): Omit<FitMetricsReport, keyof FitTokens | "mode" | "paperSize" | "isA4Width"> {
   const padPx = tokens.pagePadYPx * 2;
   const innerContentPx = Math.max(0, Math.round(measured.height - padPx));
-  // Strict Section 4 rule: only enter multi-page when true inner content exceeds 1126px
+  // Strict Section 4 rule: only enter multi-page when true inner content exceeds threshold
   const pageCount =
-    measured.height > A4_PAGE_BREAK_THRESHOLD_PX
-      ? Math.max(2, Math.ceil(measured.height / A4_HEIGHT_PX))
+    measured.height > paper.breakThresholdPx
+      ? Math.max(2, Math.ceil(measured.height / paper.heightPx))
       : 1;
   const fitsSingle = pageCount === 1;
 
   const utilizationPct = fitsSingle
-    ? Math.min(100, Math.round((measured.height / A4_HEIGHT_PX) * 100))
+    ? Math.min(100, Math.round((measured.height / paper.heightPx) * 100))
     : Math.min(
         100,
         Math.round(
-          ((measured.height - (pageCount - 1) * A4_HEIGHT_PX) / A4_HEIGHT_PX) *
+          ((measured.height - (pageCount - 1) * paper.heightPx) / paper.heightPx) *
             100
         )
       );
@@ -714,14 +778,14 @@ function classifyFitStatus(
     measured.renderedSectionCount < expectedSectionCount;
 
   const smallManualSpill =
-    !fitsSingle && measured.height <= A4_PAGE_BREAK_THRESHOLD_PX + 48;
+    !fitsSingle && measured.height <= paper.breakThresholdPx + 48;
 
   let statusKind: FitStatusKind;
   if (measured.clipped || missingContent) {
     statusKind = "overflow";
   } else if (fitsSingle) {
     statusKind =
-      measured.height < A4_UNDERFILL_FLOOR_PX
+      measured.height < paper.underfillFloorPx
         ? "underfilled"
         : "optimized-single";
   } else if (smallManualSpill) {
@@ -742,22 +806,21 @@ function classifyFitStatus(
     missingContent,
     overflows: !fitsSingle || measured.clipped || missingContent,
     statusKind,
-    statusLabel: formatFitStatusLabel(statusKind, pageCount),
+    statusLabel: formatFitStatusLabel(statusKind, pageCount, paper.paperSize),
   };
 }
 
 /**
- * Deterministic bounded A4 Auto-Fit solver across all 8 templates (`<= 10` passes).
- * Expands shorter resumes within `t in [0, +1]` to target 94%–98.5% fill
- * (`1055px–1105px`), tightens dense single-page resumes within `t in [-1, 0]`
- * with a `0.84` font-scale floor, and gracefully resets overflowing senior CVs
- * to `t = 0` Multi-Page A4 Mode.
+ * Deterministic bounded Auto-Fit solver across all 8 templates (`<= 10` passes)
+ * supporting both A4 (210x297mm) and US Letter (8.5x11in).
  */
 export function solveSmartAutoFit(
   el: HTMLElement,
   options: SolveAutoFitOptions = {}
 ): FitMetricsReport {
   const mode = resolveFitMode(options.spacingMode);
+  const paperSize = resolvePaperSize(options.layout);
+  const paper = PAPER_DIMENSIONS[paperSize];
 
   if (el.clientWidth <= 0) {
     const tokens =
@@ -771,9 +834,10 @@ export function solveSmartAutoFit(
     const measured = measureDomState(el);
     return {
       mode,
+      paperSize,
       ...tokens,
       isA4Width: true,
-      ...classifyFitStatus(mode, tokens, measured, options.expectedSectionCount),
+      ...classifyFitStatus(mode, tokens, measured, options.expectedSectionCount, paper),
     };
   }
 
@@ -787,13 +851,15 @@ export function solveSmartAutoFit(
     const measured = measureDomState(el);
     return {
       mode,
+      paperSize,
       ...manualTokens,
       isA4Width: true,
       ...classifyFitStatus(
         mode,
         manualTokens,
         measured,
-        options.expectedSectionCount
+        options.expectedSectionCount,
+        paper
       ),
     };
   }
@@ -807,13 +873,13 @@ export function solveSmartAutoFit(
     let chosen = compactStart;
     let measured = measureDomState(el);
 
-    if (measured.height > A4_SAFE_SINGLE_MAX_PX) {
+    if (measured.height > paper.safeSingleMaxPx) {
       const floorTokens = tokensForT(-1);
       applyAutoFitTokens(el, floorTokens);
       passes++;
       const floorState = measureDomState(el);
 
-      if (floorState.height <= A4_SAFE_SINGLE_MAX_PX) {
+      if (floorState.height <= paper.safeSingleMaxPx) {
         let lo = -1;
         let hi = -0.35;
         let best = floorTokens;
@@ -825,7 +891,7 @@ export function solveSmartAutoFit(
           applyAutoFitTokens(el, candidate);
           passes++;
           const m = measureDomState(el);
-          if (m.height <= A4_SAFE_SINGLE_MAX_PX) {
+          if (m.height <= paper.safeSingleMaxPx) {
             best = candidate;
             bestMeasured = m;
             lo = mid;
@@ -837,8 +903,7 @@ export function solveSmartAutoFit(
         applyAutoFitTokens(el, chosen);
         measured = bestMeasured;
       } else {
-        // Check if Compact floor fits 2 pages cleanly vs slightly overflowing onto page 3
-        const twoPageBudget = A4_HEIGHT_PX * 2 - 40;
+        const twoPageBudget = paper.heightPx * 2 - 40;
         if (floorState.height <= twoPageBudget) {
           chosen = floorTokens;
           measured = floorState;
@@ -849,16 +914,18 @@ export function solveSmartAutoFit(
       }
     }
 
-    const balanced = balanceAndFillSinglePage(el, chosen, measured);
+    const balanced = balanceAndFillSinglePage(el, chosen, measured, paper);
     return {
       mode,
+      paperSize,
       ...balanced.tokens,
       isA4Width: true,
       ...classifyFitStatus(
         mode,
         balanced.tokens,
         balanced.measured,
-        options.expectedSectionCount
+        options.expectedSectionCount,
+        paper
       ),
     };
   }
@@ -870,8 +937,8 @@ export function solveSmartAutoFit(
   passes++;
   const baselineState = measureDomState(el);
 
-  // Case A: Shorter / medium resume (< 1045px at t = 0) -> expand t in [0, +1.0]
-  if (baselineState.height < A4_TRIGGER_EXPAND_PX) {
+  // Case A: Shorter / medium resume (< triggerExpandPx at t = 0) -> expand t in [0, +1.0]
+  if (baselineState.height < paper.triggerExpandPx) {
     const maxTokens = tokensForT(1);
     applyAutoFitTokens(el, maxTokens);
     passes++;
@@ -880,8 +947,7 @@ export function solveSmartAutoFit(
     let chosen = maxTokens;
     let chosenState = maxState;
 
-    if (maxState.height > A4_TARGET_MAX_PX) {
-      // Binary search largest t in [0, +1] targeting [1055..1105] (never > 1118)
+    if (maxState.height > paper.targetMaxPx) {
       let lo = 0;
       let hi = 1;
       let bestUnderMax = baseline;
@@ -896,12 +962,12 @@ export function solveSmartAutoFit(
         applyAutoFitTokens(el, candidate);
         passes++;
         const m = measureDomState(el);
-        if (m.height <= A4_TARGET_MAX_PX) {
+        if (m.height <= paper.targetMaxPx) {
           bestUnderMax = candidate;
           bestUnderMaxState = m;
           lo = mid;
         } else {
-          if (m.height <= A4_SAFE_SINGLE_MAX_PX) {
+          if (m.height <= paper.safeSingleMaxPx) {
             bestWithinCeiling = candidate;
             bestCeilingState = m;
           }
@@ -909,7 +975,7 @@ export function solveSmartAutoFit(
         }
       }
 
-      if (bestUnderMaxState.height >= A4_TARGET_MIN_PX || bestCeilingState.height <= baselineState.height) {
+      if (bestUnderMaxState.height >= paper.targetMinPx || bestCeilingState.height <= baselineState.height) {
         chosen = bestUnderMax;
         chosenState = bestUnderMaxState;
       } else if (bestWithinCeiling.t > bestUnderMax.t) {
@@ -922,43 +988,47 @@ export function solveSmartAutoFit(
       applyAutoFitTokens(el, chosen);
     }
 
-    const balanced = balanceAndFillSinglePage(el, chosen, chosenState);
+    const balanced = balanceAndFillSinglePage(el, chosen, chosenState, paper);
     return {
       mode,
+      paperSize,
       ...balanced.tokens,
       isA4Width: true,
       ...classifyFitStatus(
         mode,
         balanced.tokens,
         balanced.measured,
-        options.expectedSectionCount
+        options.expectedSectionCount,
+        paper
       ),
     };
   }
 
-  // Case B: Already sits comfortably inside 1045px .. 1118px at baseline
-  if (baselineState.height <= A4_SAFE_SINGLE_MAX_PX) {
-    const balanced = balanceAndFillSinglePage(el, baseline, baselineState);
+  // Case B: Already sits comfortably inside single page target at baseline
+  if (baselineState.height <= paper.safeSingleMaxPx) {
+    const balanced = balanceAndFillSinglePage(el, baseline, baselineState, paper);
     return {
       mode,
+      paperSize,
       ...balanced.tokens,
       isA4Width: true,
       ...classifyFitStatus(
         mode,
         balanced.tokens,
         balanced.measured,
-        options.expectedSectionCount
+        options.expectedSectionCount,
+        paper
       ),
     };
   }
 
-  // Case C: Overflowing (> 1118px) at baseline -> probe t = -1.0 shrink floor (fontScale = 0.84)
+  // Case C: Overflowing (> safeSingleMaxPx) at baseline -> probe t = -1.0 shrink floor (fontScale = 0.84)
   const compressFloor = tokensForT(-1);
   applyAutoFitTokens(el, compressFloor);
   passes++;
   const floorState = measureDomState(el);
 
-  if (floorState.height <= A4_SAFE_SINGLE_MAX_PX) {
+  if (floorState.height <= paper.safeSingleMaxPx) {
     let lo = -1;
     let hi = 0;
     let bestTight = compressFloor;
@@ -971,7 +1041,7 @@ export function solveSmartAutoFit(
       applyAutoFitTokens(el, candidate);
       passes++;
       const m = measureDomState(el);
-      if (m.height <= A4_SAFE_SINGLE_MAX_PX - 2) {
+      if (m.height <= paper.safeSingleMaxPx - 2) {
         bestTight = candidate;
         bestMeasured = m;
         lo = mid;
@@ -981,31 +1051,35 @@ export function solveSmartAutoFit(
     }
 
     applyAutoFitTokens(el, bestTight);
-    const balanced = balanceAndFillSinglePage(el, bestTight, bestMeasured);
+    const balanced = balanceAndFillSinglePage(el, bestTight, bestMeasured, paper);
     return {
       mode,
+      paperSize,
       ...balanced.tokens,
       isA4Width: true,
       ...classifyFitStatus(
         mode,
         balanced.tokens,
         balanced.measured,
-        options.expectedSectionCount
+        options.expectedSectionCount,
+        paper
       ),
     };
   }
 
-  // Case D: Genuine Multi-Page CV (> 1118px even at t = -1.0) -> reset to clean baseline t = 0
+  // Case D: Genuine Multi-Page CV -> reset to clean baseline t = 0
   applyAutoFitTokens(el, baseline);
   return {
     mode,
+    paperSize,
     ...baseline,
     isA4Width: true,
     ...classifyFitStatus(
       mode,
       baseline,
       baselineState,
-      options.expectedSectionCount
+      options.expectedSectionCount,
+      paper
     ),
   };
 }
@@ -1097,12 +1171,8 @@ export function countExpectedSections(
       content.education.some((i) => i.metadata?.visible !== false)
     )
       count++;
-    const hasCombinedCertAch =
-      (!hidden.has("certifications") &&
-        content.certifications.some((i) => i.metadata?.visible !== false)) ||
-      (!hidden.has("achievements") &&
-        content.achievements.some((i) => i.metadata?.visible !== false));
-    if (hasCombinedCertAch) count++;
+    if (!hidden.has("certifications") && hasVisibleEntries("certifications")) count++;
+    if (!hidden.has("achievements") && hasVisibleEntries("achievements")) count++;
     if (!hidden.has("languages") && content.languages.some((l) => l.name))
       count++;
     return count;

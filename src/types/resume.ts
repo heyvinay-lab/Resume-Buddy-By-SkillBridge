@@ -3,6 +3,8 @@ export const RESUME_TEMPLATE_IDS = [
 ] as const;
 
 export type ResumeTemplateId = (typeof RESUME_TEMPLATE_IDS)[number];
+export type PaperSize = "a4" | "letter";
+export type TemplateAtsTier = "ats-first" | "two-column";
 export type ResumeKind = "base" | "manual" | "import" | "tailored";
 export const RESUME_SECTIONS = [
   "summary", "experience", "projects", "education", "skills", "certifications", "achievements", "languages", "volunteer", "publications",
@@ -22,6 +24,7 @@ export interface ResumeLayout {
   paragraph_gap?: number;
   heading_scale?: number;
   fit_mode?: "smart" | "compact" | "manual";
+  paper_size?: PaperSize;
 }
 
 export interface ResumeCustomSection {

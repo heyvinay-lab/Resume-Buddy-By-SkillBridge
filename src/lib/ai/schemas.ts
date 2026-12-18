@@ -709,6 +709,7 @@ export const ResumeLayoutSchema = z.object({
   paragraph_gap: z.number().int().min(1).max(14).optional(),
   heading_scale: z.number().min(0.9).max(1.3).optional(),
   fit_mode: z.enum(["smart", "compact", "manual"]).optional(),
+  paper_size: z.enum(["a4", "letter"]).optional(),
 }).strict();
 
 export const TailoredResumeContentSchema = z.object({

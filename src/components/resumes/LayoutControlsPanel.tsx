@@ -5,6 +5,7 @@ import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import type { FitMetricsReport } from "@/lib/resume/auto-fit";
 import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
 import type {
+  PaperSize,
   ResumeLayout,
   ResumeTemplateId,
   SpacingMode,
@@ -156,8 +157,25 @@ export function LayoutControlsPanel({
         </div>
       ) : null}
 
-      {/* Typeface + Accent Color (Available in All Modes) */}
+      {/* Typeface, Paper Size & Accent Color (Available in All Modes) */}
       <div className="grid grid-cols-2 gap-2.5">
+        <label className="grid gap-1 text-xs font-semibold text-ink-muted">
+          Paper size
+          <select
+            className={controlInputClass}
+            value={layout.paper_size ?? "a4"}
+            onChange={(event) =>
+              onLayoutPatch(
+                { paper_size: event.target.value as PaperSize },
+                false
+              )
+            }
+          >
+            <option value="a4">A4 (210 × 297 mm)</option>
+            <option value="letter">US Letter (8.5 × 11 in)</option>
+          </select>
+        </label>
+
         <label className="grid gap-1 text-xs font-semibold text-ink-muted">
           Typeface
           <select
@@ -176,7 +194,7 @@ export function LayoutControlsPanel({
           </select>
         </label>
 
-        <label className="grid gap-1 text-xs font-semibold text-ink-muted">
+        <label className="col-span-2 grid gap-1 text-xs font-semibold text-ink-muted">
           Accent color
           <div className="flex h-9 items-center gap-2 rounded-xl border border-border bg-canvas px-2 dark:border-white/10 dark:bg-[#0B0B0F]">
             <input

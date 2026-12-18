@@ -37,6 +37,8 @@ function formatPillLabel(
   if (optimizing) return "Optimizing layout";
   if (!metrics) return "1 Page · Auto-Fitted";
 
+  const paperLabel = metrics.paperSize === "letter" ? "Letter" : "A4";
+
   if (metrics.statusKind === "overflow") {
     return metrics.pageCount >= 2
       ? `${metrics.pageCount} Pages · Tight Fit (${metrics.heightMm}mm)`
@@ -44,7 +46,7 @@ function formatPillLabel(
   }
 
   if (metrics.pageCount >= 2) {
-    return `${metrics.pageCount} Pages · Multi-Page A4`;
+    return `${metrics.pageCount} Pages · Multi-Page ${paperLabel}`;
   }
 
   if (metrics.statusKind === "underfilled") {

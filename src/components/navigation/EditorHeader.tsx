@@ -57,6 +57,7 @@ interface EditorHeaderProps {
   onViewChange: (view: EditorView) => void;
   onOpenShare: () => void;
   onExportPdf: () => void;
+  onExportDocx?: () => void;
   onDuplicate: () => void;
 }
 
@@ -82,6 +83,7 @@ export function EditorHeader({
   onViewChange,
   onOpenShare,
   onExportPdf,
+  onExportDocx,
   onDuplicate,
 }: EditorHeaderProps) {
   const [designOpen, setDesignOpen] = useState(false);
@@ -552,6 +554,20 @@ export function EditorHeader({
                     <Gauge aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
                     ATS &amp; Gaps
                   </button>
+                  {onExportDocx ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setOverflowOpen(false);
+                        onExportDocx();
+                      }}
+                      className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-3 text-left text-xs font-semibold text-ink hover:bg-canvas"
+                    >
+                      <FileText aria-hidden="true" className="h-3.5 w-3.5 text-ink-muted" />
+                      Download Word (.docx)
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     role="menuitem"

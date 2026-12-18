@@ -1,17 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
 import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
 import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
 import {
-  A4_HEIGHT_PX,
-  A4_PAGE_BREAK_THRESHOLD_PX,
-  A4_WIDTH_PX,
   MM_TO_PX,
+  PAPER_DIMENSIONS,
   PRINT_MULTI_MARGIN_MM,
-  PRINT_PAGE_BODY_PX,
   countExpectedSections,
+  resolvePaperSize,
   solveSmartAutoFit,
   type FitMetricsReport,
 } from "@/lib/resume/auto-fit";
@@ -36,6 +34,7 @@ interface ResumeRendererProps {
   onOptimizingChange?: (optimizing: boolean) => void;
   interactiveLinks?: boolean;
   headingTag?: "h1" | "h2";
+  syncPrintPageRule?: boolean;
   className?: string;
 }
 
@@ -59,6 +58,7 @@ export function ResumeRenderer({
   onOptimizingChange,
   interactiveLinks = true,
   headingTag = "h2",
+  syncPrintPageRule = false,
   className = "",
 }: ResumeRendererProps) {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -67,11 +67,27 @@ export function ResumeRenderer({
   const lastStageWidthRef = useRef(0);
   const prevStructuralKeyRef = useRef<string>("");
 
+  const paperSize = resolvePaperSize(content.layout);
+  const paper = PAPER_DIMENSIONS[paperSize];
+
   const [fitMetrics, setFitMetrics] = useState<FitMetricsReport | null>(null);
   const [layout, setLayout] = useState<ScaleLayoutState>({
     scale: 1,
-    sheetHeightPx: A4_HEIGHT_PX,
+    sheetHeightPx: paper.heightPx,
   });
+
+  useEffect(() => {
+    if (!syncPrintPageRule || typeof document === "undefined") return;
+    const styleId = "rb-dynamic-page-rule";
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement("style");
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    const pageKeyword = paperSize === "letter" ? "letter portrait" : "A4 portrait";
+    styleEl.textContent = `@media print { @page { size: ${pageKeyword}; margin: 0; } @page resume-multipage { size: ${pageKeyword}; margin: 12mm 0; } }`;
+  }, [syncPrintPageRule, paperSize]);
 
   const useDedicatedMarkup =
     !content.volunteer?.length &&
@@ -96,7 +112,7 @@ export function ResumeRenderer({
     onOptimizingRef.current = onOptimizingChange;
   }, [onOverflowChange, onOptimizingChange]);
 
-  const syncStageScale = () => {
+  const syncStageScale = useCallback(() => {
     const stage = stageRef.current;
     const container = paperRef.current?.querySelector(".resume-container");
     if (!stage || !(container instanceof HTMLElement)) return false;
@@ -105,9 +121,9 @@ export function ResumeRenderer({
     if (containerWidth <= 0) return false;
     lastStageWidthRef.current = containerWidth;
 
-    const sheetHeightPx = Math.max(A4_HEIGHT_PX, container.offsetHeight);
+    const sheetHeightPx = Math.max(paper.heightPx, container.offsetHeight);
     const nextScale =
-      containerWidth < A4_WIDTH_PX ? containerWidth / A4_WIDTH_PX : 1;
+      containerWidth < paper.widthPx ? containerWidth / paper.widthPx : 1;
 
     setLayout((prev) => {
       if (
@@ -119,7 +135,7 @@ export function ResumeRenderer({
       return { scale: nextScale, sheetHeightPx };
     });
     return true;
-  };
+  }, [paper.heightPx, paper.widthPx]);
 
   // Re-run bounded Auto-Fit solver only when content, template, mode, or layout visibility/order changes
   useLayoutEffect(() => {
@@ -210,6 +226,7 @@ export function ResumeRenderer({
     templateId,
     content.layout,
     expectedSectionCount,
+    syncStageScale,
   ]);
 
   // Observe ONLY width changes on outer stage (prevents vertical height ResizeObserver loops)
@@ -266,13 +283,13 @@ export function ResumeRenderer({
       observer.disconnect();
       window.removeEventListener("resize", handleWidthChange);
     };
-  }, [spacingMode, templateId, content.layout, expectedSectionCount]);
+  }, [spacingMode, templateId, content.layout, expectedSectionCount, syncStageScale]);
 
   // Strict Section 4 rule: determine page count strictly from inner content height
   const measuredContentHeight = fitMetrics?.naturalHeightPx ?? 0;
   const pageCount =
-    measuredContentHeight > A4_PAGE_BREAK_THRESHOLD_PX
-      ? Math.max(2, Math.ceil(measuredContentHeight / A4_HEIGHT_PX))
+    measuredContentHeight > paper.breakThresholdPx
+      ? Math.max(2, Math.ceil(measuredContentHeight / paper.heightPx))
       : 1;
   const isMultipage = pageCount >= 2;
 
@@ -281,10 +298,10 @@ export function ResumeRenderer({
     const offsets: number[] = [];
     const printMarginPx = Math.round(PRINT_MULTI_MARGIN_MM * MM_TO_PX);
     for (let p = 1; p < pageCount; p++) {
-      offsets.push(printMarginPx + p * PRINT_PAGE_BODY_PX);
+      offsets.push(printMarginPx + p * paper.printPageBodyPx);
     }
     return offsets;
-  }, [isMultipage, fitMetrics, pageCount]);
+  }, [isMultipage, fitMetrics, pageCount, paper.printPageBodyPx]);
 
   const scaledHeight =
     layout.scale < 1 ? Math.ceil(layout.sheetHeightPx * layout.scale) : undefined;
@@ -298,7 +315,7 @@ export function ResumeRenderer({
         <div
           ref={paperRef}
           style={{
-            width: `${A4_WIDTH_PX}px`,
+            width: `${paper.widthPx}px`,
             transform:
               layout.scale < 1
                 ? `scale3d(${layout.scale}, ${layout.scale}, 1)`
@@ -308,8 +325,8 @@ export function ResumeRenderer({
           }}
           className={
             layout.scale < 1
-              ? "resume-paper-layer absolute top-0 left-0 isolate will-change-transform print:!static print:!mx-auto print:!w-[210mm] print:!transform-none"
-              : "resume-paper-layer relative mx-auto print:!mx-auto print:!w-[210mm] print:!transform-none"
+              ? "resume-paper-layer absolute top-0 left-0 isolate will-change-transform print:!static print:!mx-auto print:!transform-none"
+              : "resume-paper-layer relative mx-auto print:!mx-auto print:!transform-none"
           }
         >
           {!useDedicatedMarkup ? (

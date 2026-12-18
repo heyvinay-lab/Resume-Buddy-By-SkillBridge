@@ -142,6 +142,23 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
     window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.print()));
   };
 
+  const handleExportDocx = async () => {
+    try {
+      const { downloadResumeDocx } = await import("@/lib/resume/export-docx");
+      const filename = await downloadResumeDocx(
+        draft.tailored_content,
+        draft.template_id,
+        draft.title || draft.tailored_content.contact.full_name || "resume"
+      );
+      showToast({ type: "success", message: `Saved ${filename}` });
+    } catch (err) {
+      showToast({
+        type: "error",
+        message: err instanceof Error ? err.message : "Could not generate .docx file.",
+      });
+    }
+  };
+
   const views = [
     ["content", "Edit"], ["preview", "Preview"], ["suggestions", "AI Edits"], ["analysis", "ATS & Gaps"],
   ] as const;
@@ -167,6 +184,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
         onViewChange={setView}
         onOpenShare={() => setSharing(true)}
         onExportPdf={handleExportPdf}
+        onExportDocx={handleExportDocx}
         onDuplicate={saveCopy}
       />
 
@@ -261,7 +279,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
               <h2 className="font-display text-sm font-bold">Live preview</h2>
               <FitStatusBadge metrics={overflowReport?.metrics} optimizing={optimizing} />
             </div>
-            <ResumeRenderer key={draft.template_id} templateId={draft.template_id} spacingMode={draft.spacing_mode} content={draft.tailored_content} onOverflowChange={onOverflow} onOptimizingChange={onOptimizing} />
+            <ResumeRenderer key={draft.template_id} templateId={draft.template_id} spacingMode={draft.spacing_mode} content={draft.tailored_content} syncPrintPageRule onOverflowChange={onOverflow} onOptimizingChange={onOptimizing} />
           </section>
         </div>
       </main>

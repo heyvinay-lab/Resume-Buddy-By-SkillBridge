@@ -1,6 +1,12 @@
 import type { CSSProperties } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { formatProjectHeading } from "@/components/templates/formatters";
+import {
+  collectSafeResumeLinks,
+  formatProjectHeading,
+  formatResumeDateRange,
+} from "@/components/templates/formatters";
+import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { resolvePaperSize } from "@/lib/resume/auto-fit";
 import {
   DEFAULT_RESUME_LAYOUT,
   ENTRY_SECTIONS,
@@ -8,7 +14,7 @@ import {
   resumeSectionName,
   type EntrySection,
 } from "@/lib/resume/document";
-import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
+import { safeResumeUrl } from "@/lib/resume/links";
 import type {
   MasterBankItem,
   ResumeTemplateId,
@@ -23,19 +29,26 @@ const RIGHT_COL_SECTIONS = new Set([
   "languages",
 ]);
 
+const INLINE_PROSE_SKILL_TEMPLATES = new Set<ResumeTemplateId>([
+  "modern-professional",
+  "minimal",
+  "executive",
+  "student",
+]);
+
 function Entry({
   item,
+  templateId,
   interactiveLinks,
   isSkillSection,
 }: {
   item: MasterBankItem;
+  templateId: ResumeTemplateId;
   interactiveLinks: boolean;
   isSkillSection?: boolean;
 }) {
   const project = safeResumeUrl(item.metadata.live_url);
-  const dates = [item.start_date, item.is_current ? "Present" : item.end_date]
-    .filter(Boolean)
-    .join(" – ");
+  const dates = formatResumeDateRange(item);
   const details = [
     item.subtitle,
     item.location,
@@ -53,18 +66,35 @@ function Entry({
       : item.title;
 
   if (isSkillSection) {
+    const cleanTags = item.tags.filter(Boolean);
+    const useInlineProse = INLINE_PROSE_SKILL_TEMPLATES.has(templateId);
     return (
       <div className="resume-flow-entry resume-entry-block">
-        {item.title ? <h3 className="resume-flow-skill-title">{item.title}</h3> : null}
-        {item.tags.some(Boolean) ? (
-          <div className="resume-flow-skill-tags">
-            {item.tags.filter(Boolean).map((tag, idx) => (
-              <span key={`${tag}-${idx}`} className="resume-flow-skill-chip">
-                {tag}
-              </span>
-            ))}
-          </div>
-        ) : null}
+        {useInlineProse && cleanTags.length > 0 ? (
+          <p className="text-[0.94em] leading-snug text-[#334155]">
+            {item.title ? (
+              <strong className="font-semibold text-[#0f172a]">
+                {item.title}:{" "}
+              </strong>
+            ) : null}
+            <span>{cleanTags.join(", ")}</span>
+          </p>
+        ) : (
+          <>
+            {item.title ? (
+              <h3 className="resume-flow-skill-title">{item.title}</h3>
+            ) : null}
+            {cleanTags.length > 0 ? (
+              <div className="resume-flow-skill-tags">
+                {cleanTags.map((tag, idx) => (
+                  <span key={`${tag}-${idx}`} className="resume-flow-skill-chip">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </>
+        )}
         {item.bullets.length > 0 ? (
           <ul className="list-disc pl-4">
             {item.bullets.map((bullet, index) =>
@@ -89,7 +119,9 @@ function Entry({
               headingTitle
             )}
           </h3>
-          {item.item_type !== "project" && details ? <p>{details}</p> : null}
+          {item.item_type !== "project" && details ? (
+            <p className="resume-flow-entry-subtitle">{details}</p>
+          ) : null}
         </div>
         {dates ? <span>{dates}</span> : null}
       </div>
@@ -125,20 +157,20 @@ export function StructuredTemplate({
   headingTag?: "h1" | "h2";
 }) {
   const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
+  const paperSize = resolvePaperSize(layout);
+  const templateSpec = TEMPLATE_REGISTRY.find((spec) => spec.id === templateId);
+  const accentColor =
+    layout.accent_color &&
+    layout.accent_color.toLowerCase() !==
+      DEFAULT_RESUME_LAYOUT.accent_color.toLowerCase()
+      ? layout.accent_color
+      : templateSpec?.defaultAccent ?? layout.accent_color;
   const { contact } = content;
   const sections = resumeSectionIds(content, templateId).filter(
     (id) => !layout.hidden_sections.includes(id)
   );
 
-  const links = [
-    { label: "Portfolio", url: contact.portfolio_url },
-    { label: "LinkedIn", url: contact.linkedin_url },
-    { label: "GitHub", url: contact.github_url },
-    ...(contact.social_links ?? []),
-  ].flatMap(({ label, url }) => {
-    const safe = safeResumeUrl(url);
-    return safe ? [{ label, url: safe }] : [];
-  });
+  const links = collectSafeResumeLinks(contact);
 
   const isManual = spacingMode === "standard" || spacingMode === "relaxed";
   const relaxedShift = spacingMode === "relaxed" && !content.layout ? 2 : 0;
@@ -151,7 +183,7 @@ export function StructuredTemplate({
   const fallbackGap = `${Math.max(6, layout.section_gap + relaxedShift)}px`;
 
   const containerStyle = {
-    "--resume-accent": layout.accent_color,
+    "--resume-accent": accentColor,
     "--rb-base-font": fallbackBaseFont,
     "--resume-gap": `var(--rb-section-gap, ${fallbackGap})`,
   } as CSSProperties;
@@ -205,6 +237,7 @@ export function StructuredTemplate({
                 <Entry
                   key={item.id}
                   item={item}
+                  templateId={templateId}
                   interactiveLinks={interactiveLinks}
                   isSkillSection={id === "skills"}
                 />
@@ -255,10 +288,30 @@ export function StructuredTemplate({
     leftColumnSections.length > 0 &&
     rightColumnSections.length > 0;
 
+  const addressList = (
+    <address>
+      {[contact.location, contact.phone, contact.email]
+        .filter(Boolean)
+        .map((value, index) => (
+          <span key={index}>{value}</span>
+        ))}
+      {links.map((link, index) =>
+        interactiveLinks ? (
+          <a key={index} href={link.url} rel="noreferrer" target="_blank">
+            {link.display}
+          </a>
+        ) : (
+          <span key={index}>{link.display}</span>
+        )
+      )}
+    </address>
+  );
+
   return (
     <article
-      className="resume-container resume-page-sheet bg-white shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:w-[210mm] print:min-h-0 print:shadow-none"
+      className="resume-container resume-page-sheet bg-white shadow-2xl [overflow-wrap:anywhere] dark:shadow-[0_14px_40px_-10px_rgba(0,0,0,0.75)] print:min-h-0 print:shadow-none"
       data-template={templateId}
+      data-paper={paperSize}
       data-typeface={layout.font}
       data-spacing={spacingMode}
       data-multipage={multipage ? "true" : "false"}
@@ -272,42 +325,45 @@ export function StructuredTemplate({
         style={measureStyle}
       >
         <header className="resume-flow-header">
-          <div className="min-w-0 flex-1">
-            <CandidateHeading>
-              {contact.full_name || "Your Name"}
-            </CandidateHeading>
-            <address>
-              {[contact.location, contact.phone, contact.email]
-                .filter(Boolean)
-                .map((value, index) => (
-                  <span key={index}>{value}</span>
-                ))}
-              {links.map(({ label, url }, index) =>
-                interactiveLinks ? (
-                  <a key={index} href={url} rel="noreferrer" target="_blank">
-                    {label || formatLinkLabel(url)}
-                  </a>
-                ) : (
-                  <span key={index}>{label || formatLinkLabel(url)}</span>
-                )
-              )}
-            </address>
-          </div>
-          {qrUrl ? (
-            <QRCodeSVG value={qrUrl} title="Portfolio QR code" size={64} />
-          ) : null}
+          {templateId === "modern-professional" ? (
+            <>
+              <CandidateHeading>
+                {contact.full_name || "Your Name"}
+              </CandidateHeading>
+              {addressList}
+            </>
+          ) : (
+            <>
+              <div className="min-w-0 flex-1">
+                <CandidateHeading>
+                  {contact.full_name || "Your Name"}
+                </CandidateHeading>
+                {addressList}
+              </div>
+              {qrUrl ? (
+                <QRCodeSVG value={qrUrl} title="Portfolio QR code" size={64} />
+              ) : null}
+            </>
+          )}
         </header>
 
         {renderTwoColumns ? (
           <div className="resume-flow-columns">
-            <div data-rb-col="left" className="resume-flow-col resume-flow-col-left">
-              {leftColumnSections.map((s) => s.node)}
+            <div className="resume-flow-col-cell">
+              <div
+                data-rb-col="left"
+                className="resume-flow-col resume-flow-col-left"
+              >
+                {leftColumnSections.map((s) => s.node)}
+              </div>
             </div>
-            <div
-              data-rb-col="right"
-              className="resume-flow-col resume-flow-col-right"
-            >
-              {rightColumnSections.map((s) => s.node)}
+            <div className="resume-flow-col-right-cell">
+              <div
+                data-rb-col="right"
+                className="resume-flow-col resume-flow-col-right"
+              >
+                {rightColumnSections.map((s) => s.node)}
+              </div>
             </div>
           </div>
         ) : (
