@@ -1660,7 +1660,7 @@ export function ResumeDashboard({
 
             {filter === "all" && !query.trim() && (
               <div
-                className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border-strong bg-surface/50 p-5 text-center dark:border-white/12 dark:bg-surface/30"
+                className="flex h-full min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-[var(--border-strong)] bg-surface/50 p-5 text-center dark:border-white/12 dark:bg-surface/30"
               >
                 <span className="grid size-10 place-items-center rounded-xl border border-accent/20 bg-accent-soft text-accent dark:border-emerald-400/25 dark:text-emerald-300">
                   <Sparkles aria-hidden="true" className="size-4.5" />

@@ -9,7 +9,49 @@ Codex reviews and verifies. Antigravity implements authorized assignments. Both 
 
 ---
 
-## Latest Implementation & Verification Snapshot (2026-12-24 — Wave 4.2 Final Verification & Closure Complete, `HOLD`)
+## Latest Implementation & Verification Snapshot (2026-12-24 — Consolidated Sprint B + C + D Complete, `READY FOR INDEPENDENT REVIEW`, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/`](../../qa/phase3/.app), historical Wave 4/4.1/4.2/5 reports, and untracked `New Text Document.txt` preserved untouched. `package.json` diff empty; zero live AI calls, zero prod DB migrations, zero paid ops, zero commits/pushes, zero deployments.
+- **Final V1 Review Package:** [`docs/release-audit/final-v1/05-CODEX-HANDOFF.md`](../release-audit/final-v1/05-CODEX-HANDOFF.md) (plus `01-IMPLEMENTATION-SUMMARY.md`, `02-VERIFICATION-MATRIX.md`, `03-REMAINING-ISSUES.md`, `04-OWNER-ACCEPTANCE.md`). Persistent state: [`EXECUTION_STATE.json`](EXECUTION_STATE.json).
+
+### Completed Tasks (`23` Modified Files)
+- **Sprint B (Waves 5/6/7):** Fixed `HELP-BACK-FLAKE-01` (`SecondaryPageLayout.tsx`: `signedIn = Boolean(user || hasHint)`), undefined `border-border-strong` (`ResumeDashboard.tsx:1663` → `border-[var(--border-strong)]`), curved `(` thumbnail skill chips (`ResumeThumbnail.tsx:169`), `PREVIEW-HEX-RESIDUAL` (all 11 `src/components/preview/*.tsx` files tokenized; `tests/preview-redesign.test.ts:329` aligned), toast dismiss hit target (`ToastProvider.tsx`), and added `--surface-overlay`, `--brand-foreground`, `--focus-ring` aliases (`globals.css`). Audited all 30 SaaS UX patterns honestly in `final-v1/01-IMPLEMENTATION-SUMMARY.md`.
+- **Sprint C (Wave 8):** Eliminated duplicate brand `<title>` strings on `/how-it-works` & `/about` (preserving `<h1>`s) and tightened meta descriptions on `/how-it-works`, `/guides`, `/preview`, `/resume-examples` (`152–157` chars).
+
+### Fresh Verification Results (`2026-12-24`)
+- `npm run lint`: `EXIT_LINT=0` (`0` errors, `1` pre-existing warn in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `EXIT_TYPECHECK=0`
+- `npm run build`: `EXIT_BUILD=0` (`45/45` routes)
+- `npm test`: `EXIT_TEST=0` (`40/40` files, **`270/270`** passed)
+- `qa/vitest.qa.config.mts`: `EXIT_QA=0` (`7/7` files, **`56` passed, `1` skipped**)
+- `qa/phase3/vitest.config.mts`: `EXIT_QA3=0` (`1/1` file, **`3/3`** passed)
+- Full mocked prod E2E (`16` specs, `task-19582`): **`53/53` passed** (`3.7m`, `0` failed, `0` skipped, `0` flaky)
+- Conflict-path PDF (`verify-w5-00c-pdf.mjs`, IDB open pin fixed): **`14/14` passed** (`121,672 B`/`560` chars, `121,911 B`/`555` chars)
+- 18-viewport matrix + 200% zoom (`verify-w5-18vp.mjs`): **`216/216` + `5/5` passed**, `0` overflows, `aiEditsOk: true` (note `4` unmocked-route `401` console errors in scratch harness)
+- 18-route SEO + OG + links (`sprintc-seo-verify.mjs`): **`EXIT_SEO=0`**, `0` broken links, `0` dup brand titles, `/opengraph-image` **`1200×630` PNG** (`134,272 B`)
+- Solo 5-run benchmark (`bench-w42-closure-5runs.json`): Normal P95 `21.7–30.9 ms` (`12.0 ms` med), Dense P95 `33.7–51.3 ms` (`19.0 ms` med), Offline reconnect med **`323 ms`** (`0` offline PATCHes, `1` reconnect PATCH, `5/5` match)
+- **`tests/e2e/workspace.spec.ts`:** **`BLOCKED`** (`com.docker.service` `Stopped` / `Manual` post-restart; prior Wave 4.2 live DB round-trip `w42-local-db-results.json` carried forward transparently).
+
+### Follow-Up Closures (`25` Total Modified Files)
+- **`DENSE-PAYLOAD-VAR`** (`src/components/resumes/useResumeDraft.ts`): Fixed overlapping-PATCH reference-inequality re-upload via exact snapshot-stripped `JSON.stringify` check; solo 5-run benchmark dropped dense avg payload from `3,437 B` spikes to **`118–128 B` (`-96.4%`)** and normal to **`123–125 B`** (`5/5` match).
+- **`DASH-FILTER-SCROLL-360`** (`src/components/resumes/DashboardHeader.tsx`): Tightened `<400px` filter pill spacing (`navClientW: 321`, `navScrollW: 321`, `pubClippedPx: 0` at `360×800` Light/Dark).
+- **`VP18-MOCK-401`** (`scratch/verify-w5-18vp.mjs`): Mocked `/api/master-bank*` → **`216/216` + `5/5` zoom200, `consoleErrors: []`**.
+- **Post Follow-Up Verification:** `lint` `0` err/`1` warn, `typecheck` `0`, `build` `45/45`, `npm test` `40/40` (`270/270`), `qa` `7/7` (`56` pass/`1` skip), `qa/phase3` `1/1` (`3/3`), 16-spec E2E batch **`52/53`** (`v1-onboarding.spec.ts:636` transient Windows PNG lock) + separate `v1-onboarding.spec.ts` rerun **`3/3` (`15.1s`)**. `workspace.spec.ts` remains **`BLOCKED`** (`com.docker.service` `Stopped`).
+
+### Independent Self-Review Completed (`2026-12-24`, `27` Modified Source/Test Files)
+- Performed both pending Codex reviews (`wave-4.2/05-CODEX-HANDOFF.md` and `final-v1/05-CODEX-HANDOFF.md`) internally per owner instruction.
+- **Verified `PASS`:** `HELP-BACK-FLAKE-01` (`SecondaryPageLayout.tsx` + `AuthProvider.tsx:169,198`) and `W42-01`..`W42-04` (`deleteLocalResumeDraftBranchDetailed`, `hasHistoricalDraft`, `shouldAcceptLocalAck`, `highestKnownRevisionRef`, `conflictResolveSeqRef`, `clearTimers`).
+- **Fixed 3 defects found during review:** (1) `src/app/globals.css` WCAG 2.2 AA contrast (`4` pairs `<4.5:1` → all **`17/17` pairs `>= 4.57:1`**); (2) `src/app/(marketing)/[info]/page.tsx` `/about` `<title>` → `About SkillBridge | Resume Buddy`; (3) extracted `hasTailoredContentChanged` / `hasDiffItemsChanged` into `src/lib/resume/draft-controller.ts` with regression test in `tests/wave4-2-persistence-closure.test.ts`.
+- **Fresh Verification:** `lint` `0` err/`1` warn, `typecheck` `0`, `build` `45/45`, `npm test` `40/40` (**`271/271`**), `qa` `7/7` (`56` pass/`1` skip), `qa/phase3` `1/1` (`3/3`), `sprintc-seo-verify.mjs` `EXIT_SEO=0`, `5` affected Playwright specs **`21/21` (`1.5m`)**, and post-WCAG visual proof (`2026-12-25`, `sprintb-screenshots/after-wcag/`: `13/13` shots, `0` console errors, `0` overflows, idle `themeToggleRaf` `41` frames / `avg 9.4 ms` / `max 24.9 ms`). Docker (`com.docker.service`) remains `Stopped`; only Chromium `1243` is installed.
+- **Live Docker & Emulator Verification (`2026-12-25`, Docker `29.8.2`):** Fresh `verify-w42-local-db.mjs` **`EXIT_LOCAL_DB=0`** (`2026-12-24T20:50:09Z`: `409` conflict, `404` cross-tenant `source_resume_id`, `201` tailored copy `pub_count: 0` / orig `pub_count: 1`, `snapshot_resume_version: "1"`). Scoped 3 strict-mode locators in `tests/e2e/workspace.spec.ts` to `getByRole("article", { name: /^Resume document/ })` (skipping `aria-hidden` `.resume-print-root` portal) and passed **`9/9` (`22.6s`)** against `next start` + real Postgres 16 + PostgREST + Firebase Auth Emulator (HTTPS bridge; user's `npm run dev` PID `17888` untouched).
+- **Next Recommended Action:** Push `performance/resume-buddy-optimization` commit (excluding `New Text Document.txt`). Keep production gate **`HOLD`** until owner clears `AI-02`, `DB-010`, staging revocation, physical devices/One Tap, cross-browser, screen readers, Linux Poppler CI, and legal review.
+
+### Next Recommended Action
+- Owner reviews `docs/release-audit/final-v1/04-OWNER-ACCEPTANCE.md`, decides on git commit/push, starts Docker Desktop to run `workspace.spec.ts`, and initiates Codex independent review. Keep release gate **`HOLD`** until `AI-02`, `DB-010`, staging revocation, cross-browser, physical devices, and screen readers are cleared.
+
+---
+
+## Previous Snapshot (2026-12-24 — Wave 4.2 Final Verification & Closure Complete, `HOLD`)
 
 - **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/src`](../../qa/phase3/.app/src) and historical Wave 4 / Wave 4.1 reports preserved untouched. Zero implementation changes during closure, zero new dependencies, zero prod DB migrations, zero live AI calls, zero paid ops, zero commits/deployments. Wave 5 remains **paused**.
 - **Closure Handoff:** [`docs/release-audit/wave-4.2/05-CODEX-HANDOFF.md`](../release-audit/wave-4.2/05-CODEX-HANDOFF.md).

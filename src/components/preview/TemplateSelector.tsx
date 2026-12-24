@@ -16,23 +16,23 @@ function TemplateThumbnail({ selected }: TemplateThumbnailProps) {
   return (
     <div
       aria-hidden="true"
-      className={`flex h-12 w-9 shrink-0 flex-col gap-1 rounded-md border bg-white p-1.5 dark:bg-[#1B1B24] ${
+      className={`flex h-12 w-9 shrink-0 flex-col gap-1 rounded-md border bg-white p-1.5 dark:bg-elevated ${
         selected
-          ? "border-[#34D399] ring-1 ring-[#34D399]/35"
-          : "border-[#E5E7EB] dark:border-white/[0.12]"
+          ? "border-brand ring-1 ring-brand/35"
+          : "border-border dark:border-white/[0.12]"
       }`}
     >
-      <div className="h-1.5 w-6 rounded-[2px] bg-[#171717]/80 dark:bg-white/80" />
-      <div className="h-px w-full bg-[#E5E7EB] dark:bg-white/[0.12]" />
+      <div className="h-1.5 w-6 rounded-[2px] bg-slate-900/80 dark:bg-white/80" />
+      <div className="h-px w-full bg-slate-200 dark:bg-white/[0.12]" />
       <div className="grid flex-1 grid-cols-[1.5fr_1fr] gap-1 pt-0.5">
         <div className="space-y-1">
-          <div className="h-1 w-full rounded-[1px] bg-[#64748B]/45" />
-          <div className="h-1 w-4/5 rounded-[1px] bg-[#64748B]/30" />
-          <div className="h-1 w-full rounded-[1px] bg-[#64748B]/30" />
+          <div className="h-1 w-full rounded-[1px] bg-slate-500/45" />
+          <div className="h-1 w-4/5 rounded-[1px] bg-slate-500/30" />
+          <div className="h-1 w-full rounded-[1px] bg-slate-500/30" />
         </div>
         <div className="space-y-1">
           <div className="h-1 w-full rounded-[1px] bg-[#7F13EC]/45" />
-          <div className="h-1 w-4/5 rounded-[1px] bg-[#64748B]/30" />
+          <div className="h-1 w-4/5 rounded-[1px] bg-slate-500/30" />
         </div>
       </div>
     </div>
@@ -130,7 +130,7 @@ export function TemplateSelector({
         aria-label={`Select resume template: ${activeSpec.shortName}`}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className="-ml-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-transparent px-2 py-1 text-[14px] font-medium text-[#475569] transition-colors duration-150 hover:bg-black/[0.04] hover:text-[#171717] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 sm:min-h-8 sm:px-1.5 sm:py-0.5 sm:text-[15px] dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink"
+        className="-ml-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-transparent px-2 py-1 text-[14px] font-medium text-[var(--text-secondary)] transition-colors duration-150 hover:bg-black/[0.04] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 sm:min-h-8 sm:px-1.5 sm:py-0.5 sm:text-[15px] dark:hover:bg-white/[0.06]"
       >
         <span className="truncate">{activeSpec.shortName}</span>
         <ChevronDown
@@ -148,7 +148,7 @@ export function TemplateSelector({
           role="listbox"
           aria-label="Available resume templates"
           onKeyDown={handleListKeyDown}
-          className="absolute left-0 top-full z-50 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_16px_40px_-14px_rgba(15,23,42,0.18)] dark:border-white/[0.1] dark:bg-[#14141B] dark:shadow-[0_22px_48px_-14px_rgba(0,0,0,0.85)]"
+          className="absolute left-0 top-full z-50 mt-2 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-border bg-elevated p-1.5 shadow-[var(--shadow-dropdown)] dark:border-white/[0.1]"
         >
           {templates.map((spec) => {
             const selected = spec.id === activeSpec.id;
@@ -163,10 +163,10 @@ export function TemplateSelector({
                   setOpen(false);
                   triggerRef.current?.focus();
                 }}
-                className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 ${
+                className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
                   selected
-                    ? "bg-[#ECFDF5] dark:bg-emerald-500/15"
-                    : "hover:bg-[#F7F8FA] dark:hover:bg-white/[0.05]"
+                    ? "bg-accent-soft dark:bg-emerald-500/15"
+                    : "hover:bg-canvas dark:hover:bg-white/[0.05]"
                 }`}
               >
                 <TemplateThumbnail selected={selected} />
@@ -175,13 +175,13 @@ export function TemplateSelector({
                   <div
                     className={`truncate text-sm font-medium ${
                       selected
-                        ? "text-[#065F46] dark:text-emerald-200"
-                        : "text-[#171717] dark:text-ink"
+                        ? "text-accent dark:text-emerald-200"
+                        : "text-ink"
                     }`}
                   >
                     {spec.shortName}
                   </div>
-                  <div className="mt-0.5 truncate text-xs text-[#64748B] dark:text-ink-muted">
+                  <div className="mt-0.5 truncate text-xs text-ink-muted">
                     {spec.category} · {spec.supportedPaperSizes.map((p) => p.toUpperCase()).join(" / ")}
                   </div>
                 </div>
@@ -189,7 +189,7 @@ export function TemplateSelector({
                 {selected && (
                   <Check
                     aria-hidden="true"
-                    className="h-4 w-4 shrink-0 text-[#065F46] dark:text-emerald-300"
+                    className="h-4 w-4 shrink-0 text-accent dark:text-emerald-300"
                   />
                 )}
               </button>

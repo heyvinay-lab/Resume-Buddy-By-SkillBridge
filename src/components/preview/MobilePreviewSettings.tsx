@@ -119,19 +119,19 @@ export function MobilePreviewSettings({
                 ? { duration: 0 }
                 : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
             }
-            className="relative z-10 max-h-[84dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-[#E5E7EB] bg-white px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl md:mx-auto md:mb-4 md:max-w-lg md:rounded-3xl md:border dark:border-white/[0.1] dark:bg-[#14141B]"
+            className="relative z-10 max-h-[84dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl border-t border-border bg-surface px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 shadow-[var(--shadow-modal)] md:mx-auto md:mb-4 md:max-w-lg md:rounded-3xl md:border dark:border-white/[0.1]"
           >
             <div
               aria-hidden="true"
-              className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#E5E7EB] md:hidden dark:bg-white/[0.16]"
+              className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border md:hidden dark:bg-white/[0.16]"
             />
 
-            <div className="mb-4 flex items-center justify-between border-b border-[#E5E7EB] pb-3 dark:border-white/[0.08]">
+            <div className="mb-4 flex items-center justify-between border-b border-border pb-3 dark:border-white/[0.08]">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#171717] dark:text-ink">
+                <h2 className="font-display text-base font-semibold text-ink">
                   Document settings
                 </h2>
-                <p className="text-xs text-[#64748B] dark:text-ink-muted">
+                <p className="text-xs text-ink-muted">
                   {status.label}
                 </p>
               </div>
@@ -140,29 +140,29 @@ export function MobilePreviewSettings({
                 type="button"
                 onClick={onClose}
                 aria-label="Close document settings"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#E5E7EB] text-[#64748B] transition-colors hover:bg-[#F7F8FA] hover:text-[#171717] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:border-white/[0.1] dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-border text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:border-white/[0.1] dark:hover:bg-white/[0.06]"
               >
                 <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
 
             <div className="space-y-4">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
-                <span className="mb-2 block text-xs font-medium text-[#64748B] dark:text-ink-muted">
+              <div className="rounded-2xl border border-border bg-canvas p-3 dark:border-white/[0.08] dark:bg-white/[0.03]">
+                <span className="mb-2 block text-xs font-medium text-ink-muted">
                   Fit mode
                 </span>
                 <FitModeSelector value={spacingMode} onChange={onChangeSpacingMode} />
               </div>
 
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 dark:border-white/[0.08] dark:bg-white/[0.03]">
+              <div className="rounded-2xl border border-border bg-canvas px-3.5 py-2 dark:border-white/[0.08] dark:bg-white/[0.03]">
                 <div className="flex items-center justify-between py-1">
-                  <span className="text-[13px] font-medium text-[#475569] dark:text-ink-muted">
+                  <span className="text-[13px] font-medium text-[var(--text-secondary)]">
                     Paper size
                   </span>
                   <PaperSizeSelector value={paperSize} onChange={onChangePaperSize} />
                 </div>
 
-                <div className="border-t border-[#E5E7EB] py-1 dark:border-white/[0.08]">
+                <div className="border-t border-border py-1 dark:border-white/[0.08]">
                   <GrayscaleToggle
                     checked={grayscale}
                     onChange={onToggleGrayscale}
@@ -170,8 +170,8 @@ export function MobilePreviewSettings({
                   />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#E5E7EB] py-1 dark:border-white/[0.08]">
-                  <span className="text-[13px] font-medium text-[#475569] dark:text-ink-muted">
+                <div className="flex items-center justify-between border-t border-border py-1 dark:border-white/[0.08]">
+                  <span className="text-[13px] font-medium text-[var(--text-secondary)]">
                     Preview zoom
                   </span>
                   <ZoomControls
@@ -187,8 +187,8 @@ export function MobilePreviewSettings({
                   />
                 </div>
 
-                <div className="flex items-center justify-between border-t border-[#E5E7EB] py-1.5 dark:border-white/[0.08]">
-                  <span className="text-[13px] font-medium text-[#475569] dark:text-ink-muted">
+                <div className="flex items-center justify-between border-t border-border py-1.5 dark:border-white/[0.08]">
+                  <span className="text-[13px] font-medium text-[var(--text-secondary)]">
                     Fullscreen workspace
                   </span>
                   <button
@@ -197,7 +197,7 @@ export function MobilePreviewSettings({
                       onClose();
                       onToggleFullscreen();
                     }}
-                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 text-xs font-medium text-[#171717] hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:border-white/[0.12] dark:bg-[#1B1B24] dark:text-ink"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-elevated px-3 text-xs font-medium text-ink hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:border-white/[0.12]"
                   >
                     {isFullscreen ? (
                       <>
@@ -214,8 +214,8 @@ export function MobilePreviewSettings({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
-                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.06em] text-[#64748B] dark:text-ink-muted">
+              <div className="rounded-2xl border border-border bg-surface p-4 dark:border-white/[0.08] dark:bg-white/[0.02]">
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.06em] text-ink-muted">
                   Manual typography &amp; spacing
                 </p>
                 <ManualLayoutControls

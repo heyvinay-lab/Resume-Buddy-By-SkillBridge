@@ -13,9 +13,10 @@ import {
   buildWebsiteNode,
 } from "@/lib/seo/schema";
 
-const TITLE = "How Resume Buddy Works";
+const HEADING = "How Resume Buddy Works";
+const TITLE = "How It Works";
 const DESCRIPTION =
-  "Verified technical walkthrough of Resume Buddy's 12-section Career Profile, import parsing, evidence-checked AI tailoring, ATS vs Job Match scoring, A4 export, and sharing privacy.";
+  "Technical walkthrough of Resume Buddy's 12-section Career Profile, import parsing, evidence-checked tailoring, ATS vs Job Match, A4 export, and privacy.";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: TITLE,
@@ -69,7 +70,7 @@ export default function HowItWorksPage() {
     buildApplicationNode(),
     buildWebPageNode({
       urlPath: "/how-it-works",
-      name: TITLE,
+      name: HEADING,
       description: DESCRIPTION,
       dateModified: EDITORIAL_LAST_MODIFIED.howItWorks,
     }),
@@ -86,7 +87,7 @@ export default function HowItWorksPage() {
 
       <main id="main-content" className="mx-auto max-w-4xl px-4 py-10 sm:px-8 sm:py-14">
         <ContextualPageHeader
-          title={TITLE}
+          title={HEADING}
           subtitle="How your career records, AI checks, document formatting, and sharing links actually operate under the hood."
           breadcrumbs={[{ label: "Home", href: "/" }, { label: TITLE }]}
         />

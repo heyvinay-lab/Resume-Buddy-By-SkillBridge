@@ -127,35 +127,35 @@ export function PreviewStatusFeedback({
         return (
           <Loader2
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none text-[#64748B] dark:text-ink-muted"
+            className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none text-ink-muted"
           />
         );
       case "overflow":
         return (
           <AlertTriangle
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-[#D97706] dark:text-amber-300"
+            className="h-3.5 w-3.5 shrink-0 text-warning"
           />
         );
       case "failed":
         return (
           <AlertCircle
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-[#DC2626] dark:text-red-400"
+            className="h-3.5 w-3.5 shrink-0 text-error"
           />
         );
       case "multipage":
         return (
           <Layers
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-[#475569] dark:text-slate-300"
+            className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]"
           />
         );
       default:
         return (
           <CheckCircle2
             aria-hidden="true"
-            className="h-3.5 w-3.5 shrink-0 text-[#059669] dark:text-emerald-400"
+            className="h-3.5 w-3.5 shrink-0 text-success"
           />
         );
     }
@@ -176,12 +176,12 @@ export function PreviewStatusFeedback({
         aria-label={`Fit status details: ${status.label}`}
         title={status.label}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex h-8 items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 ${
+        className={`inline-flex h-8 items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
           status.kind === "overflow"
-            ? "bg-amber-50 text-amber-800 hover:bg-amber-100 dark:bg-amber-500/15 dark:text-amber-200"
+            ? "bg-warning-soft text-warning hover:opacity-90"
             : status.kind === "failed"
-              ? "bg-red-50 text-[#DC2626] hover:bg-red-100 dark:bg-red-500/15 dark:text-red-300"
-              : "text-[#475569] hover:bg-[#F7F8FA] hover:text-[#171717] dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink"
+              ? "bg-error-soft text-error hover:opacity-90"
+              : "text-[var(--text-secondary)] hover:bg-canvas hover:text-ink dark:hover:bg-white/[0.06]"
         }`}
       >
         {renderIcon()}
@@ -193,10 +193,10 @@ export function PreviewStatusFeedback({
           id={popoverId}
           role="dialog"
           aria-label="Document measurement details"
-          className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-[#E5E7EB] bg-white p-3.5 text-xs shadow-[0_18px_42px_-12px_rgba(15,23,42,0.2)] dark:border-white/[0.1] dark:bg-[#14141B] dark:shadow-[0_22px_50px_-14px_rgba(0,0,0,0.85)]"
+          className="absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-border bg-elevated p-3.5 text-xs shadow-[var(--shadow-dropdown)] dark:border-white/[0.1]"
         >
-          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2 dark:border-white/[0.08]">
-            <div className="flex items-center gap-1.5 font-semibold text-[#171717] dark:text-ink">
+          <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-border pb-2 dark:border-white/[0.08]">
+            <div className="flex items-center gap-1.5 font-semibold text-ink">
               {renderIcon()}
               <span>
                 {spacingMode === "compact"
@@ -210,7 +210,7 @@ export function PreviewStatusFeedback({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close fit details"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#64748B] hover:bg-[#F7F8FA] hover:text-[#171717] dark:text-ink-muted dark:hover:bg-white/[0.06]"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-muted hover:bg-canvas hover:text-ink dark:hover:bg-white/[0.06]"
             >
               <X aria-hidden="true" className="h-3.5 w-3.5" />
             </button>
@@ -218,30 +218,30 @@ export function PreviewStatusFeedback({
 
           <dl className="space-y-1.5 text-[12px]">
             <div className="flex justify-between gap-2">
-              <dt className="text-[#64748B] dark:text-ink-muted">Status</dt>
-              <dd className="font-medium text-[#171717] dark:text-ink">{status.label}</dd>
+              <dt className="text-ink-muted">Status</dt>
+              <dd className="font-medium text-ink">{status.label}</dd>
             </div>
             {metrics && (
               <>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#64748B] dark:text-ink-muted">Pages</dt>
-                  <dd className="font-medium tabular-nums text-[#171717] dark:text-ink">
+                  <dt className="text-ink-muted">Pages</dt>
+                  <dd className="font-medium tabular-nums text-ink">
                     {metrics.pageCount} {metrics.pageCount === 1 ? "page" : "pages"}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#64748B] dark:text-ink-muted">Filled</dt>
-                  <dd className="font-medium tabular-nums text-[#171717] dark:text-ink">
+                  <dt className="text-ink-muted">Filled</dt>
+                  <dd className="font-medium tabular-nums text-ink">
                     {Math.round(metrics.utilizationPct)}% filled
                   </dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#64748B] dark:text-ink-muted">Paper</dt>
-                  <dd className="font-medium text-[#171717] dark:text-ink">{paperLabel}</dd>
+                  <dt className="text-ink-muted">Paper</dt>
+                  <dd className="font-medium text-ink">{paperLabel}</dd>
                 </div>
                 <div className="flex justify-between gap-2">
-                  <dt className="text-[#64748B] dark:text-ink-muted">Typography</dt>
-                  <dd className="font-medium tabular-nums text-[#171717] dark:text-ink">
+                  <dt className="text-ink-muted">Typography</dt>
+                  <dd className="font-medium tabular-nums text-ink">
                     {metrics.bodyFontPt.toFixed(1)} pt · {metrics.lineHeight.toFixed(2)} line
                   </dd>
                 </div>
@@ -249,7 +249,7 @@ export function PreviewStatusFeedback({
             )}
           </dl>
 
-          <p className="mt-3 border-t border-[#E5E7EB] pt-2 text-[11px] leading-relaxed text-[#64748B] dark:border-white/[0.08] dark:text-ink-muted">
+          <p className="mt-3 border-t border-border pt-2 text-[11px] leading-relaxed text-ink-muted dark:border-white/[0.08]">
             {spec.atsCompatibilityNote}
           </p>
         </div>
@@ -291,8 +291,8 @@ export function PreviewOverflowAlert({
       role="alert"
       className={`mx-auto mb-3 flex w-full max-w-[794px] flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs font-medium print:hidden ${
         exportError || status.kind === "failed"
-          ? "border-red-200 bg-red-50 text-[#DC2626] dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300"
-          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200"
+          ? "border-error/30 bg-error-soft text-error"
+          : "border-warning/30 bg-warning-soft text-warning"
       }`}
     >
       <div className="flex items-center gap-2">
@@ -308,7 +308,7 @@ export function PreviewOverflowAlert({
         <button
           type="button"
           onClick={onResetLayout}
-          className="rounded-lg border border-red-300 bg-white/80 px-2.5 py-1 text-[11px] font-semibold text-[#DC2626] transition-colors hover:bg-white dark:border-red-500/40 dark:bg-white/10 dark:text-red-200"
+          className="rounded-lg border border-error/40 bg-surface/80 px-2.5 py-1 text-[11px] font-semibold text-error transition-colors hover:bg-surface dark:bg-white/10"
         >
           Retry measurement
         </button>

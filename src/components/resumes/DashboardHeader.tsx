@@ -73,7 +73,7 @@ export function DashboardHeader({
       {filterTabs.map((tab) => {
         const active = filter === tab.key;
         const isZero = tab.count === 0;
-        const itemClassName = `relative isolate inline-flex min-h-11 sm:h-10 sm:min-h-0 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 min-[360px]:px-3 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+        const itemClassName = `relative isolate inline-flex min-h-11 sm:h-10 sm:min-h-0 shrink-0 items-center gap-1 min-[400px]:gap-1.5 whitespace-nowrap rounded-xl px-2 min-[400px]:px-3 text-xs min-[400px]:text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
           active ? "text-accent dark:text-emerald-300" : "text-ink-muted hover:text-ink"
         }`;
 

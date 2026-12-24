@@ -18,11 +18,11 @@
   --color-primary: #34d399;
   --color-primary-hover: #10b981;
   --color-primary-ink: #052e16;
-  --color-success: oklch(0.55 0.145 160);
+  --color-success: oklch(0.5 0.135 160);
   --color-success-soft: oklch(0.96 0.03 160);
-  --color-warning: oklch(0.62 0.165 65);
+  --color-warning: oklch(0.5 0.145 58);
   --color-warning-soft: oklch(0.96 0.04 75);
-  --color-error: oklch(0.56 0.21 25);
+  --color-error: oklch(0.51 0.2 25);
   --color-error-soft: oklch(0.96 0.035 22);
   --color-focus: oklch(0.63 0.15 160 / 0.55);
 
@@ -41,6 +41,7 @@
     --surface-elevated: var(--color-elevated);
     --surface-hover: oklch(0.968 0.006 85);
     --surface-selected: oklch(0.965 0.025 160);
+    --surface-overlay: oklch(0.14 0.01 80 / 0.42);
 
     /* Text hierarchy (all pairs verified >= 4.5:1 on light canvas/surface) */
     --text-primary: var(--color-ink);
@@ -59,11 +60,13 @@
     --brand-active: oklch(0.65 0.15 160);
     --brand-subtle: oklch(0.97 0.024 160);
     --brand-text: #047857;
+    --brand-foreground: var(--color-primary-ink);
+    --focus-ring: var(--color-focus);
 
     /* Semantic statuses */
-    --success: oklch(0.55 0.145 160);
-    --warning: oklch(0.58 0.165 65);
-    --danger: oklch(0.54 0.21 25);
+    --success: var(--color-success);
+    --warning: var(--color-warning);
+    --danger: var(--color-error);
     --info: oklch(0.52 0.13 245);
 
     /* Studio desk & elevation layers */
@@ -105,7 +108,7 @@
     --color-ink-muted: #a1a1b0;
     --color-border: rgba(255, 255, 255, 0.08);
     --color-accent: #34d399;
-    --color-accent-soft: rgba(52, 211, 153, 0.16);
+    --color-accent-soft: rgba(52, 211, 153, 0.12);
     --color-brand-hover: oklch(0.77 0.145 160);
     --color-brand-soft: oklch(0.28 0.055 160 / 0.35);
     --color-success: oklch(0.78 0.145 160);
@@ -122,6 +125,7 @@
     --surface-elevated: var(--color-elevated);
     --surface-hover: oklch(0.21 0.014 275);
     --surface-selected: oklch(0.28 0.055 160 / 0.35);
+    --surface-overlay: oklch(0.02 0.01 275 / 0.65);
     --text-primary: var(--color-ink);
     --text-secondary: oklch(0.84 0.012 275);
     --text-muted: var(--color-ink-muted);
@@ -130,6 +134,8 @@
     --border-default: var(--color-border);
     --border-strong: rgba(255, 255, 255, 0.16);
     --brand-text: #34d399;
+    --brand-foreground: var(--color-primary-ink);
+    --focus-ring: var(--color-focus);
     --success: var(--color-success);
     --warning: var(--color-warning);
     --danger: var(--color-error);

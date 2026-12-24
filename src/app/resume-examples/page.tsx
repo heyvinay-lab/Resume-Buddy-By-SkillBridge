@@ -15,7 +15,7 @@ import {
 
 const TITLE = "Synthetic Resume Examples & Walkthroughs";
 const DESCRIPTION =
-  "Six clearly labeled synthetic product walkthroughs showing student resumes without work experience, internship tailoring, mandatory gap detection, and PDF checking.";
+  "Six synthetic walkthroughs showing student resumes without experience, internship tailoring, mandatory requirement gap detection, and selectable PDF checks.";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: TITLE,

@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   canApplyFreshServerVersion,
   deriveSavePresentation,
+  hasDiffItemsChanged,
+  hasTailoredContentChanged,
   resolveBroadcastFetchOutcome,
   shouldAcceptLocalAck,
 } from "@/lib/resume/draft-controller";
@@ -620,5 +622,51 @@ describe("Wave 4.2 — Behavioral Regression Suite (W42-01..W42-04)", () => {
     expect(reauthFailedHist.text).toContain("Your latest changes are not backed up.");
     expect(reauthFailedHist.showReauthLink).toBe(true);
     expect(reauthFailedHist.showConflictActions).toBe(true);
+  });
+
+  it("DENSE-PAYLOAD-VAR: omits identical tailored_content/diff_items clones after overlapping PATCH while never dropping real edits", () => {
+    const base = makeResume();
+    // Same reference fast path
+    expect(hasTailoredContentChanged(base.tailored_content, base.tailored_content)).toBe(false);
+    expect(hasDiffItemsChanged(base.diff_items, base.diff_items)).toBe(false);
+
+    // Fresh JSON.parse clone with identical content (overlapping PATCH response case)
+    const cloned = JSON.parse(JSON.stringify(base.tailored_content)) as TailoredResume["tailored_content"];
+    expect(cloned).not.toBe(base.tailored_content);
+    expect(hasTailoredContentChanged(cloned, base.tailored_content)).toBe(false);
+
+    // Server-hydrated analysis_snapshot ignored when candidate content is unchanged
+    const withSnapshot = {
+      ...cloned,
+      analysis_snapshot: {
+        schemaVersion: 1,
+        resumeId: base.id,
+        resumeVersion: "10",
+      } as unknown as TailoredResume["tailored_content"]["analysis_snapshot"],
+    };
+    expect(hasTailoredContentChanged(base.tailored_content, withSnapshot)).toBe(false);
+
+    // Real edit always detected
+    const edited = { ...cloned, summary: "Updated summary wording." };
+    expect(hasTailoredContentChanged(edited, base.tailored_content)).toBe(true);
+
+    // diff_items clone vs edit
+    const diffBase: TailoredResume["diff_items"] = [
+      {
+        id: "d1",
+        section: "summary",
+        source_item_id: null,
+        bullet_index: null,
+        original_text: "A",
+        suggested_text: "B",
+        matched_keywords: [],
+        rationale: "R",
+        status: "pending",
+      },
+    ];
+    const diffClone = JSON.parse(JSON.stringify(diffBase)) as TailoredResume["diff_items"];
+    const diffEdited = [{ ...diffClone[0], status: "accepted" as const }];
+    expect(hasDiffItemsChanged(diffClone, diffBase)).toBe(false);
+    expect(hasDiffItemsChanged(diffEdited, diffBase)).toBe(true);
   });
 });

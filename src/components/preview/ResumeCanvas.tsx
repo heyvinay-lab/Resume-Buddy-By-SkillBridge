@@ -59,7 +59,7 @@ export function ResumeCanvas({
           onResetLayout={onResetLayout}
         />
 
-        <div className="w-full [&_.resume-page-sheet]:border [&_.resume-page-sheet]:border-[#E5E7EB]/80 [&_.resume-page-sheet]:shadow-[0_14px_38px_-14px_rgba(15,23,42,0.14)] dark:[&_.resume-page-sheet]:border-white/[0.08] dark:[&_.resume-page-sheet]:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.85)] print:[&_.resume-page-sheet]:border-none print:[&_.resume-page-sheet]:shadow-none">
+        <div className="w-full [&_.resume-page-sheet]:border [&_.resume-page-sheet]:border-border/80 [&_.resume-page-sheet]:shadow-[var(--shadow-toolbar)] dark:[&_.resume-page-sheet]:border-white/[0.08] dark:[&_.resume-page-sheet]:shadow-[var(--shadow-modal)] print:[&_.resume-page-sheet]:border-none print:[&_.resume-page-sheet]:shadow-none">
           <ResumeRenderer
             templateId={templateId}
             spacingMode={spacingMode}

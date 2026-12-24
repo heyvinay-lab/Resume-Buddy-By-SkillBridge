@@ -82,7 +82,7 @@ export function ZoomControls({
         disabled={!canZoomOut}
         aria-label="Zoom out"
         title="Zoom out"
-        className={`inline-flex ${btnHeight} w-8 items-center justify-center rounded-xl text-[#475569] transition-colors duration-150 hover:bg-[#F7F8FA] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink`}
+        className={`inline-flex ${btnHeight} w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors duration-150 hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:hover:bg-white/[0.06]`}
       >
         <Minus aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
@@ -95,7 +95,7 @@ export function ZoomControls({
         aria-controls={menuId}
         aria-label={`Zoom options (${effectiveZoomPct}%)`}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex ${btnHeight} min-w-[3.1rem] items-center justify-center rounded-xl px-1 text-[13px] font-medium tabular-nums text-[#171717] transition-colors duration-150 hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:text-ink dark:hover:bg-white/[0.06]`}
+        className={`inline-flex ${btnHeight} min-w-[3.1rem] items-center justify-center rounded-xl px-1 text-[13px] font-medium tabular-nums text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:hover:bg-white/[0.06]`}
       >
         {effectiveZoomPct}%
       </button>
@@ -106,7 +106,7 @@ export function ZoomControls({
         disabled={!canZoomIn}
         aria-label="Zoom in"
         title="Zoom in"
-        className={`inline-flex ${btnHeight} w-8 items-center justify-center rounded-xl text-[#475569] transition-colors duration-150 hover:bg-[#F7F8FA] hover:text-[#171717] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink`}
+        className={`inline-flex ${btnHeight} w-8 items-center justify-center rounded-xl text-[var(--text-secondary)] transition-colors duration-150 hover:bg-canvas hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:hover:bg-white/[0.06]`}
       >
         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
       </button>
@@ -116,7 +116,7 @@ export function ZoomControls({
           id={menuId}
           role="menu"
           aria-label="Zoom options"
-          className="absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_14px_34px_-12px_rgba(15,23,42,0.18)] dark:border-white/[0.1] dark:bg-[#14141B]"
+          className="absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-border bg-elevated p-1.5 shadow-[var(--shadow-dropdown)] dark:border-white/[0.1]"
         >
           {fitModes.map((preset) => (
             <button
@@ -129,17 +129,17 @@ export function ZoomControls({
                 setOpen(false);
                 pctButtonRef.current?.focus();
               }}
-              className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 ${
+              className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
                 preset.active
-                  ? "bg-[#ECFDF5] font-semibold text-[#065F46] dark:bg-emerald-500/15 dark:text-emerald-200"
-                  : "text-[#171717] hover:bg-[#F7F8FA] dark:text-ink dark:hover:bg-white/[0.06]"
+                  ? "bg-accent-soft font-semibold text-accent dark:bg-emerald-500/15 dark:text-emerald-200"
+                  : "text-ink hover:bg-canvas dark:hover:bg-white/[0.06]"
               }`}
             >
               <span>{preset.label}</span>
               {preset.active && (
                 <Check
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 shrink-0 text-[#065F46] dark:text-emerald-300"
+                  className="h-3.5 w-3.5 shrink-0 text-accent dark:text-emerald-300"
                 />
               )}
             </button>
@@ -147,7 +147,7 @@ export function ZoomControls({
 
           <div
             role="separator"
-            className="my-1 border-t border-[#E5E7EB] dark:border-white/[0.08]"
+            className="my-1 border-t border-border dark:border-white/[0.08]"
           />
 
           <div className="max-h-80 overflow-y-auto overscroll-contain">
@@ -164,17 +164,17 @@ export function ZoomControls({
                     setOpen(false);
                     pctButtonRef.current?.focus();
                   }}
-                  className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 ${
+                  className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-xs tabular-nums transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
                     active
-                      ? "bg-[#ECFDF5] font-semibold text-[#065F46] dark:bg-emerald-500/15 dark:text-emerald-200"
-                      : "text-[#171717] hover:bg-[#F7F8FA] dark:text-ink dark:hover:bg-white/[0.06]"
+                      ? "bg-accent-soft font-semibold text-accent dark:bg-emerald-500/15 dark:text-emerald-200"
+                      : "text-ink hover:bg-canvas dark:hover:bg-white/[0.06]"
                   }`}
                 >
                   <span>{pct}%</span>
                   {active && (
                     <Check
                       aria-hidden="true"
-                      className="h-3.5 w-3.5 shrink-0 text-[#065F46] dark:text-emerald-300"
+                      className="h-3.5 w-3.5 shrink-0 text-accent dark:text-emerald-300"
                     />
                   )}
                 </button>

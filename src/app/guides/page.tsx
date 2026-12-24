@@ -15,7 +15,7 @@ import {
 
 const TITLE = "Resume Writing & ATS Guides";
 const DESCRIPTION =
-  "Practical resume writing guides for students, fresh graduates, internship applicants, and career switchers—covering first resumes, project bullets, tailoring, and PDF checks.";
+  "Practical guides for students, graduates, and career switchers covering first resumes, project bullets, truthful job tailoring, ATS checks, and PDF export.";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: TITLE,

@@ -647,3 +647,37 @@ export function resolveBroadcastFetchOutcome(params: {
     }),
   };
 }
+
+function serializeContentWithoutSnapshot(
+  content: TailoredResume["tailored_content"]
+): string {
+  const { analysis_snapshot: _ignoredSnapshot, ...contentWithoutSnapshot } = content;
+  void _ignoredSnapshot;
+  return JSON.stringify(contentWithoutSnapshot);
+}
+
+/**
+ * Exact content delta check for PATCH payload construction.
+ * Avoids re-uploading multi-KB tailored_content when an overlapping PATCH
+ * response replaced `before` with a fresh JSON.parse() object reference.
+ * Ignores server-hydrated analysis_snapshot and safely returns true on
+ * Postgres jsonb key reordering (never drops a real edit).
+ */
+export function hasTailoredContentChanged(
+  nextContent: TailoredResume["tailored_content"],
+  prevContent: TailoredResume["tailored_content"]
+): boolean {
+  if (nextContent === prevContent) return false;
+  return (
+    serializeContentWithoutSnapshot(nextContent) !==
+    serializeContentWithoutSnapshot(prevContent)
+  );
+}
+
+export function hasDiffItemsChanged(
+  nextDiffItems: TailoredResume["diff_items"],
+  prevDiffItems: TailoredResume["diff_items"]
+): boolean {
+  if (nextDiffItems === prevDiffItems) return false;
+  return JSON.stringify(nextDiffItems) !== JSON.stringify(prevDiffItems);
+}

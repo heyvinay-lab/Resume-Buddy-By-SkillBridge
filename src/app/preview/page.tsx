@@ -15,7 +15,7 @@ import {
 
 const TITLE = "Resume Layout Preview";
 const DESCRIPTION =
-  "Preview Resume Buddy's Portfolio Classic A4 resume layout with Smart Auto Fit, US Letter sizing, grayscale verification, selectable PDF, and Word (.docx) export.";
+  "Preview Portfolio Classic A4 and US Letter layouts with Smart Auto Fit, grayscale check, selectable-text PDF export, and editable Word (.docx) download.";
 
 export const metadata: Metadata = buildPublicMetadata({
   title: TITLE,

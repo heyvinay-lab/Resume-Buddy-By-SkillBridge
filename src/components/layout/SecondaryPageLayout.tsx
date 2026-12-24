@@ -71,7 +71,9 @@ function SecondaryPageHeaderInner({
     () => false
   );
   const user = auth?.user ?? null;
-  const signedIn = Boolean(user || (auth?.loading && hasHint));
+  // Deferred-auth public routes (e.g. /help) start with auth.loading=false;
+  // rely on the session hint until Firebase resolves and clears stale hints.
+  const signedIn = Boolean(user || hasHint);
   const resolvedFallback =
     backFallback ?? (publicMode && !signedIn ? "/" : "/dashboard");
 

@@ -166,10 +166,10 @@ const LightweightResumeThumbnail = memo(function LightweightResumeThumbnail({
                 snippet.skill_tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded px-1.5 py-[1px] text-[7px] font-medium text-slate-700"
+                    className="rounded border px-1.5 py-[1px] text-[7px] font-medium text-slate-700"
                     style={{
-                      backgroundColor: `${accent}14`,
-                      borderLeft: `2px solid ${accent}`,
+                      backgroundColor: `${accent}12`,
+                      borderColor: `${accent}33`,
                     }}
                   >
                     {tag}

@@ -2,6 +2,29 @@
 
 All notable local engineering changes are logged here. No production deployment has occurred.
 
+## 2026-12-24 — Consolidated Sprint B + C + D (Final V1 Preparation — HOLD)
+
+### Fixed & Polished (`23` files, zero `package.json` changes)
+- **`HELP-BACK-FLAKE-01` (`src/components/layout/SecondaryPageLayout.tsx`):** Fixed deferred-auth `/help` `Back` fallback race (`signedIn = Boolean(user || hasHint)`).
+- **Dashboard & Thumbnail Visual Bugs (`src/components/resumes/ResumeDashboard.tsx`, `src/components/resume/ResumeThumbnail.tsx`):** Replaced undefined `border-border-strong` (pitch-black dashed border) with `border-[var(--border-strong)]`; replaced curved `borderLeft` + `rounded` thumbnail skill chips with full subtle `border`.
+- **`PREVIEW-HEX-RESIDUAL` (11 files in `src/components/preview/`):** Tokenized all UI-chrome hex literals to semantic tokens (preserving `MANUAL_ACCENT_PRESETS` and `#7F13EC` miniature swatch); updated `tests/preview-redesign.test.ts:329`.
+- **Tokens & Touch Target (`src/app/globals.css`, `src/components/ui/ToastProvider.tsx`):** Added `--surface-overlay`, `--brand-foreground`, `--focus-ring`; expanded toast dismiss button hit area with focus ring.
+- **`DENSE-PAYLOAD-VAR` (`src/components/resumes/useResumeDraft.ts`):** Eliminated redundant full-document re-uploads on overlapping `PATCH` responses using exact snapshot-stripped `JSON.stringify` comparison (`3,437 B` spikes → `118–128 B` dense / `123–125 B` normal across all 5 runs, `-96.4%`, `5/5` match).
+- **`DASH-FILTER-SCROLL-360` (`src/components/resumes/DashboardHeader.tsx`):** Tightened `<400px` filter pill spacing (`navClientW: 321`, `navScrollW: 321`, `pubClippedPx: 0` at `360×800` Light/Dark).
+- **`VP18-MOCK-401` (`scratch/verify-w5-18vp.mjs`):** Added missing `/api/master-bank*` mock → `216/216` + `5/5` zoom200 with **`consoleErrors: []`**.
+- **Independent Self-Review Fixes (`src/app/globals.css`, `src/app/(marketing)/[info]/page.tsx`, `src/lib/resume/draft-controller.ts`, `src/components/resumes/useResumeDraft.ts`, `tests/wave4-2-persistence-closure.test.ts`):**
+  - Tuned Light `--color-warning`/`--color-error`/`--color-success` (aligned `:root` `--warning`/`--danger`/`--success`) and Dark `--color-accent-soft` (`0.16` → `0.12` alpha) so all **`17/17`** semantic token pairs pass WCAG 2.2 AA (`>= 4.57:1`).
+  - Cleaned `/about` `<title>` to `About SkillBridge | Resume Buddy`.
+  - Extracted `hasTailoredContentChanged` and `hasDiffItemsChanged` into `draft-controller.ts` with 6-case regression test (`npm test`: **`271/271`**; `5` affected Playwright specs: **`21/21`**).
+- **SEO Titles & Snippets (`src/app/how-it-works/page.tsx`, `src/app/(marketing)/[info]/page.tsx`, `src/app/{guides,preview,resume-examples}/page.tsx`):** Removed duplicate `"Resume Buddy | Resume Buddy"` titles (preserving `<h1>` text) and tightened meta descriptions to `152–157` chars.
+
+### Verified & Documented
+- `lint` `0` err/`1` warn, `typecheck` `0`, `build` `45/45`, `npm test` `40/40` (`270/270`), `qa` `7/7` (`56` pass/`1` skip), `qa/phase3` `1/1` (`3/3`), mocked prod E2E `16` specs **`53/53`** (`3.7m`, `0` flaky), `verify-w5-00c-pdf.mjs` **`14/14`**, `18`-viewport matrix **`216/216` + `5/5` zoom200** (`0` overflow), SEO/OG/links **`18/18` + `1200×630` PNG** (`0` broken), solo `5`-run benchmark (`normal` P95 `21.7–30.9 ms`, `dense` P95 `33.7–51.3 ms`, `offlineReconnect` med `323 ms`, `5/5` match).
+- **Live Docker & Emulator Closure (`tests/e2e/workspace.spec.ts`, Docker `29.8.2`):** Started Docker Desktop, fixed `-h 127.0.0.1` TCP readiness check in scratch runners, scoped 3 strict-mode locators in `workspace.spec.ts` to `getByRole("article", { name: /^Resume document/ })` (avoiding the `aria-hidden` `.resume-print-root` portal), re-verified `verify-w42-local-db.mjs` (`EXIT_LOCAL_DB=0`, `2026-12-24T20:50:09Z`), and passed `tests/e2e/workspace.spec.ts` **`9/9` (`22.6s`)** via `next start` + real Auth Emulator HTTPS bridge.
+- Added `docs/project/EXECUTION_STATE.json` and `docs/release-audit/final-v1/{01-IMPLEMENTATION-SUMMARY,02-VERIFICATION-MATRIX,03-REMAINING-ISSUES,04-OWNER-ACCEPTANCE,05-CODEX-HANDOFF}.md`.
+
+---
+
 ## 2026-12-24 — Wave 4.2 Final Verification & Closure (HOLD — Wave 5 Paused)
 
 ### Verification Added (No Application Source Changes)

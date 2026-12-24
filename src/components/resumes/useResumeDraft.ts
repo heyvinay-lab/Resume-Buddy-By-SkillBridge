@@ -15,6 +15,8 @@ import {
   classifySaveError,
   computeRetryBackoffMs,
   deriveSavePresentation,
+  hasDiffItemsChanged,
+  hasTailoredContentChanged,
   isDraftDirtyWithInFlight,
   MAX_AUTO_RETRIES,
   resolveBroadcastFetchOutcome,
@@ -426,6 +428,14 @@ export function useResumeDraft(
           };
 
           try {
+            const tailoredContentChanged = hasTailoredContentChanged(
+              snapshot.tailored_content,
+              before.tailored_content
+            );
+            const diffItemsChanged = hasDiffItemsChanged(
+              snapshot.diff_items,
+              before.diff_items
+            );
             const response = await patchResumeById(
               snapshot.id,
               {
@@ -433,10 +443,10 @@ export function useResumeDraft(
                 title: snapshot.title.trim() || "Untitled resume",
                 template_id: snapshot.template_id,
                 spacing_mode: snapshot.spacing_mode,
-                ...(snapshot.tailored_content !== before.tailored_content
+                ...(tailoredContentChanged
                   ? { tailored_content: snapshot.tailored_content }
                   : {}),
-                ...(snapshot.diff_items !== before.diff_items
+                ...(diffItemsChanged
                   ? { diff_items: snapshot.diff_items }
                   : {}),
               },

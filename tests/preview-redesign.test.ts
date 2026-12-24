@@ -326,7 +326,7 @@ describe("Preview Redesign — Single-Row Templates Workspace & Untouched Navbar
     expect(workspaceHtml).toContain("Templates");
     expect(workspaceHtml).toContain("Portfolio Classic");
     expect(workspaceHtml).toContain('data-testid="preview-action-row"');
-    expect(workspaceHtml).toContain("#34D399");
+    expect(workspaceHtml).toMatch(/ring-brand\/60|bg-brand|#34D399/);
     expect(workspaceHtml).not.toContain("Template and ATS layout details");
 
     const pageHtml = withAppProviders(

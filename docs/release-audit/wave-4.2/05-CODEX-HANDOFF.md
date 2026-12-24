@@ -66,3 +66,12 @@
 
 - **Not executed / unavailable:** Wave 4.1 isolated browser baseline for `W42-03` (`7 → 12 → 9`); `tests/e2e/workspace.spec.ts` against latest build; `W42-04-D` simultaneous dual-click in browser (guarded by `conflictResolveSeqRef` by source inspection); `W4-T04` cold offline reload (`PARTIALLY VERIFIED`, Option A — no SW offline shell); `AI-02` live Gemini/Groq run (`BLOCKED`); physical Android/iOS + Google One Tap (`BLOCKED`); Firefox/WebKit & screen readers (`NOT TESTED`); production `010_performance_indexes.sql` & deployment (**NOT APPROVED**).
 - **Recommended next step:** Codex independent sign-off on Wave 4.2 closure before owner authorizes resuming Wave 5 or addressing remaining non-code release gates.
+
+## 7. Owner-Directed Independent Self-Review (`2026-12-24`)
+
+Per owner instruction (`"any codex handoff at these moment you have to do all by your self"`), verified `W42-01`..`W42-04` directly against canonical `src/lib/resume/local-drafts.ts`, `src/components/resumes/useResumeDraft.ts`, and `src/lib/resume/draft-controller.ts`:
+- `W42-01` **ACCEPTED (local):** Atomic single-`readwrite`-tx `recordMatchesDeleteSnapshot` + `store.delete` and `sawModified` branch refresh confirmed by source inspection and live browser test.
+- `W42-02` **ACCEPTED (local):** `hasHistoricalDraft` + `shouldAcceptLocalAck` verified; hydration cannot falsely mark active edits `DURABLE` or clobber `REAUTH_REQUIRED`.
+- `W42-03` **ACCEPTED (local):** `highestKnownRevisionRef`, `expectedResumeId`, `minRequiredRevision`, bounded `MAX_BROADCAST_STALE_RETRIES = 2`, and `clearTimers()` cleanup of `broadcastRetryTimerRef` confirmed (Wave 4.1 isolated baseline remains unavailable).
+- `W42-04` **ACCEPTED (local):** `conflictResolveSeqRef` + `conflictInstanceIdRef` + post-await `liveMinRevision` revalidation prevent superseded double-clicks or stale fetches from discarding active edits.
+- Also extracted & unit-tested `hasTailoredContentChanged` / `hasDiffItemsChanged` (`tests/wave4-2-persistence-closure.test.ts`, **`271/271`** root tests passing; `wave4-1` + `wave4-2` Playwright specs **`14/14`** re-verified passing). Overall release remains **`HOLD`** strictly for non-code/Docker/owner gates.

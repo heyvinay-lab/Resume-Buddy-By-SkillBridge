@@ -157,7 +157,7 @@ test("owner isolation, fixed and live links, contact privacy, revocation, and ac
   } });
   expect(live.status()).toBe(200);
   await page.reload();
-  await expect(page.getByText("Second public version")).toBeVisible();
+  await expect(page.getByRole("article", { name: /^Resume document/ }).getByText("Second public version")).toBeVisible();
   await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
 
   const revoked = await request.put(`${path}/publication`, { headers: owner.headers, data: { action: "revoke" } });
@@ -196,7 +196,7 @@ test("public PDF preserves selectable text on one and multiple pages", async ({ 
   } });
   const { publication } = await published.json();
   await page.goto(`/r/${publication.slug}`);
-  await expect(page.getByText("Complete PDF text")).toBeVisible();
+  await expect(page.getByRole("article", { name: /^Resume document/ }).getByText("Complete PDF text")).toBeVisible();
   const one = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   const first = await extractText(new Uint8Array(one), { mergePages: true });
   expect(first.totalPages).toBe(1);
@@ -204,7 +204,7 @@ test("public PDF preserves selectable text on one and multiple pages", async ({ 
 
   await save(single.revision, true);
   await page.reload();
-  await expect(page.getByText(/Project 14 note 7/)).toBeVisible();
+  await expect(page.getByRole("article", { name: /^Resume document/ }).getByText(/Project 14 note 7/)).toBeVisible();
   const multi = await page.pdf({ preferCSSPageSize: true, printBackground: true });
   const last = await extractText(new Uint8Array(multi), { mergePages: true });
   expect(last.totalPages).toBeGreaterThan(1);

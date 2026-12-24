@@ -49,11 +49,11 @@ function SliderControl({
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={id}
-          className="text-xs font-medium text-[#171717] dark:text-ink"
+          className="text-xs font-medium text-ink"
         >
           {label}
         </label>
-        <span className="text-xs font-semibold tabular-nums text-[#065F46] dark:text-emerald-300">
+        <span className="text-xs font-semibold tabular-nums text-accent dark:text-emerald-300">
           {displayValue}
         </span>
       </div>
@@ -65,7 +65,7 @@ function SliderControl({
         step={step}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-[#E5E7EB] accent-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:bg-white/[0.12]"
+        className="h-2 w-full cursor-pointer appearance-none rounded-full bg-border accent-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:bg-white/[0.12]"
       />
     </div>
   );
@@ -96,7 +96,7 @@ export function ManualLayoutControls({
   return (
     <div className={compact ? "space-y-4" : "space-y-4"}>
       <div className="space-y-1.5">
-        <span className="block text-xs font-medium text-[#171717] dark:text-ink">
+        <span className="block text-xs font-medium text-ink">
           Font pairing
         </span>
         <div
@@ -129,10 +129,10 @@ export function ManualLayoutControls({
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-[#171717] dark:text-ink">
+          <span className="text-xs font-medium text-ink">
             Document accent
           </span>
-          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-mono text-[#64748B] dark:text-ink-muted">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-mono text-ink-muted">
             <span>{layout.accent_color.toUpperCase()}</span>
             <input
               type="color"
@@ -141,7 +141,7 @@ export function ManualLayoutControls({
               onChange={(event) =>
                 onUpdateLayout({ accent_color: event.target.value })
               }
-              className="h-6 w-6 cursor-pointer rounded border border-[#E5E7EB] bg-transparent p-0 dark:border-white/[0.14]"
+              className="h-6 w-6 cursor-pointer rounded border border-border bg-transparent p-0 dark:border-white/[0.14]"
             />
           </label>
         </div>
@@ -159,10 +159,10 @@ export function ManualLayoutControls({
                 aria-pressed={active}
                 onClick={() => onUpdateLayout({ accent_color: preset.color })}
                 style={{ backgroundColor: preset.color }}
-                className={`h-8 w-8 rounded-full border-2 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 ${
+                className={`h-8 w-8 rounded-full border-2 transition-transform duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
                   active
-                    ? "scale-110 border-[#171717] ring-2 ring-[#34D399]/40 dark:border-white"
-                    : "border-white shadow-sm hover:scale-105 dark:border-[#1E1E28]"
+                    ? "scale-110 border-ink ring-2 ring-brand/40"
+                    : "border-surface shadow-sm hover:scale-105 dark:border-elevated"
                 }`}
               />
             );
@@ -253,7 +253,7 @@ export function ManualLayoutControls({
         <button
           type="button"
           onClick={onReset}
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-[#F7F8FA] px-3.5 py-2 text-xs font-semibold text-[#171717] transition-colors hover:bg-[#EFF1F5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-ink dark:hover:bg-white/[0.08]"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-semibold text-ink transition-colors hover:bg-[var(--surface-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:border-white/[0.1] dark:bg-white/[0.04] dark:hover:bg-white/[0.08]"
         >
           <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
           <span>Reset to defaults</span>

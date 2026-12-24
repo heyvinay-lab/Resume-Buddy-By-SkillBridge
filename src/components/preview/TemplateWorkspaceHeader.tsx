@@ -290,14 +290,14 @@ export function TemplateWorkspaceHeader({
 
               <span
                 aria-hidden="true"
-                className="mx-0.5 hidden h-5 w-px shrink-0 bg-[#E5E7EB] md:inline-block dark:bg-white/[0.12]"
+                className="mx-0.5 hidden h-5 w-px shrink-0 bg-border md:inline-block dark:bg-white/[0.12]"
               />
 
               <PaperSizeSelector value={paperSize} onChange={onChangePaperSize} />
 
               <span
                 aria-hidden="true"
-                className="mx-0.5 hidden h-5 w-px shrink-0 bg-[#E5E7EB] md:inline-block dark:bg-white/[0.12]"
+                className="mx-0.5 hidden h-5 w-px shrink-0 bg-border md:inline-block dark:bg-white/[0.12]"
               />
 
               <button
@@ -306,11 +306,11 @@ export function TemplateWorkspaceHeader({
                 aria-expanded={mobileSettingsOpen}
                 aria-label="Open preview settings"
                 title="Document settings"
-                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-medium text-[#171717] transition-colors hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 md:min-h-10 lg:px-2.5 dark:text-ink dark:hover:bg-white/[0.06]"
+                className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-xs font-medium text-ink transition-colors hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 md:min-h-10 lg:px-2.5 dark:hover:bg-white/[0.06]"
               >
                 <SlidersHorizontal
                   aria-hidden="true"
-                  className="h-3.5 w-3.5 text-[#475569] dark:text-ink-muted"
+                  className="h-3.5 w-3.5 text-[var(--text-secondary)]"
                 />
                 <span className="md:hidden lg:inline">Settings</span>
               </button>
@@ -318,7 +318,7 @@ export function TemplateWorkspaceHeader({
               <div className="inline-flex items-center md:hidden lg:inline-flex">
                 <span
                   aria-hidden="true"
-                  className="mx-0.5 hidden h-5 w-px shrink-0 bg-[#E5E7EB] lg:inline-block dark:bg-white/[0.12]"
+                  className="mx-0.5 hidden h-5 w-px shrink-0 bg-border lg:inline-block dark:bg-white/[0.12]"
                 />
                 <FullscreenControl
                   isFullscreen={isFullscreen}
@@ -352,14 +352,14 @@ export function TemplateWorkspaceHeader({
                   ? { duration: 0 }
                   : { duration: 0.16, ease: [0.22, 1, 0.36, 1] }
               }
-              className="hidden xl:block absolute right-6 xl:right-8 top-full z-50 mt-2 w-[19.25rem] max-h-[min(78vh,620px)] overflow-y-auto overscroll-contain rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-[0_22px_50px_-14px_rgba(15,23,42,0.2)] dark:border-white/[0.1] dark:bg-[#14141B] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.85)]"
+              className="hidden xl:block absolute right-6 xl:right-8 top-full z-50 mt-2 w-[19.25rem] max-h-[min(78vh,620px)] overflow-y-auto overscroll-contain rounded-2xl border border-border bg-elevated p-4 shadow-[var(--shadow-modal)] dark:border-white/[0.1]"
             >
-              <div className="mb-3 flex items-center justify-between gap-2 border-b border-[#E5E7EB] pb-2.5 dark:border-white/[0.08]">
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-border pb-2.5 dark:border-white/[0.08]">
                 <div>
-                  <p className="text-sm font-semibold text-[#171717] dark:text-ink">
+                  <p className="text-sm font-semibold text-ink">
                     Manual layout
                   </p>
-                  <p className="text-[11px] text-[#64748B] dark:text-ink-muted">
+                  <p className="text-[11px] text-ink-muted">
                     Typography, margins, and spacing
                   </p>
                 </div>
@@ -367,7 +367,7 @@ export function TemplateWorkspaceHeader({
                   type="button"
                   onClick={() => onManualPanelOpenChange(false)}
                   aria-label="Close manual layout controls"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-[#64748B] transition-colors hover:bg-[#F7F8FA] hover:text-[#171717] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:text-ink-muted dark:hover:bg-white/[0.06] dark:hover:text-ink"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:hover:bg-white/[0.06]"
                 >
                   <X aria-hidden="true" className="h-4 w-4" />
                 </button>

@@ -23,6 +23,7 @@ interface InfoSection {
 
 interface InfoPageSpec {
   readonly title: string;
+  readonly seoTitle?: string;
   readonly description: string;
   readonly updatedAt: string;
   readonly notice?: string;
@@ -32,6 +33,7 @@ interface InfoPageSpec {
 const INFO_PAGES: Record<"about" | "privacy" | "terms" | "contact", InfoPageSpec> = {
   about: {
     title: "About Resume Buddy",
+    seoTitle: "About SkillBridge",
     description:
       "What Resume Buddy is, how it connects to SkillBridge, who it serves, and why the workspace separates your permanent Career Profile from tailored resumes.",
     updatedAt: EDITORIAL_LAST_MODIFIED.about,
@@ -189,7 +191,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!Object.hasOwn(INFO_PAGES, info)) return {};
   const page = INFO_PAGES[info as PageKey];
   return buildPublicMetadata({
-    title: page.title,
+    title: page.seoTitle ?? page.title,
     description: page.description,
     path: `/${info}`,
   });

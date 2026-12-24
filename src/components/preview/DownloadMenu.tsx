@@ -104,21 +104,21 @@ export function DownloadMenu({
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
         aria-label="Download resume"
-        className={`rb-liquid-glass-button inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-medium text-[#171717] transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 dark:text-ink ${
+        className={`rb-liquid-glass-button inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full border px-3 text-sm font-medium text-ink transition-[background-color,border-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
           compactOnMobile ? "sm:px-3.5" : "px-3.5"
         }`}
       >
         {exportingDocx || exportingPdf ? (
-          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-[#065F46] dark:text-emerald-300" />
+          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin text-accent dark:text-emerald-300" />
         ) : (
-          <Download aria-hidden="true" className="h-4 w-4 text-[#64748B] dark:text-ink-muted" />
+          <Download aria-hidden="true" className="h-4 w-4 text-ink-muted" />
         )}
         <span className={compactOnMobile ? "hidden sm:inline" : ""}>
           {exportingPdf ? "Preparing PDF…" : "Download"}
         </span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-3.5 w-3.5 text-[#64748B] transition-transform duration-150 dark:text-ink-muted ${
+          className={`h-3.5 w-3.5 text-ink-muted transition-transform duration-150 ${
             open ? "rotate-180" : ""
           }`}
         />
@@ -132,7 +132,7 @@ export function DownloadMenu({
           aria-label="Download options"
           onKeyDown={handleMenuKeyDown}
           style={{ transformOrigin: "top right" }}
-          className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.16)] transition-[opacity,transform] duration-150 dark:border-white/[0.1] dark:bg-[#1B1B24] dark:shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85)]"
+          className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-border bg-elevated p-1.5 shadow-[var(--shadow-dropdown)] transition-[opacity,transform] duration-150 dark:border-white/[0.1]"
         >
           <button
             type="button"
@@ -142,12 +142,12 @@ export function DownloadMenu({
               setOpen(false);
               onDownloadPdf();
             }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 disabled:opacity-50 dark:text-ink dark:hover:bg-white/[0.06]"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 py-1.5 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50 dark:hover:bg-white/[0.06]"
           >
-            <Download aria-hidden="true" className="h-4 w-4 shrink-0 text-[#64748B] dark:text-ink-muted" />
+            <Download aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-muted" />
             <span className="flex flex-col">
               <span>{exportingPdf ? "Preparing PDF…" : "Print / Save as PDF"}</span>
-              <span className="text-[10.5px] font-normal text-[#64748B] dark:text-ink-muted">
+              <span className="text-[10.5px] font-normal text-ink-muted">
                 Selectable ATS vector text
               </span>
             </span>
@@ -161,9 +161,9 @@ export function DownloadMenu({
               setOpen(false);
               void onDownloadDocx();
             }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 disabled:opacity-50 dark:text-ink dark:hover:bg-white/[0.06]"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50 dark:hover:bg-white/[0.06]"
           >
-            <FileText aria-hidden="true" className="h-4 w-4 text-[#64748B] dark:text-ink-muted" />
+            <FileText aria-hidden="true" className="h-4 w-4 text-ink-muted" />
             <span>{exportingDocx ? "Generating Word…" : "Download Word (.docx)"}</span>
           </button>
 
@@ -175,9 +175,9 @@ export function DownloadMenu({
               setOpen(false);
               onPrint();
             }}
-            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-[#171717] transition-colors duration-150 hover:bg-[#F7F8FA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#34D399]/60 disabled:opacity-50 dark:text-ink dark:hover:bg-white/[0.06]"
+            className="flex min-h-11 w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 disabled:opacity-50 dark:hover:bg-white/[0.06]"
           >
-            <Printer aria-hidden="true" className="h-4 w-4 text-[#64748B] dark:text-ink-muted" />
+            <Printer aria-hidden="true" className="h-4 w-4 text-ink-muted" />
             <span>Print Resume</span>
           </button>
         </div>

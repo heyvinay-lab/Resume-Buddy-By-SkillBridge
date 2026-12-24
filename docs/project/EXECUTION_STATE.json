@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "project": "Resume Buddy by SkillBridge",
+  "mode": "single-agent-autonomous-local",
+  "branch": "performance/resume-buddy-optimization",
+  "baseCommit": "f30afae",
+  "canonicalSource": "src/",
+  "historicalQaSnapshot": "qa/phase3/.app/",
+  "releaseStatus": "HOLD",
+  "reviewStatus": "SELF_REVIEW_COMPLETE_LOCAL_PASS",
+  "budget": "zero-additional-expenditure",
+  "currentSprint": "SELF_REVIEW_COMPLETE_HOLD",
+  "startedAt": "2026-12-24T21:30:00+05:30",
+  "updatedAt": "2026-12-25T02:23:00+05:30",
+  "modifiedFilesCount": 28,
+  "liveDockerVerification": {
+    "status": "PASS",
+    "dockerVersion": "29.8.2",
+    "localDbRoundTrip": "PASS_EXIT_0_2026-12-24T20:50:09Z",
+    "workspaceSpecE2E": "PASS_9_OF_9_22_6S_VIA_PROD_EMULATOR_BRIDGE",
+    "note": "Ran against next start with HTTPS->local Auth Emulator bridge because existing npm run dev (PID 17888) held .next/dev/lock."
+  },
+  "postWcagVisualCheck": {
+    "status": "PASS",
+    "shots": 13,
+    "consoleErrors": 0,
+    "themeToggleRaf": { "frameCount": 41, "avgDeltaMs": 9.4, "maxDeltaMs": 24.9 },
+    "artifacts": "sprintb-screenshots/after-wcag/"
+  },
+  "sprints": {
+    "pre_b_waves_1_to_4_2": {
+      "status": "COMPLETE_DO_NOT_REOPEN",
+      "commit": "f30afae",
+      "notes": "Wave 4.1 + Wave 4.2 persistence closure verified (40/40 unit, 53/53 mocked E2E, local DB round-trip, 5-run perf)."
+    },
+    "B_waves_5_6_7": {
+      "status": "COMPLETE_VERIFIED",
+      "subtasks": {
+        "visualBaseline": "DONE_BEFORE_AND_AFTER_INSPECTED",
+        "tokensAndPreviewHex": "DONE_ZERO_UI_CHROME_HEX_LEFT",
+        "pageLevelPolish": "DONE_CTA_BORDER_THUMBNAIL_CHIPS_TOAST_TOUCH",
+        "uxPatterns30Audit": "DONE_CLASSIFIED_IN_FINAL_PACKAGE",
+        "helpBackFlake": "FIXED_DEFERRED_AUTH_HINT_FALLBACK",
+        "accessibilityAndMotion": "DONE_PHYSICAL_SR_NOT_TESTED",
+        "responsive18Viewports": "PASS_216_OF_216_ZERO_OVERFLOW_ZERO_ZOOM200",
+        "performanceProfile": "PASS_5_RUN_SOLO_BENCHMARK"
+      }
+    },
+    "C_wave_8": {
+      "status": "COMPLETE_VERIFIED",
+      "subtasks": {
+        "metadataAndCanonicals": "PASS_18_OF_18_ZERO_DUP_BRAND",
+        "ogImageAndStructuredData": "PASS_1200x630_PNG_VALID_JSONLD",
+        "publicTrustAndGuides": "VERIFIED_8_GUIDES_HONEST_COPY",
+        "internalLinksAndNoindex": "PASS_ZERO_BROKEN_LINKS_PRIVATE_NOINDEX"
+      }
+    },
+    "D_waves_9_10_prep": {
+      "status": "COMPLETE_WITH_DOCKER_BLOCKER",
+      "subtasks": {
+        "fullAutomatedSuites": "PASS_LINT_TYPECHECK_BUILD_270_UNIT_56_QA_3_QA3",
+        "matchingEngineRegression": "PASS_91_92_91_0_LEAKS_8_OF_8_HOLDOUT",
+        "mockedE2E16Specs": "PASS_53_OF_53_ZERO_FLAKY_3_7M",
+        "workspaceSpecLiveEmulator": "PASS_9_OF_9_LIVE_POSTGRES_AUTH_EMULATOR",
+        "pdfAndDocxExports": "PASS_14_OF_14_UNPDF_10_OF_10_DOCX_UNIT",
+        "finalReleasePackage": "DONE_DOCS_RELEASE_AUDIT_FINAL_V1"
+      }
+    }
+  },
+  "activeBlockers": [
+    { "id": "AI-02", "reason": "Live Gemini/Groq generation not authorized" },
+    { "id": "DB-010", "reason": "Production migration 010_performance_indexes.sql not authorized" },
+    { "id": "WS-E2E-DOCKER", "reason": "com.docker.service Stopped (Manual) post-restart; workspace.spec.ts requires live Postgres + Auth Emulator" },
+    { "id": "DEPLOY-PROD", "reason": "Production deployment held pending owner release sign-off" },
+    { "id": "CROSS-BROWSER-HW", "reason": "Only Chromium 1243 installed locally; physical devices and screen readers require hardware/owner access" }
+  ],
+  "notes": [
+    "New Text Document.txt left untouched (untracked duplicate of project_analyzer.py).",
+    "qa/phase3/.app/ left untouched (historical snapshot).",
+    "package.json diff empty (zero unapproved dependencies).",
+    "Zero stray open ports or Docker containers created."
+  ]
+}
