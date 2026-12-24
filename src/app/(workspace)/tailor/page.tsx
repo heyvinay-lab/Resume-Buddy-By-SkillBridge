@@ -9,13 +9,20 @@ import { actionClass } from "@/components/home/MarketingChrome";
 import { AppShell } from "@/components/layout/AppShell";
 import { inputClass } from "@/components/resumes/ResumeFields";
 import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
-import { fetchMasterBank, fetchResumes, tailorResume } from "@/lib/api/client";
+import { JobFitReview } from "@/components/resumes/JobFitReview";
+import type { JobFit } from "@/lib/ai/job-fit";
+import { apiFetch, fetchMasterBank, fetchResumes, tailorResume } from "@/lib/api/client";
 import type { ResumeTemplateId, TailoredResume } from "@/types/resume";
 
 export default function TailorPage() {
-  const router = useRouter();
   const { user } = useAuth();
-  const uid = user?.uid;
+  return <TailorForm key={user?.uid} uid={user?.uid} />;
+}
+
+function TailorForm({ uid }: { uid?: string }) {
+  const router = useRouter();
+  const [fit, setFit] = useState<JobFit | null>(null);
+  const [reviewing, setReviewing] = useState(false);
   const [resumes, setResumes] = useState<TailoredResume[] | null>(null);
   const [profileReady, setProfileReady] = useState(false);
   const [description, setDescription] = useState("");
@@ -37,6 +44,25 @@ export default function TailorPage() {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
+    if (busy) return;
+    if (fit?.score != null) return createDraft();
+    setBusy(true);
+    setReviewing(true);
+    setError("");
+    try {
+      setFit(await apiFetch<JobFit>("/api/tailor?mode=fit", {
+        method: "POST",
+        body: JSON.stringify({ job_description: description, source_resume_id: source || undefined }),
+      }));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Fit review failed. Please try again.");
+    } finally {
+      setReviewing(false);
+      setBusy(false);
+    }
+  }
+
+  async function createDraft() {
     setBusy(true);
     setError("");
     try {
@@ -53,7 +79,7 @@ export default function TailorPage() {
     }
   }
 
-  return <AppShell title="Tailor for a job" subtitle="Create a separate resume using your existing career information." breadcrumbs={[{ label: "My Resumes", href: "/dashboard" }, { label: "Tailor for a job" }]}>
+  return <AppShell title="Tailor for a job" subtitle="Check your experience against the role before creating a separate resume." breadcrumbs={[{ label: "My Resumes", href: "/dashboard" }, { label: "Tailor for a job" }]}>
     <form onSubmit={submit} className="workspace-enter mx-auto grid max-w-3xl gap-5 rounded-3xl border border-border bg-surface p-5 shadow-[0_14px_40px_-14px_rgba(20,20,19,0.12)] dark:shadow-[0_18px_48px_-14px_rgba(0,0,0,0.65)] sm:p-7">
       <div className="grid gap-2 rounded-2xl border border-border bg-canvas/65 px-4 py-3">
         <p className="flex items-center gap-2 text-xs text-ink-muted">
@@ -61,7 +87,7 @@ export default function TailorPage() {
           Tailoring creates a separate resume from the information you select.
         </p>
         <label className="grid gap-1.5 text-xs font-semibold">Use career information from
-        <select disabled={busy || !resumes} className={inputClass} value={source} onChange={(event) => setSource(event.target.value)}>
+        <select disabled={busy || !resumes} className={inputClass} value={source} onChange={(event) => { setFit(null); setError(""); setSource(event.target.value); }}>
           <option value="">Career Profile{resumes && !profileReady ? " (add entries first)" : ""}</option>
           {resumes?.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
         </select>
@@ -72,7 +98,7 @@ export default function TailorPage() {
       </p>}
       <label className="grid gap-1.5 text-xs font-semibold">Job description
         <textarea disabled={busy} className={`${inputClass} rounded-2xl p-3.5 leading-relaxed`} rows={10} required minLength={40} maxLength={20_000}
-          placeholder="Paste the job listing, including responsibilities and requirements." value={description} onChange={(event) => setDescription(event.target.value)} />
+          placeholder="Paste the job listing, including responsibilities and requirements." value={description} onChange={(event) => { setFit(null); setError(""); setDescription(event.target.value); }} />
       </label>
       <p className="-mt-3 text-right text-xs tabular-nums text-ink-muted">{description.length.toLocaleString()} / 20,000 characters</p>
       <div className="grid gap-2">
@@ -86,12 +112,18 @@ export default function TailorPage() {
         </select>
         </label>
       </div>
-      <p className="text-sm leading-6 text-ink-muted">The job description and selected career text are processed to suggest relevant highlights. You control every suggested edit before adding it.</p>
+      <p className="text-sm leading-6 text-ink-muted">Reviewing fit sends the job description and visible career text to AI. Review and draft creation each use one AI request. A review saves no changes. You control every suggested edit before adding it.</p>
+      {fit && <JobFitReview fit={fit} />}
       {error && <p className="text-sm text-red-700 dark:text-red-300" role="alert">{error}</p>}
-      <button className={`${actionClass} justify-self-start disabled:cursor-not-allowed disabled:opacity-55`}
+      <div className="flex flex-wrap items-center gap-4">
+      <button type="submit" className={`${actionClass} justify-self-start disabled:cursor-not-allowed disabled:opacity-55`}
         disabled={busy || !resumes || (!source && !profileReady) || description.trim().length < 40}>
-        {busy ? "Analyzing the job and preparing your draft…" : "Create tailored resume"}
+        {reviewing ? "Checking projects and skills…" : busy ? "Preparing your draft…" : fit?.score != null ? "Create tailored resume" : "Review job fit"}
       </button>
+      {fit?.score == null && <button type="button" className="text-sm underline disabled:opacity-50"
+        disabled={busy || !resumes || (!source && !profileReady) || description.trim().length < 40}
+        onClick={createDraft}>Create tailored resume without review</button>}
+      </div>
     </form>
   </AppShell>;
 }

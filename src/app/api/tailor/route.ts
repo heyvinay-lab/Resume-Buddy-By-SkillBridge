@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { fitInput, fitSchema, fitGemini, buildFit } from "@/lib/ai/job-fit";
 import { appearsInSource } from "@/lib/ai/grounding";
 import { buildTailoringPrompts } from "@/lib/ai/prompts";
 import { AIExecutionError, AIProviderConfigError, generateStructuredJson } from "@/lib/ai/provider";
@@ -54,6 +55,20 @@ export async function POST(request: Request) {
         "Add experience, projects, education, skills, or a summary (or choose a saved resume) before tailoring.",
         400
       );
+    }
+
+    if (new URL(request.url).searchParams.get("mode") === "fit") {
+      const { evidence, systemPrompt, userPrompt } = fitInput(
+        input.job_description, summary, items, hidden.has("languages") ? [] : original.languages,
+      );
+      if (userPrompt.length > 90_000) throw new HttpError("Select a shorter resume for the fit review.", 413);
+      await enforceQuota(request, "ai", user);
+      const result = await generateStructuredJson({
+        systemPrompt, userPrompt, schema: fitSchema, geminiSchema: fitGemini, temperature: 0,
+      });
+      return NextResponse.json(buildFit(input.job_description, evidence, result.data), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
     }
 
     const profile = { ...user.profile, ...original.contact, summary, languages: original.languages };
