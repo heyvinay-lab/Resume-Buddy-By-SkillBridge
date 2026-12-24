@@ -1,0 +1,13 @@
+{
+  "timestamp": "2026-12-23T04:58:04.319Z",
+  "cards50FullPayloadBytes": 91073,
+  "cards50SummaryPayloadBytes": 38823,
+  "summaryPayloadReductionPct": 57.4,
+  "dashWarmRequests": {
+    "getResumesCount": 1,
+    "getMasterBankCount": 1
+  },
+  "dashLoadFromSignInMs": 643,
+  "rapid15EditsDurationMs": 1118,
+  "coalescedPatchRequests": 1
+}

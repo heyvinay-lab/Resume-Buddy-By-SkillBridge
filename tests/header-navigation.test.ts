@@ -1,17 +1,21 @@
 import { createElement, type ComponentType, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
+import { HomeHeader } from "@/components/home/HomeHeader";
 import { HomeThemeSwitcher } from "@/components/home/HomeThemeSwitcher";
 import { AuthHeader } from "@/components/navigation/AuthHeader";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
 import { HeaderFrame } from "@/components/navigation/HeaderFrame";
+import { MarketingHeader } from "@/components/navigation/MarketingHeader";
 import { MARKETING_NAV_LINKS } from "@/components/navigation/MarketingNavClient";
 import { PublicResumeHeader } from "@/components/navigation/PublicResumeHeader";
 import {
   WORKSPACE_NAV_ITEMS,
+  WorkspaceHeader,
   isWorkspaceNavActive,
 } from "@/components/navigation/WorkspaceHeader";
+import { PreviewNavigation } from "@/components/preview/PreviewNavigation";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import {
   AUTH_HINT_STORAGE_KEY,
@@ -23,6 +27,7 @@ import {
 describe("Unified Header & Navigation Architecture", () => {
   it("maps workspace active routes accurately across primary and nested pages", () => {
     expect(isWorkspaceNavActive("/dashboard", "/dashboard")).toBe(true);
+    expect(isWorkspaceNavActive("/dashboard", "/published")).toBe(true);
     expect(isWorkspaceNavActive("/dashboard", "/create")).toBe(true);
     expect(isWorkspaceNavActive("/dashboard", "/tailor")).toBe(true);
     expect(isWorkspaceNavActive("/dashboard", "/resumes/abc-123")).toBe(true);
@@ -35,7 +40,7 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(isWorkspaceNavActive("/preview", "/preview")).toBe(true);
     expect(isWorkspaceNavActive("/preview", "/dashboard")).toBe(false);
 
-    expect(isWorkspaceNavActive("/published", "/published")).toBe(true);
+    expect(isWorkspaceNavActive("/published", "/published")).toBe(false);
     expect(isWorkspaceNavActive("/published", "/dashboard")).toBe(false);
   });
 
@@ -57,13 +62,11 @@ describe("Unified Header & Navigation Architecture", () => {
       "My Resumes",
       "Career Profile",
       "Templates",
-      "Published Resumes",
     ]);
     expect(WORKSPACE_NAV_ITEMS.map((item) => item.href)).toEqual([
       "/dashboard",
       "/profile",
       "/preview",
-      "/published",
     ]);
   });
 
@@ -89,6 +92,8 @@ describe("Unified Header & Navigation Architecture", () => {
     );
     expect(headerFrameHtml).toContain('href="#main-content"');
     expect(headerFrameHtml).toContain("Skip to content");
+    expect(headerFrameHtml).toContain("max-w-[1680px]");
+    expect(headerFrameHtml).toContain("rounded-full");
 
     const contextualHtml = renderToStaticMarkup(
       createElement(ContextualPageHeader, {
@@ -106,15 +111,30 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(contextualHtml).toContain("Career Profile");
   });
 
-  it("renders minimal AuthHeader without guest links and respects PublicResumeHeader privacy", () => {
+  it("renders dedicated 3-column AuthHeader without marketing distractions or guest links and respects PublicResumeHeader privacy", () => {
     const ThemeWrap = ThemeProvider as ComponentType<{ children?: ReactNode }>;
     const authHtml = renderToStaticMarkup(
       createElement(ThemeWrap, null, createElement(AuthHeader))
     );
     expect(authHtml).toContain('href="/"');
-    expect(authHtml).toContain("Back to home");
+    expect(authHtml).toContain("grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]");
+    expect(authHtml).toContain('aria-label="Back"');
     expect(authHtml).toContain("Resume Buddy");
+    expect(authHtml).toContain("by SkillBridge");
+    expect(authHtml).toContain('href="/help?from=%2Fsign-in"');
+    expect(authHtml).toContain("max-w-[1680px]");
+    expect(authHtml).not.toContain("Templates");
+    expect(authHtml).not.toContain("Build my resume");
     expect(authHtml).not.toMatch(/guest/i);
+
+    const normalizeSkip = (html: string) => html.replace(/href="#(auth-main|main-content)"/g, 'href="#main"');
+    const homeHtml = normalizeSkip(renderToStaticMarkup(createElement(ThemeWrap, null, createElement(HomeHeader))));
+    const marketingHtml = normalizeSkip(renderToStaticMarkup(createElement(ThemeWrap, null, createElement(MarketingHeader))));
+    const workspaceHtml = normalizeSkip(renderToStaticMarkup(createElement(ThemeWrap, null, createElement(WorkspaceHeader))));
+    const previewNavHtml = normalizeSkip(renderToStaticMarkup(createElement(ThemeWrap, null, createElement(PreviewNavigation, { authenticated: false }))));
+    expect(homeHtml).toBe(marketingHtml);
+    expect(workspaceHtml).toBe(marketingHtml);
+    expect(previewNavHtml).toBe(marketingHtml);
 
     const hiddenNameHtml = renderToStaticMarkup(
       createElement(
@@ -145,9 +165,10 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(liveWithPdfHtml).toContain("rounded-full");
     expect(liveWithPdfHtml).toContain("pointer-events-none");
     expect(liveWithPdfHtml).toContain("backdrop-blur-md");
+    expect(liveWithPdfHtml).toContain("rb-liquid-glass");
   });
 
-  it("renders compact Light/Dark theme pill for the landing page", () => {
+  it("renders compact Light/Dark theme pill with liquid glass surface for the landing page", () => {
     const ThemeWrap = ThemeProvider as ComponentType<{ children?: ReactNode }>;
     const pillHtml = renderToStaticMarkup(
       createElement(ThemeWrap, null, createElement(HomeThemeSwitcher))
@@ -156,7 +177,10 @@ describe("Unified Header & Navigation Architecture", () => {
     expect(pillHtml).toContain('aria-label="Color theme"');
     expect(pillHtml).toContain('aria-label="Light"');
     expect(pillHtml).toContain('aria-label="Dark"');
-    expect(pillHtml).toContain("h-7 w-7");
+    expect(pillHtml).toContain("h-11 w-11");
+    expect(pillHtml).toContain("sm:h-7 sm:w-7");
+    expect(pillHtml).toContain("rb-liquid-glass");
+    expect(pillHtml).toContain("rb-liquid-glass-pill");
     expect(pillHtml).toContain("print:hidden");
   });
 

@@ -16,12 +16,12 @@ The current Firebase dependency release requires Node.js 24.12 or later. Select 
 | Route | Purpose |
 | --- | --- |
 | `/` | Marketing homepage and product preview |
-| `/create` | Blank, import, and tailoring entry points with guest access |
-| `/sign-in` | Google, email, password reset, and guest access |
+| `/create` | Blank, import, and tailoring entry points |
+| `/sign-in` | Google, Google One Tap, email, and password reset |
 | `/dashboard` | Drafts and resume actions |
 | `/profile` | Reusable career profile |
 | `/resumes/[id]` | Editor, history, PDF export, analysis, and sharing controls |
-| `/preview` | Template gallery with sample content |
+| `/preview` | Sample Portfolio Classic A4 preview with Smart Auto Fit |
 | `/tailor` | Create a separate resume from a profile or an owned resume and a job description |
 | `/published` | Manage published resumes |
 | `/r/[slug]` | Read-only recruiter view |

@@ -1,3 +1,8 @@
+import type {
+  CareerEvidence,
+  FollowUpAnswer,
+} from "@/features/tailoring/schemas";
+import { validateTailoringProposalClaim } from "@/features/tailoring/services/factualValidator";
 import { supportedWording } from "@/lib/ai/grounding";
 import type {
   DiffItem,
@@ -10,28 +15,29 @@ import type {
 } from "@/types/resume";
 
 const SECTION_CAPS: Record<MasterBankItemType, number> = {
-  experience: 3,
-  project: 3,
+  experience: 4,
+  project: 4,
   education: 3,
-  skill: 6,
-  certification: 3,
-  achievement: 2,
+  skill: 8,
+  certification: 4,
+  achievement: 3,
   volunteer: 4,
   publication: 4,
 };
 
 function selectGroundedItems(
-  requestedIds: string[],
+  requestedIds: string[] | undefined,
   itemType: MasterBankItemType,
   masterById: Map<string, MasterBankItem>,
   allItems: MasterBankItem[],
-  fallbackToExisting: boolean
+  fallbackToExisting: boolean,
+  preserveEntries = false
 ): MasterBankItem[] {
-  const cap = SECTION_CAPS[itemType];
+  const cap = preserveEntries ? allItems.length : SECTION_CAPS[itemType];
   const seen = new Set<string>();
   const selected: MasterBankItem[] = [];
 
-  for (const id of requestedIds) {
+  for (const id of requestedIds ?? []) {
     if (selected.length >= cap || seen.has(id)) continue;
     const item = masterById.get(id);
     if (item && item.item_type === itemType) {
@@ -51,6 +57,24 @@ function selectGroundedItems(
   return selected;
 }
 
+export interface RejectedClaimRecord {
+  field: string;
+  proposedText: string;
+  reason: string;
+}
+
+export interface GroundedTailoringOptions {
+  preserveEntries?:boolean;
+  /** When true, verified edits start `"accepted"` and update `tailored_content` immediately while preserving rollback diffs. */
+  autoApplyProposals?: boolean;
+  /** Full verified Career Profile + Base Resume evidence pool used for cross-entry grounding checks. */
+  evidencePool?: CareerEvidence[];
+  /** Explicit user answers from follow-up clarifications. */
+  followUpAnswers?: FollowUpAnswer[];
+  /** Base template/layout to preserve when caller already configured layout settings. */
+  baseLayout?: TailoredResumeContent["layout"];
+}
+
 export interface GroundedTailoringOutput {
   spacing_mode: SpacingMode;
   tailored_content: TailoredResumeContent;
@@ -58,6 +82,7 @@ export interface GroundedTailoringOutput {
   ats_score_before: number;
   ats_score_after: number;
   missing_skills: TailorAIResponse["missing_skills"];
+  rejected_claims: RejectedClaimRecord[];
 }
 
 /**
@@ -66,14 +91,20 @@ export interface GroundedTailoringOutput {
  *  - Drops any IDs not present in the caller's Master Bank
  *  - Rewrites `original_text` from authoritative Master Bank data
  *  - Prevents unverified skills from entering `tags`
- *  - Caps items to fit a single A4 page (`portfolio-v1`)
+ *  - Records rejected hallucinated claims explicitly instead of silent drops
  */
 export function enforceGroundedTailoring(
   ai: TailorAIResponse,
   profile: Profile,
   masterBankItems: MasterBankItem[],
-  preferredSpacingMode?: SpacingMode
+  preferredSpacingMode?: SpacingMode,
+  options?: GroundedTailoringOptions
 ): GroundedTailoringOutput {
+  const autoApply = Boolean(options?.autoApplyProposals);
+  const evidencePool = options?.evidencePool ?? [];
+  const followUpAnswers = options?.followUpAnswers ?? [];
+  const rejectedClaims: RejectedClaimRecord[] = [];
+
   const masterById = new Map<string, MasterBankItem>();
   for (const item of masterBankItems) {
     masterById.set(item.id, item);
@@ -84,42 +115,56 @@ export function enforceGroundedTailoring(
     "experience",
     masterById,
     masterBankItems,
-    false
+    false, options?.preserveEntries
   );
   const projects = selectGroundedItems(
     ai.selected_item_ids.projects,
     "project",
     masterById,
     masterBankItems,
-    false
+    false, options?.preserveEntries
   );
   const education = selectGroundedItems(
     ai.selected_item_ids.education,
     "education",
     masterById,
     masterBankItems,
-    true
+    true, options?.preserveEntries
   );
   const skills = selectGroundedItems(
     ai.selected_item_ids.skills,
     "skill",
     masterById,
     masterBankItems,
-    true
+    true, options?.preserveEntries
   );
   const certifications = selectGroundedItems(
     ai.selected_item_ids.certifications,
     "certification",
     masterById,
     masterBankItems,
-    false
+    false, options?.preserveEntries
   );
   const achievements = selectGroundedItems(
     ai.selected_item_ids.achievements,
     "achievement",
     masterById,
     masterBankItems,
-    false
+    false, options?.preserveEntries
+  );
+  const volunteer = selectGroundedItems(
+    ai.selected_item_ids.volunteer,
+    "volunteer",
+    masterById,
+    masterBankItems,
+    true, options?.preserveEntries
+  );
+  const publications = selectGroundedItems(
+    ai.selected_item_ids.publications,
+    "publication",
+    masterById,
+    masterBankItems,
+    true, options?.preserveEntries
   );
 
   // Reorder skill tags strictly using existing tags on each skill item
@@ -148,7 +193,6 @@ export function enforceGroundedTailoring(
       }
     }
 
-    // Preserve any remaining original tags at the tail so no real skills are lost
     for (const originalTag of skillItem.tags) {
       if (!used.has(originalTag)) {
         prioritized.push(originalTag);
@@ -166,28 +210,55 @@ export function enforceGroundedTailoring(
       ...skills,
       ...certifications,
       ...achievements,
+      ...volunteer,
+      ...publications,
     ].map((item) => item.id)
   );
 
-  // Build diff items with authoritative original_text and status = "pending"
   const summarySource = profile.summary ?? "";
-  const diffItems: DiffItem[] = supportedWording(summarySource, ai.tailored_summary.suggested_text) &&
-    summarySource.trim() !== ai.tailored_summary.suggested_text.trim() ? [
-    {
-      id: "diff-summary",
-      section: "summary",
-      source_item_id: null,
-      bullet_index: null,
-      original_text: profile.summary ?? "",
-      suggested_text: ai.tailored_summary.suggested_text,
-      edited_text: null,
-      matched_keywords: ai.tailored_summary.matched_keywords,
-      rationale:
-        ai.tailored_summary.rationale?.trim() ||
-        "Sharpens summary focus and alignment while preserving original facts.",
-      status: "pending",
-    },
-  ] : [];
+  const suggestedSummary = ai.tailored_summary.suggested_text.trim();
+  const initialDiffStatus = autoApply ? "accepted" : "pending";
+  const diffItems: DiffItem[] = [];
+
+  if (suggestedSummary && suggestedSummary !== summarySource.trim()) {
+    const summaryValid =
+      evidencePool.length > 0
+        ? validateTailoringProposalClaim({
+            section: "summary",
+            originalText: summarySource,
+            proposedText: suggestedSummary,
+            evidencePool,
+            followUpAnswers,
+            allowCrossEvidenceSynthesis: true,
+          })
+        : {
+            valid: supportedWording(summarySource, suggestedSummary),
+            reason: "Summary rewrite introduced terms absent from original summary.",
+          };
+
+    if (summaryValid.valid) {
+      diffItems.push({
+        id: "diff-summary",
+        section: "summary",
+        source_item_id: null,
+        bullet_index: null,
+        original_text: summarySource,
+        suggested_text: suggestedSummary,
+        edited_text: null,
+        matched_keywords: ai.tailored_summary.matched_keywords,
+        rationale:
+          ai.tailored_summary.rationale?.trim() ||
+          "Sharpens summary focus and alignment while preserving original facts.",
+        status: initialDiffStatus,
+      });
+    } else {
+      rejectedClaims.push({
+        field: "summary",
+        proposedText: suggestedSummary,
+        reason: summaryValid.reason ?? "Unsupported summary claim removed.",
+      });
+    }
+  }
 
   const seenBullets = new Set<string>();
   for (const diff of ai.bullet_diffs) {
@@ -202,8 +273,33 @@ export function enforceGroundedTailoring(
     if (seenBullets.has(bulletKey)) continue;
     if (diffItems.some((item) => item.id === diff.diff_id)) continue;
 
-    if (!supportedWording(sourceItem.bullets[diff.bullet_index], diff.suggested_text) ||
-      sourceItem.bullets[diff.bullet_index].trim() === diff.suggested_text.trim()) continue;
+    const origBullet = sourceItem.bullets[diff.bullet_index];
+    const propBullet = diff.suggested_text.trim();
+    if (!propBullet || origBullet.trim() === propBullet) continue;
+
+    const bulletValid =
+      evidencePool.length > 0
+        ? validateTailoringProposalClaim({
+            section: diff.section,
+            originalText: origBullet,
+            proposedText: propBullet,
+            evidencePool,
+            followUpAnswers,
+            allowCrossEvidenceSynthesis: false,
+          })
+        : {
+            valid: supportedWording(origBullet, propBullet),
+            reason: "Bullet rewrite introduced terms absent from source bullet.",
+          };
+
+    if (!bulletValid.valid) {
+      rejectedClaims.push({
+        field: `${diff.section}:${diff.source_item_id}#${diff.bullet_index}`,
+        proposedText: propBullet,
+        reason: bulletValid.reason ?? "Unsupported bullet claim removed.",
+      });
+      continue;
+    }
 
     seenBullets.add(bulletKey);
     diffItems.push({
@@ -211,18 +307,18 @@ export function enforceGroundedTailoring(
       section: diff.section,
       source_item_id: diff.source_item_id,
       bullet_index: diff.bullet_index,
-      original_text: sourceItem.bullets[diff.bullet_index],
-      suggested_text: diff.suggested_text,
+      original_text: origBullet,
+      suggested_text: propBullet,
       edited_text: null,
       matched_keywords: diff.matched_keywords,
       rationale:
         diff.rationale?.trim() ||
         "Strengthens active ATS phrasing while keeping original facts intact.",
-      status: "pending",
+      status: initialDiffStatus,
     });
   }
 
-  const tailoredContent: TailoredResumeContent = {
+  let tailoredContent: TailoredResumeContent = {
     contact: {
       full_name: profile.full_name,
       email: profile.email,
@@ -231,9 +327,10 @@ export function enforceGroundedTailoring(
       linkedin_url: profile.linkedin_url,
       github_url: profile.github_url,
       portfolio_url: profile.portfolio_url,
+      ...(profile.social_links?.length ? { social_links: profile.social_links } : {}),
     },
     qr_target_url: profile.portfolio_url ?? profile.linkedin_url ?? null,
-    summary: profile.summary ?? "",
+    summary: summarySource,
     experience,
     projects,
     education,
@@ -241,7 +338,14 @@ export function enforceGroundedTailoring(
     certifications,
     achievements,
     languages: profile.languages ?? [],
+    volunteer,
+    publications,
+    ...(options?.baseLayout ? { layout: options.baseLayout } : {}),
   };
+
+  if (autoApply && diffItems.length > 0) {
+    tailoredContent = applyDiffDecisionsToContent(tailoredContent, diffItems);
+  }
 
   return {
     spacing_mode: preferredSpacingMode ?? "auto",
@@ -250,6 +354,7 @@ export function enforceGroundedTailoring(
     ats_score_before: ai.ats_score_before,
     ats_score_after: ai.ats_score_after,
     missing_skills: ai.missing_skills,
+    rejected_claims: rejectedClaims,
   };
 }
 
@@ -257,6 +362,9 @@ export function enforceGroundedTailoring(
  * Deterministically synchronizes `TailoredResumeContent` from the user's
  * current `diff_items` decisions (`pending` / `rejected` -> `original_text`,
  * `accepted` -> `suggested_text`, `edited` -> `edited_text ?? suggested_text`).
+ * Empty `suggested_text` on an entry bullet represents a proposed deletion:
+ * accepting omits that bullet cleanly without shifting sibling bullet matches,
+ * and rejecting/resetting restores `original_text`.
  */
 export function applyDiffDecisionsToContent(
   content: TailoredResumeContent,
@@ -279,6 +387,8 @@ export function applyDiffDecisionsToContent(
     itemById.set(item.id, item);
   }
 
+  const pendingRemovals = new Map<MasterBankItem, Set<number>>();
+
   for (const diff of diffItems) {
     const resolvedText =
       diff.status === "accepted"
@@ -294,14 +404,54 @@ export function applyDiffDecisionsToContent(
 
     if (diff.source_item_id && diff.bullet_index !== null) {
       const target = itemById.get(diff.source_item_id);
+      if (!target) continue;
+
+      const idxInRange =
+        diff.bullet_index >= 0 && diff.bullet_index < target.bullets.length;
+      const candidates = [
+        diff.original_text.trim(),
+        diff.suggested_text.trim(),
+        (diff.edited_text ?? "").trim(),
+      ].filter(Boolean);
+
+      let matchedIndex = -1;
       if (
-        target &&
-        diff.bullet_index >= 0 &&
-        diff.bullet_index < target.bullets.length
+        idxInRange &&
+        candidates.includes(target.bullets[diff.bullet_index].trim())
       ) {
+        matchedIndex = diff.bullet_index;
+      } else {
+        matchedIndex = target.bullets.findIndex((b) =>
+          candidates.includes(b.trim())
+        );
+      }
+
+      if (resolvedText.trim() === "") {
+        if (matchedIndex !== -1) {
+          let markSet = pendingRemovals.get(target);
+          if (!markSet) {
+            markSet = new Set<number>();
+            pendingRemovals.set(target, markSet);
+          }
+          markSet.add(matchedIndex);
+        }
+      } else if (matchedIndex !== -1) {
+        target.bullets[matchedIndex] = resolvedText;
+      } else if (diff.suggested_text.trim() === "") {
+        // Re-inserting a previously removed bullet when user resets/rejects deletion
+        const insertAt = Math.max(
+          0,
+          Math.min(diff.bullet_index, target.bullets.length)
+        );
+        target.bullets.splice(insertAt, 0, resolvedText);
+      } else if (idxInRange) {
         target.bullets[diff.bullet_index] = resolvedText;
       }
     }
+  }
+
+  for (const [target, removeIndices] of pendingRemovals.entries()) {
+    target.bullets = target.bullets.filter((_, idx) => !removeIndices.has(idx));
   }
 
   return next;

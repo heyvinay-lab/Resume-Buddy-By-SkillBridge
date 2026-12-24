@@ -3,7 +3,7 @@ import path from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import AppLoading from "@/app/loading";
+import WorkspaceLoading from "@/app/(workspace)/loading";
 import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { BrandLoader } from "@/components/ui/BrandLoader";
 import { Logo } from "@/components/ui/Logo";
@@ -51,7 +51,7 @@ describe("Logo Animation & Brand Loading System", () => {
       expect(html).toContain("Syncing workspace");
     }
 
-    const appLoadingHtml = renderToStaticMarkup(createElement(AppLoading));
+    const appLoadingHtml = renderToStaticMarkup(createElement(WorkspaceLoading));
     expect(appLoadingHtml).toContain('role="status"');
     expect(appLoadingHtml).toContain("Loading Resume Buddy");
     expect(appLoadingHtml).toContain("by SkillBridge");

@@ -1,9 +1,16 @@
+import { collectSafeResumeLinks } from "@/components/templates/formatters";
+import { findTemplateSpec } from "@/components/templates/registry";
 import {
   DEFAULT_RESUME_LAYOUT,
   ENTRY_SECTIONS,
   resumeSectionIds,
   type EntrySection,
 } from "@/lib/resume/document";
+import {
+  getHiddenSectionSet,
+  getVisibleCustomSections,
+  getVisibleSectionEntries,
+} from "@/lib/resume/sections";
 import type {
   PaperSize,
   ResumeLayout,
@@ -18,10 +25,10 @@ export const A4_WIDTH_PX = 794;
 export const A4_HEIGHT_PX = 1122;
 export const LETTER_WIDTH_PX = 816;
 export const LETTER_HEIGHT_PX = 1056;
-/** Hard 1-page ceiling so auto-fitted resumes never spill onto a trailing page 2. */
-export const A4_SAFE_SINGLE_MAX_PX = 1118;
-/** True multi-page spill threshold (> 1126px) to avoid false Page 2 lines on 1-page sheets. */
-export const A4_PAGE_BREAK_THRESHOLD_PX = 1126;
+/** Hard 1-page ceiling (`10px` safety margin below 1122px) matching ResumeRenderer & print headroom. */
+export const A4_SAFE_SINGLE_MAX_PX = 1112;
+/** True multi-page spill threshold (> 1122px). */
+export const A4_PAGE_BREAK_THRESHOLD_PX = 1122;
 /** Threshold below which Auto Fit expands typography & rhythm toward full-page fill. */
 export const A4_TRIGGER_EXPAND_PX = 1045;
 /** Target editorial fill window (~94%–98.5% of A4). */
@@ -78,7 +85,7 @@ export const PAPER_DIMENSIONS: Record<PaperSize, PaperGeometry> = {
     heightPx: LETTER_HEIGHT_PX,
     widthMm: 215.9,
     heightMm: 279.4,
-    safeSingleMaxPx: 1052,
+    safeSingleMaxPx: 1046,
     breakThresholdPx: 1060,
     triggerExpandPx: 985,
     targetMinPx: 995,
@@ -94,11 +101,12 @@ export function resolvePaperSize(layout?: Pick<ResumeLayout, "paper_size"> | nul
 }
 
 export const BASE_FONT_PT = 10.5;
-export const FONT_SCALE_FLOOR = 0.81;
+/** Floor `>= 9.5pt` (`9.5 / 10.5 = 0.9048`) to keep exported resume body crisp and readable. */
+export const FONT_SCALE_FLOOR = 0.9048;
 export const FONT_SCALE_MAX = 1.12;
 
 const MAX_SOLVER_PASSES = 10;
-const MAX_BALANCED_SECTION_GAP_PX = 62;
+const MAX_BALANCED_SECTION_GAP_PX = 38;
 const MAX_BALANCED_PAD_Y_PX = 52;
 const MAX_BALANCED_HEADER_GAP_PX = 34;
 const MAX_BALANCED_ENTRY_GAP_PX = 26;
@@ -224,21 +232,22 @@ export function tokensForT(rawT: number): FitTokens {
     };
   }
 
-  // Negative t in [-1, 0): tighten gaps/padding first, then scale down font cleanly to 0.81 (~8.5pt)
+  // Negative t in [-1, 0): tighten gaps/margins/line-height first (s in 0..0.58),
+  // only then reduce font scale gently down to 9.5pt (0.9048) in s in (0.58..1].
   const s = -t;
   const gapK = Math.min(1, s / 0.58);
   const tightK = Math.max(0, (s - 0.58) / 0.42);
-  const fontK = Math.max(0, (s - 0.2) / 0.8);
+  const fontK = tightK;
 
   const fontScale = roundTo(lerp(1.0, FONT_SCALE_FLOOR, fontK), 4);
   const bodyFontPt = roundTo(BASE_FONT_PT * fontScale, 2);
-  const headingScale = roundTo(lerp(1.06, 0.96, fontK), 3);
+  const headingScale = roundTo(lerp(1.06, 0.99, fontK), 3);
   const lineHeight = roundTo(
     lerp(1.42, 1.28, gapK) - tightK * 0.04,
     3
   );
-  const pagePadYPx = Math.round(lerp(32, 22, gapK) - tightK * 4);
-  const pagePadXPx = Math.round(lerp(34, 28, gapK) - tightK * 2);
+  const pagePadYPx = Math.round(lerp(32, 23, gapK) - tightK * 1);
+  const pagePadXPx = Math.round(lerp(34, 27, gapK) - tightK * 1);
   const marginTopMm = roundTo(pagePadYPx / MM_TO_PX, 1);
   const marginSideMm = roundTo(pagePadXPx / MM_TO_PX, 1);
   const sectionGapPx = Math.round(lerp(16, 10, gapK) - tightK * 2);
@@ -256,7 +265,7 @@ export function tokensForT(rawT: number): FitTokens {
     marginRightMm: marginSideMm,
     marginBottomMm: marginTopMm,
     marginSideMm,
-    headerGapPx: Math.round(lerp(16, 10, gapK) - tightK * 2),
+    headerGapPx: Math.round(lerp(16, 10, gapK) - tightK * 1),
     sectionGapPx,
     headingGapPx: Math.round(lerp(6, 4, gapK)),
     entryGapPx: Math.round(lerp(10, 6, gapK) - tightK * 1),
@@ -264,7 +273,7 @@ export function tokensForT(rawT: number): FitTokens {
     skillGapPx: roundTo(lerp(6, 4, gapK), 1),
     colLeftGapPx: sectionGapPx,
     colRightGapPx: sectionGapPx,
-    colGapPx: Math.round(lerp(24, 20, gapK)),
+    colGapPx: Math.round(lerp(24, 18, gapK)),
   };
 }
 
@@ -382,6 +391,13 @@ interface RawMeasurement {
 function measureColumnHeight(col: HTMLElement | null, activeScale: number): number {
   if (!col) return 0;
   const scrollH = Math.round(col.scrollHeight || col.offsetHeight || 0);
+  if (Math.abs(activeScale - 1) < 0.002) {
+    if (typeof col.getBoundingClientRect === "function") {
+      const rectH = Math.round(col.getBoundingClientRect().height);
+      if (rectH > 0) return Math.max(scrollH, rectH);
+    }
+    return scrollH;
+  }
   if (typeof col.getBoundingClientRect === "function" && activeScale > 0.01) {
     const rectH = col.getBoundingClientRect().height;
     if (rectH > 0) {
@@ -404,6 +420,7 @@ function measureDomState(el: HTMLElement): RawMeasurement {
   const activeScale =
     clientW > 0 && rectWidth > 0 ? rectWidth / clientW : 1;
 
+  const isUnscaled = Math.abs(activeScale - 1) < 0.002;
   let height = 0;
   if (measureEl) {
     const scrollH = measureEl.scrollHeight;
@@ -411,8 +428,11 @@ function measureDomState(el: HTMLElement): RawMeasurement {
       typeof measureEl.getBoundingClientRect === "function"
         ? measureEl.getBoundingClientRect().height
         : 0;
-    const scaledRectH =
-      activeScale > 0.01 && rectH > 0 ? Math.ceil(rectH / activeScale) : 0;
+    const scaledRectH = isUnscaled
+      ? Math.round(rectH)
+      : activeScale > 0.01 && rectH > 0
+        ? Math.ceil(rectH / activeScale)
+        : 0;
     height = Math.max(scrollH, scaledRectH);
   } else {
     const prevMinH = el.style.minHeight;
@@ -426,14 +446,14 @@ function measureDomState(el: HTMLElement): RawMeasurement {
   const rightCol =
     rootForChildren.querySelector?.<HTMLElement>('[data-rb-col="right"]') ?? null;
 
-  const leftHeight = measureColumnHeight(leftCol, activeScale);
-  const rightHeight = measureColumnHeight(rightCol, activeScale);
+  const leftHeight = measureColumnHeight(leftCol, isUnscaled ? 1 : activeScale);
+  const rightHeight = measureColumnHeight(rightCol, isUnscaled ? 1 : activeScale);
   const leftSections = leftCol ? leftCol.querySelectorAll("section").length : 0;
   const rightSections = rightCol ? rightCol.querySelectorAll("section").length : 0;
 
   if (measureEl && (leftCol || rightCol)) {
     const headerEl =
-      measureEl.querySelector?.<HTMLElement>("header") ?? null;
+      measureEl.querySelector?.<HTMLElement>("[data-rb-header], header") ?? null;
     if (
       headerEl &&
       typeof measureEl.getBoundingClientRect === "function" &&
@@ -449,7 +469,9 @@ function measureDomState(el: HTMLElement): RawMeasurement {
           typeof getComputedStyle === "function"
             ? Number.parseFloat(getComputedStyle(measureEl).paddingBottom || "0")
             : 0;
-        const topOffsetPx = (colRect.top - mRect.top) / activeScale;
+        const topOffsetPx = isUnscaled
+          ? colRect.top - mRect.top
+          : (colRect.top - mRect.top) / activeScale;
         const twoColComposite = Math.ceil(
           topOffsetPx + Math.max(leftHeight, rightHeight) + padBottomRaw
         );
@@ -684,7 +706,7 @@ function balanceAndFillSinglePage(
       }
     }
   } else if (hasTwoCols) {
-    // Columns already near full target; still balance shorter column against taller column
+    // Columns already near full target; gently balance shorter column without distorting compressed layouts
     const diff = Math.abs(initial.leftHeight - initial.rightHeight);
     if (diff >= 24) {
       const boostLeft = initial.leftHeight < initial.rightHeight;
@@ -694,15 +716,19 @@ function balanceAndFillSinglePage(
       const gaps = targetSections - 1;
       if (gaps >= 1) {
         const extra = Math.round(diff / gaps);
-        const nextGap = clamp(
-          tokens.sectionGapPx + extra,
-          tokens.sectionGapPx,
-          MAX_BALANCED_SECTION_GAP_PX
-        );
-        candidate = boostLeft
-          ? { ...tokens, colLeftGapPx: nextGap }
-          : { ...tokens, colRightGapPx: nextGap };
-        changed = true;
+        const cap =
+          tokens.t < -0.35
+            ? Math.min(tokens.sectionGapPx + 4, 16)
+            : tokens.t < 0
+              ? Math.min(tokens.sectionGapPx + 8, 22)
+              : MAX_BALANCED_SECTION_GAP_PX;
+        const nextGap = clamp(tokens.sectionGapPx + extra, tokens.sectionGapPx, cap);
+        if (nextGap > tokens.sectionGapPx) {
+          candidate = boostLeft
+            ? { ...tokens, colLeftGapPx: nextGap }
+            : { ...tokens, colRightGapPx: nextGap };
+          changed = true;
+        }
       }
     }
   }
@@ -815,7 +841,7 @@ function classifyFitStatus(
 }
 
 /**
- * Deterministic bounded Auto-Fit solver across all 8 templates (`<= 10` passes)
+ * Deterministic bounded Auto-Fit solver (`<= 10` passes)
  * supporting both A4 (210x297mm) and US Letter (8.5x11in).
  */
 export function solveSmartAutoFit(
@@ -1097,106 +1123,29 @@ export function countExpectedSections(
   templateId: ResumeTemplateId,
   dedicatedMarkup: boolean
 ): number {
-  const hidden = new Set(content.layout?.hidden_sections ?? []);
-  const hasVisibleEntries = (key: EntrySection) =>
-    (content[key] ?? []).some(
-      (item) =>
-        item.metadata?.visible !== false &&
-        (item.title ||
-          item.subtitle ||
-          item.bullets.some(Boolean) ||
-          item.tags.some(Boolean))
-    );
-
-  if (dedicatedMarkup && templateId === "portfolio-v1") {
-    let count = 0;
-    if (!hidden.has("summary") && content.summary) count++;
-    if (
-      !hidden.has("experience") &&
-      content.experience.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("projects") &&
-      content.projects.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("education") &&
-      content.education.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("skills") &&
-      content.skills.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("certifications") &&
-      content.certifications.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("achievements") &&
-      content.achievements.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (!hidden.has("languages") && content.languages.some((l) => l.name))
-      count++;
-    if (
-      content.contact.portfolio_url ||
-      content.contact.github_url ||
-      content.contact.linkedin_url
-    )
-      count++;
-    return count;
-  }
-
-  if (dedicatedMarkup && templateId === "classic-ats") {
-    let count = 0;
-    if (!hidden.has("summary") && content.summary) count++;
-    if (
-      !hidden.has("skills") &&
-      content.skills.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("experience") &&
-      content.experience.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("projects") &&
-      content.projects.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (
-      !hidden.has("education") &&
-      content.education.some((i) => i.metadata?.visible !== false)
-    )
-      count++;
-    if (!hidden.has("certifications") && hasVisibleEntries("certifications")) count++;
-    if (!hidden.has("achievements") && hasVisibleEntries("achievements")) count++;
-    if (!hidden.has("languages") && content.languages.some((l) => l.name))
-      count++;
-    return count;
-  }
+  void dedicatedMarkup;
+  const spec = findTemplateSpec(templateId);
+  const hidden = getHiddenSectionSet(content.layout);
+  const visibleCustomIds = new Set(
+    getVisibleCustomSections(content, { requireEntryText: false }).map((s) => s.id)
+  );
 
   let count = 0;
-  for (const id of resumeSectionIds(content, templateId)) {
+  for (const id of resumeSectionIds(content, spec.id)) {
     if (hidden.has(id)) continue;
-    if (id === "summary" && content.summary) count++;
-    else if (id === "languages" && content.languages.some((l) => l.name))
-      count++;
+    if (id === "summary" && content.summary.trim()) count++;
+    else if (id === "languages" && content.languages.some((l) => l.name)) count++;
     else if (
       Object.hasOwn(ENTRY_SECTIONS, id) &&
-      hasVisibleEntries(id as EntrySection)
+      getVisibleSectionEntries(content, id as EntrySection, {
+        requireContent: true,
+      }).length > 0
     )
       count++;
-    else {
-      const custom = content.custom_sections?.find((s) => s.id === id);
-      if (custom && custom.entries.length > 0) count++;
-    }
+    else if (visibleCustomIds.has(id)) count++;
+  }
+  if (!hidden.has("links") && collectSafeResumeLinks(content.contact).length > 0) {
+    count++;
   }
   return count;
 }

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { buildSyncedResumePersistencePayload } from "@/lib/resume/analysis-engine";
 import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { DEFAULT_TEMPLATE_ID } from "@/types/resume";
 import type {
   MasterBankItem,
   Profile,
@@ -57,20 +59,29 @@ export async function upsertBaseResume(params: {
   items: MasterBankItem[];
   templateId?: ResumeTemplateId;
   spacingMode?: SpacingMode;
+  clientRequestId?: string;
+  title?: string;
 }): Promise<TailoredResume> {
   const {
     supabase,
     userId,
     profile,
     items,
-    templateId = "portfolio-v1",
+    templateId = DEFAULT_TEMPLATE_ID,
     spacingMode = "auto",
+    clientRequestId,
+    title,
   } = params;
 
   const baseContent = syncContentFitMode(
     buildBaseResumeContent(profile, items),
     spacingMode
   );
+  const syncedBase = buildSyncedResumePersistencePayload({
+    content: baseContent,
+    templateId,
+    spacingMode,
+  });
 
   const { data: existing, error: selectError } = await supabase
     .from("tailored_resumes")
@@ -93,14 +104,15 @@ export async function upsertBaseResume(params: {
         .from("tailored_resumes")
         .insert({
           user_id: userId,
+          ...(clientRequestId ? { client_request_id: clientRequestId } : {}),
           kind: "base",
-          title: BASE_RESUME_TITLE,
+          title: title?.trim() || BASE_RESUME_TITLE,
           template_id: templateId,
           spacing_mode: effectiveMode ?? "standard",
-          tailored_content: baseContent,
+          tailored_content: syncedBase.tailoredContent,
           diff_items: [],
           ats_score_before: null,
-          ats_score_after: null,
+          ats_score_after: syncedBase.atsScoreAfter,
           missing_skills: [],
         })
         .select("*")

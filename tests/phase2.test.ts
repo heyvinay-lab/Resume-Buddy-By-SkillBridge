@@ -12,6 +12,7 @@ import { POST as postTailor } from "@/app/api/tailor/route";
 import { parseJsonWithZod } from "@/lib/ai/provider";
 import {
   BaseResumeCreateSchema,
+  DiffSectionSchema,
   OnboardingSubmitSchema,
   SpacingModeSchema,
   TailorAIResponseSchema,
@@ -289,6 +290,22 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
       safeEdit
     );
     expect(updatedContent.summary).toBe(MOCK_PROFILE.summary);
+
+    // Custom social_links from Career Profile must survive AI tailoring parity with base-resume
+    const profileWithLinks: Profile = {
+      ...MOCK_PROFILE,
+      social_links: [
+        { id: "sl-1", label: "Dribbble", url: "https://dribbble.com/alex" },
+      ],
+    };
+    const groundedWithLinks = enforceGroundedTailoring(
+      aiOutput,
+      profileWithLinks,
+      MOCK_ITEMS
+    );
+    expect(groundedWithLinks.tailored_content.contact.social_links).toEqual(
+      profileWithLinks.social_links
+    );
   });
 
   it("validates single-box tailor request, onboarding schemas, and base resume helper", () => {
@@ -303,7 +320,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
       job_description:
         "We are hiring a Full-Stack Engineer at Acme Cloud to build Next.js, TypeScript, and PostgreSQL web applications.",
     });
-    expect(singleBoxRequest.template_id).toBe("portfolio-v1");
+    expect(singleBoxRequest.template_id).toBe("classic");
     expect(singleBoxRequest.spacing_mode).toBe("auto");
     expect(SpacingModeSchema.parse("auto")).toBe("auto");
     expect(singleBoxRequest.company_name).toBeUndefined();
@@ -328,7 +345,7 @@ describe("TailorAIResponse Zod & Grounding Contracts", () => {
       },
       items: [],
     });
-    expect(onboardingValid.template_id).toBe("portfolio-v1");
+    expect(onboardingValid.template_id).toBe("classic");
 
     const baseReq = BaseResumeCreateSchema.parse({});
     expect(baseReq.spacing_mode).toBe("auto");
@@ -574,7 +591,7 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
         id: "res-spacing-1",
         user_id: MOCK_PROFILE.id,
         title: "Product Management Associate",
-        template_id: "portfolio-v1",
+        template_id: "classic",
         spacing_mode: "standard",
         tailored_content: buildBaseResumeContent(MOCK_PROFILE, MOCK_ITEMS),
         diff_items: [],
@@ -602,5 +619,37 @@ describe("Firebase Auth Guard & Protected Route 401 Responses", () => {
     } finally {
       (globalThis as { window?: unknown }).window = prevWindow;
     }
+  });
+
+  it("supports volunteer and publication diffs in DiffSectionSchema and applyDiffDecisionsToContent", () => {
+    expect(DiffSectionSchema.parse("volunteer")).toBe("volunteer");
+    expect(DiffSectionSchema.parse("publication")).toBe("publication");
+
+    const base = buildBaseResumeContent(MOCK_PROFILE, [
+      ...MOCK_ITEMS,
+      {
+        ...MOCK_ITEMS[0],
+        id: "44444444-4444-4444-8444-444444444444",
+        item_type: "volunteer",
+        title: "Code Mentor",
+        bullets: ["Helped students debug JavaScript exercises."],
+      },
+    ]);
+    const updated = applyDiffDecisionsToContent(base, [
+      {
+        id: "d-vol-1",
+        section: "volunteer",
+        source_item_id: "44444444-4444-4444-8444-444444444444",
+        bullet_index: 0,
+        original_text: "Helped students debug JavaScript exercises.",
+        suggested_text: "Mentored students in debugging JavaScript exercises.",
+        matched_keywords: [],
+        rationale: "Active phrasing",
+        status: "accepted",
+      },
+    ]);
+    expect(updated.volunteer?.[0]?.bullets[0]).toBe(
+      "Mentored students in debugging JavaScript exercises."
+    );
   });
 });

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   FileStack,
   Loader2,
-  Minimize2,
   Sparkles,
 } from "lucide-react";
 import {
@@ -35,42 +34,14 @@ const TONE_MAP: Record<FitStatusKind, string> = {
     "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/25 dark:bg-amber-500/15 dark:text-amber-300",
 };
 
-function formatPillLabel(
-  metrics?: FitMetricsReport | null,
-  optimizing = false
-): string {
-  if (optimizing) return "Optimizing layout";
-  if (!metrics) return "1 Page · Auto-Fitted";
-
-  const paper = PAPER_DIMENSIONS[metrics.paperSize];
-  const overflowMm = Math.max(0, metrics.heightMm - Math.round(paper.heightMm));
-
-  if (metrics.statusKind === "overflow") {
-    if (metrics.pageCount >= 2 && overflowMm > 0) {
-      return `${metrics.pageCount} Pages · ${overflowMm}mm overflow`;
-    }
-    return overflowMm > 0
-      ? `Content overflow (+${overflowMm}mm)`
-      : "Content overflow";
+export function fitLabel(metrics?: FitMetricsReport | null): string {
+  if (!metrics) return "Measuring layout";
+  if (metrics.clipped) return "Content exceeds page boundaries";
+  if (metrics.missingContent) return "Check missing sections";
+  if (metrics.pageCount > 1) {
+    return `${metrics.pageCount} pages · ${PAPER_DIMENSIONS[metrics.paperSize].label}`;
   }
-
-  if (metrics.pageCount >= 2) {
-    return `${metrics.pageCount} Pages · ${paper.label}`;
-  }
-
-  if (metrics.statusKind === "underfilled") {
-    return `1 Page · Underfilled (${metrics.utilizationPct}% fill)`;
-  }
-
-  if (metrics.mode === "compact") {
-    return `1 Page · Compact Fit (${metrics.utilizationPct}% fill)`;
-  }
-
-  if (metrics.mode === "manual") {
-    return `1 Page · Manual (${metrics.utilizationPct}% fill)`;
-  }
-
-  return `1 Page · Auto-Fitted (${metrics.utilizationPct}% fill)`;
+  return "1 page · Fits";
 }
 
 export function FitStatusBadge({
@@ -78,10 +49,12 @@ export function FitStatusBadge({
   optimizing = false,
   onAutoFit,
 }: FitStatusBadgeProps) {
-  const statusKind: FitStatusKind = optimizing
+  const statusKind: FitStatusKind = optimizing || !metrics
     ? "optimizing"
-    : metrics?.statusKind ?? "optimized-single";
-  const label = formatPillLabel(metrics, optimizing);
+    : metrics?.clipped || metrics?.missingContent ? "overflow"
+    : metrics && metrics.pageCount > 1 ? "fits-multi-pages" : "optimized-single";
+  const label = optimizing ? "Optimizing layout" : fitLabel(metrics);
+  const pillTitle = label;
 
   const showAutoFitButton = Boolean(
     onAutoFit &&
@@ -96,11 +69,7 @@ export function FitStatusBadge({
     <div className="flex flex-wrap items-center gap-1.5">
       <span
         role="status"
-        title={
-          metrics
-            ? `${metrics.statusLabel} (${metrics.heightMm}mm · ${metrics.utilizationPct}% fill)`
-            : label
-        }
+        title={pillTitle}
         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors ${TONE_MAP[statusKind]}`}
       >
         {statusKind === "optimizing" ? (
@@ -112,8 +81,6 @@ export function FitStatusBadge({
           <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
         ) : statusKind === "overflow" ? (
           <AlertTriangle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-        ) : statusKind === "underfilled" ? (
-          <Minimize2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
         ) : (
           <FileStack aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
         )}
@@ -124,6 +91,7 @@ export function FitStatusBadge({
         <button
           type="button"
           onClick={onAutoFit}
+          title="Adjusts margins, font scale, and section spacing to fit cleanly on 1 page"
           className="inline-flex min-h-7 items-center gap-1 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-ink shadow-2xs transition hover:border-accent/45 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:border-white/[0.12] dark:bg-elevated dark:hover:text-emerald-300"
         >
           <Sparkles aria-hidden="true" className="h-3 w-3 text-accent dark:text-emerald-300" />

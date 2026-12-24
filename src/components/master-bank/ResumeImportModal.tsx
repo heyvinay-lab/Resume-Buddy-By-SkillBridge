@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useDialogA11y } from "@/hooks/useDialogA11y";
 import {
   Check,
   FileText,
   ListChecks,
   Loader2,
-  Sparkles,
   X,
 } from "lucide-react";
 import {
@@ -15,11 +15,15 @@ import {
   ResumeSourceInput,
   type ResumeInputTab,
 } from "@/components/resume/ResumeSourceInput";
+import { useAuth } from "@/components/auth/AuthProvider";
+import { useOptionalQueryClient } from "@/components/providers/QueryProvider";
 import { useToast } from "@/components/ui/ToastProvider";
+import { queryKeys } from "@/lib/query/query-keys";
 import {
   ApiClientError,
   createMasterBankItems,
   ingestResume,
+  updateProfile,
   type MasterBankItemInput,
   type ProfileUpdatePayload,
 } from "@/lib/api/client";
@@ -29,22 +33,41 @@ import type { MasterBankItem, Profile } from "@/types/resume";
 
 interface ResumeImportModalProps {
   open: boolean;
+  existingProfile?: Profile | null;
+  existingItems?: MasterBankItem[];
   onClose: () => void;
   onSwitchToManual: () => void;
   onImported: (profile: Profile, items: MasterBankItem[]) => void;
 }
 
+type ProfileMergePolicy = "keep_existing" | "fill_empty" | "replace_extracted";
+
 interface DraftItemRow {
   selected: boolean;
+  isDuplicate: boolean;
   item: MasterBankItemInput;
+}
+
+function normalizeMatchKey(
+  itemType: string,
+  title: string | null | undefined,
+  subtitle?: string | null
+): string {
+  const cleanTitle = (title ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  const cleanSub = (subtitle ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  return `${itemType}::${cleanTitle}::${cleanSub}`;
 }
 
 export function ResumeImportModal({
   open,
+  existingProfile = null,
+  existingItems = [],
   onClose,
   onSwitchToManual,
   onImported,
 }: ResumeImportModalProps) {
+  const { user } = useAuth();
+  const queryClient = useOptionalQueryClient();
   const { showToast } = useToast();
 
   const [mode, setMode] = useState<ResumeInputTab>("paste");
@@ -57,14 +80,16 @@ export function ResumeImportModal({
   const [error422, setError422] = useState<string | null>(null);
 
   const [draft, setDraft] = useState<ParsedResumeDraft | null>(null);
-  const [importProfile, setImportProfile] = useState(true);
+  const [profileMergePolicy, setProfileMergePolicy] =
+    useState<ProfileMergePolicy>("fill_empty");
   const [rows, setRows] = useState<DraftItemRow[]>([]);
+  const modalContainerRef = useRef<HTMLDivElement>(null);
 
   const resetAll = useCallback(() => {
     setDraft(null);
     setRows([]);
     setError422(null);
-    setImportProfile(true);
+    setProfileMergePolicy("fill_empty");
     setRawText("");
     setSelectedFile(null);
   }, []);
@@ -73,7 +98,7 @@ export function ResumeImportModal({
     setDraft(null);
     setRows([]);
     setError422(null);
-    setImportProfile(true);
+    setProfileMergePolicy("fill_empty");
   };
 
   const handleClose = useCallback(() => {
@@ -82,16 +107,12 @@ export function ResumeImportModal({
     onClose();
   }, [busyAction, resetAll, onClose]);
 
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && busyAction === null) {
-        handleClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [open, busyAction, handleClose]);
+  useDialogA11y({
+    open,
+    onClose: handleClose,
+    containerRef: modalContainerRef,
+    closeOnEscape: busyAction === null,
+  });
 
   if (!open) return null;
 
@@ -153,10 +174,41 @@ export function ResumeImportModal({
       }
 
       setDraft(res.draft);
-      setRows(res.draft.items.map((item) => ({ selected: true, item })));
+      const existingTitleKeys = new Set(
+        existingItems.map((existing) =>
+          normalizeMatchKey(existing.item_type, existing.title, existing.subtitle)
+        )
+      );
+      const existingTitleOnlyKeys = new Set(
+        existingItems.map((existing) => normalizeMatchKey(existing.item_type, existing.title))
+      );
+
+      const nextRows: DraftItemRow[] = res.draft.items.map((item) => {
+        const isDuplicate =
+          existingTitleKeys.has(
+            normalizeMatchKey(item.item_type, item.title, item.subtitle)
+          ) ||
+          existingTitleOnlyKeys.has(normalizeMatchKey(item.item_type, item.title));
+        return {
+          selected: !isDuplicate,
+          isDuplicate,
+          item,
+        };
+      });
+
+      const hasExistingProfileData = Boolean(
+        existingProfile?.full_name?.trim() || existingProfile?.summary?.trim()
+      );
+      setProfileMergePolicy(hasExistingProfileData ? "fill_empty" : "replace_extracted");
+      setRows(nextRows);
+
+      const dupCount = nextRows.filter((r) => r.isDuplicate).length;
       showToast({
         type: "success",
-        message: `Extracted ${res.draft.items.length} draft item(s). Review and save below.`,
+        message:
+          dupCount > 0
+            ? `Extracted ${nextRows.length} entries (${dupCount} already in Profile, unchecked by default).`
+            : `Extracted ${nextRows.length} entries. Review and confirm below.`,
       });
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {
@@ -191,64 +243,108 @@ export function ResumeImportModal({
     );
   };
 
+  const buildSelectedProfilePayload = (
+    parsedDraft: ParsedResumeDraft
+  ): ProfileUpdatePayload | undefined => {
+    if (profileMergePolicy === "keep_existing") {
+      return undefined;
+    }
+
+    const pickField = (
+      incoming: string | null | undefined,
+      current: string | null | undefined
+    ): string | undefined => {
+      const cleanIncoming = incoming?.trim();
+      if (!cleanIncoming) return undefined;
+      if (profileMergePolicy === "fill_empty" && current?.trim()) {
+        return undefined;
+      }
+      return cleanIncoming;
+    };
+
+    const payload: ProfileUpdatePayload = {};
+    const fullName = pickField(parsedDraft.profile.full_name, existingProfile?.full_name);
+    if (fullName) payload.full_name = fullName;
+    const email = pickField(parsedDraft.profile.email, existingProfile?.email);
+    if (email) payload.email = email;
+    const phone = pickField(parsedDraft.profile.phone, existingProfile?.phone);
+    if (phone) payload.phone = phone;
+    const location = pickField(parsedDraft.profile.location, existingProfile?.location);
+    if (location) payload.location = location;
+    const linkedin = pickField(parsedDraft.profile.linkedin_url, existingProfile?.linkedin_url);
+    if (linkedin) payload.linkedin_url = linkedin;
+    const github = pickField(parsedDraft.profile.github_url, existingProfile?.github_url);
+    if (github) payload.github_url = github;
+    const portfolio = pickField(parsedDraft.profile.portfolio_url, existingProfile?.portfolio_url);
+    if (portfolio) payload.portfolio_url = portfolio;
+    const summary = pickField(parsedDraft.profile.summary, existingProfile?.summary);
+    if (summary) payload.summary = summary;
+
+    if (
+      parsedDraft.profile.languages.length > 0 &&
+      (profileMergePolicy === "replace_extracted" ||
+        (existingProfile?.languages?.length ?? 0) === 0)
+    ) {
+      payload.languages = parsedDraft.profile.languages;
+    }
+
+    return Object.keys(payload).length > 0 ? payload : undefined;
+  };
+
   const handleImportSelected = async () => {
     if (!draft) return;
     const selectedItems = rows
       .filter((r) => r.selected && r.item.title.trim().length > 0)
       .map((r) => r.item);
 
-    if (selectedItems.length === 0) {
+    const profilePayload = buildSelectedProfilePayload(draft);
+
+    if (selectedItems.length === 0 && !profilePayload) {
       showToast({
-        type: "error",
-        message: "Select at least one extracted item to import.",
+        type: "info",
+        message: "Select at least one entry or profile update to import, or Cancel to keep everything unchanged.",
       });
       return;
     }
 
     setBusyAction("saving");
     try {
-      const profilePayload: ProfileUpdatePayload | undefined = importProfile
-        ? {
-            ...(draft.profile.full_name
-              ? { full_name: draft.profile.full_name }
-              : {}),
-            ...(draft.profile.email ? { email: draft.profile.email } : {}),
-            ...(draft.profile.phone ? { phone: draft.profile.phone } : {}),
-            ...(draft.profile.location
-              ? { location: draft.profile.location }
-              : {}),
-            ...(draft.profile.linkedin_url
-              ? { linkedin_url: draft.profile.linkedin_url }
-              : {}),
-            ...(draft.profile.github_url
-              ? { github_url: draft.profile.github_url }
-              : {}),
-            ...(draft.profile.portfolio_url
-              ? { portfolio_url: draft.profile.portfolio_url }
-              : {}),
-            ...(draft.profile.summary
-              ? { summary: draft.profile.summary }
-              : {}),
-            ...(draft.profile.languages.length > 0
-              ? { languages: draft.profile.languages }
-              : {}),
-          }
-        : undefined;
+      if (selectedItems.length === 0 && profilePayload) {
+        const res = await updateProfile(profilePayload, (msg) =>
+          showToast({ type: "error", message: msg })
+        );
+        dispatchMasterBankUpdated({ profile: res.profile, items: [] });
+        if (queryClient && user?.uid) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.careerProfile(user.uid),
+          });
+        }
+        onImported(res.profile, []);
+        showToast({
+          type: "success",
+          message: "Profile header details updated.",
+        });
+      } else {
+        const res = await createMasterBankItems(
+          {
+            profile: profilePayload,
+            items: selectedItems,
+          },
+          (msg) => showToast({ type: "error", message: msg })
+        );
 
-      const res = await createMasterBankItems(
-        {
-          profile: profilePayload,
-          items: selectedItems,
-        },
-        (msg) => showToast({ type: "error", message: msg })
-      );
-
-      dispatchMasterBankUpdated({ profile: res.profile, items: res.items });
-      onImported(res.profile, res.items);
-      showToast({
-        type: "success",
-        message: `Imported ${res.items.length} item(s) to your permanent Profile.`,
-      });
+        dispatchMasterBankUpdated({ profile: res.profile, items: res.items });
+        if (queryClient && user?.uid) {
+          void queryClient.invalidateQueries({
+            queryKey: queryKeys.careerProfile(user.uid),
+          });
+        }
+        onImported(res.profile, res.items);
+        showToast({
+          type: "success",
+          message: `Imported ${res.items.length} career entry(s) into your Profile.`,
+        });
+      }
       resetAll();
       onClose();
     } catch {
@@ -267,7 +363,11 @@ export function ResumeImportModal({
       aria-labelledby="resume-import-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-elevated shadow-xl dark:border-white/10">
+      <div
+        ref={modalContainerRef}
+        tabIndex={-1}
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-border bg-elevated shadow-xl dark:border-white/10"
+      >
         <div className="flex items-center justify-between border-b border-border px-6 py-4">
           <div>
             <p className="text-xs font-semibold text-accent dark:text-emerald-300">
@@ -326,44 +426,110 @@ export function ResumeImportModal({
             </>
           ) : (
             <div className="space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-border bg-canvas p-3.5">
-                <label className="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    checked={importProfile}
-                    onChange={(e) => setImportProfile(e.target.checked)}
-                    className="h-4 w-4 accent-accent"
-                  />
-                  <span>
-                    Update Profile fields ({draft.profile.full_name || "No name"}
-                    {draft.profile.email ? ` • ${draft.profile.email}` : ""})
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  disabled={isBusy}
-                  onClick={resetDraftOnly}
-                  className="text-xs font-semibold text-accent hover:underline dark:text-emerald-300"
-                >
-                  Change Source
-                </button>
+              <div className="space-y-2.5 rounded-xl border border-border bg-canvas p-3.5 dark:border-white/10">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold text-ink">
+                      Contact &amp; Summary Merge Strategy
+                    </p>
+                    <p className="text-[11px] text-ink-muted">
+                      Detected from source: {draft.profile.full_name || "No name"}
+                      {draft.profile.email ? ` • ${draft.profile.email}` : ""}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={resetDraftOnly}
+                    className="text-xs font-semibold text-accent hover:underline dark:text-emerald-300"
+                  >
+                    Change Source
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                  {(
+                    [
+                      {
+                        value: "fill_empty",
+                        label: "Fill blank fields only",
+                        hint: "Preserves existing values",
+                      },
+                      {
+                        value: "keep_existing",
+                        label: "Keep existing header",
+                        hint: "Import career items only",
+                      },
+                      {
+                        value: "replace_extracted",
+                        label: "Replace matching",
+                        hint: "Update header & summary",
+                      },
+                    ] as const
+                  ).map((opt) => (
+                    <label
+                      key={opt.value}
+                      className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 text-xs transition ${
+                        profileMergePolicy === opt.value
+                          ? "border-accent/45 bg-accent-soft/60 text-ink dark:border-emerald-400/40 dark:bg-emerald-500/15"
+                          : "border-border bg-surface text-ink-muted dark:border-white/10"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="profile-merge-policy"
+                        checked={profileMergePolicy === opt.value}
+                        onChange={() => setProfileMergePolicy(opt.value)}
+                        className="mt-0.5 accent-accent"
+                      />
+                      <span>
+                        <span className="block font-semibold text-ink">{opt.label}</span>
+                        <span className="block text-[11px] text-ink-muted">{opt.hint}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {profileMergePolicy === "replace_extracted" &&
+                (existingProfile?.full_name ||
+                  existingProfile?.summary ||
+                  existingProfile?.email ||
+                  existingProfile?.phone) ? (
+                  <p
+                    role="alert"
+                    className="rounded-lg border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
+                  >
+                    Replace matching will overwrite your existing header contact details or summary where the imported resume has non-empty values.
+                  </p>
+                ) : null}
               </div>
 
               <div className="space-y-2.5">
-                <p className="text-xs font-medium text-ink-muted">
-                  Extracted Career Items ({rows.filter((r) => r.selected).length}{" "}
-                  selected)
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted">
+                  <p className="font-medium">
+                    Extracted Career Items ({rows.filter((r) => r.selected).length} selected of{" "}
+                    {rows.length})
+                  </p>
+                  {rows.some((r) => r.isDuplicate) ? (
+                    <span className="text-[11px]">
+                      Matching entries unchecked to prevent duplicates
+                    </span>
+                  ) : null}
+                </div>
 
                 {rows.map((row, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-border bg-surface p-3.5"
+                    className={`rounded-xl border p-3.5 ${
+                      row.isDuplicate && !row.selected
+                        ? "border-border/70 bg-canvas/50 opacity-80 dark:border-white/10"
+                        : "border-border bg-surface dark:border-white/10"
+                    }`}
                   >
                     <div className="flex items-start gap-3">
                       <input
                         type="checkbox"
                         checked={row.selected}
+                        aria-label={`Select ${row.item.title}`}
                         onChange={() => toggleRow(idx)}
                         className="mt-1 h-4 w-4 accent-accent"
                       />
@@ -372,6 +538,15 @@ export function ResumeImportModal({
                           <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-semibold uppercase text-accent dark:text-emerald-300">
                             {row.item.item_type}
                           </span>
+                          {row.isDuplicate ? (
+                            <span className="rounded-full border border-amber-300/60 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200">
+                              Already in Profile
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                              New
+                            </span>
+                          )}
                           <input
                             type="text"
                             value={row.item.title}
@@ -418,7 +593,9 @@ export function ResumeImportModal({
         <div className="flex flex-col-reverse items-center justify-between gap-3 border-t border-border px-6 py-4 sm:flex-row">
           <div className="flex items-center gap-1.5 text-xs text-ink-muted">
             <FileText className="h-3.5 w-3.5" />
-            {draft ? "Review & edit before saving" : "Choose 1-Click Save or Preview"}
+            {draft
+              ? "Review extracted details before updating your Profile"
+              : "Review extracted entries before updating your Profile"}
           </div>
           <div className="flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
             <button
@@ -442,37 +619,22 @@ export function ResumeImportModal({
                 ) : (
                   <Check className="h-3.5 w-3.5" />
                 )}
-                Import Selected
+                Confirm &amp; Import Selected
               </button>
             ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => runIngestion(false)}
-                  disabled={isBusy || !isSourceReady}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-4 py-2 text-xs font-semibold text-ink transition hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/10 dark:hover:border-emerald-400/50 dark:hover:text-emerald-300"
-                >
-                  {busyAction === "preview" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-accent dark:text-emerald-300" />
-                  ) : (
-                    <ListChecks className="h-3.5 w-3.5 text-accent dark:text-emerald-300" />
-                  )}
-                  Preview Checklist
-                </button>
-                <button
-                  type="button"
-                  onClick={() => runIngestion(true)}
-                  disabled={isBusy || !isSourceReady}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {busyAction === "auto" ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Sparkles className="h-3.5 w-3.5" />
-                  )}
-                  1-Click Auto-Save
-                </button>
-              </>
+              <button
+                type="button"
+                onClick={() => runIngestion(false)}
+                disabled={isBusy || !isSourceReady}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-ink transition hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {busyAction === "preview" ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <ListChecks className="h-3.5 w-3.5" />
+                )}
+                Extract &amp; Review
+              </button>
             )}
           </div>
         </div>

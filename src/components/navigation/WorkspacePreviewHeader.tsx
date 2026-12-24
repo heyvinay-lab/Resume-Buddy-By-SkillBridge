@@ -1,28 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
-import { WorkspaceHeader } from "@/components/navigation/WorkspaceHeader";
-import { ToastProvider } from "@/components/ui/ToastProvider";
-
-function PreviewHeaderInner({ fallback }: { fallback: ReactNode }) {
-  const { user, loading } = useAuth();
-  if (!loading && !user) {
-    return <>{fallback}</>;
-  }
-  return <WorkspaceHeader />;
-}
+import { SharedHeader } from "@/components/navigation/SharedHeader";
 
 export function WorkspacePreviewHeader({
-  fallback = null,
+  fallback: _fallback = null,
+  onAuthChange,
 }: {
-  fallback?: ReactNode;
+  fallback?: React.ReactNode;
+  onAuthChange?: (signedIn: boolean) => void;
 }) {
-  return (
-    <ToastProvider>
-      <AuthProvider>
-        <PreviewHeaderInner fallback={fallback} />
-      </AuthProvider>
-    </ToastProvider>
-  );
+  void _fallback;
+  return <SharedHeader onAuthChange={onAuthChange} />;
 }

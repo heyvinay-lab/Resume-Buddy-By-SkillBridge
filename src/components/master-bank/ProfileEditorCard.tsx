@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { ChevronDown, ChevronUp, Loader2, Plus, Save, Trash2 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { updateProfile } from "@/lib/api/client";
+import { safeRandomUuid } from "@/lib/uuid";
 import type { LanguageEntry, Profile, SocialLinkEntry } from "@/types/resume";
 
 interface ProfileEditorCardProps {
@@ -37,7 +38,7 @@ export function ProfileEditorCard({
   const addSocialLink = () => {
     setSocialLinks((prev) => [
       ...prev,
-      { id: crypto.randomUUID(), label: "", url: "" },
+      { id: safeRandomUuid(), label: "", url: "" },
     ]);
   };
 
@@ -85,7 +86,7 @@ export function ProfileEditorCard({
 
       const cleanedSocialLinks = socialLinks
         .map((link) => ({
-          id: link.id || crypto.randomUUID(),
+          id: link.id || safeRandomUuid(),
           label: link.label.trim(),
           url: link.url.trim(),
         }))

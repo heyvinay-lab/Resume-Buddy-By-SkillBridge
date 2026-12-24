@@ -12,7 +12,7 @@ import {
   setOneTapCooldown,
   shouldInitializeGoogleOneTap,
 } from "@/lib/auth/one-tap";
-import { isFirebaseEmulatorConfigured } from "@/lib/firebase/client";
+import { isFirebaseEmulatorConfigured } from "@/lib/firebase/config";
 
 interface GoogleOneTapProps {
   disabled?: boolean;

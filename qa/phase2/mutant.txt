@@ -1,0 +1,56 @@
+
+ RUN  v5.1.2 C:/Users/vinay/Downloads/Resume Buddy By SkillBridge
+
+stdout | qa/regression-tests/reality.test.ts > checks voice domain before any score cap
+[TailorDiag] {"correlationId":"4739ffe8-5447-452c-af6d-d11988f9f647","selectedResumeId":null,"baseResumeVersion":null,"jobDescriptionLength":425,"inputSectionCount":7,"selectedEvidenceCount":7,"aiProviderStatus":"deterministic_fallback","modelIdentifier":null,"responseDurationMs":32,"structuredValidationStatus":"skipped","changedSectionCount":0,"addedBulletCount":0,"removedBulletCount":0,"reorderedItemCount":0,"rejectedClaimCount":0,"fallbackReason":null,"databasePersistenceStatus":"not_persisted","renderedDocumentVersion":null,"finalPageCount":null,"tokenUsage":{"aiRequestCount":0}}
+
+stdout | qa/regression-tests/reality.test.ts > checks voice domain before any score cap
+Voice classification transferable 22 low_fit true
+
+ ❯ qa/regression-tests/reality.test.ts (6 tests | 2 failed | 4 skipped) 61ms
+   × separates hard domain decisions from final eligibility 13ms
+   × checks voice domain before any score cap 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  qa/regression-tests/reality.test.ts > separates hard domain decisions from final eligibility
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ qa/regression-tests/reality.test.ts:27:58
+     25| it("separates hard domain decisions from final eligibility", () => {
+     26|   for (const target of ["Voice BPO", "Clinical Nursing", "Finance"]) {
+     27|     expect(domainsClearlyMismatch(target, "General", 0)).toBe(true);
+       |                                                          ^
+     28|     expect(domainsClearlyMismatch(target, "Software", 1)).toBe(true);
+     29|     expect(domainsClearlyMismatch(target, target, 0)).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  qa/regression-tests/reality.test.ts > checks voice domain before any score cap
+AssertionError: expected 'transferable' to be 'mismatch' // Object.is equality
+
+Expected: "mismatch"
+Received: "transferable"
+
+ ❯ qa/regression-tests/reality.test.ts:50:22
+     48|   expect(a.jobMatch?.score).toBeLessThanOrEqual(48);
+     49|   expect(a.eligibility.status).toBe("low_fit");
+     50|   expect(o.strategy).toBe("mismatch");
+       |                      ^
+     51| });
+     52| it("recomputes strict and relaxed agreement", async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 skipped (6)
+   Start at  18:44:07
+   Duration  1.11s (transform 59%, import 33%, tests 7%, worker 1%)
+

@@ -1,7 +1,12 @@
-import { Type, type Schema } from "@google/genai";
 import { z } from "zod";
-import { normalizeImportedUrl, safeResumeUrl } from "@/lib/resume/links";
-import { RESUME_TEMPLATE_IDS, type TailorAIResponse } from "@/types/resume";
+import { resolveActiveTemplateId } from "@/components/templates/registry";
+import { normalizeImportedUrl } from "@/lib/resume/links";
+import {
+  ALL_RESUME_TEMPLATE_IDS,
+  DEFAULT_TEMPLATE_ID,
+  type ResumeAnalysis,
+  type TailorAIResponse,
+} from "@/types/resume";
 
 // ============================================================================
 // Shared Enum Schemas
@@ -25,7 +30,9 @@ export const SpacingModeSchema = z.enum([
   "relaxed",
 ]);
 
-export const TemplateIdSchema = z.enum(RESUME_TEMPLATE_IDS);
+export const TemplateIdSchema = z
+  .enum(ALL_RESUME_TEMPLATE_IDS)
+  .transform((value) => resolveActiveTemplateId(value));
 
 export const DiffStatusSchema = z.enum([
   "pending",
@@ -42,12 +49,14 @@ export const DiffSectionSchema = z.enum([
   "skill",
   "certification",
   "achievement",
+  "volunteer",
+  "publication",
 ]);
 
 export const UuidSchema = z.string().uuid();
 
 const resumeUrl = z.string().trim().max(500).refine(
-  (value) => !value || Boolean(safeResumeUrl(value)),
+  (value) => !value || Boolean(normalizeImportedUrl(value)),
   "Enter a valid HTTP, HTTPS, or mailto link.",
 );
 
@@ -103,7 +112,7 @@ export const MasterBankItemInputSchema = z.object({
   end_date: z.string().trim().max(60).nullable().optional(),
   is_current: z.boolean().optional().default(false),
   bullets: z.array(z.string().trim().min(1).max(800)).max(20).optional().default([]),
-  tags: z.array(z.string().trim().min(1).max(80)).max(40).optional().default([]),
+  tags: z.array(z.string().trim().min(1).max(80)).max(60).optional().default([]),
   metadata: MasterBankMetadataSchema.optional().default({}),
   sort_order: z.number().int().min(0).max(10_000).optional().default(0),
 });
@@ -126,7 +135,7 @@ export const MasterBankItemPatchFieldsSchema = z
     end_date: z.string().trim().max(60).nullable().optional(),
     is_current: z.boolean().optional(),
     bullets: z.array(z.string().trim().min(1).max(800)).max(20).optional(),
-    tags: z.array(z.string().trim().min(1).max(80)).max(40).optional(),
+    tags: z.array(z.string().trim().min(1).max(80)).max(60).optional(),
     metadata: MasterBankMetadataSchema.optional(),
     sort_order: z.number().int().min(0).max(10_000).optional(),
   })
@@ -360,79 +369,6 @@ export const ResumeRawTextIngestSchema = z.object({
   auto_save: z.boolean().optional().default(false),
 });
 
-export const parsedResumeGeminiSchema: Schema = {
-  type: Type.OBJECT,
-  required: ["profile", "items"],
-  properties: {
-    profile: {
-      type: Type.OBJECT,
-      required: ["full_name", "languages"],
-      properties: {
-        full_name: { type: Type.STRING },
-        email: { type: Type.STRING, nullable: true },
-        phone: { type: Type.STRING, nullable: true },
-        location: { type: Type.STRING, nullable: true },
-        linkedin_url: { type: Type.STRING, nullable: true },
-        github_url: { type: Type.STRING, nullable: true },
-        portfolio_url: { type: Type.STRING, nullable: true },
-        summary: { type: Type.STRING, nullable: true },
-        languages: {
-          type: Type.ARRAY,
-          items: {
-            type: Type.OBJECT,
-            required: ["name", "proficiency"],
-            properties: {
-              name: { type: Type.STRING },
-              proficiency: { type: Type.STRING },
-            },
-          },
-        },
-      },
-    },
-    items: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        required: ["item_type", "title", "bullets", "tags"],
-        properties: {
-          item_type: {
-            type: Type.STRING,
-            format: "enum",
-            enum: [
-              "education",
-              "experience",
-              "project",
-              "skill",
-              "certification",
-              "achievement",
-              "volunteer",
-              "publication",
-            ],
-          },
-          title: { type: Type.STRING },
-          subtitle: { type: Type.STRING, nullable: true },
-          location: { type: Type.STRING, nullable: true },
-          start_date: { type: Type.STRING, nullable: true },
-          end_date: { type: Type.STRING, nullable: true },
-          is_current: { type: Type.BOOLEAN },
-          bullets: { type: Type.ARRAY, items: { type: Type.STRING } },
-          tags: { type: Type.ARRAY, items: { type: Type.STRING } },
-          metadata: {
-            type: Type.OBJECT,
-            properties: {
-              live_url: { type: Type.STRING },
-              github_url: { type: Type.STRING },
-              gpa_or_score: { type: Type.STRING },
-              issuer: { type: Type.STRING },
-              year_label: { type: Type.STRING },
-            },
-          },
-        },
-      },
-    },
-  },
-};
-
 // ============================================================================
 // Tailoring Request & Strict TailorAIResponse Schema
 // ============================================================================
@@ -442,8 +378,16 @@ export const TailorRequestSchema = z.object({
   role_title: z.string().trim().max(160).optional(),
   job_description: z.string().trim().min(40).max(20_000),
   source_resume_id: UuidSchema.optional(),
-  job_url: z.string().trim().url().max(600).optional(),
-  template_id: TemplateIdSchema.optional().default("portfolio-v1"),
+  job_url: z
+    .string()
+    .trim()
+    .url()
+    .max(600)
+    .refine((value) => /^https?:\/\//i.test(value), {
+      message: "Job posting URL must use http:// or https://.",
+    })
+    .optional(),
+  template_id: TemplateIdSchema.optional().default(DEFAULT_TEMPLATE_ID),
   spacing_mode: SpacingModeSchema.optional().default("auto"),
 });
 
@@ -453,14 +397,49 @@ export const MissingSkillItemSchema = z.object({
   context: z.string().trim().min(1).max(300),
 });
 
+export const JobAnalysisAIEnrichmentSchema = z.object({
+  jobTitle: z.string().trim().max(160).nullable(),
+  companyName: z.string().trim().max(160).nullable().optional(),
+  jobFamily: z.string().trim().max(120).nullable(),
+  industry: z.string().trim().max(120).nullable(),
+  seniority: z.string().trim().max(80).nullable(),
+  requirements: z.array(
+    z.object({
+      category: z.enum([
+        "experience",
+        "domain",
+        "technical_skill",
+        "soft_skill",
+        "education",
+        "certification",
+        "language",
+        "responsibility",
+        "location",
+        "work_authorization",
+        "availability",
+        "equipment",
+        "other",
+      ]),
+      priority: z.enum(["mandatory", "preferred", "optional", "unclear"]),
+      requirement: z.string().trim().min(1).max(320),
+      sourceText: z.string().trim().min(1).max(500),
+      minimumYears: z.number().min(0).max(50).nullable().optional(),
+      maximumYears: z.number().min(0).max(50).nullable().optional(),
+    })
+  ),
+  responsibilities: z.array(z.string().trim().min(1).max(320)).max(25),
+  contradictions: z.array(z.string().trim().min(1).max(320)).max(12),
+  ambiguities: z.array(z.string().trim().min(1).max(320)).max(12),
+});
+
 export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
   constraints: z.object({
     grounding_mode: z.literal("strict_master_bank_only"),
     allow_fabricated_entities: z.literal(false),
-    max_page_budget: z.literal(1),
-    max_experience_items: z.number().int().min(0).max(6),
-    max_project_items: z.number().int().min(0).max(6),
-    max_bullets_per_item: z.number().int().min(1).max(6),
+    max_page_budget: z.number().int().min(1).max(3),
+    max_experience_items: z.number().int().min(0).max(8),
+    max_project_items: z.number().int().min(0).max(8),
+    max_bullets_per_item: z.number().int().min(1).max(8),
   }),
   detected_company_name: z.preprocess((v) => v ?? "", z.string().trim().max(160)),
   detected_role_title: z.preprocess((v) => v ?? "", z.string().trim().max(160)),
@@ -471,6 +450,8 @@ export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
     skills: z.array(z.string().trim().min(1)),
     certifications: z.array(z.string().trim().min(1)),
     achievements: z.array(z.string().trim().min(1)),
+    volunteer: z.array(z.string().trim().min(1)).optional(),
+    publications: z.array(z.string().trim().min(1)).optional(),
   }),
   recommended_spacing_mode: SpacingModeSchema,
   tailored_summary: z.object({
@@ -489,6 +470,8 @@ export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
         "skill",
         "certification",
         "achievement",
+        "volunteer",
+        "publication",
       ]),
       source_item_id: z.string().trim().min(1),
       bullet_index: z.number().int().min(0).max(20),
@@ -504,179 +487,37 @@ export const TailorAIResponseSchema: z.ZodType<TailorAIResponse> = z.object({
       prioritized_tags: z.array(z.string().trim().min(1)),
     })
   ),
-  ats_score_before: z.number().int().min(0).max(100),
-  ats_score_after: z.number().int().min(0).max(100),
+  ats_score_before: z.preprocess((v) => Math.round(Number(v ?? 0)), z.number().int().min(0).max(100)),
+  ats_score_after: z.preprocess((v) => Math.round(Number(v ?? 0)), z.number().int().min(0).max(100)),
   matched_keywords: z.array(z.string().trim().min(1)),
   missing_skills: z.array(MissingSkillItemSchema),
 });
-
-export const tailorResponseGeminiSchema: Schema = {
-  type: Type.OBJECT,
-  required: [
-    "constraints",
-    "detected_company_name",
-    "detected_role_title",
-    "selected_item_ids",
-    "recommended_spacing_mode",
-    "tailored_summary",
-    "bullet_diffs",
-    "skill_order",
-    "ats_score_before",
-    "ats_score_after",
-    "matched_keywords",
-    "missing_skills",
-  ],
-  properties: {
-    detected_company_name: { type: Type.STRING },
-    detected_role_title: { type: Type.STRING },
-    constraints: {
-      type: Type.OBJECT,
-      required: [
-        "grounding_mode",
-        "allow_fabricated_entities",
-        "max_page_budget",
-        "max_experience_items",
-        "max_project_items",
-        "max_bullets_per_item",
-      ],
-      properties: {
-        grounding_mode: {
-          type: Type.STRING,
-          format: "enum",
-          enum: ["strict_master_bank_only"],
-        },
-        allow_fabricated_entities: { type: Type.BOOLEAN },
-        max_page_budget: { type: Type.INTEGER },
-        max_experience_items: { type: Type.INTEGER },
-        max_project_items: { type: Type.INTEGER },
-        max_bullets_per_item: { type: Type.INTEGER },
-      },
-    },
-    selected_item_ids: {
-      type: Type.OBJECT,
-      required: [
-        "experience",
-        "projects",
-        "education",
-        "skills",
-        "certifications",
-        "achievements",
-      ],
-      properties: {
-        experience: { type: Type.ARRAY, items: { type: Type.STRING } },
-        projects: { type: Type.ARRAY, items: { type: Type.STRING } },
-        education: { type: Type.ARRAY, items: { type: Type.STRING } },
-        skills: { type: Type.ARRAY, items: { type: Type.STRING } },
-        certifications: { type: Type.ARRAY, items: { type: Type.STRING } },
-        achievements: { type: Type.ARRAY, items: { type: Type.STRING } },
-      },
-    },
-    recommended_spacing_mode: {
-      type: Type.STRING,
-      format: "enum",
-      enum: ["auto", "compact", "standard", "relaxed"],
-    },
-    tailored_summary: {
-      type: Type.OBJECT,
-      required: [
-        "original_text",
-        "suggested_text",
-        "matched_keywords",
-        "rationale",
-      ],
-      properties: {
-        original_text: { type: Type.STRING },
-        suggested_text: { type: Type.STRING },
-        matched_keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-        rationale: { type: Type.STRING },
-      },
-    },
-    bullet_diffs: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        required: [
-          "diff_id",
-          "section",
-          "source_item_id",
-          "bullet_index",
-          "original_text",
-          "suggested_text",
-          "matched_keywords",
-          "rationale",
-        ],
-        properties: {
-          diff_id: { type: Type.STRING },
-          section: {
-            type: Type.STRING,
-            format: "enum",
-            enum: [
-              "experience",
-              "project",
-              "education",
-              "skill",
-              "certification",
-              "achievement",
-            ],
-          },
-          source_item_id: { type: Type.STRING },
-          bullet_index: { type: Type.INTEGER },
-          original_text: { type: Type.STRING },
-          suggested_text: { type: Type.STRING },
-          matched_keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-          rationale: { type: Type.STRING },
-        },
-      },
-    },
-    skill_order: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        required: ["source_item_id", "prioritized_tags"],
-        properties: {
-          source_item_id: { type: Type.STRING },
-          prioritized_tags: { type: Type.ARRAY, items: { type: Type.STRING } },
-        },
-      },
-    },
-    ats_score_before: { type: Type.INTEGER },
-    ats_score_after: { type: Type.INTEGER },
-    matched_keywords: { type: Type.ARRAY, items: { type: Type.STRING } },
-    missing_skills: {
-      type: Type.ARRAY,
-      items: {
-        type: Type.OBJECT,
-        required: ["skill", "importance", "context"],
-        properties: {
-          skill: { type: Type.STRING },
-          importance: {
-            type: Type.STRING,
-            format: "enum",
-            enum: ["required", "preferred"],
-          },
-          context: { type: Type.STRING },
-        },
-      },
-    },
-  },
-};
 
 // ============================================================================
 // Resumes & Applications API Schemas
 // ============================================================================
 
-export const DiffItemSchema = z.object({
-  id: z.string().trim().min(1),
-  section: DiffSectionSchema,
-  source_item_id: z.string().trim().min(1).nullable(),
-  bullet_index: z.number().int().min(0).max(20).nullable(),
-  original_text: z.string(),
-  suggested_text: z.string().trim().min(1).max(1200),
-  edited_text: z.string().trim().max(1200).nullable().optional(),
-  matched_keywords: z.array(z.string().trim().min(1)),
-  rationale: z.string().trim().min(1).max(600),
-  status: DiffStatusSchema,
-});
+export const DiffItemSchema = z
+  .object({
+    id: z.string().trim().min(1),
+    section: DiffSectionSchema,
+    source_item_id: z.string().trim().min(1).nullable(),
+    bullet_index: z.number().int().min(0).max(20).nullable(),
+    original_text: z.string(),
+    suggested_text: z.string().trim().max(1200),
+    edited_text: z.string().trim().max(1200).nullable().optional(),
+    matched_keywords: z.array(z.string().trim().min(1)),
+    rationale: z.string().trim().min(1).max(600),
+    status: DiffStatusSchema,
+  })
+  .refine(
+    (item) =>
+      item.suggested_text.trim().length > 0 ||
+      (item.original_text.trim().length > 0 && item.section !== "summary"),
+    {
+      message: "Suggested text cannot be empty unless removing an existing bullet.",
+    }
+  );
 
 export const MasterBankItemRecordSchema = z.object({
   id: z.string().trim().min(1),
@@ -689,7 +530,7 @@ export const MasterBankItemRecordSchema = z.object({
   end_date: z.string().trim().max(60).nullable(),
   is_current: z.boolean(),
   bullets: z.array(z.string().trim().max(800)).max(20),
-  tags: z.array(z.string().trim().max(80)).max(40),
+  tags: z.array(z.string().trim().max(80)).max(60),
   metadata: MasterBankMetadataSchema,
   sort_order: z.number().int(),
   created_at: z.string(),
@@ -742,6 +583,13 @@ export const TailoredResumeContentSchema = z.object({
     })).max(20),
   })).max(12).optional(),
   layout: ResumeLayoutSchema.optional(),
+  tailoring_meta: z.record(z.string(), z.unknown()).optional(),
+  analysis_snapshot: z
+    .custom<ResumeAnalysis>(
+      (v) => typeof v === "object" && v !== null && !Array.isArray(v)
+    )
+    .nullable()
+    .optional(),
 });
 
 export const ResumePatchSchema = z
@@ -756,24 +604,46 @@ export const ResumePatchSchema = z
   .strict();
 
 export const ResumeCreateSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("manual"), request_id: UuidSchema, title: z.string().trim().min(1).max(200).optional(), template_id: TemplateIdSchema.optional(), document: TailoredResumeContentSchema.optional() }),
+  z.object({
+    kind: z.literal("manual"),
+    request_id: UuidSchema,
+    title: z.string().trim().min(1).max(200).optional(),
+    template_id: TemplateIdSchema.optional(),
+    spacing_mode: SpacingModeSchema.optional(),
+    layout: ResumeLayoutSchema.partial().optional(),
+    document: TailoredResumeContentSchema.optional(),
+    resume_kind: z.enum(["manual", "tailored"]).optional(),
+    job_title: z.string().trim().max(200).nullable().optional(),
+    job_description: z.string().trim().max(20_000).nullable().optional(),
+    source_resume_id: UuidSchema.optional(),
+  }),
   z.object({ kind: z.literal("import"), request_id: UuidSchema, draft: ParsedResumeDraftSchema }),
-  z.object({ kind: z.literal("profile"), request_id: UuidSchema, template_id: TemplateIdSchema.optional() }),
+  z.object({
+    kind: z.literal("profile"),
+    request_id: UuidSchema,
+    template_id: TemplateIdSchema.optional(),
+    spacing_mode: SpacingModeSchema.optional(),
+    layout: ResumeLayoutSchema.partial().optional(),
+  }),
   z.object({ kind: z.literal("duplicate"), request_id: UuidSchema, resume_id: UuidSchema }),
 ]);
 
 export const BaseResumeCreateSchema = z.object({
-  template_id: TemplateIdSchema.optional().default("portfolio-v1"),
+  template_id: TemplateIdSchema.optional().default(DEFAULT_TEMPLATE_ID),
   spacing_mode: SpacingModeSchema.optional().default("auto"),
 });
 
 export const OnboardingSubmitSchema = z
   .object({
+    request_id: UuidSchema.optional(),
+    save_to_profile: z.boolean().optional().default(true),
+    resume_kind: z.enum(["base", "manual"]).optional(),
+    resume_title: z.string().trim().min(1).max(200).optional(),
     profile: ProfileUpdateSchema.extend({
       full_name: z.string().trim().min(1).max(160),
     }),
     items: z.array(MasterBankItemInputSchema).max(60).optional().default([]),
-    template_id: TemplateIdSchema.optional().default("portfolio-v1"),
+    template_id: TemplateIdSchema.optional().default(DEFAULT_TEMPLATE_ID),
   })
   .refine(
     (val) =>
@@ -784,3 +654,42 @@ export const OnboardingSubmitSchema = z
         "Add a short professional summary or at least one career item to complete onboarding.",
     }
   );
+
+export const OnboardingAssistRequestSchema = z.object({
+  mode: z.enum(["improve_writing", "suggest_summary", "project_bullets"]),
+  objective: z
+    .enum([
+      "improve_clarity",
+      "make_concise",
+      "fix_grammar",
+      "stronger_verbs",
+      "make_professional",
+    ])
+    .optional()
+    .default("improve_clarity"),
+  text: z.string().trim().max(1500),
+  target_role: z.string().trim().max(120).optional().default(""),
+  career_stage: z
+    .enum([
+      "school_student",
+      "college_student",
+      "recent_graduate",
+      "working_professional",
+      "freelancer",
+      "career_switcher",
+    ])
+    .nullable()
+    .optional(),
+  skills: z.array(z.string().trim().min(1).max(60)).max(15).optional().default([]),
+});
+
+export const OnboardingAssistResponseSchema = z.object({
+  original_text: z.string().trim().max(1500),
+  suggested_text: z.string().trim().max(1200).optional(),
+  suggested_bullets: z.array(z.string().trim().min(1).max(320)).max(5).optional(),
+  rationale: z.string().trim().min(1).max(400),
+  unchanged: z.boolean().optional(),
+});
+
+export type OnboardingAssistRequest = z.infer<typeof OnboardingAssistRequestSchema>;
+export type OnboardingAssistResponse = z.infer<typeof OnboardingAssistResponseSchema>;

@@ -1,0 +1,192 @@
+{
+  "timestamp": "2026-12-24T05:56:25.541Z",
+  "experienceTests": [
+    {
+      "id": "EXP-001",
+      "description": "Single 2-yr role",
+      "expected": 24,
+      "actual": 24,
+      "passed": true
+    },
+    {
+      "id": "EXP-002",
+      "description": "Overlapping roles deduped",
+      "expected": 18,
+      "actual": 18,
+      "passed": true
+    },
+    {
+      "id": "EXP-003",
+      "description": "Intermittent contracts with gap",
+      "expected": 6,
+      "actual": 6,
+      "passed": true
+    },
+    {
+      "id": "EXP-004",
+      "description": "Inverted date range blocked (Broken & Inverted Dates Candidate)",
+      "expected": {
+        "totalElapsedMonths": 0,
+        "hasIncompleteDates": true
+      },
+      "actual": {
+        "totalElapsedMonths": 0,
+        "hasIncompleteDates": true
+      },
+      "passed": true
+    },
+    {
+      "id": "EXP-005",
+      "description": "Internships separated from full-time",
+      "expected": {
+        "total": 8,
+        "fullTime": 0
+      },
+      "actual": {
+        "total": 8,
+        "fullTime": 0
+      },
+      "passed": true
+    },
+    {
+      "id": "EXP-006",
+      "description": "Concurrent student roles unioned",
+      "expected": 12,
+      "actual": 12,
+      "passed": true
+    },
+    {
+      "id": "EXP-007",
+      "description": "Target domain months separated from unrelated career",
+      "expected": {
+        "total": 42,
+        "domain": 6
+      },
+      "actual": {
+        "total": 42,
+        "domain": 6
+      },
+      "passed": true
+    },
+    {
+      "id": "EXP-008",
+      "description": "Future-dated employment excluded from elapsed months",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "EXP-009",
+      "description": "Missing endDate non-current skipped",
+      "expected": 0,
+      "actual": 0,
+      "passed": true
+    },
+    {
+      "id": "EXP-010",
+      "description": "Year-only range flagged uncertain",
+      "expected": true,
+      "actual": true,
+      "passed": true
+    }
+  ],
+  "atsTests": [
+    {
+      "id": "ATS-001",
+      "description": "atsCompatibility.score independent of JD changes",
+      "expected": 97,
+      "actual": {
+        "matchJd": 97,
+        "mismatchJd": 97
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-003",
+      "description": "Sparse vs Complete Quality gap",
+      "expected": ">=25",
+      "actual": {
+        "qSparse": 33,
+        "qFull": 91,
+        "diff": 58
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-004",
+      "description": "Genuine experienced engineer beats keyword-stuffed stub",
+      "expected": "genuine > stuffed",
+      "actual": {
+        "genuineMatch": 85,
+        "stuffedMatch": 61
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-005",
+      "description": "Exact token vs informal alias delta (PostgreSQL/TypeScript vs Postgres/TS)",
+      "expected": "Informative measurement recorded",
+      "actual": {
+        "exactScore": 100,
+        "aliasScore": 83
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-006",
+      "description": "Hiding experience/skills reduces Job Match cleanly",
+      "expected": "hid < visible",
+      "actual": {
+        "visible": 85,
+        "hid": 31
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-007",
+      "description": "Keyword-stuffed JD still extracts Docker/Kubernetes alongside Python",
+      "expected": true,
+      "actual": [
+        "python",
+        "engineer",
+        "docker",
+        "kubernetes"
+      ],
+      "passed": true
+    },
+    {
+      "id": "ATS-008",
+      "description": "Student -> Voice BPO capped honestly",
+      "expected": {
+        "status": "low_fit",
+        "maxScore": 48
+      },
+      "actual": {
+        "status": "low_fit",
+        "score": 11,
+        "capped": true
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-009..015",
+      "description": "Determinism + javascript: URL + 8.5pt font + 6mm margin penalized",
+      "expected": true,
+      "actual": {
+        "normalAts": 97,
+        "badAts": 76
+      },
+      "passed": true
+    },
+    {
+      "id": "ATS-016..020",
+      "description": "Domain license gap + hidden item isolation",
+      "expected": "Both low_fit",
+      "actual": {
+        "javaToNurse": "low_fit",
+        "hiddenToVoice": "low_fit"
+      },
+      "passed": true
+    }
+  ]
+}

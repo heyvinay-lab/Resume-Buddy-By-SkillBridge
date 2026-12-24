@@ -1,36 +1,32 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion } from "framer-motion";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthHeader } from "@/components/navigation/AuthHeader";
-import { BrandIdentity } from "@/components/navigation/BrandIdentity";
-import { EDITORIAL_TRANSITION } from "@/lib/motion";
 
 export function AuthGateView({
   themeLayoutId = "authgate-theme-pill",
+  backHref,
   children,
 }: {
   themeLayoutId?: string;
+  backHref?: string;
   children?: ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-canvas text-ink">
-      <AuthHeader themeLayoutId={themeLayoutId} />
+    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink">
+      <div
+        aria-hidden="true"
+        className="rb-home-hero-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] print:hidden"
+      />
+      <AuthHeader themeLayoutId={themeLayoutId} backHref={backHref} />
 
-      <motion.main
+      <main
         id="auth-main"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={EDITORIAL_TRANSITION}
-        className="relative z-10 mx-auto flex w-full max-w-md flex-1 flex-col justify-center space-y-6 px-4 py-10 sm:py-12"
+        className="mx-auto flex w-full max-w-[448px] flex-1 flex-col justify-center px-4 py-5 sm:px-0 sm:py-8"
       >
-        <div className="flex justify-center">
-          <BrandIdentity href="/" size={28} bylineVisibility="always" animateLogo="entrance" />
-        </div>
-
-        {children ?? <AuthCard />}
-      </motion.main>
+        {children ?? <AuthCard headingLevel="h1" />}
+      </main>
     </div>
   );
 }

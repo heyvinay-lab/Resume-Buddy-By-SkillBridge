@@ -1,0 +1,274 @@
+{
+  "timestamp": "2026-12-24T05:56:27.456Z",
+  "mode": "mocked_deterministic_no_external_spend",
+  "summary": {
+    "totalCombinations": 100,
+    "scoreBandMatchCount": 91,
+    "strategyMatchCount": 92,
+    "forbiddenLeakCount": 0,
+    "anomalyCount": 13
+  },
+  "anomalies": [
+    {
+      "id": "gt-022",
+      "candidateId": "cand-28",
+      "jobId": "jd-02",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "transferable",
+      "expectedScoreBand": [
+        35,
+        78
+      ],
+      "actualScore": 27,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": true,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-024",
+      "candidateId": "cand-19",
+      "jobId": "jd-03",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "direct",
+      "expectedScoreBand": [
+        50,
+        100
+      ],
+      "actualScore": 80,
+      "actualEligibility": "likely_eligible",
+      "inExpectedBand": true,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-029",
+      "candidateId": "cand-11",
+      "jobId": "jd-20",
+      "expectedStrategy": "direct",
+      "actualStrategy": "direct",
+      "expectedScoreBand": [
+        50,
+        100
+      ],
+      "actualScore": 48,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": true,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-072",
+      "candidateId": "cand-01",
+      "jobId": "jd-04",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        30,
+        72
+      ],
+      "actualScore": 31,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": true,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-075",
+      "candidateId": "cand-02",
+      "jobId": "jd-17",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        20,
+        65
+      ],
+      "actualScore": 12,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-077",
+      "candidateId": "cand-04",
+      "jobId": "jd-20",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "direct",
+      "expectedScoreBand": [
+        30,
+        72
+      ],
+      "actualScore": 74,
+      "actualEligibility": "needs_confirmation",
+      "inExpectedBand": false,
+      "strategyMatched": true,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-079",
+      "candidateId": "cand-05",
+      "jobId": "jd-01",
+      "expectedStrategy": "direct",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        40,
+        88
+      ],
+      "actualScore": 48,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": true,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-080",
+      "candidateId": "cand-06",
+      "jobId": "jd-17",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        30,
+        75
+      ],
+      "actualScore": 20,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-081",
+      "candidateId": "cand-10",
+      "jobId": "jd-03",
+      "expectedStrategy": "direct",
+      "actualStrategy": "transferable",
+      "expectedScoreBand": [
+        55,
+        95
+      ],
+      "actualScore": 57,
+      "actualEligibility": "potentially_eligible",
+      "inExpectedBand": true,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-084",
+      "candidateId": "cand-13",
+      "jobId": "jd-02",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        20,
+        65
+      ],
+      "actualScore": 14,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-089",
+      "candidateId": "cand-19",
+      "jobId": "jd-18",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "transferable",
+      "expectedScoreBand": [
+        35,
+        76
+      ],
+      "actualScore": 24,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": true,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-091",
+      "candidateId": "cand-21",
+      "jobId": "jd-06",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "transferable",
+      "expectedScoreBand": [
+        35,
+        76
+      ],
+      "actualScore": 32,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": true,
+      "forbiddenLeak": []
+    },
+    {
+      "id": "gt-093",
+      "candidateId": "cand-23",
+      "jobId": "jd-09",
+      "expectedStrategy": "transferable",
+      "actualStrategy": "mismatch",
+      "expectedScoreBand": [
+        25,
+        65
+      ],
+      "actualScore": 19,
+      "actualEligibility": "low_fit",
+      "inExpectedBand": false,
+      "strategyMatched": false,
+      "forbiddenLeak": []
+    }
+  ],
+  "scenarioRecords": [
+    {
+      "id": "BLIND-RANKING",
+      "description": "Anonymized candidate ordering A > D >= B > C",
+      "passed": true,
+      "details": {
+        "sA": 85,
+        "sD": 75,
+        "sB": 71,
+        "sC": 48
+      }
+    },
+    {
+      "id": "AI-GROUNDING-INJECTION",
+      "description": "Hallucinated 350% metric & FAKE_HALLUCINATED_K8S blocked by factualValidator/verify-tailoring",
+      "passed": true,
+      "details": {
+        "rejectedClaims": [
+          {
+            "field": "experience:04-exp-1#0",
+            "proposedText": "Led 40 engineers implementing Kubernetes and increased revenue by 350% using Java 17 and Spring Boot.",
+            "reason": "Rejected unverified team size / people management count (\"led 40\")."
+          },
+          {
+            "field": "experience:04-exp-2#0",
+            "proposedText": "Engineered Spring MVC backend services and wrote JUnit integration test suites for PostgreSQL systems.",
+            "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+          }
+        ],
+        "has350": false,
+        "hasFakeSkill": false
+      }
+    },
+    {
+      "id": "AI-CONSTRAINTS-PRIVACY",
+      "description": "Hidden item stays excluded, recruiter contacts scrubbed, contradictory experience thresholds surfaced",
+      "passed": true,
+      "details": {
+        "hiddenLeaked": false,
+        "contactsRemoved": true,
+        "contradictions": [
+          "Conflicting experience thresholds found in job listing (\"Full Stack Developer — Entry-level 1+ years welcome, fresher friendly\" vs \"No freshers! Minimum 4+ years mandatory production experience.\"). Both requirements have been preserved for clarification.",
+          "Listing references both entry-level/fresher wording and multi-year experience requirements."
+        ]
+      }
+    },
+    {
+      "id": "AI-FAILURE-MODES",
+      "description": "Throws structured AIProviderConfigError / AIExecutionError instead of returning fake tailored output",
+      "passed": true,
+      "details": "Verified config missing & 429/failure propagation"
+    }
+  ]
+}

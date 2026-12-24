@@ -1,0 +1,6452 @@
+[
+  {
+    "path": ".github/workflows/supabase-keepalive.yml",
+    "extension": ".yml",
+    "size_bytes": 2465,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/cycles/CYCLE_001.md",
+    "extension": ".md",
+    "size_bytes": 2243,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/cycles/CYCLE_002.md",
+    "extension": ".md",
+    "size_bytes": 1873,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/cycles/CYCLE_003.md",
+    "extension": ".md",
+    "size_bytes": 4064,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/cycles/CYCLE_004.md",
+    "extension": ".md",
+    "size_bytes": 2852,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-home-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 89334,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 89574,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44531,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-home-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44090,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-preview-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 101034,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-preview-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 101724,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-preview-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 55977,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/cycle1-preview-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 55880,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 89641,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 90261,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-320-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 32667,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-320-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 32665,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44753,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44650,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-768-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 76022,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/home-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 77526,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/playwright-baseline.json",
+    "extension": ".json",
+    "size_bytes": 83796,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/playwright-cycle1.json",
+    "extension": ".json",
+    "size_bytes": 55618,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/playwright-cycle3.json",
+    "extension": ".json",
+    "size_bytes": 9818,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 102689,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 103759,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-320-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 28868,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-320-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 29045,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 56348,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 56258,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-768-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 87120,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 87496,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-baseline.pdf",
+    "extension": ".pdf",
+    "size_bytes": 104771,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-cycle1.pdf",
+    "extension": ".pdf",
+    "size_bytes": 104771,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-dark-a4-cycle3.pdf",
+    "extension": ".pdf",
+    "size_bytes": 104771,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-letter-compact-cycle3.pdf",
+    "extension": ".pdf",
+    "size_bytes": 104728,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/preview-multipage-cycle3.pdf",
+    "extension": ".pdf",
+    "size_bytes": 119888,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 38171,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 38287,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-320-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 20128,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-320-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 20340,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 27045,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 27393,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-768-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 33532,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/evidence/sign-in-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 34004,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/00-SKILL-REGISTRY.md",
+    "extension": ".md",
+    "size_bytes": 4535,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/01-SYSTEM-INVENTORY.md",
+    "extension": ".md",
+    "size_bytes": 2110,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/02-BASELINE.md",
+    "extension": ".md",
+    "size_bytes": 2699,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/03-AUDIT-PLAN.md",
+    "extension": ".md",
+    "size_bytes": 1078,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/04-SECURITY-CONTROLS.md",
+    "extension": ".md",
+    "size_bytes": 2415,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/05-AUTH-AND-ACCESS-MATRIX.md",
+    "extension": ".md",
+    "size_bytes": 2832,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/06-DATABASE-AND-RLS-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 2250,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/07-API-AND-INPUT-VALIDATION.md",
+    "extension": ".md",
+    "size_bytes": 1599,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/08-AI-SAFETY-AND-GROUNDING.md",
+    "extension": ".md",
+    "size_bytes": 2066,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/09-PDF-DOCX-EXPORT-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 1895,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/10-DATA-INTEGRITY-AND-AUTOSAVE.md",
+    "extension": ".md",
+    "size_bytes": 2333,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/11-UI-UX-AND-RESPONSIVE-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 1449,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/12-ACCESSIBILITY-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 2103,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/13-PERFORMANCE-AND-CACHING-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 1724,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/14-ERROR-HANDLING-AND-RECOVERY.md",
+    "extension": ".md",
+    "size_bytes": 1394,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/15-RELIABILITY-AND-DEPLOYMENT.md",
+    "extension": ".md",
+    "size_bytes": 1848,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/16-PRIVACY-AND-PUBLIC-SHARING.md",
+    "extension": ".md",
+    "size_bytes": 1915,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/17-DEPENDENCY-AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 783,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/18-ISSUE-REGISTER.md",
+    "extension": ".md",
+    "size_bytes": 5504,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/19-FIX-TRACKER.md",
+    "extension": ".md",
+    "size_bytes": 5005,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/20-REGRESSION-RESULTS.md",
+    "extension": ".md",
+    "size_bytes": 4050,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/21-FINAL-REPORT.md",
+    "extension": ".md",
+    "size_bytes": 9873,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/ACCESSIBILITY_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 2380,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/AI_EVALUATION_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 2934,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/ARCHITECTURE_MAP.md",
+    "extension": ".md",
+    "size_bytes": 9597,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/ATS_PDF_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 3435,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/AUDIT_STATE.json",
+    "extension": ".json",
+    "size_bytes": 4083,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/FINAL_AUDIT_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 6645,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/INITIAL_AUDIT_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 11106,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/ISSUE_REGISTER.json",
+    "extension": ".json",
+    "size_bytes": 37994,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/PERFORMANCE_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 2465,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/README.md",
+    "extension": ".md",
+    "size_bytes": 3508,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/REGRESSION_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 2675,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/RELEASE_READINESS.md",
+    "extension": ".md",
+    "size_bytes": 3844,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/REPAIR_PLAN.md",
+    "extension": ".md",
+    "size_bytes": 5851,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/SECURITY_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 4829,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/SKILL_INVENTORY.md",
+    "extension": ".md",
+    "size_bytes": 5132,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/TEST_COVERAGE_MATRIX.md",
+    "extension": ".md",
+    "size_bytes": 5363,
+    "lines": 0
+  },
+  {
+    "path": "docs/audit/UI_UX_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 2845,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/reset-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 41603,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/reset-sent-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 49454,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-desktop-dark.png",
+    "extension": ".png",
+    "size_bytes": 55615,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 55276,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-error-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 58548,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-mobile-320-light.png",
+    "extension": ".png",
+    "size_bytes": 41075,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-mobile-dark.png",
+    "extension": ".png",
+    "size_bytes": 45854,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signin-mobile-light.png",
+    "extension": ".png",
+    "size_bytes": 45889,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signup-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 71583,
+    "lines": 0
+  },
+  {
+    "path": "docs/auth-review/signup-mobile-light.png",
+    "extension": ".png",
+    "size_bytes": 56045,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTH-DESIGN.md",
+    "extension": ".md",
+    "size_bytes": 2643,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTH-FLOW.md",
+    "extension": ".md",
+    "size_bytes": 3316,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTH-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 2380,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTH-SECURITY.md",
+    "extension": ".md",
+    "size_bytes": 2605,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTH-TESTING.md",
+    "extension": ".md",
+    "size_bytes": 2796,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/AUTHENTICATION.md",
+    "extension": ".md",
+    "size_bytes": 2774,
+    "lines": 0
+  },
+  {
+    "path": "docs/authentication/IMPLEMENTATION-STATUS.md",
+    "extension": ".md",
+    "size_bytes": 3649,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-compact-creative-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 153902,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-creative-hidden-url-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 175862,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-multipage-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 204296,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-public-underfilled-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 126718,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-slight-overflow-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 183592,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-sparse-classic-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 92633,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-twopage-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 204429,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-underfilled-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 184027,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-underfilled-fullsheet-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 146861,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-underfilled-mobile-390.jpg",
+    "extension": ".jpg",
+    "size_bytes": 58494,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/before-underfilled-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 163153,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/before-underfilled-fullsheet-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 157056,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/public-shared-1page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 153817,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-1page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 254913,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-2page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 304879,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-multipage.pdf",
+    "extension": ".pdf",
+    "size_bytes": 377108,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/dashboard-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 163155,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/public-shared-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 127591,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/senior-multipage-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 171871,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-classic-ats-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 150026,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-creative-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 162696,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-portfolio-v1-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 153247,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-portfolio-v1-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 152878,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-portfolio-v1-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 60390,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-dashboard-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 62989,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-dashboard-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 63609,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-dashboard-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 27403,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-dashboard-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 26985,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-1024-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 53323,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 70325,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 71939,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-320-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 24555,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 29080,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 30210,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-editor-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 58743,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-home-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 118913,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 124509,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 49881,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-home-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 51302,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-home-mobile-drawer-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 18291,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-onboarding-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 77209,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-preview-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 84158,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-preview-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 84380,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-preview-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 50472,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-preview-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 49790,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-profile-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 107832,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-public-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 29085,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-public-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 17979,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-signin-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 43250,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-signin-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44446,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-signin-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 30701,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/after/after-signin-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 31883,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-dashboard-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 47722,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-dashboard-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 48624,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-dashboard-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 33696,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-dashboard-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 34571,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-editor-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 72712,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-editor-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 75308,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-editor-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 33740,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-editor-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 35766,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-home-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 115415,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 120371,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 51171,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-home-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 52581,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-preview-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 78863,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-preview-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 78229,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-preview-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44619,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-preview-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 44446,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-profile-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 110542,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-signin-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 42319,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-signin-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 43200,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-signin-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 31065,
+    "lines": 0
+  },
+  {
+    "path": "docs/header-review/before/before-signin-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 31892,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 110541,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-1440-light-full.jpg",
+    "extension": ".jpg",
+    "size_bytes": 358422,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 111310,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-375-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 52973,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-375-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 52464,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-768-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 94591,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 96513,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 123533,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-1440-light-full.jpg",
+    "extension": ".jpg",
+    "size_bytes": 149471,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 129522,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-375-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 51728,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-375-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 53191,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-768-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 90715,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/before-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 93763,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/ARCHITECTURE-DECISIONS.md",
+    "extension": ".md",
+    "size_bytes": 3256,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/COMPLETED-WORK.md",
+    "extension": ".md",
+    "size_bytes": 887,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/CURRENT-STATE.md",
+    "extension": ".md",
+    "size_bytes": 1842,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/KNOWN-LIMITATIONS.md",
+    "extension": ".md",
+    "size_bytes": 2214,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/NEXT-SESSION.md",
+    "extension": ".md",
+    "size_bytes": 639,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/PENDING-WORK.md",
+    "extension": ".md",
+    "size_bytes": 595,
+    "lines": 0
+  },
+  {
+    "path": "docs/memory/PROJECT-CONTEXT.md",
+    "extension": ".md",
+    "size_bytes": 2925,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/AI-INTEGRATION.md",
+    "extension": ".md",
+    "size_bytes": 1254,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/AI-REVIEW.md",
+    "extension": ".md",
+    "size_bytes": 1838,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/API.md",
+    "extension": ".md",
+    "size_bytes": 1988,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/ARCHITECTURE.md",
+    "extension": ".md",
+    "size_bytes": 2498,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/CACHE-STRATEGY.md",
+    "extension": ".md",
+    "size_bytes": 1535,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/DATABASE.md",
+    "extension": ".md",
+    "size_bytes": 2660,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/DECISIONS.md",
+    "extension": ".md",
+    "size_bytes": 3807,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/DESIGN.md",
+    "extension": ".md",
+    "size_bytes": 2509,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/IMPLEMENTATION-STATUS.md",
+    "extension": ".md",
+    "size_bytes": 1577,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/NEXT-SESSION.md",
+    "extension": ".md",
+    "size_bytes": 680,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 1125,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/PRD.md",
+    "extension": ".md",
+    "size_bytes": 2699,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/PREVIEW-SCALING.md",
+    "extension": ".md",
+    "size_bytes": 1644,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/RESPONSIVE-DESIGN.md",
+    "extension": ".md",
+    "size_bytes": 2592,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/SECURITY.md",
+    "extension": ".md",
+    "size_bytes": 1266,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/STATE-MANAGEMENT.md",
+    "extension": ".md",
+    "size_bytes": 1797,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding/TESTING.md",
+    "extension": ".md",
+    "size_bytes": 2779,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/ai-dialog-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 154110,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/ai-diff-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 165494,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-about-empty-preview-1440.png",
+    "extension": ".png",
+    "size_bytes": 96680,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-education-1440.png",
+    "extension": ".png",
+    "size_bytes": 104813,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-laptop-1024.png",
+    "extension": ".png",
+    "size_bytes": 104686,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-mobile-390.png",
+    "extension": ".png",
+    "size_bytes": 52981,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-projects-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 127497,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-skills-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 122866,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/guided-tablet-768.png",
+    "extension": ".png",
+    "size_bytes": 63927,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/methods-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 47197,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/mobile-preview-390.png",
+    "extension": ".png",
+    "size_bytes": 33351,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/paste-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 49462,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/review-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 117121,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/review-desktop-dark.png",
+    "extension": ".png",
+    "size_bytes": 114285,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/upload-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 48638,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/upload-selected-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 44763,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/welcome-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 64031,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/welcome-desktop-dark.png",
+    "extension": ".png",
+    "size_bytes": 63031,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/welcome-laptop-1280x720.png",
+    "extension": ".png",
+    "size_bytes": 61708,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/welcome-mobile-390.png",
+    "extension": ".png",
+    "size_bytes": 48028,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/before/ai-inline-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 154762,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/before/review-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 82049,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/before/upload-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 102756,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/before/welcome-1280x720.png",
+    "extension": ".png",
+    "size_bytes": 85302,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat1-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 82654,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat1-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 88302,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat1-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 52072,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat1-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 74244,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat2-import-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 52880,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat2-spark-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 89489,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat2-spark-390-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 56547,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat2-spark-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 85877,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat3-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 142132,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat3-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 142043,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat3-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 102278,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat3-customize-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 58081,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/beat3-preview-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 37871,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/guided-about-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 108035,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/guided-mobile-form-light.png",
+    "extension": ".png",
+    "size_bytes": 64756,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/guided-mobile-preview-light.png",
+    "extension": ".png",
+    "size_bytes": 31380,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/guided-projects-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 164209,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/home-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 126507,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 132668,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/methods-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 60872,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/review-desktop-dark.png",
+    "extension": ".png",
+    "size_bytes": 144665,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/review-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 148868,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/signin-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 45426,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/signin-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 47000,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/signin-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 33194,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/welcome-desktop-dark.png",
+    "extension": ".png",
+    "size_bytes": 92613,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/welcome-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 94244,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/welcome-mobile-light.png",
+    "extension": ".png",
+    "size_bytes": 73451,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/ARCHITECTURE.md",
+    "extension": ".md",
+    "size_bytes": 3018,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/AUTH-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 2574,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/AUTOSAVE-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 1606,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/BASELINE.md",
+    "extension": ".md",
+    "size_bytes": 3466,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/BENCHMARKS.md",
+    "extension": ".md",
+    "size_bytes": 4955,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/BUNDLE-ANALYSIS.md",
+    "extension": ".md",
+    "size_bytes": 2629,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/CACHE-STRATEGY.md",
+    "extension": ".md",
+    "size_bytes": 1939,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/DATABASE-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 2140,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/FINAL-REPORT.md",
+    "extension": ".md",
+    "size_bytes": 10497,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/FIX-TRACKER.md",
+    "extension": ".md",
+    "size_bytes": 4003,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/MOBILE-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 1346,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/NEXT-SESSION.md",
+    "extension": ".md",
+    "size_bytes": 974,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/REACT-PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 1645,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/README.md",
+    "extension": ".md",
+    "size_bytes": 1919,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/REGRESSION-TESTS.md",
+    "extension": ".md",
+    "size_bytes": 1892,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/REQUEST-MAP.md",
+    "extension": ".md",
+    "size_bytes": 2296,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/ROOT-CAUSES.md",
+    "extension": ".md",
+    "size_bytes": 7409,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/SERVER-TIMING.md",
+    "extension": ".md",
+    "size_bytes": 2451,
+    "lines": 0
+  },
+  {
+    "path": "docs/performance/SKILL-REGISTRY.md",
+    "extension": ".md",
+    "size_bytes": 3739,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/before-dashboard-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 68483,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/before-editor-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 114148,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/before-editor-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 35867,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/before-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 132997,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/before-home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 53596,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/original-dashboard-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 103858,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/original-editor-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 147179,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/original-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 119380,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-dashboard-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 97047,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-editor-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 121647,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-editor-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 36596,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-home-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 120538,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-home-390-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 48749,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-public-360-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 58799,
+    "lines": 0
+  },
+  {
+    "path": "docs/visual-review/restored-tailor-768-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 53718,
+    "lines": 0
+  },
+  {
+    "path": "docs/HOW_IT_WORKS.md",
+    "extension": ".md",
+    "size_bytes": 3142,
+    "lines": 0
+  },
+  {
+    "path": "docs/IMPLEMENTATION_PLAN.md",
+    "extension": ".md",
+    "size_bytes": 14177,
+    "lines": 0
+  },
+  {
+    "path": "docs/PUBLIC_WEBSITE_TRUST_SEO_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 15218,
+    "lines": 0
+  },
+  {
+    "path": "docs/SETUP_CHECKLIST.md",
+    "extension": ".md",
+    "size_bytes": 3287,
+    "lines": 0
+  },
+  {
+    "path": "docs/STAGING_DEPLOYMENT.md",
+    "extension": ".md",
+    "size_bytes": 8656,
+    "lines": 0
+  },
+  {
+    "path": "docs/TAILORING_ENGINEERING_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 15404,
+    "lines": 0
+  },
+  {
+    "path": "docs/V1_STABILIZATION_FINAL_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 9575,
+    "lines": 0
+  },
+  {
+    "path": "docs/V1_STABILIZATION_ROOT_CAUSE_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 20353,
+    "lines": 0
+  },
+  {
+    "path": "docs/VISUAL_REVIEW.md",
+    "extension": ".md",
+    "size_bytes": 5735,
+    "lines": 0
+  },
+  {
+    "path": "qa/accessibility/report.json",
+    "extension": ".json",
+    "size_bytes": 409,
+    "lines": 0
+  },
+  {
+    "path": "qa/ai-evaluation/real-check.json",
+    "extension": ".json",
+    "size_bytes": 185,
+    "lines": 0
+  },
+  {
+    "path": "qa/ai-evaluation/results.json",
+    "extension": ".json",
+    "size_bytes": 6658,
+    "lines": 0
+  },
+  {
+    "path": "qa/ats-evaluation/results.json",
+    "extension": ".json",
+    "size_bytes": 4371,
+    "lines": 0
+  },
+  {
+    "path": "qa/e2e/qa-verification.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 23169,
+    "lines": 503
+  },
+  {
+    "path": "qa/ground-truth/candidates.ts",
+    "extension": ".ts",
+    "size_bytes": 39307,
+    "lines": 969
+  },
+  {
+    "path": "qa/ground-truth/combinations.ts",
+    "extension": ".ts",
+    "size_bytes": 15941,
+    "lines": 162
+  },
+  {
+    "path": "qa/ground-truth/jobs.ts",
+    "extension": ".ts",
+    "size_bytes": 10158,
+    "lines": 315
+  },
+  {
+    "path": "qa/pdf-verification/browser-pdf-report.json",
+    "extension": ".json",
+    "size_bytes": 1873,
+    "lines": 0
+  },
+  {
+    "path": "qa/pdf-verification/dense-veteran-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 189024,
+    "lines": 0
+  },
+  {
+    "path": "qa/pdf-verification/preview-sample-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 111951,
+    "lines": 0
+  },
+  {
+    "path": "qa/pdf-verification/preview-sample-letter.pdf",
+    "extension": ".pdf",
+    "size_bytes": 111922,
+    "lines": 0
+  },
+  {
+    "path": "qa/pdf-verification/unit-validation.json",
+    "extension": ".json",
+    "size_bytes": 4333,
+    "lines": 0
+  },
+  {
+    "path": "qa/performance/browser-scale-report.json",
+    "extension": ".json",
+    "size_bytes": 771,
+    "lines": 0
+  },
+  {
+    "path": "qa/performance/mutation-report.json",
+    "extension": ".json",
+    "size_bytes": 1861,
+    "lines": 0
+  },
+  {
+    "path": "qa/performance/property-test-report.json",
+    "extension": ".json",
+    "size_bytes": 1797,
+    "lines": 0
+  },
+  {
+    "path": "qa/persistence/results.json",
+    "extension": ".json",
+    "size_bytes": 1722,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/pdftmp/.last-run.json",
+    "extension": ".json",
+    "size_bytes": 45,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/browser-pdf-report.json",
+    "extension": ".json",
+    "size_bytes": 1873,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/dense-veteran-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 189024,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/preview-sample-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 111951,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/preview-sample-letter.pdf",
+    "extension": ".pdf",
+    "size_bytes": 111922,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/sheets.json",
+    "extension": ".json",
+    "size_bytes": 290,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/screenshots/studio-dense-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 297688,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/tmp/.last-run.json",
+    "extension": ".json",
+    "size_bytes": 45,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/baseline.json",
+    "extension": ".json",
+    "size_bytes": 65808,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/checks.txt",
+    "extension": ".txt",
+    "size_bytes": 235,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/demo.mjs",
+    "extension": ".mjs",
+    "size_bytes": 1897,
+    "lines": 47
+  },
+  {
+    "path": "qa/phase2/desktop-alternative.png",
+    "extension": ".png",
+    "size_bytes": 181334,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/devices.md",
+    "extension": ".md",
+    "size_bytes": 2326,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/failures.md",
+    "extension": ".md",
+    "size_bytes": 4396,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/holdout.json",
+    "extension": ".json",
+    "size_bytes": 1292,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/landing1440.png",
+    "extension": ".png",
+    "size_bytes": 133447,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/landing320.png",
+    "extension": ".png",
+    "size_bytes": 41712,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/live.mjs",
+    "extension": ".mjs",
+    "size_bytes": 12918,
+    "lines": 401
+  },
+  {
+    "path": "qa/phase2/local.json",
+    "extension": ".json",
+    "size_bytes": 6010,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/local.pdf",
+    "extension": ".pdf",
+    "size_bytes": 37426,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/local.sh",
+    "extension": ".sh",
+    "size_bytes": 3370,
+    "lines": 76
+  },
+  {
+    "path": "qa/phase2/matrix.json",
+    "extension": ".json",
+    "size_bytes": 92984,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/mutant.txt",
+    "extension": ".txt",
+    "size_bytes": 2774,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/mutation.mts",
+    "extension": ".mts",
+    "size_bytes": 584,
+    "lines": 19
+  },
+  {
+    "path": "qa/phase2/pilot-triage.json",
+    "extension": ".json",
+    "size_bytes": 31378,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/pilot.json",
+    "extension": ".json",
+    "size_bytes": 18659,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/replay.json",
+    "extension": ".json",
+    "size_bytes": 2673,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/report.md",
+    "extension": ".md",
+    "size_bytes": 13680,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/scenarios-before.json",
+    "extension": ".json",
+    "size_bytes": 42583,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/scenarios.json",
+    "extension": ".json",
+    "size_bytes": 42913,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/scenarios.mjs",
+    "extension": ".mjs",
+    "size_bytes": 5478,
+    "lines": 151
+  },
+  {
+    "path": "qa/phase2/schema.txt",
+    "extension": ".txt",
+    "size_bytes": 944,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/studio1440.png",
+    "extension": ".png",
+    "size_bytes": 115829,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/studio320.png",
+    "extension": ".png",
+    "size_bytes": 32397,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/templates1440.png",
+    "extension": ".png",
+    "size_bytes": 122227,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/templates320.png",
+    "extension": ".png",
+    "size_bytes": 49419,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/triage-before.json",
+    "extension": ".json",
+    "size_bytes": 30860,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/triage.json",
+    "extension": ".json",
+    "size_bytes": 36202,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(marketing)/[info]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 19414,
+    "lines": 396
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/create/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1373,
+    "lines": 44
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/dashboard/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 429,
+    "lines": 13
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/onboarding/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 587,
+    "lines": 15
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/profile/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 166,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/published/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 140,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/resumes/[id]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 664,
+    "lines": 20
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/settings/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 369,
+    "lines": 16
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/sign-in/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 973,
+    "lines": 31
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/tailor/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 536,
+    "lines": 14
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/layout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 239,
+    "lines": 9
+  },
+  {
+    "path": "qa/phase3/.app/src/app/(workspace)/loading.tsx",
+    "extension": ".tsx",
+    "size_bytes": 250,
+    "lines": 11
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/account/route.ts",
+    "extension": ".ts",
+    "size_bytes": 4726,
+    "lines": 124
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/health/route.ts",
+    "extension": ".ts",
+    "size_bytes": 3514,
+    "lines": 121
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/ingest-resume/route.ts",
+    "extension": ".ts",
+    "size_bytes": 239,
+    "lines": 8
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/master-bank/route.ts",
+    "extension": ".ts",
+    "size_bytes": 7056,
+    "lines": 234
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/onboarding/assist/route.ts",
+    "extension": ".ts",
+    "size_bytes": 6370,
+    "lines": 147
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/onboarding/route.ts",
+    "extension": ".ts",
+    "size_bytes": 13834,
+    "lines": 404
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/parse-pdf/route.ts",
+    "extension": ".ts",
+    "size_bytes": 239,
+    "lines": 8
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/resumes/[id]/assist/route.ts",
+    "extension": ".ts",
+    "size_bytes": 8452,
+    "lines": 178
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/resumes/[id]/publication/route.ts",
+    "extension": ".ts",
+    "size_bytes": 4043,
+    "lines": 79
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/resumes/[id]/route.ts",
+    "extension": ".ts",
+    "size_bytes": 10888,
+    "lines": 289
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/resumes/route.ts",
+    "extension": ".ts",
+    "size_bytes": 18045,
+    "lines": 493
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/tailor/analyze/route.ts",
+    "extension": ".ts",
+    "size_bytes": 3519,
+    "lines": 99
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/tailor/route.ts",
+    "extension": ".ts",
+    "size_bytes": 16826,
+    "lines": 453
+  },
+  {
+    "path": "qa/phase3/.app/src/app/api/validate-pdf/route.ts",
+    "extension": ".ts",
+    "size_bytes": 2763,
+    "lines": 77
+  },
+  {
+    "path": "qa/phase3/.app/src/app/guides/[slug]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13259,
+    "lines": 338
+  },
+  {
+    "path": "qa/phase3/.app/src/app/guides/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5895,
+    "lines": 158
+  },
+  {
+    "path": "qa/phase3/.app/src/app/help/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1473,
+    "lines": 53
+  },
+  {
+    "path": "qa/phase3/.app/src/app/how-it-works/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6990,
+    "lines": 159
+  },
+  {
+    "path": "qa/phase3/.app/src/app/llms.txt/route.ts",
+    "extension": ".ts",
+    "size_bytes": 1506,
+    "lines": 40
+  },
+  {
+    "path": "qa/phase3/.app/src/app/master-bank/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 122,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/app/preview/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1778,
+    "lines": 61
+  },
+  {
+    "path": "qa/phase3/.app/src/app/r/[slug]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6398,
+    "lines": 145
+  },
+  {
+    "path": "qa/phase3/.app/src/app/resume-examples/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7759,
+    "lines": 181
+  },
+  {
+    "path": "qa/phase3/.app/src/app/templates/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 139,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/app/globals.css",
+    "extension": ".css",
+    "size_bytes": 25605,
+    "lines": 916
+  },
+  {
+    "path": "qa/phase3/.app/src/app/icon.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1036,
+    "lines": 41
+  },
+  {
+    "path": "qa/phase3/.app/src/app/layout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1997,
+    "lines": 51
+  },
+  {
+    "path": "qa/phase3/.app/src/app/not-found.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1660,
+    "lines": 37
+  },
+  {
+    "path": "qa/phase3/.app/src/app/opengraph-image.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1140,
+    "lines": 34
+  },
+  {
+    "path": "qa/phase3/.app/src/app/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 22399,
+    "lines": 461
+  },
+  {
+    "path": "qa/phase3/.app/src/app/robots.ts",
+    "extension": ".ts",
+    "size_bytes": 1171,
+    "lines": 49
+  },
+  {
+    "path": "qa/phase3/.app/src/app/sitemap.ts",
+    "extension": ".ts",
+    "size_bytes": 2779,
+    "lines": 62
+  },
+  {
+    "path": "qa/phase3/.app/src/components/auth/AuthCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8484,
+    "lines": 235
+  },
+  {
+    "path": "qa/phase3/.app/src/components/auth/AuthGateView.tsx",
+    "extension": ".tsx",
+    "size_bytes": 757,
+    "lines": 28
+  },
+  {
+    "path": "qa/phase3/.app/src/components/auth/AuthProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11482,
+    "lines": 354
+  },
+  {
+    "path": "qa/phase3/.app/src/components/auth/GoogleOneTap.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2990,
+    "lines": 104
+  },
+  {
+    "path": "qa/phase3/.app/src/components/auth/SignInPage.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3115,
+    "lines": 82
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/help-data.ts",
+    "extension": ".ts",
+    "size_bytes": 20071,
+    "lines": 405
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/help-search.ts",
+    "extension": ".ts",
+    "size_bytes": 6986,
+    "lines": 247
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/help-types.ts",
+    "extension": ".ts",
+    "size_bytes": 554,
+    "lines": 33
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpAnswer.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4731,
+    "lines": 129
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpCategories.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1785,
+    "lines": 45
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpCategoryCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4363,
+    "lines": 123
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpCenterWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9243,
+    "lines": 265
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpHighlightedText.tsx",
+    "extension": ".tsx",
+    "size_bytes": 881,
+    "lines": 38
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpSearchInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2919,
+    "lines": 85
+  },
+  {
+    "path": "qa/phase3/.app/src/components/help/HelpSupportCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1930,
+    "lines": 40
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/AuthAwareLink.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1201,
+    "lines": 43
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/home-redesign.css",
+    "extension": ".css",
+    "size_bytes": 825,
+    "lines": 38
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/HomeFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2984,
+    "lines": 74
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/HomeHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 130,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/HomeStudioShowcase.tsx",
+    "extension": ".tsx",
+    "size_bytes": 18779,
+    "lines": 411
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/HomeThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5184,
+    "lines": 130
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/LandingAccess.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2889,
+    "lines": 94
+  },
+  {
+    "path": "qa/phase3/.app/src/components/home/MarketingChrome.tsx",
+    "extension": ".tsx",
+    "size_bytes": 729,
+    "lines": 12
+  },
+  {
+    "path": "qa/phase3/.app/src/components/layout/AppShell.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3225,
+    "lines": 114
+  },
+  {
+    "path": "qa/phase3/.app/src/components/layout/SecondaryPageLayout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6592,
+    "lines": 197
+  },
+  {
+    "path": "qa/phase3/.app/src/components/master-bank/MasterBankItemModal.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15368,
+    "lines": 375
+  },
+  {
+    "path": "qa/phase3/.app/src/components/master-bank/ProfileEditorCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16176,
+    "lines": 386
+  },
+  {
+    "path": "qa/phase3/.app/src/components/master-bank/ResumeImportModal.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23257,
+    "lines": 632
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/AccountMenu.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12994,
+    "lines": 320
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/AuthHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4121,
+    "lines": 97
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/BrandIdentity.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2112,
+    "lines": 74
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/ContextualPageHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2679,
+    "lines": 78
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/EditorHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23491,
+    "lines": 537
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/HeaderFrame.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1914,
+    "lines": 57
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/MarketingHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 135,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/MarketingNavClient.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7754,
+    "lines": 181
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/MobileNavigation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4087,
+    "lines": 120
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/PublicResumeHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1673,
+    "lines": 45
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/SharedHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15898,
+    "lines": 390
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/ThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9893,
+    "lines": 273
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/WorkspaceHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 411,
+    "lines": 19
+  },
+  {
+    "path": "qa/phase3/.app/src/components/navigation/WorkspacePreviewHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 333,
+    "lines": 14
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/sections/AboutYouSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8812,
+    "lines": 218
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/sections/AdditionalDetailsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17358,
+    "lines": 406
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/sections/EducationSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16861,
+    "lines": 360
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/sections/ProjectsExperienceSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 28576,
+    "lines": 627
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/sections/SkillsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11605,
+    "lines": 297
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/AIReviewDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 18770,
+    "lines": 430
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/DraftRecoveryBanner.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3754,
+    "lines": 92
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/GuidedForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7473,
+    "lines": 194
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/MethodSelection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 20990,
+    "lines": 474
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/onboarding-types.ts",
+    "extension": ".ts",
+    "size_bytes": 7535,
+    "lines": 261
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4678,
+    "lines": 110
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16500,
+    "lines": 390
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingPreviewBeat.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11704,
+    "lines": 266
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingPreviewPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 10641,
+    "lines": 267
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingShell.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1336,
+    "lines": 36
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingStoryBeat.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13869,
+    "lines": 305
+  },
+  {
+    "path": "qa/phase3/.app/src/components/onboarding/OnboardingStudio.tsx",
+    "extension": ".tsx",
+    "size_bytes": 33711,
+    "lines": 982
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/DocumentStatus.tsx",
+    "extension": ".tsx",
+    "size_bytes": 157,
+    "lines": 5
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/DownloadMenu.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7447,
+    "lines": 187
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/FitModeSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6993,
+    "lines": 195
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/FullscreenControl.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1022,
+    "lines": 30
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/GrayscaleToggle.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1684,
+    "lines": 52
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/ManualLayoutControls.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8850,
+    "lines": 264
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/MobilePreviewSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9247,
+    "lines": 234
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/PaperSizeSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4467,
+    "lines": 134
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/PreviewNavigation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 398,
+    "lines": 16
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/PreviewStatusFeedback.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11219,
+    "lines": 329
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/ResumeCanvas.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2501,
+    "lines": 78
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/SampleResumePage.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12767,
+    "lines": 363
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/TemplateSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7440,
+    "lines": 202
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/TemplateWorkspaceHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15172,
+    "lines": 387
+  },
+  {
+    "path": "qa/phase3/.app/src/components/preview/ZoomControls.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7003,
+    "lines": 188
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/LanguagesSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7863,
+    "lines": 198
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/LinksSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23133,
+    "lines": 618
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/PersonalInfoSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5488,
+    "lines": 160
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/RepeatableEntriesSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 35025,
+    "lines": 940
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/SkillsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 27749,
+    "lines": 657
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/sections/SummarySection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4792,
+    "lines": 125
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/CareerProfileHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14268,
+    "lines": 325
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/CareerProfileWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14960,
+    "lines": 437
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/profile-sections.ts",
+    "extension": ".ts",
+    "size_bytes": 12773,
+    "lines": 437
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileDialogs.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3705,
+    "lines": 102
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileEmptyState.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1012,
+    "lines": 32
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileEntryActions.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7078,
+    "lines": 198
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileEntryCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6777,
+    "lines": 201
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileSectionHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1168,
+    "lines": 43
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileSectionNav.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13010,
+    "lines": 334
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/ProfileSectionPagination.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1780,
+    "lines": 48
+  },
+  {
+    "path": "qa/phase3/.app/src/components/profile/useCareerProfile.ts",
+    "extension": ".ts",
+    "size_bytes": 21873,
+    "lines": 671
+  },
+  {
+    "path": "qa/phase3/.app/src/components/providers/AppProviders.tsx",
+    "extension": ".tsx",
+    "size_bytes": 856,
+    "lines": 27
+  },
+  {
+    "path": "qa/phase3/.app/src/components/providers/QueryProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 800,
+    "lines": 23
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resume/ResumeSourceInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14574,
+    "lines": 370
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resume/ResumeThumbnail.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8221,
+    "lines": 237
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resume/StartWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 10846,
+    "lines": 245
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resume/TailorWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 29123,
+    "lines": 798
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resume/TemplatePreview.tsx",
+    "extension": ".tsx",
+    "size_bytes": 313,
+    "lines": 12
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/AiEditsPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6451,
+    "lines": 173
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/AtsScorePanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 33315,
+    "lines": 788
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/DashboardHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7443,
+    "lines": 189
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/DiffStudioPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12324,
+    "lines": 249
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/LayoutControlsPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15567,
+    "lines": 402
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/ManageSharingDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5278,
+    "lines": 133
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/PrintResumeButton.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1967,
+    "lines": 56
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/PublicationPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13570,
+    "lines": 321
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/ResumeDashboard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 60857,
+    "lines": 1389
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/ResumeFields.tsx",
+    "extension": ".tsx",
+    "size_bytes": 21962,
+    "lines": 369
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/ResumeStudio.tsx",
+    "extension": ".tsx",
+    "size_bytes": 42933,
+    "lines": 1039
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/UnpublishConfirmDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3947,
+    "lines": 110
+  },
+  {
+    "path": "qa/phase3/.app/src/components/resumes/useResumeDraft.ts",
+    "extension": ".ts",
+    "size_bytes": 15031,
+    "lines": 457
+  },
+  {
+    "path": "qa/phase3/.app/src/components/seo/JsonLd.tsx",
+    "extension": ".tsx",
+    "size_bytes": 278,
+    "lines": 10
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/AccountIdentityCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5856,
+    "lines": 151
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/AccountSettingsWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8048,
+    "lines": 252
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/AppearanceSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3680,
+    "lines": 97
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/ChangePasswordDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9165,
+    "lines": 275
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/DeleteAccountDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7431,
+    "lines": 197
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/DeleteAccountSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1633,
+    "lines": 42
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/PasswordInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3951,
+    "lines": 118
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/PasswordRequirements.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2460,
+    "lines": 85
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/PublishedLinksSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2592,
+    "lines": 65
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/SecuritySettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9243,
+    "lines": 210
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/SetPasswordDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7134,
+    "lines": 207
+  },
+  {
+    "path": "qa/phase3/.app/src/components/settings/SettingsHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 407,
+    "lines": 19
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/legacy/ClassicAtsTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17098,
+    "lines": 470
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/legacy/legacy-registry.ts",
+    "extension": ".ts",
+    "size_bytes": 6283,
+    "lines": 155
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/legacy/PortfolioV1Template.tsx",
+    "extension": ".tsx",
+    "size_bytes": 26816,
+    "lines": 669
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/legacy/README.md",
+    "extension": ".md",
+    "size_bytes": 993,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/legacy/StructuredTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11572,
+    "lines": 377
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/FitStatusBadge.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3759,
+    "lines": 103
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/formatters.ts",
+    "extension": ".ts",
+    "size_bytes": 2602,
+    "lines": 88
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/PortfolioClassicTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 34733,
+    "lines": 1003
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/registry.ts",
+    "extension": ".ts",
+    "size_bytes": 4643,
+    "lines": 153
+  },
+  {
+    "path": "qa/phase3/.app/src/components/templates/ResumeRenderer.tsx",
+    "extension": ".tsx",
+    "size_bytes": 21214,
+    "lines": 613
+  },
+  {
+    "path": "qa/phase3/.app/src/components/theme/ThemeProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2964,
+    "lines": 120
+  },
+  {
+    "path": "qa/phase3/.app/src/components/theme/ThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 72,
+    "lines": 1
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/BrandLoader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3939,
+    "lines": 113
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/GoogleIcon.tsx",
+    "extension": ".tsx",
+    "size_bytes": 932,
+    "lines": 26
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/Logo.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1165,
+    "lines": 45
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/MotionPrimitives.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1774,
+    "lines": 75
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/status-pill.tsx",
+    "extension": ".tsx",
+    "size_bytes": 774,
+    "lines": 25
+  },
+  {
+    "path": "qa/phase3/.app/src/components/ui/ToastProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4398,
+    "lines": 132
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/AuthError.tsx",
+    "extension": ".tsx",
+    "size_bytes": 584,
+    "lines": 16
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/AuthFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 941,
+    "lines": 25
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/ForgotPasswordForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3808,
+    "lines": 110
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/GoogleSignInButton.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1410,
+    "lines": 41
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/ResetConfirmation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3258,
+    "lines": 89
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/SignInForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5292,
+    "lines": 151
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/components/SignUpForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5733,
+    "lines": 177
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/hooks/useAuthForm.ts",
+    "extension": ".ts",
+    "size_bytes": 6590,
+    "lines": 217
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/hooks/useAuthRedirect.ts",
+    "extension": ".ts",
+    "size_bytes": 659,
+    "lines": 25
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/schemas/authSchemas.ts",
+    "extension": ".ts",
+    "size_bytes": 3785,
+    "lines": 119
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/services/authContextCopy.ts",
+    "extension": ".ts",
+    "size_bytes": 2668,
+    "lines": 100
+  },
+  {
+    "path": "qa/phase3/.app/src/features/auth/services/authErrors.ts",
+    "extension": ".ts",
+    "size_bytes": 1993,
+    "lines": 45
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/data/careerRoles.ts",
+    "extension": ".ts",
+    "size_bytes": 5533,
+    "lines": 149
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/data/careerStages.ts",
+    "extension": ".ts",
+    "size_bytes": 2753,
+    "lines": 87
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/data/institutions.ts",
+    "extension": ".ts",
+    "size_bytes": 4074,
+    "lines": 70
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/data/sectionRules.ts",
+    "extension": ".ts",
+    "size_bytes": 5066,
+    "lines": 118
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/data/skills.ts",
+    "extension": ".ts",
+    "size_bytes": 14678,
+    "lines": 339
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/hooks/useOnboardingDraft.ts",
+    "extension": ".ts",
+    "size_bytes": 14184,
+    "lines": 484
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/hooks/useOnboardingProgress.ts",
+    "extension": ".ts",
+    "size_bytes": 1925,
+    "lines": 58
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/hooks/useResumePreview.ts",
+    "extension": ".ts",
+    "size_bytes": 705,
+    "lines": 25
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/schemas/onboardingSchema.ts",
+    "extension": ".ts",
+    "size_bytes": 5610,
+    "lines": 220
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/careerProfileMerge.ts",
+    "extension": ".ts",
+    "size_bytes": 2618,
+    "lines": 87
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/onboardingAI.ts",
+    "extension": ".ts",
+    "size_bytes": 3111,
+    "lines": 102
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/onboardingMapper.ts",
+    "extension": ".ts",
+    "size_bytes": 15909,
+    "lines": 471
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/onboardingPersistence.ts",
+    "extension": ".ts",
+    "size_bytes": 3410,
+    "lines": 133
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/onboardingValidation.ts",
+    "extension": ".ts",
+    "size_bytes": 12049,
+    "lines": 393
+  },
+  {
+    "path": "qa/phase3/.app/src/features/onboarding/services/textDiff.ts",
+    "extension": ".ts",
+    "size_bytes": 3881,
+    "lines": 162
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/components/BeforeAfterComparison.tsx",
+    "extension": ".tsx",
+    "size_bytes": 30711,
+    "lines": 774
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/components/FollowUpQuestionStep.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14378,
+    "lines": 319
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/components/JobEligibilityPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17954,
+    "lines": 434
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/evidenceBuilder.ts",
+    "extension": ".ts",
+    "size_bytes": 6604,
+    "lines": 199
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/evidenceMatcher.ts",
+    "extension": ".ts",
+    "size_bytes": 41575,
+    "lines": 1076
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/experienceEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 12047,
+    "lines": 365
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/factualValidator.ts",
+    "extension": ".ts",
+    "size_bytes": 5741,
+    "lines": 159
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/jobIntelligence.ts",
+    "extension": ".ts",
+    "size_bytes": 25989,
+    "lines": 763
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/meaningfulChange.ts",
+    "extension": ".ts",
+    "size_bytes": 6523,
+    "lines": 198
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/questionEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 7701,
+    "lines": 227
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/skillAndBudgetOptimizer.ts",
+    "extension": ".ts",
+    "size_bytes": 14576,
+    "lines": 424
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/skillRelations.ts",
+    "extension": ".ts",
+    "size_bytes": 4873,
+    "lines": 68
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/services/tailoringEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 24720,
+    "lines": 694
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/diagnostics.ts",
+    "extension": ".ts",
+    "size_bytes": 2096,
+    "lines": 50
+  },
+  {
+    "path": "qa/phase3/.app/src/features/tailoring/schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 16105,
+    "lines": 454
+  },
+  {
+    "path": "qa/phase3/.app/src/hooks/useDialogA11y.ts",
+    "extension": ".ts",
+    "size_bytes": 3020,
+    "lines": 95
+  },
+  {
+    "path": "qa/phase3/.app/src/hooks/usePreviewFullscreen.ts",
+    "extension": ".ts",
+    "size_bytes": 2548,
+    "lines": 83
+  },
+  {
+    "path": "qa/phase3/.app/src/hooks/usePreviewZoom.ts",
+    "extension": ".ts",
+    "size_bytes": 3641,
+    "lines": 120
+  },
+  {
+    "path": "qa/phase3/.app/src/hooks/useResponsivePreview.ts",
+    "extension": ".ts",
+    "size_bytes": 1114,
+    "lines": 41
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/gemini-schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 8982,
+    "lines": 302
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/grounding.ts",
+    "extension": ".ts",
+    "size_bytes": 12455,
+    "lines": 574
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/index.ts",
+    "extension": ".ts",
+    "size_bytes": 378,
+    "lines": 17
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/prompts.ts",
+    "extension": ".ts",
+    "size_bytes": 12050,
+    "lines": 219
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/provider.ts",
+    "extension": ".ts",
+    "size_bytes": 7141,
+    "lines": 233
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 25171,
+    "lines": 681
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/verify-import.ts",
+    "extension": ".ts",
+    "size_bytes": 3087,
+    "lines": 65
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/ai/verify-tailoring.ts",
+    "extension": ".ts",
+    "size_bytes": 12526,
+    "lines": 411
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/api/body.ts",
+    "extension": ".ts",
+    "size_bytes": 1201,
+    "lines": 41
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/api/client.ts",
+    "extension": ".ts",
+    "size_bytes": 16864,
+    "lines": 620
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/api/helpers.ts",
+    "extension": ".ts",
+    "size_bytes": 836,
+    "lines": 23
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/lifecycle.ts",
+    "extension": ".ts",
+    "size_bytes": 713,
+    "lines": 19
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/onboarding-status.ts",
+    "extension": ".ts",
+    "size_bytes": 2474,
+    "lines": 74
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/one-tap.ts",
+    "extension": ".ts",
+    "size_bytes": 5915,
+    "lines": 212
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/resolve-post-auth-client.ts",
+    "extension": ".ts",
+    "size_bytes": 2099,
+    "lines": 76
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/return-path.ts",
+    "extension": ".ts",
+    "size_bytes": 9516,
+    "lines": 328
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/session-hint.ts",
+    "extension": ".ts",
+    "size_bytes": 1229,
+    "lines": 40
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/auth/verify.ts",
+    "extension": ".ts",
+    "size_bytes": 5833,
+    "lines": 199
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/config/env.ts",
+    "extension": ".ts",
+    "size_bytes": 1690,
+    "lines": 55
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/config/site.ts",
+    "extension": ".ts",
+    "size_bytes": 2075,
+    "lines": 62
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/content/case-studies.ts",
+    "extension": ".ts",
+    "size_bytes": 11229,
+    "lines": 188
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/content/guides.ts",
+    "extension": ".ts",
+    "size_bytes": 28965,
+    "lines": 460
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/content/public-facts.ts",
+    "extension": ".ts",
+    "size_bytes": 7214,
+    "lines": 107
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/firebase/admin.ts",
+    "extension": ".ts",
+    "size_bytes": 2765,
+    "lines": 86
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/firebase/client.ts",
+    "extension": ".ts",
+    "size_bytes": 7627,
+    "lines": 245
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/firebase/config.ts",
+    "extension": ".ts",
+    "size_bytes": 3252,
+    "lines": 83
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/firebase/index.ts",
+    "extension": ".ts",
+    "size_bytes": 398,
+    "lines": 20
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/master-bank/autosave-queue.ts",
+    "extension": ".ts",
+    "size_bytes": 838,
+    "lines": 33
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/master-bank/events.ts",
+    "extension": ".ts",
+    "size_bytes": 1240,
+    "lines": 39
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/master-bank/persist.ts",
+    "extension": ".ts",
+    "size_bytes": 5722,
+    "lines": 178
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/pdf/extract-text.ts",
+    "extension": ".ts",
+    "size_bytes": 4676,
+    "lines": 158
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/pdf/inspect-pdf.ts",
+    "extension": ".ts",
+    "size_bytes": 6842,
+    "lines": 215
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/perf/server-timing.ts",
+    "extension": ".ts",
+    "size_bytes": 2334,
+    "lines": 81
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/perf/user-timing.ts",
+    "extension": ".ts",
+    "size_bytes": 2077,
+    "lines": 54
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/query/cache-sync.ts",
+    "extension": ".ts",
+    "size_bytes": 4597,
+    "lines": 132
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/query/query-client.ts",
+    "extension": ".ts",
+    "size_bytes": 1577,
+    "lines": 57
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/query/query-keys.ts",
+    "extension": ".ts",
+    "size_bytes": 799,
+    "lines": 15
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/analysis-engine.ts",
+    "extension": ".ts",
+    "size_bytes": 53765,
+    "lines": 1525
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/analysis.ts",
+    "extension": ".ts",
+    "size_bytes": 9376,
+    "lines": 248
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/auto-fit.ts",
+    "extension": ".ts",
+    "size_bytes": 36686,
+    "lines": 1157
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/base-resume.ts",
+    "extension": ".ts",
+    "size_bytes": 4361,
+    "lines": 134
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/dashboard-filter.ts",
+    "extension": ".ts",
+    "size_bytes": 520,
+    "lines": 12
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/document.ts",
+    "extension": ".ts",
+    "size_bytes": 4146,
+    "lines": 98
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/docx-archive.ts",
+    "extension": ".ts",
+    "size_bytes": 2188,
+    "lines": 60
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/draft-controller.ts",
+    "extension": ".ts",
+    "size_bytes": 810,
+    "lines": 35
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/export-docx.ts",
+    "extension": ".ts",
+    "size_bytes": 16340,
+    "lines": 644
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/export-pdf.ts",
+    "extension": ".ts",
+    "size_bytes": 3946,
+    "lines": 135
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/extract-text.ts",
+    "extension": ".ts",
+    "size_bytes": 7405,
+    "lines": 246
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/ingest-handler.ts",
+    "extension": ".ts",
+    "size_bytes": 7873,
+    "lines": 255
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/links.ts",
+    "extension": ".ts",
+    "size_bytes": 1608,
+    "lines": 51
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/local-drafts.ts",
+    "extension": ".ts",
+    "size_bytes": 5390,
+    "lines": 221
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/pagination.ts",
+    "extension": ".ts",
+    "size_bytes": 13132,
+    "lines": 408
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/pdf-validator.ts",
+    "extension": ".ts",
+    "size_bytes": 24776,
+    "lines": 718
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/preview-preset.ts",
+    "extension": ".ts",
+    "size_bytes": 2733,
+    "lines": 97
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/publication.ts",
+    "extension": ".ts",
+    "size_bytes": 4917,
+    "lines": 109
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/resume/spacing-preference.ts",
+    "extension": ".ts",
+    "size_bytes": 6286,
+    "lines": 196
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/security/quota.ts",
+    "extension": ".ts",
+    "size_bytes": 1668,
+    "lines": 48
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/seo/schema.ts",
+    "extension": ".ts",
+    "size_bytes": 4813,
+    "lines": 176
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/supabase/index.ts",
+    "extension": ".ts",
+    "size_bytes": 43,
+    "lines": 1
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/supabase/server.ts",
+    "extension": ".ts",
+    "size_bytes": 4525,
+    "lines": 152
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/supabase/spacing-fallback.ts",
+    "extension": ".ts",
+    "size_bytes": 2117,
+    "lines": 64
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/motion.ts",
+    "extension": ".ts",
+    "size_bytes": 984,
+    "lines": 50
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/sample-resume.ts",
+    "extension": ".ts",
+    "size_bytes": 2190,
+    "lines": 39
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/theme.ts",
+    "extension": ".ts",
+    "size_bytes": 745,
+    "lines": 10
+  },
+  {
+    "path": "qa/phase3/.app/src/lib/uuid.ts",
+    "extension": ".ts",
+    "size_bytes": 893,
+    "lines": 21
+  },
+  {
+    "path": "qa/phase3/.app/src/types/resume.ts",
+    "extension": ".ts",
+    "size_bytes": 14027,
+    "lines": 472
+  },
+  {
+    "path": "qa/phase3/.app/src/proxy.ts",
+    "extension": ".ts",
+    "size_bytes": 1478,
+    "lines": 52
+  },
+  {
+    "path": "qa/phase3/.app/.gitignore",
+    "extension": "[none]",
+    "size_bytes": 2,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/.app/next-env.d.ts",
+    "extension": ".ts",
+    "size_bytes": 303,
+    "lines": 7
+  },
+  {
+    "path": "qa/phase3/.app/next.config.ts",
+    "extension": ".ts",
+    "size_bytes": 3060,
+    "lines": 96
+  },
+  {
+    "path": "qa/phase3/.app/package.json",
+    "extension": ".json",
+    "size_bytes": 1383,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/.app/postcss.config.mjs",
+    "extension": ".mjs",
+    "size_bytes": 94,
+    "lines": 7
+  },
+  {
+    "path": "qa/phase3/.app/tsconfig.json",
+    "extension": ".json",
+    "size_bytes": 670,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/freeze.mjs",
+    "extension": ".mjs",
+    "size_bytes": 2497,
+    "lines": 17
+  },
+  {
+    "path": "qa/phase3/frozen.json",
+    "extension": ".json",
+    "size_bytes": 59025,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/integration.mjs",
+    "extension": ".mjs",
+    "size_bytes": 15556,
+    "lines": 436
+  },
+  {
+    "path": "qa/phase3/local.json",
+    "extension": ".json",
+    "size_bytes": 731,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/red.txt",
+    "extension": ".txt",
+    "size_bytes": 2288,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase3/regression.test.ts",
+    "extension": ".ts",
+    "size_bytes": 1749,
+    "lines": 24
+  },
+  {
+    "path": "qa/phase3/start.sh",
+    "extension": ".sh",
+    "size_bytes": 3620,
+    "lines": 80
+  },
+  {
+    "path": "qa/phase3/vitest.config.mts",
+    "extension": ".mts",
+    "size_bytes": 121,
+    "lines": 2
+  },
+  {
+    "path": "qa/regression-tests/ai-intelligence.test.ts",
+    "extension": ".ts",
+    "size_bytes": 15176,
+    "lines": 351
+  },
+  {
+    "path": "qa/regression-tests/db-auth-security.test.ts",
+    "extension": ".ts",
+    "size_bytes": 13941,
+    "lines": 311
+  },
+  {
+    "path": "qa/regression-tests/experience-ats.test.ts",
+    "extension": ".ts",
+    "size_bytes": 18221,
+    "lines": 347
+  },
+  {
+    "path": "qa/regression-tests/metamorphic-property.test.ts",
+    "extension": ".ts",
+    "size_bytes": 14864,
+    "lines": 287
+  },
+  {
+    "path": "qa/regression-tests/pdf-import-roundtrip.test.ts",
+    "extension": ".ts",
+    "size_bytes": 8326,
+    "lines": 178
+  },
+  {
+    "path": "qa/regression-tests/pilot.test.ts",
+    "extension": ".ts",
+    "size_bytes": 7454,
+    "lines": 227
+  },
+  {
+    "path": "qa/regression-tests/reality.test.ts",
+    "extension": ".ts",
+    "size_bytes": 5381,
+    "lines": 144
+  },
+  {
+    "path": "qa/responsive/report.json",
+    "extension": ".json",
+    "size_bytes": 7334,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/landing-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 112944,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/landing-320-dark.png",
+    "extension": ".png",
+    "size_bytes": 42317,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/preview-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 117609,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/studio-390-light.png",
+    "extension": ".png",
+    "size_bytes": 47770,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/studio-dense-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 290205,
+    "lines": 0
+  },
+  {
+    "path": "qa/synthetic-fixtures/fixtures.ts",
+    "extension": ".ts",
+    "size_bytes": 19728,
+    "lines": 659
+  },
+  {
+    "path": "qa/architecture-audit.md",
+    "extension": ".md",
+    "size_bytes": 5590,
+    "lines": 0
+  },
+  {
+    "path": "qa/defect-register.md",
+    "extension": ".md",
+    "size_bytes": 5885,
+    "lines": 0
+  },
+  {
+    "path": "qa/feature-inventory.md",
+    "extension": ".md",
+    "size_bytes": 10102,
+    "lines": 0
+  },
+  {
+    "path": "qa/final-quality-report.md",
+    "extension": ".md",
+    "size_bytes": 20500,
+    "lines": 0
+  },
+  {
+    "path": "qa/playwright.qa.config.ts",
+    "extension": ".ts",
+    "size_bytes": 426,
+    "lines": 16
+  },
+  {
+    "path": "qa/README.md",
+    "extension": ".md",
+    "size_bytes": 3505,
+    "lines": 0
+  },
+  {
+    "path": "qa/vitest.qa.config.mts",
+    "extension": ".mts",
+    "size_bytes": 490,
+    "lines": 18
+  },
+  {
+    "path": "src/app/(marketing)/[info]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 19414,
+    "lines": 396
+  },
+  {
+    "path": "src/app/(workspace)/create/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1373,
+    "lines": 44
+  },
+  {
+    "path": "src/app/(workspace)/dashboard/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 429,
+    "lines": 13
+  },
+  {
+    "path": "src/app/(workspace)/onboarding/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 587,
+    "lines": 15
+  },
+  {
+    "path": "src/app/(workspace)/profile/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 166,
+    "lines": 5
+  },
+  {
+    "path": "src/app/(workspace)/published/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 140,
+    "lines": 5
+  },
+  {
+    "path": "src/app/(workspace)/resumes/[id]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 664,
+    "lines": 20
+  },
+  {
+    "path": "src/app/(workspace)/settings/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 369,
+    "lines": 16
+  },
+  {
+    "path": "src/app/(workspace)/sign-in/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 973,
+    "lines": 31
+  },
+  {
+    "path": "src/app/(workspace)/tailor/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 536,
+    "lines": 14
+  },
+  {
+    "path": "src/app/(workspace)/layout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 239,
+    "lines": 9
+  },
+  {
+    "path": "src/app/(workspace)/loading.tsx",
+    "extension": ".tsx",
+    "size_bytes": 250,
+    "lines": 11
+  },
+  {
+    "path": "src/app/api/account/route.ts",
+    "extension": ".ts",
+    "size_bytes": 4726,
+    "lines": 124
+  },
+  {
+    "path": "src/app/api/health/route.ts",
+    "extension": ".ts",
+    "size_bytes": 3514,
+    "lines": 121
+  },
+  {
+    "path": "src/app/api/ingest-resume/route.ts",
+    "extension": ".ts",
+    "size_bytes": 239,
+    "lines": 8
+  },
+  {
+    "path": "src/app/api/master-bank/route.ts",
+    "extension": ".ts",
+    "size_bytes": 7056,
+    "lines": 234
+  },
+  {
+    "path": "src/app/api/onboarding/assist/route.ts",
+    "extension": ".ts",
+    "size_bytes": 6370,
+    "lines": 147
+  },
+  {
+    "path": "src/app/api/onboarding/route.ts",
+    "extension": ".ts",
+    "size_bytes": 13834,
+    "lines": 404
+  },
+  {
+    "path": "src/app/api/parse-pdf/route.ts",
+    "extension": ".ts",
+    "size_bytes": 239,
+    "lines": 8
+  },
+  {
+    "path": "src/app/api/resumes/[id]/assist/route.ts",
+    "extension": ".ts",
+    "size_bytes": 8452,
+    "lines": 178
+  },
+  {
+    "path": "src/app/api/resumes/[id]/publication/route.ts",
+    "extension": ".ts",
+    "size_bytes": 4043,
+    "lines": 79
+  },
+  {
+    "path": "src/app/api/resumes/[id]/route.ts",
+    "extension": ".ts",
+    "size_bytes": 10888,
+    "lines": 289
+  },
+  {
+    "path": "src/app/api/resumes/route.ts",
+    "extension": ".ts",
+    "size_bytes": 18045,
+    "lines": 493
+  },
+  {
+    "path": "src/app/api/tailor/analyze/route.ts",
+    "extension": ".ts",
+    "size_bytes": 3519,
+    "lines": 99
+  },
+  {
+    "path": "src/app/api/tailor/route.ts",
+    "extension": ".ts",
+    "size_bytes": 16826,
+    "lines": 453
+  },
+  {
+    "path": "src/app/api/validate-pdf/route.ts",
+    "extension": ".ts",
+    "size_bytes": 2763,
+    "lines": 77
+  },
+  {
+    "path": "src/app/guides/[slug]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13259,
+    "lines": 338
+  },
+  {
+    "path": "src/app/guides/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5895,
+    "lines": 158
+  },
+  {
+    "path": "src/app/help/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1473,
+    "lines": 53
+  },
+  {
+    "path": "src/app/how-it-works/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6990,
+    "lines": 159
+  },
+  {
+    "path": "src/app/llms.txt/route.ts",
+    "extension": ".ts",
+    "size_bytes": 1506,
+    "lines": 40
+  },
+  {
+    "path": "src/app/master-bank/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 122,
+    "lines": 5
+  },
+  {
+    "path": "src/app/preview/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1778,
+    "lines": 61
+  },
+  {
+    "path": "src/app/r/[slug]/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6398,
+    "lines": 145
+  },
+  {
+    "path": "src/app/resume-examples/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7759,
+    "lines": 181
+  },
+  {
+    "path": "src/app/templates/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 139,
+    "lines": 5
+  },
+  {
+    "path": "src/app/globals.css",
+    "extension": ".css",
+    "size_bytes": 25605,
+    "lines": 916
+  },
+  {
+    "path": "src/app/icon.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1036,
+    "lines": 41
+  },
+  {
+    "path": "src/app/layout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1997,
+    "lines": 51
+  },
+  {
+    "path": "src/app/not-found.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1660,
+    "lines": 37
+  },
+  {
+    "path": "src/app/opengraph-image.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1140,
+    "lines": 34
+  },
+  {
+    "path": "src/app/page.tsx",
+    "extension": ".tsx",
+    "size_bytes": 22399,
+    "lines": 461
+  },
+  {
+    "path": "src/app/robots.ts",
+    "extension": ".ts",
+    "size_bytes": 1171,
+    "lines": 49
+  },
+  {
+    "path": "src/app/sitemap.ts",
+    "extension": ".ts",
+    "size_bytes": 2779,
+    "lines": 62
+  },
+  {
+    "path": "src/components/auth/AuthCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8484,
+    "lines": 235
+  },
+  {
+    "path": "src/components/auth/AuthGateView.tsx",
+    "extension": ".tsx",
+    "size_bytes": 757,
+    "lines": 28
+  },
+  {
+    "path": "src/components/auth/AuthProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11482,
+    "lines": 354
+  },
+  {
+    "path": "src/components/auth/GoogleOneTap.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2990,
+    "lines": 104
+  },
+  {
+    "path": "src/components/auth/SignInPage.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3115,
+    "lines": 82
+  },
+  {
+    "path": "src/components/help/help-data.ts",
+    "extension": ".ts",
+    "size_bytes": 20071,
+    "lines": 405
+  },
+  {
+    "path": "src/components/help/help-search.ts",
+    "extension": ".ts",
+    "size_bytes": 6986,
+    "lines": 247
+  },
+  {
+    "path": "src/components/help/help-types.ts",
+    "extension": ".ts",
+    "size_bytes": 554,
+    "lines": 33
+  },
+  {
+    "path": "src/components/help/HelpAnswer.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4731,
+    "lines": 129
+  },
+  {
+    "path": "src/components/help/HelpCategories.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1785,
+    "lines": 45
+  },
+  {
+    "path": "src/components/help/HelpCategoryCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4363,
+    "lines": 123
+  },
+  {
+    "path": "src/components/help/HelpCenterWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9243,
+    "lines": 265
+  },
+  {
+    "path": "src/components/help/HelpHighlightedText.tsx",
+    "extension": ".tsx",
+    "size_bytes": 881,
+    "lines": 38
+  },
+  {
+    "path": "src/components/help/HelpSearchInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2919,
+    "lines": 85
+  },
+  {
+    "path": "src/components/help/HelpSupportCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1930,
+    "lines": 40
+  },
+  {
+    "path": "src/components/home/AuthAwareLink.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1201,
+    "lines": 43
+  },
+  {
+    "path": "src/components/home/home-redesign.css",
+    "extension": ".css",
+    "size_bytes": 825,
+    "lines": 38
+  },
+  {
+    "path": "src/components/home/HomeFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2984,
+    "lines": 74
+  },
+  {
+    "path": "src/components/home/HomeHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 130,
+    "lines": 5
+  },
+  {
+    "path": "src/components/home/HomeStudioShowcase.tsx",
+    "extension": ".tsx",
+    "size_bytes": 18779,
+    "lines": 411
+  },
+  {
+    "path": "src/components/home/HomeThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5184,
+    "lines": 130
+  },
+  {
+    "path": "src/components/home/LandingAccess.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2889,
+    "lines": 94
+  },
+  {
+    "path": "src/components/home/MarketingChrome.tsx",
+    "extension": ".tsx",
+    "size_bytes": 729,
+    "lines": 12
+  },
+  {
+    "path": "src/components/layout/AppShell.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3225,
+    "lines": 114
+  },
+  {
+    "path": "src/components/layout/SecondaryPageLayout.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6592,
+    "lines": 197
+  },
+  {
+    "path": "src/components/master-bank/MasterBankItemModal.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15368,
+    "lines": 375
+  },
+  {
+    "path": "src/components/master-bank/ProfileEditorCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16176,
+    "lines": 386
+  },
+  {
+    "path": "src/components/master-bank/ResumeImportModal.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23257,
+    "lines": 632
+  },
+  {
+    "path": "src/components/navigation/AccountMenu.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12994,
+    "lines": 320
+  },
+  {
+    "path": "src/components/navigation/AuthHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4121,
+    "lines": 97
+  },
+  {
+    "path": "src/components/navigation/BrandIdentity.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2112,
+    "lines": 74
+  },
+  {
+    "path": "src/components/navigation/ContextualPageHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2679,
+    "lines": 78
+  },
+  {
+    "path": "src/components/navigation/EditorHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23491,
+    "lines": 537
+  },
+  {
+    "path": "src/components/navigation/HeaderFrame.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1914,
+    "lines": 57
+  },
+  {
+    "path": "src/components/navigation/MarketingHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 135,
+    "lines": 5
+  },
+  {
+    "path": "src/components/navigation/MarketingNavClient.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7754,
+    "lines": 181
+  },
+  {
+    "path": "src/components/navigation/MobileNavigation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4087,
+    "lines": 120
+  },
+  {
+    "path": "src/components/navigation/PublicResumeHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1673,
+    "lines": 45
+  },
+  {
+    "path": "src/components/navigation/SharedHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15898,
+    "lines": 390
+  },
+  {
+    "path": "src/components/navigation/ThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9893,
+    "lines": 273
+  },
+  {
+    "path": "src/components/navigation/WorkspaceHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 411,
+    "lines": 19
+  },
+  {
+    "path": "src/components/navigation/WorkspacePreviewHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 333,
+    "lines": 14
+  },
+  {
+    "path": "src/components/onboarding/sections/AboutYouSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8812,
+    "lines": 218
+  },
+  {
+    "path": "src/components/onboarding/sections/AdditionalDetailsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17358,
+    "lines": 406
+  },
+  {
+    "path": "src/components/onboarding/sections/EducationSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16861,
+    "lines": 360
+  },
+  {
+    "path": "src/components/onboarding/sections/ProjectsExperienceSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 28576,
+    "lines": 627
+  },
+  {
+    "path": "src/components/onboarding/sections/SkillsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11605,
+    "lines": 297
+  },
+  {
+    "path": "src/components/onboarding/AIReviewDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 18770,
+    "lines": 430
+  },
+  {
+    "path": "src/components/onboarding/DraftRecoveryBanner.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3754,
+    "lines": 92
+  },
+  {
+    "path": "src/components/onboarding/GuidedForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7473,
+    "lines": 194
+  },
+  {
+    "path": "src/components/onboarding/MethodSelection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 20990,
+    "lines": 474
+  },
+  {
+    "path": "src/components/onboarding/onboarding-types.ts",
+    "extension": ".ts",
+    "size_bytes": 7535,
+    "lines": 261
+  },
+  {
+    "path": "src/components/onboarding/OnboardingFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4678,
+    "lines": 110
+  },
+  {
+    "path": "src/components/onboarding/OnboardingHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 16500,
+    "lines": 390
+  },
+  {
+    "path": "src/components/onboarding/OnboardingPreviewBeat.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11704,
+    "lines": 266
+  },
+  {
+    "path": "src/components/onboarding/OnboardingPreviewPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 10641,
+    "lines": 267
+  },
+  {
+    "path": "src/components/onboarding/OnboardingShell.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1336,
+    "lines": 36
+  },
+  {
+    "path": "src/components/onboarding/OnboardingStoryBeat.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13869,
+    "lines": 305
+  },
+  {
+    "path": "src/components/onboarding/OnboardingStudio.tsx",
+    "extension": ".tsx",
+    "size_bytes": 33711,
+    "lines": 982
+  },
+  {
+    "path": "src/components/preview/DocumentStatus.tsx",
+    "extension": ".tsx",
+    "size_bytes": 157,
+    "lines": 5
+  },
+  {
+    "path": "src/components/preview/DownloadMenu.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7447,
+    "lines": 187
+  },
+  {
+    "path": "src/components/preview/FitModeSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6993,
+    "lines": 195
+  },
+  {
+    "path": "src/components/preview/FullscreenControl.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1022,
+    "lines": 30
+  },
+  {
+    "path": "src/components/preview/GrayscaleToggle.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1684,
+    "lines": 52
+  },
+  {
+    "path": "src/components/preview/ManualLayoutControls.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8850,
+    "lines": 264
+  },
+  {
+    "path": "src/components/preview/MobilePreviewSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9247,
+    "lines": 234
+  },
+  {
+    "path": "src/components/preview/PaperSizeSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4467,
+    "lines": 134
+  },
+  {
+    "path": "src/components/preview/PreviewNavigation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 398,
+    "lines": 16
+  },
+  {
+    "path": "src/components/preview/PreviewStatusFeedback.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11219,
+    "lines": 329
+  },
+  {
+    "path": "src/components/preview/ResumeCanvas.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2501,
+    "lines": 78
+  },
+  {
+    "path": "src/components/preview/SampleResumePage.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12767,
+    "lines": 363
+  },
+  {
+    "path": "src/components/preview/TemplateSelector.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7440,
+    "lines": 202
+  },
+  {
+    "path": "src/components/preview/TemplateWorkspaceHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15172,
+    "lines": 387
+  },
+  {
+    "path": "src/components/preview/ZoomControls.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7003,
+    "lines": 188
+  },
+  {
+    "path": "src/components/profile/sections/LanguagesSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7863,
+    "lines": 198
+  },
+  {
+    "path": "src/components/profile/sections/LinksSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 23133,
+    "lines": 618
+  },
+  {
+    "path": "src/components/profile/sections/PersonalInfoSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5488,
+    "lines": 160
+  },
+  {
+    "path": "src/components/profile/sections/RepeatableEntriesSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 35025,
+    "lines": 940
+  },
+  {
+    "path": "src/components/profile/sections/SkillsSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 27749,
+    "lines": 657
+  },
+  {
+    "path": "src/components/profile/sections/SummarySection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4792,
+    "lines": 125
+  },
+  {
+    "path": "src/components/profile/CareerProfileHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14268,
+    "lines": 325
+  },
+  {
+    "path": "src/components/profile/CareerProfileWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14960,
+    "lines": 437
+  },
+  {
+    "path": "src/components/profile/profile-sections.ts",
+    "extension": ".ts",
+    "size_bytes": 12773,
+    "lines": 437
+  },
+  {
+    "path": "src/components/profile/ProfileDialogs.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3705,
+    "lines": 102
+  },
+  {
+    "path": "src/components/profile/ProfileEmptyState.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1012,
+    "lines": 32
+  },
+  {
+    "path": "src/components/profile/ProfileEntryActions.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7078,
+    "lines": 198
+  },
+  {
+    "path": "src/components/profile/ProfileEntryCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6777,
+    "lines": 201
+  },
+  {
+    "path": "src/components/profile/ProfileSectionHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1168,
+    "lines": 43
+  },
+  {
+    "path": "src/components/profile/ProfileSectionNav.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13010,
+    "lines": 334
+  },
+  {
+    "path": "src/components/profile/ProfileSectionPagination.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1780,
+    "lines": 48
+  },
+  {
+    "path": "src/components/profile/useCareerProfile.ts",
+    "extension": ".ts",
+    "size_bytes": 21873,
+    "lines": 671
+  },
+  {
+    "path": "src/components/providers/AppProviders.tsx",
+    "extension": ".tsx",
+    "size_bytes": 856,
+    "lines": 27
+  },
+  {
+    "path": "src/components/providers/QueryProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 800,
+    "lines": 23
+  },
+  {
+    "path": "src/components/resume/ResumeSourceInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14574,
+    "lines": 370
+  },
+  {
+    "path": "src/components/resume/ResumeThumbnail.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8221,
+    "lines": 237
+  },
+  {
+    "path": "src/components/resume/StartWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 10846,
+    "lines": 245
+  },
+  {
+    "path": "src/components/resume/TailorWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 29123,
+    "lines": 798
+  },
+  {
+    "path": "src/components/resume/TemplatePreview.tsx",
+    "extension": ".tsx",
+    "size_bytes": 313,
+    "lines": 12
+  },
+  {
+    "path": "src/components/resumes/AiEditsPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 6451,
+    "lines": 173
+  },
+  {
+    "path": "src/components/resumes/AtsScorePanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 33315,
+    "lines": 788
+  },
+  {
+    "path": "src/components/resumes/DashboardHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7443,
+    "lines": 189
+  },
+  {
+    "path": "src/components/resumes/DiffStudioPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 12324,
+    "lines": 249
+  },
+  {
+    "path": "src/components/resumes/LayoutControlsPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 15567,
+    "lines": 402
+  },
+  {
+    "path": "src/components/resumes/ManageSharingDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5278,
+    "lines": 133
+  },
+  {
+    "path": "src/components/resumes/PrintResumeButton.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1967,
+    "lines": 56
+  },
+  {
+    "path": "src/components/resumes/PublicationPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 13570,
+    "lines": 321
+  },
+  {
+    "path": "src/components/resumes/ResumeDashboard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 60857,
+    "lines": 1389
+  },
+  {
+    "path": "src/components/resumes/ResumeFields.tsx",
+    "extension": ".tsx",
+    "size_bytes": 21962,
+    "lines": 369
+  },
+  {
+    "path": "src/components/resumes/ResumeStudio.tsx",
+    "extension": ".tsx",
+    "size_bytes": 42933,
+    "lines": 1039
+  },
+  {
+    "path": "src/components/resumes/UnpublishConfirmDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3947,
+    "lines": 110
+  },
+  {
+    "path": "src/components/resumes/useResumeDraft.ts",
+    "extension": ".ts",
+    "size_bytes": 15031,
+    "lines": 457
+  },
+  {
+    "path": "src/components/seo/JsonLd.tsx",
+    "extension": ".tsx",
+    "size_bytes": 278,
+    "lines": 10
+  },
+  {
+    "path": "src/components/settings/AccountIdentityCard.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5856,
+    "lines": 151
+  },
+  {
+    "path": "src/components/settings/AccountSettingsWorkspace.tsx",
+    "extension": ".tsx",
+    "size_bytes": 8048,
+    "lines": 252
+  },
+  {
+    "path": "src/components/settings/AppearanceSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3680,
+    "lines": 97
+  },
+  {
+    "path": "src/components/settings/ChangePasswordDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9165,
+    "lines": 275
+  },
+  {
+    "path": "src/components/settings/DeleteAccountDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7431,
+    "lines": 197
+  },
+  {
+    "path": "src/components/settings/DeleteAccountSection.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1633,
+    "lines": 42
+  },
+  {
+    "path": "src/components/settings/PasswordInput.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3951,
+    "lines": 118
+  },
+  {
+    "path": "src/components/settings/PasswordRequirements.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2460,
+    "lines": 85
+  },
+  {
+    "path": "src/components/settings/PublishedLinksSettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2592,
+    "lines": 65
+  },
+  {
+    "path": "src/components/settings/SecuritySettings.tsx",
+    "extension": ".tsx",
+    "size_bytes": 9243,
+    "lines": 210
+  },
+  {
+    "path": "src/components/settings/SetPasswordDialog.tsx",
+    "extension": ".tsx",
+    "size_bytes": 7134,
+    "lines": 207
+  },
+  {
+    "path": "src/components/settings/SettingsHeader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 407,
+    "lines": 19
+  },
+  {
+    "path": "src/components/templates/legacy/ClassicAtsTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17098,
+    "lines": 470
+  },
+  {
+    "path": "src/components/templates/legacy/legacy-registry.ts",
+    "extension": ".ts",
+    "size_bytes": 6283,
+    "lines": 155
+  },
+  {
+    "path": "src/components/templates/legacy/PortfolioV1Template.tsx",
+    "extension": ".tsx",
+    "size_bytes": 26816,
+    "lines": 669
+  },
+  {
+    "path": "src/components/templates/legacy/README.md",
+    "extension": ".md",
+    "size_bytes": 993,
+    "lines": 0
+  },
+  {
+    "path": "src/components/templates/legacy/StructuredTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 11572,
+    "lines": 377
+  },
+  {
+    "path": "src/components/templates/FitStatusBadge.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3759,
+    "lines": 103
+  },
+  {
+    "path": "src/components/templates/formatters.ts",
+    "extension": ".ts",
+    "size_bytes": 2602,
+    "lines": 88
+  },
+  {
+    "path": "src/components/templates/PortfolioClassicTemplate.tsx",
+    "extension": ".tsx",
+    "size_bytes": 34733,
+    "lines": 1003
+  },
+  {
+    "path": "src/components/templates/registry.ts",
+    "extension": ".ts",
+    "size_bytes": 4643,
+    "lines": 153
+  },
+  {
+    "path": "src/components/templates/ResumeRenderer.tsx",
+    "extension": ".tsx",
+    "size_bytes": 21214,
+    "lines": 613
+  },
+  {
+    "path": "src/components/theme/ThemeProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 2964,
+    "lines": 120
+  },
+  {
+    "path": "src/components/theme/ThemeSwitcher.tsx",
+    "extension": ".tsx",
+    "size_bytes": 72,
+    "lines": 1
+  },
+  {
+    "path": "src/components/ui/BrandLoader.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3939,
+    "lines": 113
+  },
+  {
+    "path": "src/components/ui/GoogleIcon.tsx",
+    "extension": ".tsx",
+    "size_bytes": 932,
+    "lines": 26
+  },
+  {
+    "path": "src/components/ui/Logo.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1165,
+    "lines": 45
+  },
+  {
+    "path": "src/components/ui/MotionPrimitives.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1774,
+    "lines": 75
+  },
+  {
+    "path": "src/components/ui/status-pill.tsx",
+    "extension": ".tsx",
+    "size_bytes": 774,
+    "lines": 25
+  },
+  {
+    "path": "src/components/ui/ToastProvider.tsx",
+    "extension": ".tsx",
+    "size_bytes": 4398,
+    "lines": 132
+  },
+  {
+    "path": "src/features/auth/components/AuthError.tsx",
+    "extension": ".tsx",
+    "size_bytes": 584,
+    "lines": 16
+  },
+  {
+    "path": "src/features/auth/components/AuthFooter.tsx",
+    "extension": ".tsx",
+    "size_bytes": 941,
+    "lines": 25
+  },
+  {
+    "path": "src/features/auth/components/ForgotPasswordForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3808,
+    "lines": 110
+  },
+  {
+    "path": "src/features/auth/components/GoogleSignInButton.tsx",
+    "extension": ".tsx",
+    "size_bytes": 1410,
+    "lines": 41
+  },
+  {
+    "path": "src/features/auth/components/ResetConfirmation.tsx",
+    "extension": ".tsx",
+    "size_bytes": 3258,
+    "lines": 89
+  },
+  {
+    "path": "src/features/auth/components/SignInForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5292,
+    "lines": 151
+  },
+  {
+    "path": "src/features/auth/components/SignUpForm.tsx",
+    "extension": ".tsx",
+    "size_bytes": 5733,
+    "lines": 177
+  },
+  {
+    "path": "src/features/auth/hooks/useAuthForm.ts",
+    "extension": ".ts",
+    "size_bytes": 6590,
+    "lines": 217
+  },
+  {
+    "path": "src/features/auth/hooks/useAuthRedirect.ts",
+    "extension": ".ts",
+    "size_bytes": 659,
+    "lines": 25
+  },
+  {
+    "path": "src/features/auth/schemas/authSchemas.ts",
+    "extension": ".ts",
+    "size_bytes": 3785,
+    "lines": 119
+  },
+  {
+    "path": "src/features/auth/services/authContextCopy.ts",
+    "extension": ".ts",
+    "size_bytes": 2668,
+    "lines": 100
+  },
+  {
+    "path": "src/features/auth/services/authErrors.ts",
+    "extension": ".ts",
+    "size_bytes": 1993,
+    "lines": 45
+  },
+  {
+    "path": "src/features/onboarding/data/careerRoles.ts",
+    "extension": ".ts",
+    "size_bytes": 5533,
+    "lines": 149
+  },
+  {
+    "path": "src/features/onboarding/data/careerStages.ts",
+    "extension": ".ts",
+    "size_bytes": 2753,
+    "lines": 87
+  },
+  {
+    "path": "src/features/onboarding/data/institutions.ts",
+    "extension": ".ts",
+    "size_bytes": 4074,
+    "lines": 70
+  },
+  {
+    "path": "src/features/onboarding/data/sectionRules.ts",
+    "extension": ".ts",
+    "size_bytes": 5066,
+    "lines": 118
+  },
+  {
+    "path": "src/features/onboarding/data/skills.ts",
+    "extension": ".ts",
+    "size_bytes": 14678,
+    "lines": 339
+  },
+  {
+    "path": "src/features/onboarding/hooks/useOnboardingDraft.ts",
+    "extension": ".ts",
+    "size_bytes": 14184,
+    "lines": 484
+  },
+  {
+    "path": "src/features/onboarding/hooks/useOnboardingProgress.ts",
+    "extension": ".ts",
+    "size_bytes": 1925,
+    "lines": 58
+  },
+  {
+    "path": "src/features/onboarding/hooks/useResumePreview.ts",
+    "extension": ".ts",
+    "size_bytes": 705,
+    "lines": 25
+  },
+  {
+    "path": "src/features/onboarding/schemas/onboardingSchema.ts",
+    "extension": ".ts",
+    "size_bytes": 5610,
+    "lines": 220
+  },
+  {
+    "path": "src/features/onboarding/services/careerProfileMerge.ts",
+    "extension": ".ts",
+    "size_bytes": 2618,
+    "lines": 87
+  },
+  {
+    "path": "src/features/onboarding/services/onboardingAI.ts",
+    "extension": ".ts",
+    "size_bytes": 3111,
+    "lines": 102
+  },
+  {
+    "path": "src/features/onboarding/services/onboardingMapper.ts",
+    "extension": ".ts",
+    "size_bytes": 15909,
+    "lines": 471
+  },
+  {
+    "path": "src/features/onboarding/services/onboardingPersistence.ts",
+    "extension": ".ts",
+    "size_bytes": 3410,
+    "lines": 133
+  },
+  {
+    "path": "src/features/onboarding/services/onboardingValidation.ts",
+    "extension": ".ts",
+    "size_bytes": 12049,
+    "lines": 393
+  },
+  {
+    "path": "src/features/onboarding/services/textDiff.ts",
+    "extension": ".ts",
+    "size_bytes": 3881,
+    "lines": 162
+  },
+  {
+    "path": "src/features/tailoring/components/BeforeAfterComparison.tsx",
+    "extension": ".tsx",
+    "size_bytes": 30711,
+    "lines": 774
+  },
+  {
+    "path": "src/features/tailoring/components/FollowUpQuestionStep.tsx",
+    "extension": ".tsx",
+    "size_bytes": 14378,
+    "lines": 319
+  },
+  {
+    "path": "src/features/tailoring/components/JobEligibilityPanel.tsx",
+    "extension": ".tsx",
+    "size_bytes": 17954,
+    "lines": 434
+  },
+  {
+    "path": "src/features/tailoring/services/evidenceBuilder.ts",
+    "extension": ".ts",
+    "size_bytes": 6604,
+    "lines": 199
+  },
+  {
+    "path": "src/features/tailoring/services/evidenceMatcher.ts",
+    "extension": ".ts",
+    "size_bytes": 41575,
+    "lines": 1076
+  },
+  {
+    "path": "src/features/tailoring/services/experienceEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 12047,
+    "lines": 365
+  },
+  {
+    "path": "src/features/tailoring/services/factualValidator.ts",
+    "extension": ".ts",
+    "size_bytes": 5741,
+    "lines": 159
+  },
+  {
+    "path": "src/features/tailoring/services/jobIntelligence.ts",
+    "extension": ".ts",
+    "size_bytes": 25989,
+    "lines": 763
+  },
+  {
+    "path": "src/features/tailoring/services/meaningfulChange.ts",
+    "extension": ".ts",
+    "size_bytes": 6523,
+    "lines": 198
+  },
+  {
+    "path": "src/features/tailoring/services/questionEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 7701,
+    "lines": 227
+  },
+  {
+    "path": "src/features/tailoring/services/skillAndBudgetOptimizer.ts",
+    "extension": ".ts",
+    "size_bytes": 14576,
+    "lines": 424
+  },
+  {
+    "path": "src/features/tailoring/services/skillRelations.ts",
+    "extension": ".ts",
+    "size_bytes": 4873,
+    "lines": 68
+  },
+  {
+    "path": "src/features/tailoring/services/tailoringEngine.ts",
+    "extension": ".ts",
+    "size_bytes": 24716,
+    "lines": 691
+  },
+  {
+    "path": "src/features/tailoring/diagnostics.ts",
+    "extension": ".ts",
+    "size_bytes": 2096,
+    "lines": 50
+  },
+  {
+    "path": "src/features/tailoring/schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 16105,
+    "lines": 454
+  },
+  {
+    "path": "src/hooks/useDialogA11y.ts",
+    "extension": ".ts",
+    "size_bytes": 3020,
+    "lines": 95
+  },
+  {
+    "path": "src/hooks/usePreviewFullscreen.ts",
+    "extension": ".ts",
+    "size_bytes": 2548,
+    "lines": 83
+  },
+  {
+    "path": "src/hooks/usePreviewZoom.ts",
+    "extension": ".ts",
+    "size_bytes": 3641,
+    "lines": 120
+  },
+  {
+    "path": "src/hooks/useResponsivePreview.ts",
+    "extension": ".ts",
+    "size_bytes": 1114,
+    "lines": 41
+  },
+  {
+    "path": "src/lib/ai/gemini-schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 8982,
+    "lines": 302
+  },
+  {
+    "path": "src/lib/ai/grounding.ts",
+    "extension": ".ts",
+    "size_bytes": 12455,
+    "lines": 574
+  },
+  {
+    "path": "src/lib/ai/index.ts",
+    "extension": ".ts",
+    "size_bytes": 378,
+    "lines": 17
+  },
+  {
+    "path": "src/lib/ai/prompts.ts",
+    "extension": ".ts",
+    "size_bytes": 8681,
+    "lines": 180
+  },
+  {
+    "path": "src/lib/ai/proposals.ts",
+    "extension": ".ts",
+    "size_bytes": 4558,
+    "lines": 58
+  },
+  {
+    "path": "src/lib/ai/provider.ts",
+    "extension": ".ts",
+    "size_bytes": 7141,
+    "lines": 233
+  },
+  {
+    "path": "src/lib/ai/schemas.ts",
+    "extension": ".ts",
+    "size_bytes": 25171,
+    "lines": 681
+  },
+  {
+    "path": "src/lib/ai/verify-import.ts",
+    "extension": ".ts",
+    "size_bytes": 3087,
+    "lines": 65
+  },
+  {
+    "path": "src/lib/ai/verify-tailoring.ts",
+    "extension": ".ts",
+    "size_bytes": 12827,
+    "lines": 413
+  },
+  {
+    "path": "src/lib/api/body.ts",
+    "extension": ".ts",
+    "size_bytes": 1201,
+    "lines": 41
+  },
+  {
+    "path": "src/lib/api/client.ts",
+    "extension": ".ts",
+    "size_bytes": 16864,
+    "lines": 620
+  },
+  {
+    "path": "src/lib/api/helpers.ts",
+    "extension": ".ts",
+    "size_bytes": 836,
+    "lines": 23
+  },
+  {
+    "path": "src/lib/auth/lifecycle.ts",
+    "extension": ".ts",
+    "size_bytes": 713,
+    "lines": 19
+  },
+  {
+    "path": "src/lib/auth/onboarding-status.ts",
+    "extension": ".ts",
+    "size_bytes": 2474,
+    "lines": 74
+  },
+  {
+    "path": "src/lib/auth/one-tap.ts",
+    "extension": ".ts",
+    "size_bytes": 5915,
+    "lines": 212
+  },
+  {
+    "path": "src/lib/auth/resolve-post-auth-client.ts",
+    "extension": ".ts",
+    "size_bytes": 2099,
+    "lines": 76
+  },
+  {
+    "path": "src/lib/auth/return-path.ts",
+    "extension": ".ts",
+    "size_bytes": 9516,
+    "lines": 328
+  },
+  {
+    "path": "src/lib/auth/session-hint.ts",
+    "extension": ".ts",
+    "size_bytes": 1229,
+    "lines": 40
+  },
+  {
+    "path": "src/lib/auth/verify.ts",
+    "extension": ".ts",
+    "size_bytes": 5833,
+    "lines": 199
+  },
+  {
+    "path": "src/lib/config/env.ts",
+    "extension": ".ts",
+    "size_bytes": 1690,
+    "lines": 55
+  },
+  {
+    "path": "src/lib/config/site.ts",
+    "extension": ".ts",
+    "size_bytes": 2075,
+    "lines": 62
+  },
+  {
+    "path": "src/lib/content/case-studies.ts",
+    "extension": ".ts",
+    "size_bytes": 11229,
+    "lines": 188
+  },
+  {
+    "path": "src/lib/content/guides.ts",
+    "extension": ".ts",
+    "size_bytes": 28965,
+    "lines": 460
+  },
+  {
+    "path": "src/lib/content/public-facts.ts",
+    "extension": ".ts",
+    "size_bytes": 7214,
+    "lines": 107
+  },
+  {
+    "path": "src/lib/firebase/admin.ts",
+    "extension": ".ts",
+    "size_bytes": 2765,
+    "lines": 86
+  },
+  {
+    "path": "src/lib/firebase/client.ts",
+    "extension": ".ts",
+    "size_bytes": 7627,
+    "lines": 245
+  },
+  {
+    "path": "src/lib/firebase/config.ts",
+    "extension": ".ts",
+    "size_bytes": 3252,
+    "lines": 83
+  },
+  {
+    "path": "src/lib/firebase/index.ts",
+    "extension": ".ts",
+    "size_bytes": 398,
+    "lines": 20
+  },
+  {
+    "path": "src/lib/master-bank/autosave-queue.ts",
+    "extension": ".ts",
+    "size_bytes": 838,
+    "lines": 33
+  },
+  {
+    "path": "src/lib/master-bank/events.ts",
+    "extension": ".ts",
+    "size_bytes": 1240,
+    "lines": 39
+  },
+  {
+    "path": "src/lib/master-bank/persist.ts",
+    "extension": ".ts",
+    "size_bytes": 5722,
+    "lines": 178
+  },
+  {
+    "path": "src/lib/pdf/extract-text.ts",
+    "extension": ".ts",
+    "size_bytes": 4676,
+    "lines": 158
+  },
+  {
+    "path": "src/lib/pdf/inspect-pdf.ts",
+    "extension": ".ts",
+    "size_bytes": 6842,
+    "lines": 215
+  },
+  {
+    "path": "src/lib/perf/server-timing.ts",
+    "extension": ".ts",
+    "size_bytes": 2334,
+    "lines": 81
+  },
+  {
+    "path": "src/lib/perf/user-timing.ts",
+    "extension": ".ts",
+    "size_bytes": 2077,
+    "lines": 54
+  },
+  {
+    "path": "src/lib/query/cache-sync.ts",
+    "extension": ".ts",
+    "size_bytes": 4597,
+    "lines": 132
+  },
+  {
+    "path": "src/lib/query/query-client.ts",
+    "extension": ".ts",
+    "size_bytes": 1577,
+    "lines": 57
+  },
+  {
+    "path": "src/lib/query/query-keys.ts",
+    "extension": ".ts",
+    "size_bytes": 799,
+    "lines": 15
+  },
+  {
+    "path": "src/lib/resume/analysis-engine.ts",
+    "extension": ".ts",
+    "size_bytes": 53765,
+    "lines": 1525
+  },
+  {
+    "path": "src/lib/resume/analysis.ts",
+    "extension": ".ts",
+    "size_bytes": 9376,
+    "lines": 248
+  },
+  {
+    "path": "src/lib/resume/auto-fit.ts",
+    "extension": ".ts",
+    "size_bytes": 36686,
+    "lines": 1157
+  },
+  {
+    "path": "src/lib/resume/base-resume.ts",
+    "extension": ".ts",
+    "size_bytes": 4361,
+    "lines": 134
+  },
+  {
+    "path": "src/lib/resume/dashboard-filter.ts",
+    "extension": ".ts",
+    "size_bytes": 520,
+    "lines": 12
+  },
+  {
+    "path": "src/lib/resume/document.ts",
+    "extension": ".ts",
+    "size_bytes": 4146,
+    "lines": 98
+  },
+  {
+    "path": "src/lib/resume/docx-archive.ts",
+    "extension": ".ts",
+    "size_bytes": 2188,
+    "lines": 60
+  },
+  {
+    "path": "src/lib/resume/draft-controller.ts",
+    "extension": ".ts",
+    "size_bytes": 810,
+    "lines": 35
+  },
+  {
+    "path": "src/lib/resume/export-docx.ts",
+    "extension": ".ts",
+    "size_bytes": 16340,
+    "lines": 644
+  },
+  {
+    "path": "src/lib/resume/export-pdf.ts",
+    "extension": ".ts",
+    "size_bytes": 3946,
+    "lines": 135
+  },
+  {
+    "path": "src/lib/resume/extract-text.ts",
+    "extension": ".ts",
+    "size_bytes": 7405,
+    "lines": 246
+  },
+  {
+    "path": "src/lib/resume/ingest-handler.ts",
+    "extension": ".ts",
+    "size_bytes": 7873,
+    "lines": 255
+  },
+  {
+    "path": "src/lib/resume/links.ts",
+    "extension": ".ts",
+    "size_bytes": 1608,
+    "lines": 51
+  },
+  {
+    "path": "src/lib/resume/local-drafts.ts",
+    "extension": ".ts",
+    "size_bytes": 5390,
+    "lines": 221
+  },
+  {
+    "path": "src/lib/resume/pagination.ts",
+    "extension": ".ts",
+    "size_bytes": 13132,
+    "lines": 408
+  },
+  {
+    "path": "src/lib/resume/pdf-validator.ts",
+    "extension": ".ts",
+    "size_bytes": 24776,
+    "lines": 718
+  },
+  {
+    "path": "src/lib/resume/preview-preset.ts",
+    "extension": ".ts",
+    "size_bytes": 2733,
+    "lines": 97
+  },
+  {
+    "path": "src/lib/resume/publication.ts",
+    "extension": ".ts",
+    "size_bytes": 4917,
+    "lines": 109
+  },
+  {
+    "path": "src/lib/resume/spacing-preference.ts",
+    "extension": ".ts",
+    "size_bytes": 6286,
+    "lines": 196
+  },
+  {
+    "path": "src/lib/security/quota.ts",
+    "extension": ".ts",
+    "size_bytes": 1668,
+    "lines": 48
+  },
+  {
+    "path": "src/lib/seo/schema.ts",
+    "extension": ".ts",
+    "size_bytes": 4813,
+    "lines": 176
+  },
+  {
+    "path": "src/lib/supabase/index.ts",
+    "extension": ".ts",
+    "size_bytes": 43,
+    "lines": 1
+  },
+  {
+    "path": "src/lib/supabase/server.ts",
+    "extension": ".ts",
+    "size_bytes": 4525,
+    "lines": 152
+  },
+  {
+    "path": "src/lib/supabase/spacing-fallback.ts",
+    "extension": ".ts",
+    "size_bytes": 2117,
+    "lines": 64
+  },
+  {
+    "path": "src/lib/motion.ts",
+    "extension": ".ts",
+    "size_bytes": 984,
+    "lines": 50
+  },
+  {
+    "path": "src/lib/sample-resume.ts",
+    "extension": ".ts",
+    "size_bytes": 2190,
+    "lines": 39
+  },
+  {
+    "path": "src/lib/theme.ts",
+    "extension": ".ts",
+    "size_bytes": 745,
+    "lines": 10
+  },
+  {
+    "path": "src/lib/uuid.ts",
+    "extension": ".ts",
+    "size_bytes": 893,
+    "lines": 21
+  },
+  {
+    "path": "src/types/resume.ts",
+    "extension": ".ts",
+    "size_bytes": 14027,
+    "lines": 472
+  },
+  {
+    "path": "src/proxy.ts",
+    "extension": ".ts",
+    "size_bytes": 1478,
+    "lines": 52
+  },
+  {
+    "path": "supabase/migrations/001_initial_schema.sql",
+    "extension": ".sql",
+    "size_bytes": 8813,
+    "lines": 224
+  },
+  {
+    "path": "supabase/migrations/002_auto_spacing_mode.sql",
+    "extension": ".sql",
+    "size_bytes": 827,
+    "lines": 30
+  },
+  {
+    "path": "supabase/migrations/003_request_security.sql",
+    "extension": ".sql",
+    "size_bytes": 2666,
+    "lines": 72
+  },
+  {
+    "path": "supabase/migrations/004_resume_documents.sql",
+    "extension": ".sql",
+    "size_bytes": 1760,
+    "lines": 44
+  },
+  {
+    "path": "supabase/migrations/005_resume_publications.sql",
+    "extension": ".sql",
+    "size_bytes": 853,
+    "lines": 19
+  },
+  {
+    "path": "supabase/migrations/006_account_lifecycle.sql",
+    "extension": ".sql",
+    "size_bytes": 5130,
+    "lines": 115
+  },
+  {
+    "path": "supabase/migrations/007_career_profile_transactions.sql",
+    "extension": ".sql",
+    "size_bytes": 3921,
+    "lines": 79
+  },
+  {
+    "path": "supabase/migrations/008_profile_social_links.sql",
+    "extension": ".sql",
+    "size_bytes": 7150,
+    "lines": 143
+  },
+  {
+    "path": "supabase/migrations/009_onboarding_state.sql",
+    "extension": ".sql",
+    "size_bytes": 173,
+    "lines": 7
+  },
+  {
+    "path": "supabase/migrations/010_performance_indexes.sql",
+    "extension": ".sql",
+    "size_bytes": 821,
+    "lines": 20
+  },
+  {
+    "path": "tests/e2e/auth-redesign.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 18593,
+    "lines": 485
+  },
+  {
+    "path": "tests/e2e/dashboard-layout.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 19932,
+    "lines": 516
+  },
+  {
+    "path": "tests/e2e/help-redesign.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 14956,
+    "lines": 400
+  },
+  {
+    "path": "tests/e2e/merged-published-resumes.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 30478,
+    "lines": 784
+  },
+  {
+    "path": "tests/e2e/pdf-export.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 38001,
+    "lines": 1076
+  },
+  {
+    "path": "tests/e2e/performance-caching.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 22000,
+    "lines": 622
+  },
+  {
+    "path": "tests/e2e/preview-redesign.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 13105,
+    "lines": 260
+  },
+  {
+    "path": "tests/e2e/profile-redesign.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 26058,
+    "lines": 625
+  },
+  {
+    "path": "tests/e2e/public-trust-seo.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 11209,
+    "lines": 260
+  },
+  {
+    "path": "tests/e2e/settings-redesign.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 18241,
+    "lines": 501
+  },
+  {
+    "path": "tests/e2e/tailoring-engine.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 29397,
+    "lines": 765
+  },
+  {
+    "path": "tests/e2e/v1-onboarding.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 36406,
+    "lines": 884
+  },
+  {
+    "path": "tests/e2e/v1-stabilization.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 34544,
+    "lines": 855
+  },
+  {
+    "path": "tests/e2e/workspace.spec.ts",
+    "extension": ".ts",
+    "size_bytes": 18023,
+    "lines": 304
+  },
+  {
+    "path": "tests/fixtures/resumes.ts",
+    "extension": ".ts",
+    "size_bytes": 19556,
+    "lines": 604
+  },
+  {
+    "path": "tests/local/start.sh",
+    "extension": ".sh",
+    "size_bytes": 3719,
+    "lines": 83
+  },
+  {
+    "path": "tests/local/supabase-gateway.mjs",
+    "extension": ".mjs",
+    "size_bytes": 764,
+    "lines": 24
+  },
+  {
+    "path": "tests/audit-defensive-repairs.test.ts",
+    "extension": ".ts",
+    "size_bytes": 22627,
+    "lines": 615
+  },
+  {
+    "path": "tests/auth-redesign.test.ts",
+    "extension": ".ts",
+    "size_bytes": 10575,
+    "lines": 259
+  },
+  {
+    "path": "tests/dashboard-polish.test.ts",
+    "extension": ".ts",
+    "size_bytes": 8818,
+    "lines": 240
+  },
+  {
+    "path": "tests/editor-refactor.test.ts",
+    "extension": ".ts",
+    "size_bytes": 9000,
+    "lines": 244
+  },
+  {
+    "path": "tests/header-navigation.test.ts",
+    "extension": ".ts",
+    "size_bytes": 9179,
+    "lines": 225
+  },
+  {
+    "path": "tests/help-redesign.test.ts",
+    "extension": ".ts",
+    "size_bytes": 10072,
+    "lines": 255
+  },
+  {
+    "path": "tests/ingestion.test.ts",
+    "extension": ".ts",
+    "size_bytes": 20949,
+    "lines": 559
+  },
+  {
+    "path": "tests/logo-animation.test.ts",
+    "extension": ".ts",
+    "size_bytes": 3361,
+    "lines": 75
+  },
+  {
+    "path": "tests/onboarding-auth-flow.test.ts",
+    "extension": ".ts",
+    "size_bytes": 8738,
+    "lines": 241
+  },
+  {
+    "path": "tests/one-tap.test.ts",
+    "extension": ".ts",
+    "size_bytes": 2714,
+    "lines": 64
+  },
+  {
+    "path": "tests/pdf-pagination-regression.test.ts",
+    "extension": ".ts",
+    "size_bytes": 6852,
+    "lines": 197
+  },
+  {
+    "path": "tests/performance-architecture.test.ts",
+    "extension": ".ts",
+    "size_bytes": 8806,
+    "lines": 221
+  },
+  {
+    "path": "tests/performance-profile-select.test.ts",
+    "extension": ".ts",
+    "size_bytes": 1996,
+    "lines": 69
+  },
+  {
+    "path": "tests/performance-v2-optimization.test.ts",
+    "extension": ".ts",
+    "size_bytes": 12492,
+    "lines": 344
+  },
+  {
+    "path": "tests/phase2.test.ts",
+    "extension": ".ts",
+    "size_bytes": 24184,
+    "lines": 655
+  },
+  {
+    "path": "tests/portfolio-template.test.ts",
+    "extension": ".ts",
+    "size_bytes": 9706,
+    "lines": 298
+  },
+  {
+    "path": "tests/preview-redesign.test.ts",
+    "extension": ".ts",
+    "size_bytes": 11757,
+    "lines": 343
+  },
+  {
+    "path": "tests/production-upgrade.test.ts",
+    "extension": ".ts",
+    "size_bytes": 5134,
+    "lines": 94
+  },
+  {
+    "path": "tests/profile-redesign.test.ts",
+    "extension": ".ts",
+    "size_bytes": 13253,
+    "lines": 357
+  },
+  {
+    "path": "tests/provider.test.ts",
+    "extension": ".ts",
+    "size_bytes": 2533,
+    "lines": 57
+  },
+  {
+    "path": "tests/public-trust-seo.test.ts",
+    "extension": ".ts",
+    "size_bytes": 7051,
+    "lines": 163
+  },
+  {
+    "path": "tests/resumes-draft-hook.test.ts",
+    "extension": ".ts",
+    "size_bytes": 2350,
+    "lines": 74
+  },
+  {
+    "path": "tests/security-and-health.test.ts",
+    "extension": ".ts",
+    "size_bytes": 15575,
+    "lines": 412
+  },
+  {
+    "path": "tests/settings-redesign.test.ts",
+    "extension": ".ts",
+    "size_bytes": 14404,
+    "lines": 388
+  },
+  {
+    "path": "tests/smart-auto-fit.test.ts",
+    "extension": ".ts",
+    "size_bytes": 16261,
+    "lines": 421
+  },
+  {
+    "path": "tests/tailoring-matrix-25.test.ts",
+    "extension": ".ts",
+    "size_bytes": 35047,
+    "lines": 975
+  },
+  {
+    "path": "tests/tailoring-reproduction.test.ts",
+    "extension": ".ts",
+    "size_bytes": 14372,
+    "lines": 408
+  },
+  {
+    "path": "tests/templates-and-export.test.ts",
+    "extension": ".ts",
+    "size_bytes": 14903,
+    "lines": 406
+  },
+  {
+    "path": "tests/v1-onboarding-integration.test.ts",
+    "extension": ".ts",
+    "size_bytes": 17670,
+    "lines": 509
+  },
+  {
+    "path": "tests/v1-onboarding-unit.test.ts",
+    "extension": ".ts",
+    "size_bytes": 15760,
+    "lines": 422
+  },
+  {
+    "path": "tests/v1-stabilization-20.test.ts",
+    "extension": ".ts",
+    "size_bytes": 18485,
+    "lines": 498
+  },
+  {
+    "path": ".gitignore",
+    "extension": "[none]",
+    "size_bytes": 482,
+    "lines": 0
+  },
+  {
+    "path": ".vercelignore",
+    "extension": "[none]",
+    "size_bytes": 314,
+    "lines": 0
+  },
+  {
+    "path": "eslint.config.mjs",
+    "extension": ".mjs",
+    "size_bytes": 366,
+    "lines": 16
+  },
+  {
+    "path": "HEADER_NAVIGATION_UPGRADE_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 16252,
+    "lines": 0
+  },
+  {
+    "path": "New Text Document.txt",
+    "extension": ".txt",
+    "size_bytes": 15248,
+    "lines": 0
+  },
+  {
+    "path": "next-env.d.ts",
+    "extension": ".ts",
+    "size_bytes": 295,
+    "lines": 7
+  },
+  {
+    "path": "next.config.ts",
+    "extension": ".ts",
+    "size_bytes": 3060,
+    "lines": 96
+  },
+  {
+    "path": "package-lock.json",
+    "extension": ".json",
+    "size_bytes": 393839,
+    "lines": 0
+  },
+  {
+    "path": "package.json",
+    "extension": ".json",
+    "size_bytes": 1383,
+    "lines": 0
+  },
+  {
+    "path": "PERFORMANCE.md",
+    "extension": ".md",
+    "size_bytes": 12131,
+    "lines": 0
+  },
+  {
+    "path": "PERFORMANCE_AUDIT.md",
+    "extension": ".md",
+    "size_bytes": 8607,
+    "lines": 0
+  },
+  {
+    "path": "playwright.config.ts",
+    "extension": ".ts",
+    "size_bytes": 421,
+    "lines": 14
+  },
+  {
+    "path": "postcss.config.mjs",
+    "extension": ".mjs",
+    "size_bytes": 94,
+    "lines": 7
+  },
+  {
+    "path": "PRODUCT_UPGRADE_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 10756,
+    "lines": 0
+  },
+  {
+    "path": "README.md",
+    "extension": ".md",
+    "size_bytes": 2838,
+    "lines": 0
+  },
+  {
+    "path": "SMART_AUTO_FIT_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 11302,
+    "lines": 0
+  },
+  {
+    "path": "TEMPLATE_ATS_UPGRADE_REPORT.md",
+    "extension": ".md",
+    "size_bytes": 19455,
+    "lines": 0
+  },
+  {
+    "path": "tsconfig.json",
+    "extension": ".json",
+    "size_bytes": 670,
+    "lines": 0
+  },
+  {
+    "path": "tsconfig.tsbuildinfo",
+    "extension": ".tsbuildinfo",
+    "size_bytes": 272773,
+    "lines": 0
+  },
+  {
+    "path": "vercel.json",
+    "extension": ".json",
+    "size_bytes": 201,
+    "lines": 0
+  },
+  {
+    "path": "vitest.config.mts",
+    "extension": ".mts",
+    "size_bytes": 416,
+    "lines": 17
+  }
+]

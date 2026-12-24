@@ -1,0 +1,77 @@
+{
+  "timestamp": "2026-12-24T05:56:26.525Z",
+  "dbRecords": [
+    {
+      "id": "DB-SEC-001",
+      "description": "401 enforced on missing auth & anonymous Firebase tokens",
+      "passed": true,
+      "detail": {
+        "statuses": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "id": "DB-SEC-002",
+      "description": "Cross-user ownership check returns 404 across endpoints",
+      "passed": true,
+      "detail": {
+        "rGet": 404,
+        "rPub": 404,
+        "rAnalyze": 404
+      }
+    },
+    {
+      "id": "DB-SEC-003",
+      "description": "Account deletion enforces fresh re-auth & cascade RPC",
+      "passed": true,
+      "detail": {
+        "rStale": 403,
+        "rBadConfirm": 400,
+        "rOk": 202
+      }
+    },
+    {
+      "id": "DB-004",
+      "description": "PATCH with stale revision returns 409 Conflict",
+      "passed": true,
+      "detail": {
+        "status": 409
+      }
+    },
+    {
+      "id": "DB-005/006",
+      "description": "Coalesced queue re-flushes mid-flight edits & reload clears conflict block",
+      "passed": true,
+      "detail": {
+        "savedVersions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "id": "DB-009",
+      "description": "Checks whether quick SPA navigation (<950ms after edit) flushes pending server PATCH on unmount",
+      "passed": true,
+      "detail": {
+        "hasKeepaliveFlushOnUnmount": true
+      }
+    },
+    {
+      "id": "DB-011..018",
+      "description": "Public share redaction & XSS URL Zod rejection verified",
+      "passed": true,
+      "detail": {
+        "defaultContacts": [
+          "full_name"
+        ]
+      }
+    }
+  ]
+}

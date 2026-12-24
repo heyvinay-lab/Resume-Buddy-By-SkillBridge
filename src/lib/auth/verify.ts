@@ -8,11 +8,13 @@ import {
   verifyFirebaseIdToken,
 } from "@/lib/firebase/admin";
 import {
+  AccountRetiredError,
   ensureUserProfile,
   SupabaseConfigError,
 } from "@/lib/supabase/server";
 import type { Profile } from "@/types/resume";
 import { enforceQuota, QuotaError } from "@/lib/security/quota";
+import { getActiveServerTimer, type ServerTimer } from "@/lib/perf/server-timing";
 
 export interface AuthenticatedUser {
   uid: string;
@@ -62,7 +64,11 @@ export interface VerifyRequestDeps {
     uid: string;
     email: string | null;
     fullName: string | null;
+    includeProfile?: boolean;
   }) => Promise<Profile>;
+  includeProfile?: boolean;
+  checkRevoked?: boolean;
+  timer?: ServerTimer;
 }
 
 /**
@@ -74,19 +80,31 @@ export async function verifyAuthenticatedRequest(
   request: Request,
   deps: VerifyRequestDeps = {}
 ): Promise<AuthenticatedUser> {
-  if (!deps.verifyToken) await enforceQuota(request, "auth");
+  const timer = deps.timer ?? getActiveServerTimer();
   const token = extractBearerToken(request);
   if (!token) {
+    if (!deps.verifyToken) {
+      await (timer ? timer.time("auth_quota", () => enforceQuota(request, "auth")) : enforceQuota(request, "auth"));
+    }
     throw new AuthError("Please sign in to continue.", 401);
   }
 
-  const verifyToken = deps.verifyToken ?? verifyFirebaseIdToken;
+  const verifyToken =
+    deps.verifyToken ??
+    ((jwt: string) =>
+      verifyFirebaseIdToken(jwt, {
+        timer,
+        checkRevoked: deps.checkRevoked,
+      }));
   const syncProfile = deps.syncProfile ?? ensureUserProfile;
 
   let decoded: DecodedIdToken;
   try {
     decoded = await verifyToken(token);
   } catch (error) {
+    if (!deps.verifyToken) {
+      await (timer ? timer.time("auth_quota", () => enforceQuota(request, "auth")) : enforceQuota(request, "auth"));
+    }
     if (error instanceof FirebaseAdminConfigError) {
       throw error;
     }
@@ -101,13 +119,24 @@ export async function verifyAuthenticatedRequest(
   const email = typeof decoded.email === "string" ? decoded.email : null;
   const name = typeof decoded.name === "string" ? decoded.name : null;
 
-  if (!deps.syncProfile) await enforceQuota(request, "api", { uid: decoded.uid });
+  const runApiQuota = () => {
+    if (deps.syncProfile) return Promise.resolve();
+    const call = () => enforceQuota(request, "api", { uid: decoded.uid });
+    return timer ? timer.time("api_quota", call) : call();
+  };
 
-  const profile = await syncProfile({
-    uid: decoded.uid,
-    email,
-    fullName: name,
-  });
+  const runProfileSync = () =>
+    syncProfile({
+      uid: decoded.uid,
+      email,
+      fullName: name,
+      includeProfile: deps.includeProfile,
+    });
+
+  const [, profile] = await Promise.all([
+    runApiQuota(),
+    timer ? timer.time("profile_lookup", runProfileSync) : runProfileSync(),
+  ]);
 
   return {
     uid: decoded.uid,
@@ -117,23 +146,35 @@ export async function verifyAuthenticatedRequest(
   };
 }
 
-export function apiErrorResponse(error: unknown): NextResponse {
+export function apiErrorResponse(error: unknown, timer?: ServerTimer): NextResponse {
+  const withTiming = (res: NextResponse) => {
+    timer?.applyToHeaders(res.headers);
+    return res;
+  };
+
   if (error instanceof QuotaError) {
-    return NextResponse.json({ error: error.message }, {
+    return withTiming(NextResponse.json({ error: error.message }, {
       status: 429, headers: { "Retry-After": String(error.retryAfter) },
-    });
+    }));
+  }
+
+  if (error instanceof AccountRetiredError) {
+    return withTiming(NextResponse.json(
+      { error: error.message },
+      { status: 401, headers: { "Cache-Control": "private, no-store" } }
+    ));
   }
 
   if (error instanceof AuthError) {
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    return withTiming(NextResponse.json({ error: error.message }, { status: error.status }));
   }
 
   if (error instanceof HttpError) {
-    return NextResponse.json({ error: error.message }, { status: error.status });
+    return withTiming(NextResponse.json({ error: error.message }, { status: error.status }));
   }
 
   if (error instanceof ZodError) {
-    return NextResponse.json(
+    return withTiming(NextResponse.json(
       {
         error: "Validation failed.",
         details: error.issues.map((issue) => ({
@@ -142,7 +183,7 @@ export function apiErrorResponse(error: unknown): NextResponse {
         })),
       },
       { status: 400 }
-    );
+    ));
   }
 
   if (
@@ -150,15 +191,15 @@ export function apiErrorResponse(error: unknown): NextResponse {
     error instanceof SupabaseConfigError
   ) {
     console.error("[API] Integration unavailable.");
-    return NextResponse.json(
+    return withTiming(NextResponse.json(
       { error: "Server integration is not configured yet." },
       { status: 503 }
-    );
+    ));
   }
 
   console.error("[API] Unexpected failure.");
-  return NextResponse.json(
+  return withTiming(NextResponse.json(
     { error: "An unexpected server error occurred." },
     { status: 500 }
-  );
+  ));
 }

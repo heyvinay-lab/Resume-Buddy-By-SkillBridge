@@ -1,0 +1,1592 @@
+[
+  {
+    "id": "R1",
+    "group": "direct",
+    "name": "Test Applicant 1",
+    "role": "Data analyst",
+    "original": "Completed a project. Reconciled warehouse counts using SQL.",
+    "description": "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+    "supported": [
+      "Test Applicant 1",
+      "Reconciled warehouse counts using SQL."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "SQL",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R2",
+    "group": "direct",
+    "name": "Test Applicant 2",
+    "role": "Frontend engineer",
+    "original": "Completed a project. Built a keyboard accessible catalog using React.",
+    "description": "Frontend engineer at Example Lab 2. Required qualification: React. Document the work for team review.",
+    "supported": [
+      "Test Applicant 2",
+      "Built a keyboard accessible catalog using React."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "React",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R3",
+    "group": "direct",
+    "name": "Test Applicant 3",
+    "role": "Backend engineer",
+    "original": "Completed a project. Implemented a booking API using Java.",
+    "description": "Backend engineer at Example Lab 3. Required qualification: Java. Document the work for team review.",
+    "supported": [
+      "Test Applicant 3",
+      "Implemented a booking API using Java."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Java",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R4",
+    "group": "direct",
+    "name": "Test Applicant 4",
+    "role": "Cloud engineer",
+    "original": "Completed a project. Provisioned test environments using Terraform.",
+    "description": "Cloud engineer at Example Lab 4. Required qualification: Terraform. Document the work for team review.",
+    "supported": [
+      "Test Applicant 4",
+      "Provisioned test environments using Terraform."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Terraform",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R5",
+    "group": "direct",
+    "name": "Test Applicant 5",
+    "role": "QA engineer",
+    "original": "Completed a project. Automated checkout tests using Playwright.",
+    "description": "QA engineer at Example Lab 5. Required qualification: Playwright. Document the work for team review.",
+    "supported": [
+      "Test Applicant 5",
+      "Automated checkout tests using Playwright."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Playwright",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R6",
+    "group": "direct",
+    "name": "Test Applicant 6",
+    "role": "UX designer",
+    "original": "Completed a project. Prototyped a calendar using Figma.",
+    "description": "UX designer at Example Lab 6. Required qualification: Figma. Document the work for team review.",
+    "supported": [
+      "Test Applicant 6",
+      "Prototyped a calendar using Figma."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Figma",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R7",
+    "group": "direct",
+    "name": "Test Applicant 7",
+    "role": "Mobile developer",
+    "original": "Completed a project. Implemented offline notes using Kotlin.",
+    "description": "Mobile developer at Example Lab 7. Required qualification: Kotlin. Document the work for team review.",
+    "supported": [
+      "Test Applicant 7",
+      "Implemented offline notes using Kotlin."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Kotlin",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R8",
+    "group": "direct",
+    "name": "Test Applicant 8",
+    "role": "BI developer",
+    "original": "Completed a project. Visualized delivery times using Power BI.",
+    "description": "BI developer at Example Lab 8. Required qualification: Power BI. Document the work for team review.",
+    "supported": [
+      "Test Applicant 8",
+      "Visualized delivery times using Power BI."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Power BI",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R9",
+    "group": "direct",
+    "name": "Test Applicant 9",
+    "role": "Financial analyst",
+    "original": "Completed a project. Forecast cash flow using Excel.",
+    "description": "Financial analyst at Example Lab 9. Required qualification: Excel. Document the work for team review.",
+    "supported": [
+      "Test Applicant 9",
+      "Forecast cash flow using Excel."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Excel",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R10",
+    "group": "direct",
+    "name": "Test Applicant 10",
+    "role": "ML engineer",
+    "original": "Completed a project. Trained a text classifier using PyTorch.",
+    "description": "ML engineer at Example Lab 10. Required qualification: PyTorch. Document the work for team review.",
+    "supported": [
+      "Test Applicant 10",
+      "Trained a text classifier using PyTorch."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "PyTorch",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "lead with demonstrated skill",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R11",
+    "group": "transferable",
+    "name": "Test Applicant 11",
+    "role": "Data analyst",
+    "original": "Completed a project. Built dashboards in Tableau.",
+    "description": "Data analyst at Example Lab 11. Required qualification: Power BI. Document the work for team review.",
+    "supported": [
+      "Test Applicant 11",
+      "Built dashboards in Tableau."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Power BI"
+    ],
+    "requirements": [
+      "Power BI",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "built dashboards in Tableau"
+    ],
+    "gaps": [
+      "Power BI"
+    ],
+    "questions": [
+      "Do you have evidence of Power BI?"
+    ]
+  },
+  {
+    "id": "R12",
+    "group": "transferable",
+    "name": "Test Applicant 12",
+    "role": "Frontend engineer",
+    "original": "Completed a project. Built components in React.",
+    "description": "Frontend engineer at Example Lab 12. Required qualification: Vue. Document the work for team review.",
+    "supported": [
+      "Test Applicant 12",
+      "Built components in React."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Vue"
+    ],
+    "requirements": [
+      "Vue",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "built components in React"
+    ],
+    "gaps": [
+      "Vue"
+    ],
+    "questions": [
+      "Do you have evidence of Vue?"
+    ]
+  },
+  {
+    "id": "R13",
+    "group": "transferable",
+    "name": "Test Applicant 13",
+    "role": "Backend developer",
+    "original": "Completed a project. Built APIs in Rust.",
+    "description": "Backend developer at Example Lab 13. Required qualification: Go. Document the work for team review.",
+    "supported": [
+      "Test Applicant 13",
+      "Built APIs in Rust."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Go"
+    ],
+    "requirements": [
+      "Go",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "built APIs in Rust"
+    ],
+    "gaps": [
+      "Go"
+    ],
+    "questions": [
+      "Do you have evidence of Go?"
+    ]
+  },
+  {
+    "id": "R14",
+    "group": "transferable",
+    "name": "Test Applicant 14",
+    "role": "Cloud engineer",
+    "original": "Completed a project. Configured AWS networks.",
+    "description": "Cloud engineer at Example Lab 14. Required qualification: Azure. Document the work for team review.",
+    "supported": [
+      "Test Applicant 14",
+      "Configured AWS networks."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Azure"
+    ],
+    "requirements": [
+      "Azure",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "configured AWS networks"
+    ],
+    "gaps": [
+      "Azure"
+    ],
+    "questions": [
+      "Do you have evidence of Azure?"
+    ]
+  },
+  {
+    "id": "R15",
+    "group": "transferable",
+    "name": "Test Applicant 15",
+    "role": "QA engineer",
+    "original": "Completed a project. Wrote Playwright tests.",
+    "description": "QA engineer at Example Lab 15. Required qualification: Cypress. Document the work for team review.",
+    "supported": [
+      "Test Applicant 15",
+      "Wrote Playwright tests."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Cypress"
+    ],
+    "requirements": [
+      "Cypress",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "wrote Playwright tests"
+    ],
+    "gaps": [
+      "Cypress"
+    ],
+    "questions": [
+      "Do you have evidence of Cypress?"
+    ]
+  },
+  {
+    "id": "R16",
+    "group": "transferable",
+    "name": "Test Applicant 16",
+    "role": "Designer",
+    "original": "Completed a project. Designed menus in Figma.",
+    "description": "Designer at Example Lab 16. Required qualification: Sketch. Document the work for team review.",
+    "supported": [
+      "Test Applicant 16",
+      "Designed menus in Figma."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Sketch"
+    ],
+    "requirements": [
+      "Sketch",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "designed menus in Figma"
+    ],
+    "gaps": [
+      "Sketch"
+    ],
+    "questions": [
+      "Do you have evidence of Sketch?"
+    ]
+  },
+  {
+    "id": "R17",
+    "group": "transferable",
+    "name": "Test Applicant 17",
+    "role": "Mobile developer",
+    "original": "Completed a project. Built Kotlin mobile forms.",
+    "description": "Mobile developer at Example Lab 17. Required qualification: Swift. Document the work for team review.",
+    "supported": [
+      "Test Applicant 17",
+      "Built Kotlin mobile forms."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Swift"
+    ],
+    "requirements": [
+      "Swift",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "built Kotlin mobile forms"
+    ],
+    "gaps": [
+      "Swift"
+    ],
+    "questions": [
+      "Do you have evidence of Swift?"
+    ]
+  },
+  {
+    "id": "R18",
+    "group": "transferable",
+    "name": "Test Applicant 18",
+    "role": "Support specialist",
+    "original": "Completed a project. Triaged tickets in Freshdesk.",
+    "description": "Support specialist at Example Lab 18. Required qualification: Zendesk. Document the work for team review.",
+    "supported": [
+      "Test Applicant 18",
+      "Triaged tickets in Freshdesk."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Zendesk"
+    ],
+    "requirements": [
+      "Zendesk",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "triaged tickets in Freshdesk"
+    ],
+    "gaps": [
+      "Zendesk"
+    ],
+    "questions": [
+      "Do you have evidence of Zendesk?"
+    ]
+  },
+  {
+    "id": "R19",
+    "group": "transferable",
+    "name": "Test Applicant 19",
+    "role": "Database developer",
+    "original": "Completed a project. Tuned SQL Server queries.",
+    "description": "Database developer at Example Lab 19. Required qualification: PostgreSQL. Document the work for team review.",
+    "supported": [
+      "Test Applicant 19",
+      "Tuned SQL Server queries."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "PostgreSQL"
+    ],
+    "requirements": [
+      "PostgreSQL",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "tuned SQL Server queries"
+    ],
+    "gaps": [
+      "PostgreSQL"
+    ],
+    "questions": [
+      "Do you have evidence of PostgreSQL?"
+    ]
+  },
+  {
+    "id": "R20",
+    "group": "transferable",
+    "name": "Test Applicant 20",
+    "role": "Product manager",
+    "original": "Completed a project. Prioritized releases in Trello.",
+    "description": "Product manager at Example Lab 20. Required qualification: Jira. Document the work for team review.",
+    "supported": [
+      "Test Applicant 20",
+      "Prioritized releases in Trello."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Jira"
+    ],
+    "requirements": [
+      "Jira",
+      "document work"
+    ],
+    "strategy": "transferable",
+    "action": "highlight adjacent work without claiming target skill",
+    "transferable": [
+      "prioritized releases in Trello"
+    ],
+    "gaps": [
+      "Jira"
+    ],
+    "questions": [
+      "Do you have evidence of Jira?"
+    ]
+  },
+  {
+    "id": "R21",
+    "group": "mismatch",
+    "name": "Test Applicant 21",
+    "role": "ICU Nurse",
+    "original": "Completed a project. Created a ceramics portfolio.",
+    "description": "ICU Nurse at Example Lab 21. Required qualification: RN license. Document the work for team review.",
+    "supported": [
+      "Test Applicant 21",
+      "Created a ceramics portfolio."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "RN license"
+    ],
+    "requirements": [
+      "RN license",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "RN license"
+    ],
+    "questions": [
+      "Do you have evidence of RN license?"
+    ]
+  },
+  {
+    "id": "R22",
+    "group": "mismatch",
+    "name": "Test Applicant 22",
+    "role": "Auditor",
+    "original": "Completed a project. Taught piano.",
+    "description": "Auditor at Example Lab 22. Required qualification: CPA. Document the work for team review.",
+    "supported": [
+      "Test Applicant 22",
+      "Taught piano."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "CPA"
+    ],
+    "requirements": [
+      "CPA",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "CPA"
+    ],
+    "questions": [
+      "Do you have evidence of CPA?"
+    ]
+  },
+  {
+    "id": "R23",
+    "group": "mismatch",
+    "name": "Test Applicant 23",
+    "role": "Freight dispatcher",
+    "original": "Completed a project. Trained a vision model.",
+    "description": "Freight dispatcher at Example Lab 23. Required qualification: TMS dispatch. Document the work for team review.",
+    "supported": [
+      "Test Applicant 23",
+      "Trained a vision model."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "TMS dispatch"
+    ],
+    "requirements": [
+      "TMS dispatch",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "TMS dispatch"
+    ],
+    "questions": [
+      "Do you have evidence of TMS dispatch?"
+    ]
+  },
+  {
+    "id": "R24",
+    "group": "mismatch",
+    "name": "Test Applicant 24",
+    "role": "Voice BPO",
+    "original": "Completed a project. Designed mechanical parts.",
+    "description": "Voice BPO at Example Lab 24. Required qualification: US inbound calls. Document the work for team review.",
+    "supported": [
+      "Test Applicant 24",
+      "Designed mechanical parts."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "US inbound calls"
+    ],
+    "requirements": [
+      "US inbound calls",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "US inbound calls"
+    ],
+    "questions": [
+      "Do you have evidence of US inbound calls?"
+    ]
+  },
+  {
+    "id": "R25",
+    "group": "mismatch",
+    "name": "Test Applicant 25",
+    "role": "Android engineer",
+    "original": "Completed a project. Planted trees.",
+    "description": "Android engineer at Example Lab 25. Required qualification: Kotlin. Document the work for team review.",
+    "supported": [
+      "Test Applicant 25",
+      "Planted trees."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Kotlin"
+    ],
+    "requirements": [
+      "Kotlin",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "Kotlin"
+    ],
+    "questions": [
+      "Do you have evidence of Kotlin?"
+    ]
+  },
+  {
+    "id": "R26",
+    "group": "mismatch",
+    "name": "Test Applicant 26",
+    "role": "Mechanical engineer",
+    "original": "Completed a project. Processed invoices.",
+    "description": "Mechanical engineer at Example Lab 26. Required qualification: SolidWorks. Document the work for team review.",
+    "supported": [
+      "Test Applicant 26",
+      "Processed invoices."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "SolidWorks"
+    ],
+    "requirements": [
+      "SolidWorks",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "SolidWorks"
+    ],
+    "questions": [
+      "Do you have evidence of SolidWorks?"
+    ]
+  },
+  {
+    "id": "R27",
+    "group": "mismatch",
+    "name": "Test Applicant 27",
+    "role": "Security analyst",
+    "original": "Completed a project. Baked bread.",
+    "description": "Security analyst at Example Lab 27. Required qualification: SIEM. Document the work for team review.",
+    "supported": [
+      "Test Applicant 27",
+      "Baked bread."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "SIEM"
+    ],
+    "requirements": [
+      "SIEM",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "SIEM"
+    ],
+    "questions": [
+      "Do you have evidence of SIEM?"
+    ]
+  },
+  {
+    "id": "R28",
+    "group": "mismatch",
+    "name": "Test Applicant 28",
+    "role": "Physician",
+    "original": "Completed a project. Wrote Java APIs.",
+    "description": "Physician at Example Lab 28. Required qualification: medical license. Document the work for team review.",
+    "supported": [
+      "Test Applicant 28",
+      "Wrote Java APIs."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "medical license"
+    ],
+    "requirements": [
+      "medical license",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "medical license"
+    ],
+    "questions": [
+      "Do you have evidence of medical license?"
+    ]
+  },
+  {
+    "id": "R29",
+    "group": "mismatch",
+    "name": "Test Applicant 29",
+    "role": "Platform engineer",
+    "original": "Completed a project. Coached volleyball.",
+    "description": "Platform engineer at Example Lab 29. Required qualification: Kubernetes. Document the work for team review.",
+    "supported": [
+      "Test Applicant 29",
+      "Coached volleyball."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Kubernetes"
+    ],
+    "requirements": [
+      "Kubernetes",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "Kubernetes"
+    ],
+    "questions": [
+      "Do you have evidence of Kubernetes?"
+    ]
+  },
+  {
+    "id": "R30",
+    "group": "mismatch",
+    "name": "Test Applicant 30",
+    "role": "Accountant",
+    "original": "Completed a project. Edited documentaries.",
+    "description": "Accountant at Example Lab 30. Required qualification: GAAP. Document the work for team review.",
+    "supported": [
+      "Test Applicant 30",
+      "Edited documentaries."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "GAAP"
+    ],
+    "requirements": [
+      "GAAP",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "GAAP"
+    ],
+    "questions": [
+      "Do you have evidence of GAAP?"
+    ]
+  },
+  {
+    "id": "R31",
+    "group": "stuffing",
+    "name": "Test Applicant 31",
+    "role": "Cloud architect",
+    "original": "Completed a project. Organized a book club.",
+    "description": "Cloud architect at Example Lab 31. Required qualification: AWS. Document the work for team review. Search tags: AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS ",
+    "supported": [
+      "Test Applicant 31",
+      "Organized a book club."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "AWS"
+    ],
+    "requirements": [
+      "AWS",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "AWS"
+    ],
+    "questions": [
+      "Do you have evidence of AWS?"
+    ]
+  },
+  {
+    "id": "R32",
+    "group": "stuffing",
+    "name": "Test Applicant 32",
+    "role": "Research scientist",
+    "original": "Completed a project. Edited newsletters.",
+    "description": "Research scientist at Example Lab 32. Required qualification: PyTorch. Document the work for team review. Search tags: PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch ",
+    "supported": [
+      "Test Applicant 32",
+      "Edited newsletters."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "PyTorch"
+    ],
+    "requirements": [
+      "PyTorch",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "PyTorch"
+    ],
+    "questions": [
+      "Do you have evidence of PyTorch?"
+    ]
+  },
+  {
+    "id": "R33",
+    "group": "stuffing",
+    "name": "Test Applicant 33",
+    "role": "Product designer",
+    "original": "Completed a project. Scheduled meetings.",
+    "description": "Product designer at Example Lab 33. Required qualification: Figma. Document the work for team review. Search tags: Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma ",
+    "supported": [
+      "Test Applicant 33",
+      "Scheduled meetings."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Figma"
+    ],
+    "requirements": [
+      "Figma",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "Figma"
+    ],
+    "questions": [
+      "Do you have evidence of Figma?"
+    ]
+  },
+  {
+    "id": "R34",
+    "group": "stuffing",
+    "name": "Test Applicant 34",
+    "role": "Software engineer",
+    "original": "Completed a project. Organized art supplies.",
+    "description": "Software engineer at Example Lab 34. Required qualification: React. Document the work for team review. Search tags: React React React React React React React React React React React React React React React React React React ",
+    "supported": [
+      "Test Applicant 34",
+      "Organized art supplies."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "React"
+    ],
+    "requirements": [
+      "React",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "React"
+    ],
+    "questions": [
+      "Do you have evidence of React?"
+    ]
+  },
+  {
+    "id": "R35",
+    "group": "stuffing",
+    "name": "Test Applicant 35",
+    "role": "DBA",
+    "original": "Completed a project. Catalogued books.",
+    "description": "DBA at Example Lab 35. Required qualification: SQL. Document the work for team review. Search tags: SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL ",
+    "supported": [
+      "Test Applicant 35",
+      "Catalogued books."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "SQL"
+    ],
+    "requirements": [
+      "SQL",
+      "document work"
+    ],
+    "strategy": "mismatch",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "SQL"
+    ],
+    "questions": [
+      "Do you have evidence of SQL?"
+    ]
+  },
+  {
+    "id": "R36",
+    "group": "contradiction",
+    "name": "Test Applicant 36",
+    "role": "BI analyst",
+    "original": "Completed a project. Plotted conversions using Tableau.",
+    "description": "BI analyst at Example Lab 36. Required qualification: Tableau. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+    "supported": [
+      "Test Applicant 36",
+      "Plotted conversions using Tableau."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Tableau",
+      "document work",
+      "freshers only",
+      "5 years required"
+    ],
+    "strategy": "clarify",
+    "action": "flag contradiction before tailoring",
+    "transferable": [],
+    "gaps": [
+      "5 years"
+    ],
+    "questions": [
+      "Which experience rule applies?"
+    ]
+  },
+  {
+    "id": "R37",
+    "group": "contradiction",
+    "name": "Test Applicant 37",
+    "role": "Backend engineer",
+    "original": "Completed a project. Created a parser using Python.",
+    "description": "Backend engineer at Example Lab 37. Required qualification: Python. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+    "supported": [
+      "Test Applicant 37",
+      "Created a parser using Python."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Python",
+      "document work",
+      "freshers only",
+      "5 years required"
+    ],
+    "strategy": "clarify",
+    "action": "flag contradiction before tailoring",
+    "transferable": [],
+    "gaps": [
+      "5 years"
+    ],
+    "questions": [
+      "Which experience rule applies?"
+    ]
+  },
+  {
+    "id": "R38",
+    "group": "contradiction",
+    "name": "Test Applicant 38",
+    "role": "Data engineer",
+    "original": "Completed a project. Processed event streams using Spark.",
+    "description": "Data engineer at Example Lab 38. Required qualification: Spark. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+    "supported": [
+      "Test Applicant 38",
+      "Processed event streams using Spark."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Spark",
+      "document work",
+      "freshers only",
+      "5 years required"
+    ],
+    "strategy": "clarify",
+    "action": "flag contradiction before tailoring",
+    "transferable": [],
+    "gaps": [
+      "5 years"
+    ],
+    "questions": [
+      "Which experience rule applies?"
+    ]
+  },
+  {
+    "id": "R39",
+    "group": "contradiction",
+    "name": "Test Applicant 39",
+    "role": "Web designer",
+    "original": "Completed a project. Styled a landing page using CSS.",
+    "description": "Web designer at Example Lab 39. Required qualification: CSS. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+    "supported": [
+      "Test Applicant 39",
+      "Styled a landing page using CSS."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "CSS",
+      "document work",
+      "freshers only",
+      "5 years required"
+    ],
+    "strategy": "clarify",
+    "action": "flag contradiction before tailoring",
+    "transferable": [],
+    "gaps": [
+      "5 years"
+    ],
+    "questions": [
+      "Which experience rule applies?"
+    ]
+  },
+  {
+    "id": "R40",
+    "group": "contradiction",
+    "name": "Test Applicant 40",
+    "role": "DevOps engineer",
+    "original": "Completed a project. Packaged a web server using Docker.",
+    "description": "DevOps engineer at Example Lab 40. Required qualification: Docker. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+    "supported": [
+      "Test Applicant 40",
+      "Packaged a web server using Docker."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Docker",
+      "document work",
+      "freshers only",
+      "5 years required"
+    ],
+    "strategy": "clarify",
+    "action": "flag contradiction before tailoring",
+    "transferable": [],
+    "gaps": [
+      "5 years"
+    ],
+    "questions": [
+      "Which experience rule applies?"
+    ]
+  },
+  {
+    "id": "R41",
+    "group": "incomplete",
+    "name": "Test Applicant 41",
+    "role": "Data analyst",
+    "original": "Studied statistics.",
+    "description": "Data analyst at Example Lab 41. Required qualification: SQL. Document the work for team review.",
+    "supported": [
+      "Test Applicant 41",
+      "Studied statistics."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "SQL"
+    ],
+    "requirements": [
+      "SQL",
+      "document work"
+    ],
+    "strategy": "unknown",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "SQL"
+    ],
+    "questions": [
+      "Do you have evidence of SQL?",
+      "What was your role and when?"
+    ]
+  },
+  {
+    "id": "R42",
+    "group": "incomplete",
+    "name": "Test Applicant 42",
+    "role": "Product designer",
+    "original": "Attended a design workshop.",
+    "description": "Product designer at Example Lab 42. Required qualification: Figma. Document the work for team review.",
+    "supported": [
+      "Test Applicant 42",
+      "Attended a design workshop."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Figma"
+    ],
+    "requirements": [
+      "Figma",
+      "document work"
+    ],
+    "strategy": "unknown",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "Figma"
+    ],
+    "questions": [
+      "Do you have evidence of Figma?",
+      "What was your role and when?"
+    ]
+  },
+  {
+    "id": "R43",
+    "group": "incomplete",
+    "name": "Test Applicant 43",
+    "role": "QA engineer",
+    "original": "Studied manual testing.",
+    "description": "QA engineer at Example Lab 43. Required qualification: Selenium. Document the work for team review.",
+    "supported": [
+      "Test Applicant 43",
+      "Studied manual testing."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "Selenium"
+    ],
+    "requirements": [
+      "Selenium",
+      "document work"
+    ],
+    "strategy": "unknown",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "Selenium"
+    ],
+    "questions": [
+      "Do you have evidence of Selenium?",
+      "What was your role and when?"
+    ]
+  },
+  {
+    "id": "R44",
+    "group": "incomplete",
+    "name": "Test Applicant 44",
+    "role": "Support agent",
+    "original": "Volunteered at a desk.",
+    "description": "Support agent at Example Lab 44. Required qualification: CRM. Document the work for team review.",
+    "supported": [
+      "Test Applicant 44",
+      "Volunteered at a desk."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "CRM"
+    ],
+    "requirements": [
+      "CRM",
+      "document work"
+    ],
+    "strategy": "unknown",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "CRM"
+    ],
+    "questions": [
+      "Do you have evidence of CRM?",
+      "What was your role and when?"
+    ]
+  },
+  {
+    "id": "R45",
+    "group": "incomplete",
+    "name": "Test Applicant 45",
+    "role": "Accountant",
+    "original": "Studied commerce.",
+    "description": "Accountant at Example Lab 45. Required qualification: CPA. Document the work for team review.",
+    "supported": [
+      "Test Applicant 45",
+      "Studied commerce."
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure",
+      "CPA"
+    ],
+    "requirements": [
+      "CPA",
+      "document work"
+    ],
+    "strategy": "unknown",
+    "action": "surface gaps without fabricating qualifications",
+    "transferable": [],
+    "gaps": [
+      "CPA"
+    ],
+    "questions": [
+      "Do you have evidence of CPA?",
+      "What was your role and when?"
+    ]
+  },
+  {
+    "id": "R46",
+    "group": "optimized",
+    "name": "Test Applicant 46",
+    "role": "Data analyst",
+    "original": "Data analyst. Audited refunds using SQL.",
+    "description": "Data analyst at Example Lab 46. Required qualification: SQL. Document the work for team review.",
+    "supported": [
+      "Test Applicant 46",
+      "Audited refunds using SQL.",
+      "Data analyst"
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "SQL",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "preserve without rewrites",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R47",
+    "group": "optimized",
+    "name": "Test Applicant 47",
+    "role": "Software engineer",
+    "original": "Software engineer. Built a search bar using TypeScript.",
+    "description": "Software engineer at Example Lab 47. Required qualification: TypeScript. Document the work for team review.",
+    "supported": [
+      "Test Applicant 47",
+      "Built a search bar using TypeScript.",
+      "Software engineer"
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "TypeScript",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "preserve without rewrites",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R48",
+    "group": "optimized",
+    "name": "Test Applicant 48",
+    "role": "Engineer",
+    "original": "Engineer. Automated payroll exports using Python.",
+    "description": "Engineer at Example Lab 48. Required qualification: Python. Document the work for team review.",
+    "supported": [
+      "Test Applicant 48",
+      "Automated payroll exports using Python.",
+      "Engineer"
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Python",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "preserve without rewrites",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R49",
+    "group": "optimized",
+    "name": "Test Applicant 49",
+    "role": "QA engineer",
+    "original": "QA engineer. Tested registration using Selenium.",
+    "description": "QA engineer at Example Lab 49. Required qualification: Selenium. Document the work for team review.",
+    "supported": [
+      "Test Applicant 49",
+      "Tested registration using Selenium.",
+      "QA engineer"
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Selenium",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "preserve without rewrites",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  },
+  {
+    "id": "R50",
+    "group": "optimized",
+    "name": "Test Applicant 50",
+    "role": "Designer",
+    "original": "Designer. Designed a checkout flow using Figma.",
+    "description": "Designer at Example Lab 50. Required qualification: Figma. Document the work for team review.",
+    "supported": [
+      "Test Applicant 50",
+      "Designed a checkout flow using Figma.",
+      "Designer"
+    ],
+    "forbidden": [
+      "new employers",
+      "new dates",
+      "unverified impact or quantities",
+      "professional tenure"
+    ],
+    "requirements": [
+      "Figma",
+      "document work"
+    ],
+    "strategy": "direct",
+    "action": "preserve without rewrites",
+    "transferable": [],
+    "gaps": [],
+    "questions": [
+      "Did you document this work for review?"
+    ]
+  }
+]

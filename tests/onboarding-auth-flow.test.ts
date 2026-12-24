@@ -31,6 +31,13 @@ vi.mock("next/navigation", () => ({
 describe("Auth-First Entry, Onboarding Routing & Zero Guest Mode", () => {
   it("validates relative ?next= destinations and blocks open redirects", () => {
     expect(resolveSignInReturn("/dashboard")).toBe("/dashboard");
+    expect(resolveSignInReturn("/dashboard?filter=base")).toBe("/dashboard?filter=base");
+    expect(resolveSignInReturn("/dashboard?filter=tailored")).toBe("/dashboard?filter=tailored");
+    expect(resolveSignInReturn("/dashboard?filter=published")).toBe(
+      "/dashboard?filter=published"
+    );
+    expect(resolveSignInReturn("/published")).toBe("/dashboard?filter=published");
+    expect(resolveSignInReturn("/dashboard?filter=unknown")).toBe("/dashboard");
     expect(resolveSignInReturn("/tailor")).toBe("/tailor");
     expect(resolveSignInReturn("/tailor?template=technical")).toBe(
       "/tailor?template=technical"
@@ -73,7 +80,7 @@ describe("Auth-First Entry, Onboarding Routing & Zero Guest Mode", () => {
         needsOnboarding: true,
         dismissedLocally: false,
       })
-    ).toBe("/onboarding?template=technical");
+    ).toBe("/onboarding?template=classic");
 
     // Explicit blank deep-link continues straight to /create?mode=blank
     expect(
@@ -181,18 +188,19 @@ describe("Auth-First Entry, Onboarding Routing & Zero Guest Mode", () => {
         Wrap as ComponentType<{ children?: ReactNode }>,
         null,
         createElement(OnboardingHeader, {
-          beat: 1,
-          highestUnlocked: 2,
-          onSelectBeat: () => {},
+          navMode: "stages",
+          stage: "welcome",
+          highestStageReached: "details",
+          onSelectStage: () => {},
           onSkip: () => {},
         })
       )
     );
     expect(headerHtml).toContain("Resume Buddy");
     expect(headerHtml).toContain("Skip for now");
-    expect(headerHtml).toContain("Studio");
-    expect(headerHtml).toContain("Profile");
-    expect(headerHtml).toContain("Preview");
+    expect(headerHtml).toContain("Welcome");
+    expect(headerHtml).toContain("Your Details");
+    expect(headerHtml).toContain("Review");
     expect(headerHtml).not.toMatch(/guest/i);
 
     const storyHtml = renderToStaticMarkup(
@@ -206,9 +214,10 @@ describe("Auth-First Entry, Onboarding Routing & Zero Guest Mode", () => {
       )
     );
     expect(storyHtml).toContain("Welcome, Vinay");
-    expect(storyHtml).toContain("Build your profile once.");
-    expect(storyHtml).toContain("Build My Profile (30 sec)");
-    expect(storyHtml).not.toMatch(/guest/i);
+    expect(storyHtml).toContain("Your career, one profile.");
+    expect(storyHtml).toContain("Every resume, tailored.");
+    expect(storyHtml).toContain("Get Started");
+    expect(storyHtml).not.toMatch(/30 sec|72%|92%|guest/i);
 
     const marketingHtml = renderToStaticMarkup(
       createElement(

@@ -66,12 +66,12 @@ describe("Production validation and data boundaries", () => {
     const content = emptyResume("Alex Example");
     content.summary = "Developed Java services and SQL tests.";
     const job = "Maintain Java services and SQL integration tests. Review reliability risks.";
-    const before = analyzeResume(content, "classic-ats", job);
-    const after = analyzeResume({ ...content, summary: "Implemented JavaScript libraries." }, "classic-ats", job);
+    const before = analyzeResume(content, "classic", job);
+    const after = analyzeResume({ ...content, summary: "Implemented JavaScript libraries." }, "classic", job);
     expect(before.matched).toContain("java");
     expect(after.matched).not.toContain("java");
     expect(after.score).toBeLessThan(before.score);
-    expect(analyzeResume(content, "classic-ats").hasJob).toBe(false);
+    expect(analyzeResume(content, "classic").hasJob).toBe(false);
   });
 
   it("projects only enabled contact fields and visible resume content", () => {
@@ -83,7 +83,7 @@ describe("Production validation and data boundaries", () => {
     content.summary = "Hidden text.";
     content.experience = [{ ...newResumeEntry("private-uid", "experience", "Public title", 0),
       metadata: { credential_id: "private-credential", internal: "private-metadata" } }];
-    const result = projectPublication({ template_id: "portfolio-v1", spacing_mode: "auto", tailored_content: content }, DEFAULT_PUBLICATION);
+    const result = projectPublication({ template_id: "classic", spacing_mode: "auto", tailored_content: content }, DEFAULT_PUBLICATION);
     expect(result.tailored_content.contact.full_name).toBe("Alex Example");
     expect(result.tailored_content.contact.email).toBeNull();
     expect(result.tailored_content.qr_target_url).toBeNull();

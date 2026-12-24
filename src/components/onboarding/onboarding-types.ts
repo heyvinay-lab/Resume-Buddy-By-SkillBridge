@@ -226,3 +226,36 @@ export function toTitleCaseFirstName(rawName: string | null | undefined): string
   if (!token) return "";
   return token.charAt(0).toUpperCase() + token.slice(1).toLowerCase();
 }
+
+export interface OnboardingProfileContactFields {
+  phone: string;
+  location: string;
+  githubUrl: string;
+  linkedinUrl: string;
+  portfolioUrl: string;
+  summary: string;
+}
+
+export interface ParsedOnboardingProfileInput {
+  phone?: string | null;
+  location?: string | null;
+  github_url?: string | null;
+  linkedin_url?: string | null;
+  portfolio_url?: string | null;
+  summary?: string | null;
+}
+
+/** Merges AI-extracted contact/summary fields without overwriting non-empty user inputs. */
+export function mergeExtractedOnboardingFields(
+  current: OnboardingProfileContactFields,
+  parsed: ParsedOnboardingProfileInput
+): OnboardingProfileContactFields {
+  return {
+    phone: parsed.phone?.trim() || current.phone,
+    location: parsed.location?.trim() || current.location,
+    githubUrl: parsed.github_url?.trim() || current.githubUrl,
+    linkedinUrl: parsed.linkedin_url?.trim() || current.linkedinUrl,
+    portfolioUrl: parsed.portfolio_url?.trim() || current.portfolioUrl,
+    summary: parsed.summary?.trim() || current.summary,
+  };
+}

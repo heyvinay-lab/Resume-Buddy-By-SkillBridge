@@ -1,0 +1,255 @@
+# Shared handoff
+
+Codex reviews and verifies. Antigravity implements authorized assignments. Both follow [AGENTS.md](../../AGENTS.md), [CURRENT_TASK.md](../../CURRENT_TASK.md), and this record.
+
+1. Read [CURRENT_TASK.md](../../CURRENT_TASK.md), [freeze](01_FREEZE.md), [source map](02_REFERENCE.md), [history](03_MEMORY.md) and [decisions](09_DECISIONS.md). Inspect current Git status and relevant diffs before editing.
+2. Select one [assignment](ANTIGRAVITY_TASKS.md) in [plan order](04_PLAN.md). Check [known issues](10_KNOWN_ISSUES.md) and [architecture](07_ARCHITECTURE.md). Coordinate overlapping files and preserve unrelated changes.
+3. Apply [testing](05_TESTING.md), [quality](06_QUALITY.md) and [design](08_DESIGN_SYSTEM.md) gates. Stop at an unapproved contract change.
+4. Return task ID, changed paths, input manifest, test commands and outcomes, evidence locations, unresolved risks and rollback scope. Before ending each session, update [CURRENT_TASK.md](../../CURRENT_TASK.md) and this file with: completed tasks, modified files, remaining work, test results, architectural decisions, known issues, and next recommended action. Keep secrets, user data and generated dumps out of these notes.
+
+---
+
+## Latest Implementation & Verification Snapshot (2026-12-24 — Wave 4.2 Final Verification & Closure Complete, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/src`](../../qa/phase3/.app/src) and historical Wave 4 / Wave 4.1 reports preserved untouched. Zero implementation changes during closure, zero new dependencies, zero prod DB migrations, zero live AI calls, zero paid ops, zero commits/deployments. Wave 5 remains **paused**.
+- **Closure Handoff:** [`docs/release-audit/wave-4.2/05-CODEX-HANDOFF.md`](../release-audit/wave-4.2/05-CODEX-HANDOFF.md).
+
+### Fresh Closure Verification Matrix (`2026-12-24`)
+- `npm run lint`: `EXIT_LINT=0` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `EXIT_TYPECHECK=0` (`0` errors)
+- `npm run build`: `EXIT_BUILD=0` (`45/45` routes)
+- `npm test`: `EXIT_TEST=0` (`40/40` files, `270/270` passed, `0` failed, `0` skipped)
+- `qa/vitest.qa.config.mts`: `EXIT_QA=0` (`7/7` files, `56` passed, `1` skipped)
+- `qa/phase3/vitest.config.mts`: `EXIT_QA3=0` (`1/1` file, `3/3` passed)
+- Full mocked prod E2E (`16` specs, `task-19244`): **`53/53` passed**, `0` failed, `0` skipped, `0` flaky (`3.7m`); `tests/e2e/workspace.spec.ts` (17th spec, live DB/emulator) tracked separately.
+- Strengthened `W42-03` baseline (`7→12→9`): Wave 4.1 isolated checkpoint unavailable (explicitly logged); pre-Wave 4 checkpoint (`scratch/wave4-checkpoint/files/src/components/resumes/useResumeDraft.ts`) confirms the same unguarded `shouldAcceptResumeRevision` pattern by source inspection.
+- 5-run multi-scenario perf (`bench-w42-closure-5runs.json`, zero concurrent builds): `normal` med `11.1 ms` / P95 `19.7 ms` (`18.4–30.0 ms`, `3–4` PATCHes, `60–61` IDB writes, `5/5` match); `dense` med `17.5 ms` / P95 `36.0 ms` (`33.3–39.3 ms`, `3–4` PATCHes, `60–61` IDB writes, `5/5` match); `offlineReconnect` med `328 ms` (`321–344 ms`, `0` offline PATCHes, `1` reconnect PATCH, `3` IDB writes, `5/5` match).
+- Real local Postgres 16 + PostgREST + Firebase Auth Emulator (`verify-w42-local-db.mjs`, `10/10` migrations, cleaned up): `201` original, `200` publish (`pub_count: 1`), `200` Tab 1 winner (`rev 1`), **`409`** stale Tab 2 PATCH, `201` independent copy (`kind: "tailored"`, `job_title`, `job_description`, `spacing_mode: "compact"`, `paper_size: "letter"`, `hidden_sections`, `section_order`, `user_id` = `User A`, `snapshot_resume_version: "1"` not `99`, `pub_count: 0` in SQL; note `GET /api/resumes/[id]` omits `published` field), original unchanged, **`404`** cross-tenant `source_resume_id`.
+
+### Next Recommended Action
+- Stop after Wave 4.2 closure for Codex sign-off; do NOT start Wave 5 or release to production (`HOLD`).
+
+---
+
+## Previous Snapshot (2026-12-24 — Wave 4.2 Implementation Complete)
+
+- **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical Wave 4 / Wave 4.1 reports preserved untouched. Zero production DB migrations, live AI calls, paid services, commits, deployments, or Wave 5 visual edits executed.
+- **Release Gate:** **`HOLD`** — see [`docs/release-audit/wave-4.2/05-CODEX-HANDOFF.md`](../release-audit/wave-4.2/05-CODEX-HANDOFF.md) (and `01`–`04` reports under `docs/release-audit/wave-4.2/`).
+
+### Completed Tasks (Wave 4.2 — All 4 Codex Findings Fixed)
+1. **`W42-01` (`local-drafts.ts`, `useResumeDraft.ts`):** Atomic single-`readwrite`-tx `deleteLocalResumeDraftBranchDetailed()` validating `(uid, resumeId, writerId, baseRevision, localRevision, payloadHash, maxBaseRevision)` against immutable pre-fetch snapshots; handles `"skipped_modified"` / `"unavailable"` / `"error"` truthfully and cleans up late post-PATCH IDB writes atomically.
+2. **`W42-02` (`draft-controller.ts`, `useResumeDraft.ts`):** Added `hasHistoricalDraft` and `shouldAcceptLocalAck()`; delayed recovery never falsely marks newer pending/failed active edits `DURABLE` or hides `REAUTH_REQUIRED`/conflict actions.
+3. **`W42-03` (`draft-controller.ts`, `useResumeDraft.ts`):** Added monotonic `highestKnownRevisionRef`, `expectedResumeId` + `minRequiredRevision` validation in `resolveBroadcastFetchOutcome()`, `"stale"` action, duplicate suppression, and bounded retry (`MAX_BROADCAST_STALE_RETRIES = 2`, `1500ms`).
+4. **`W42-04` (`useResumeDraft.ts`):** Added `conflictResolveSeqRef`, `conflictInstanceIdRef`, and post-await live `highestKnownRevisionRef` revalidation preserving conflict identity across higher-revision broadcasts mid-fetch.
+
+### Verification Matrix (2026-12-24)
+- Behavioral RED (`task-19127`): Vitest `6 failed | 6 passed`, Playwright `4 failed | 2 passed`
+- `npm run lint`: `PASS` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`; new W4.2 tests `0` errors/`0` warnings)
+- `npm run typecheck`: `PASS` (`0` errors)
+- `npm run build`: `PASS` (`45/45` routes)
+- `npm test`: `PASS` (`40/40` files, `270/270` tests)
+- `qa/vitest.qa.config.mts`: `PASS` (`7/7` files, `56 passed | 1 skipped`)
+- `qa/phase3/vitest.config.mts`: `PASS` (`1/1` file, `3/3` tests)
+- Joint Playwright (`wave4-2` + `wave4-1`, `task-19161`): **`14/14 PASS`** (`26.6s`)
+- Full mocked prod E2E (`16` specs / `53` tests, `task-19179`): **`53/53 PASS`** (`3.4m`)
+- Repeated Wave 4.2 race check (`task-19189`): **`6/6` + `6/6`** (`24/24` across `4` runs)
+- 5-run benchmark (`bench-w42-5runs.json`, `100` keystrokes @ `140ms`): median lag **`11.3 ms`**, P95 **`16.2 ms` (`14.7–18.0 ms`)**, avg **`6`** PATCHes, avg **`101`** IDB writes, max concurrent **`1`**, avg **`204 B`**, **`5/5`** match.
+
+### Known Issues & Next Recommended Action
+- `W4-T04` (cold offline reload) stays `PARTIALLY VERIFIED` under Option A; Wave 4.2 browser tests used mocked Auth/API; `verify-wave4-acceptance.mjs` was not re-run in W4.2.
+- Note for Wave 7: evaluate coalescing per-keystroke IDB `put` writes (`100–103` writes per `100` keystrokes) on low-end mobile storage.
+- **Next Recommended Action:** Have Codex independently re-review `W42-01`..`W42-04` via [`docs/release-audit/wave-4.2/05-CODEX-HANDOFF.md`](../release-audit/wave-4.2/05-CODEX-HANDOFF.md).
+
+---
+
+## Previous Snapshot (2026-12-24 — Wave 4.1 Complete, Ready for Codex Re-Review, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical QA records untouched. Zero production DB migrations, live AI calls, paid services, commits, deployments, or Wave 5/6+ feature additions executed.
+- **Release Gate:** **`HOLD`** — see [`docs/release-audit/wave-4.1/07-CODEX-REVIEW-HANDOFF.md`](../release-audit/wave-4.1/07-CODEX-REVIEW-HANDOFF.md) (and `01`–`06` reports under `docs/release-audit/wave-4.1/`).
+
+### Completed Tasks (Wave 4.1 — All 7 Codex Findings Fixed)
+1. **Fix 1 (`useResumeDraft.ts`, `draft-controller.ts`):** `inFlightPayloadRef` + `isDraftDirtyWithInFlight()` keep `A→B→Undo A` dirty during delayed `PATCH B`, persist `A` locally, guard `beforeunload`, rebase `A` onto `B`'s confirmed rev, and send `PATCH A` (`Redo B` settles with `1` PATCH).
+2. **Fix 2 (`local-drafts.ts`, `useResumeDraft.ts`, `ResumeStudio.tsx`):** Upgraded `rb_workspace_drafts_v1` to `DB_VERSION = 2` (`LOCAL_DRAFT_SCHEMA_VERSION = 2`, `by_uid_resume` index preserving v0/v1), per-hook `writerId` keys `${uid}:${resumeId}:${writerId}`, `(baseRevision, localRevision)` ordering, guarded cross-writer/cross-user deletion, `readLocalResumeDraftBranches()`/`deleteLocalResumeDraftBranch()`, and conflict-dialog branch selector.
+3. **Fix 3 (`useResumeDraft.ts`, `draft-controller.ts`, `ResumeStudio.tsx`):** Removed cached `serverKnown` fallback in `keepServerVersion()`; added `canApplyFreshServerVersion()` and `{ ok, error }` keeping conflict modal, inline error, local draft, and IDB intact on failure (`401` also surfaces `/sign-in`).
+4. **Fix 4 (`useResumeDraft.ts`, `draft-controller.ts`):** Captured `(uid, resumeId, editorGeneration, localEditSeq, serverRev)` before hydration read; `shouldAutoApplyRecoveredDraft()` prevents overwriting typed edits and opens conflict review.
+5. **Fix 5 (`draft-controller.ts`, `useResumeDraft.ts`, `EditorHeader.tsx`):** Split independent `auth`, `cloud`, and `local` dimensions with `deriveSavePresentation()`; local write failures never clobber `REAUTH_REQUIRED`/`CONFLICT` or hide `/sign-in`, `Retry sync`, or conflict actions.
+6. **Fix 6 (`useResumeDraft.ts`, `draft-controller.ts`):** `broadcastFetchSeqRef` + `resolveBroadcastFetchOutcome()` populate `conflictServerResumeRef` and `conflictInfo` (or explicit `serverSnapshotAvailable: false`) on edit during deferred broadcast `GET`.
+7. **Fix 7 (`schemas.ts`, `route.ts`, `draft-controller.ts`):** Owner-approved backward-compatible additive `POST /api/resumes` (`kind: "manual"`) preserves `resume_kind`, `job_title`, `job_description <= 20_000`, `source_resume_id` (ownership-checked -> `404` on foreign/missing, loads server `analysis_source` only), strips `analysis_snapshot` and spoofed `id`/`user_id`/`published`. No DB migration needed.
+
+### Verification Matrix (2026-12-24)
+- `npm run lint`: `PASS` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `PASS` (`0` errors)
+- `npm run build`: `PASS` (`45/45` routes)
+- `npm test`: `PASS` (`39/39` files, `256/256` tests)
+- `qa/vitest.qa.config.mts`: `PASS` (`7/7` files, `56` passed, `1` skipped)
+- `qa/phase3/vitest.config.mts`: `PASS` (`1/1` file, `3/3` tests)
+- `tests/e2e/wave4-1-persistence.spec.ts`: `PASS` (`8/8` × `4` consecutive runs = `32/32`)
+- Full mocked prod E2E (`15` specs / `47` tests): **`47/47 PASS`** (`4.0m`)
+- Full `verify-wave4-acceptance.mjs` (incl. 60s `W4-T01`): **`29/30 PASS`, `1/30 PARTIALLY VERIFIED` (`W4-T04`), `0 FAIL`** (`W4-T01`: `205` keys / `17` PATCHes / `84 B` / `p95=57.08 ms`; `W4-T20`: `50.57 ms` / `101 B`; `W4-T30`: `83,834 B` selectable A4 PDF)
+
+### Known Issues & Next Recommended Action
+- `W4-T04` (cold offline reload) stays `PARTIALLY VERIFIED` under Option A (no SW offline shell).
+- `AI-02`, physical devices/One Tap, Firefox/WebKit, screen readers, staging revocation, and prod `010_performance_indexes.sql` remain open.
+- **Next Recommended Action:** Have Codex independently re-review all 7 Wave 4.1 fixes against [`docs/release-audit/wave-4.1/07-CODEX-REVIEW-HANDOFF.md`](../release-audit/wave-4.1/07-CODEX-REVIEW-HANDOFF.md).
+
+---
+
+## Previous Snapshot (2026-12-24 — Wave 5 Complete, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical QA records untouched. Zero live AI calls, paid services, production DB migrations (`010_performance_indexes.sql`), commits, deployments, or Waves 6–10 edits executed.
+- **Release Gate:** **`HOLD`** — see [`docs/release-audit/wave-5/01-VISUAL-AUDIT.md`](../release-audit/wave-5/01-VISUAL-AUDIT.md)..[`06-REMAINING-ISSUES.md`](../release-audit/wave-5/06-REMAINING-ISSUES.md), [`12_RELEASE_GATE.md`](12_RELEASE_GATE.md), [`15_PROGRESS.md`](15_PROGRESS.md), and [`16_CHANGELOG.md`](16_CHANGELOG.md).
+
+### Completed Tasks (Wave 5 + Closures `W5-00-A`..`W5-00-C`)
+1. **`W5-00-A` (`SIGNIN-SSR-01` — `PASS`):** Moved `/sign-in` from `(workspace)/sign-in/page.tsx` to `src/app/(auth)/sign-in/page.tsx` + `layout.tsx`, removing streaming `<template id="B:0">` / `<div hidden id="S:0">`. Verified `0` duplicates across `10` rapid navigations and `auth-redesign.spec.ts` **`4/4` PASS**.
+2. **`W5-00-B` (`SAVECOPY-META-01` — `PASS` existing schema):** Extracted `buildConflictCopyPayload()` (`spacing_mode`, `layout`, `section_order`, `hidden_sections`, `qr_target_url`, content preserved; identity, publication state, and stale `analysis_snapshot` stripped). Validated in `tests/wave5-closures.test.ts` (`1/1`). Tailoring context (`job_title`, `job_description`, `kind: "tailored"`) documented for owner approval.
+3. **`W5-00-C` (Strengthened PDF — `PASS`):** `verify-w5-00c-pdf.mjs` passed **`14/14` assertions** via `unpdf` on BOTH conflict-resolution paths (`Keep latest saved version` `121,672 B` / `560` chars; `Save my changes as a copy` `121,911 B` / `555` chars), checking name, first/final entries, education, winner marker, and absence of rejected version.
+4. **Wave 5 UI Polish & Background Restoration:** Restored `.studio-desk-bg` on `/preview`, un-nested `FitModeSelector`, tokenized `ManualLayoutControls`/`TemplateWorkspaceHeader`, refined `/dashboard` cards & CTA, softened uppercase headings in `/profile` & `/settings`, framed `ProfileSectionPagination`, added subtle `.rb-home-hero-backdrop` behind `/sign-in`, guarded `DiffStudioPanel.tsx` against incomplete legacy `diff_items`, replaced all 3 `transition-all` occurrences.
+
+### Final Verification Matrix (2026-12-24)
+- `npm run lint`: `PASS` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `PASS` (`0` errors)
+- `npm test`: `PASS` (`37/37` files, `246/246` tests)
+- `npm run build`: `PASS` (`45/45` routes)
+- `qa/vitest.qa.config.mts`: `PASS` (`7/7` files, `56` passed, `1` skipped)
+- `qa/phase3/vitest.config.mts`: `PASS` (`1/1` file, `3/3` tests)
+- `verify-w5-18vp.mjs`: `PASS` (`216/216` viewport checks, `0` overflows, `5/5` simulated `200%` zoom, `aiEditsOk: true`)
+- Mocked prod E2E (`14` specs / `39` tests): `38` passed, `1` flaky (`help-redesign.spec.ts:208` Back timing race — passed **`5/5`** on immediate root re-run `task-18871`; `auth-redesign.spec.ts` **`4/4`**)
+- Wave 4 regression (`verify-wave4-acceptance.mjs`, `SKIP_T01=1`): `28/29 PASS`, `1/29 PARTIALLY VERIFIED` (`W4-T04`), `0 FAIL` (`W4-T20`: `47.65 ms`, `101 B`)
+
+### Known Issues & Next Recommended Action
+- `HELP-BACK-FLAKE-01`: investigate `/help?from=...` auth-hydration Back fallback timing in Wave 6/7.
+- `SAVECOPY-TAILOR-META`: request owner decision on additive `POST /api/resumes` fields for tailoring context on conflict copies.
+- **Next Recommended Action:** Authorize **Wave 6** (30 SaaS UX Patterns Re-audit), complete physical device/One Tap checks (`qa/phase2/devices.md`), and authorize a bounded live AI acceptance run (`AI-02`).
+
+---
+
+## Previous Snapshot (2026-12-24 — Wave 4 Complete, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src) (`314` files); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical QA records preserved untouched. Local safety checkpoint verified at `scratch/wave4-checkpoint/` (`tracked.patch` `1,317,902 B`, `347` files, SHA-256 `verified: true`, zero `.env*` secrets). Zero live AI calls, paid services, production DB migrations (`010_performance_indexes.sql`), commits, deployments, or Waves 5–10 edits executed.
+- **Release Gate:** **`HOLD`** — see [`docs/release-audit/wave-4/01-PERSISTENCE-ARCHITECTURE.md`](../release-audit/wave-4/01-PERSISTENCE-ARCHITECTURE.md), [`02-VERIFICATION-MATRIX.md`](../release-audit/wave-4/02-VERIFICATION-MATRIX.md), [`12_RELEASE_GATE.md`](12_RELEASE_GATE.md), [`15_PROGRESS.md`](15_PROGRESS.md), and [`16_CHANGELOG.md`](16_CHANGELOG.md).
+
+### Completed Tasks (Wave 4 + Closures `W4-00-A`..`W4-00-D`)
+1. **`W4-00-A` (`PASS`):** Cataloged all 13 remaining `qa/phase2/matrix.json` failures verbatim, ran fresh `8/8` holdout, documented target `86/91/94` vs gate `>=86/>=90/>=90` vs live `91/92/91` (`0` leaks).
+2. **`W4-00-B` (`PARTIALLY VERIFIED`):** 14-spec / 39-test mocked prod E2E batch Run 1 `38/39` (`performance-caching.spec.ts:564` stale Wave 4 status copy) -> fixed assertion -> Run 2 **`38/39`** (`performance-caching.spec.ts` `3/3`, `onboarding-freelancer.spec.ts` `1/1`, `auth-redesign.spec.ts:419` failed on `SIGNIN-SSR-01` duplicate SSR `<p>Sign in again to continue.</p>`).
+3. **`W4-00-C` (`PASS`):** Live Postgres 16 + Firebase Auth Emulator `revokeRefreshTokens(uid)` against active resume verified `revokedPutStatus: 401`, `revokedDeleteStatus: 401`, record intact (`200`), and re-auth `200`.
+4. **`W4-00-D` / `W4-T25` (`PASS`):** Created durable `tests/e2e/onboarding-freelancer.spec.ts` (`1/1` in both batch runs).
+5. **Wave 4 Core Reliability (`29/30 PASS`, `1/30 PARTIALLY VERIFIED`, `0 FAIL`):**
+   - Implemented **Option A** (IndexedDB recovery on reconnect, no SW shell; `W4-T04` `PARTIALLY VERIFIED`).
+   - Verified `W4-T01` (`214` keys -> `17` PATCHes, `p95=28.44 ms`, `84 B` avg), `W4-T05`/`T06` out-of-order guard, `W4-T07`..`T09` 2-tab & stale-offline-base conflicts + modal (`w4-conflict-dialog.png`), `W4-T10`/`T11` bounded `1+3=4` retry, `W4-T12`/`T13` IDB unavailable/quota unit tests, `W4-T14` `401` halt (`after401Count: 2, afterTypingCount: 2`) + `Retry sync`, `W4-T15` UI sign-out wipe (`idbCountAfterSignOut: 0`) + cross-user block, `W4-T16`..`T19` isolation & nav stability, `W4-T20` dense resume (`70.1 ms`, `101 B`), `W4-T21` `Ctrl+S` coalescing, `W4-T23` 4 flaps -> `1` PATCH, `W4-T27` `visibilitychange` flush, `W4-T28` unknown `schemaVersion: 99` ignored, `W4-T29` stale ATS snapshot, `W4-T30` selectable A4 PDF (`83,834 B`, `1` page, `333` chars via `unpdf`).
+
+### Modified / Created Files (Wave 4)
+- **Source:** `src/lib/api/client.ts`, `src/lib/resume/local-drafts.ts`, `src/lib/resume/draft-controller.ts`, `src/components/resumes/useResumeDraft.ts`, `src/components/navigation/EditorHeader.tsx`, `src/components/resumes/ResumeStudio.tsx`.
+- **Tests:** `tests/wave4-data-reliability.test.ts` (new, `5/5`), `tests/e2e/onboarding-freelancer.spec.ts` (new, `1/1`), `tests/e2e/performance-caching.spec.ts`.
+- **Docs:** `docs/release-audit/wave-4/{01-PERSISTENCE-ARCHITECTURE,02-VERIFICATION-MATRIX}.md`, `docs/project/{10_KNOWN_ISSUES,11_AGENT_HANDOFF,12_RELEASE_GATE,15_PROGRESS,16_CHANGELOG}.md`, `CURRENT_TASK.md`.
+
+### Final Verification Matrix (2026-12-24)
+- `npm run lint`: `PASS` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `PASS` (`0` errors)
+- `npm run build`: `PASS` (`45/45` routes, `23s`)
+- `npm test`: `PASS` (`36/36` files, `245/245` tests)
+- `qa/vitest.qa.config.mts`: `PASS` (`7/7` files, `56` passed, `1` skipped)
+- `qa/phase3/vitest.config.mts`: `PASS` (`1/1` file, `3/3` tests)
+- `verify-wave4-acceptance.mjs` (`W4-T01`..`W4-T30`): `29` `PASS`, `1` `PARTIALLY VERIFIED` (`W4-T04`), `0` `FAIL`
+- Mocked prod E2E (`14` specs / `39` tests, Run 2): `38` passed, `1` failed (`auth-redesign.spec.ts:419` `SIGNIN-SSR-01`)
+
+### Known Issues & Architectural Decisions
+- **Option A** selected over SW offline shell (`W4-T04` documented honestly).
+- **`SIGNIN-SSR-01` (P2)** reproduced intermittently in Playwright (`auth-redesign.spec.ts:419`: 2 `<p>Sign in again to continue.</p>` nodes on `/sign-in?reason=expired`).
+- **`SAVECOPY-META-01` (minor):** `ResumeStudio.tsx:467` `saveCopy` omits `spacing_mode`, `job_title`, `job_description` (do not change API contract without approval).
+- Preserved Firebase Auth (no guest mode), server-only Supabase (`service_role`), single `PortfolioClassicTemplate` renderer, strict CSP, `#34D399` emerald/orbital/Liquid Glass styling.
+
+### Next Recommended Action
+Authorize **Wave 5** (starting with fixing `SIGNIN-SSR-01` duplicate SSR/hydrated markup on `/sign-in` + re-running the 14-spec E2E batch to `39/39`), complete physical device/One Tap checks (`qa/phase2/devices.md`), and authorize a bounded live AI acceptance run (`AI-02`).
+
+---
+
+## Previous Snapshot (2026-12-24 — Waves 1–3, `HOLD`)
+
+- **Canonical Target:** Root [`src/`](../../src) (`314` files); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical QA records preserved untouched. Zero live AI calls, paid services, production DB migrations (`010_performance_indexes.sql`), commits, or deployments executed.
+- **Release Gate:** **`HOLD`** — see [`12_RELEASE_GATE.md`](12_RELEASE_GATE.md), [`15_PROGRESS.md`](15_PROGRESS.md) (includes Waves 4–10 backlog), and [`16_CHANGELOG.md`](16_CHANGELOG.md).
+
+### Completed Tasks (Waves 1–3)
+1. **`MATCH-REGR-01` (`PASS`):** Fixed override bugs in `src/features/tailoring/services/evidenceMatcher.ts` and added SQL RDBMS -> `SQL` superset in `src/features/tailoring/services/skillRelations.ts`. 100-pair matrix: **`91` strict / `92` relaxed / `91` score-band / `0` leaks** (`13` failed, `strictOnly: ['gt-077']`, vs `82/88/91` baseline). Updated `qa/regression-tests/reality.test.ts` (kept historical `baseline.json` and `ai-evaluation/results.json` untouched).
+2. **`AI-Q-01` (`PASS` offline):** Upgraded `src/features/tailoring/services/questionEngine.ts` to separate employer ambiguity (`jobAnalysis.contradictions`) from candidate uncertainty, transferable confirmations, responsibilities, and availability.
+3. **`DB-01-BENCH` (`PASS`) & `DB-01` Pagination (`DEFERRED`):** Local Postgres 16 + Next.js prod build (`1/10/50/100` resumes): `summary` median `35.13 -> 48.83 ms`, `971 B -> 93,033 B`; fixed `EXPLAIN ANALYZE` 3rd query typo (`0.403 / 0.055 / 0.027 ms`). Pagination deferred (`<= 100` resumes).
+4. **`SEC-REV-01` (`PARTIALLY VERIFIED`):** Added `checkRevoked?: boolean` to `src/lib/auth/verify.ts`; enabled `{ checkRevoked: true }` on `PUT /api/resumes/[id]/publication` (`+13.51 ms` median vs `GET`) and `DELETE /api/resumes/[id]`. Normal workflows and unit `401` pass; live revoked-token `401` re-test pending via Admin `revokeRefreshTokens(uid)` against an existing resume.
+5. **`ATS-01` (`PASS`):** Retired legacy `ats_score_after` fallback in `src/lib/resume/analysis-engine.ts` (`null` + `not_analyzed` / `update_needed`; DB column preserved: `rawLegacyRowPreservesDb89: true`).
+6. **`UI-390-01` (`PASS`):** Wrapped search full-width on `<640px` in `src/components/resumes/DashboardHeader.tsx` (`Find a resume` `366px`, `Sort` `312px`, `Select` `44×44px`, `cardGridY1440 = 188px`, `0px` overflow, `Not analyzed` displayed). Visually inspected 4 Light/Dark PNGs.
+7. **`RESP-18-01` (`PASS` Chromium), `T02` (`PARTIALLY VERIFIED`), `T09` (`PARTIALLY VERIFIED`), `DOC-01` (`PASS` local):** `216/216` viewport checks (`0` overflow, Chromium `1243`; Firefox/WebKit not installed); `T02` IDB backup + reconnect sync verified (cold offline reload fails w/o SW); `T09` `Freelancer` conditional flow + phone validation + `/dashboard` redirect verified (back-nav & POST payload unasserted); `DOC-01` `unpdf` + `pypdf` + visual check clean on `dense-veteran-a4.pdf` and `dense-3page.pdf`.
+
+### Modified / Created Files (Waves 1–3)
+- **Source:** `src/features/tailoring/services/evidenceMatcher.ts`, `src/features/tailoring/services/skillRelations.ts`, `src/features/tailoring/services/questionEngine.ts`, `src/lib/auth/verify.ts`, `src/app/api/resumes/[id]/publication/route.ts`, `src/app/api/resumes/[id]/route.ts`, `src/lib/resume/analysis-engine.ts`, `src/components/resumes/DashboardHeader.tsx`.
+- **Tests:** `tests/release-v1-waves1-3.test.ts` (new, `11/11`), `qa/regression-tests/reality.test.ts`, `tests/dashboard-polish.test.ts`, `tests/e2e/dashboard-layout.spec.ts`.
+- **Docs:** `docs/project/{10_KNOWN_ISSUES,11_AGENT_HANDOFF,12_RELEASE_GATE,15_PROGRESS,16_CHANGELOG}.md`, `CURRENT_TASK.md`.
+
+### Final Verification Matrix (2026-12-24)
+- `npm run lint`: `PASS` (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`)
+- `npm run typecheck`: `PASS` (`0` errors)
+- `npm run build`: `PASS` (`45/45` routes, `32s`)
+- `npm test`: `PASS` (`35/35` files, `240/240` tests)
+- `qa/vitest.qa.config.mts` (`6` suites): `PASS` (`6/6` files, `53/53` tests — `pdf-import-roundtrip` solo `4/4`)
+- `qa/phase3/vitest.config.mts`: `PASS` (`3/3`)
+- Mocked prod E2E batch (`38` specs): `37/38` batch + `dashboard-layout.spec.ts` `3/3` after updating mobile Row-2 assertion
+- `verify-wave3-all.mjs` (18 viewports × 6 routes × Light/Dark): `216/216` (`0` overflows, `0` hydration warnings)
+- `run-wave2-bench.mjs` (isolated Postgres 16 + prod `next start`): exit `0`, `wave2-bench-results.json`
+
+### Architectural Decisions & Known Observations
+- Preserved Firebase Auth (no guest mode), server-only Supabase (`service_role`), single `PortfolioClassicTemplate` renderer, strict production CSP (`next.config.ts` untouched), `#34D399` emerald/orbital/Liquid Glass styling.
+- Observed disabled duplicate SSR fallback `<input name="email">` on production `/sign-in` (`SIGNIN-SSR-01`, recorded for Wave 5/7).
+- `DB-01` cursor pagination deferred; `gt-029` stays truthfully capped at `48` (missing `SQL` + `Kubernetes`); `gt-077` remains `strictOnly` (`direct` vs `transferable`).
+
+### Next Recommended Action
+Review [`12_RELEASE_GATE.md`](12_RELEASE_GATE.md), re-test live revoked-token `401` (`SEC-REV-01`), complete physical device/One Tap checks (`qa/phase2/devices.md`), and explicitly authorize Wave 4 or a bounded live AI acceptance run (`AI-02`).
+
+---
+
+## Previous Snapshot (2026-12-23)
+
+- **Baseline & Canonical Target:** Root [`src/`](../../src) (`314` files, `diff=0 extra=0` parity verified against isolated staging); [`qa/phase3/.app/`](../../qa/phase3/.app) and historical QA evidence untouched; Node `v24.21.0`; `package-lock.json` SHA-256 prefix `EBE839017DFB`. Zero live AI calls, production DB writes, commits, or deployments executed.
+
+### Completed Tasks (Cumulative Across Waves 1–4)
+1. **SRC-01 (`VERIFIED`) & DATA-01 (`VERIFIED`):** ESLint ignores generated snapshots (`qa/phase3/.app/**`); IDB handlers hardened (`onboardingPersistence.ts`, `local-drafts.ts` with `by_uid` cursor fallback, `baseRevision`/`expectedHash` guards); `AuthProvider.tsx` `logout()` passes `{ clearAll: true }` to wipe local drafts cleanly; `useResumeDraft.ts` + `cache-sync.ts` guard stale PATCH/cache rollbacks and flush pending unmount edits via keepalive; `workspace.spec.ts` updated for mobile nav drawer (`< 1024px`) & current landing CTA (`Build my resume`). Verified `304`-file SHA-256 parity in isolated `%TEMP%` staging with Postgres 16 + Firebase Auth Emulator (`9/9` `workspace.spec.ts` + `remainingDrafts=0`, `leakToB=false`, `blockedAFromB=true`).
+2. **AI-01 (`VERIFIED Offline`) & AI-02 (`VERIFIED Code/Telemetry`):** Added `sanitize-pii.ts`, redacted prompts/ledger (`prompts.ts`, `proposals.ts`, `assist/route.ts`, `onboardingAI.ts`), kept `rawOriginalStatement` server-side, and tested `malformedResponseCount`, `validAiEditCount`, `appliedAiEditCount`, and `deterministicChangeCount` telemetry via `POST /api/tailor` `{ changes }` in `tests/tailoring-reproduction.test.ts`.
+3. **MATCH-01 (`VERIFIED`):** Added missing `skillRelations` family tools (`Vue`, `Vue.js`, `Angular`, `Svelte`, `Looker`, `Qlik`, `Scala`, `Podman`, `Nomad`, `Playwright`, `Cypress`, `Selenium`, `Sketch`, etc.) in `jobIntelligence.ts`; added repeated prefix stripping (`Mandatory: proficiency with ...`) and exported `matchSkillFamilyTransfer` in `skillRelations.ts`; wired `matchSkillFamilyTransfer` into `evidenceMatcher.ts` (`technical_skill` empty-hit branch + fallback branch, preserving `hardDomainMismatch` safety). Verified `8/8` `qa/phase2/holdout.json` (`Vue -> Angular`, `Looker -> Tableau` -> `TRANSFERABLE` / `transferable`), `qa/phase3/regression.test.ts` (`3/3`), `43/43` QA suites, and `TEST 22` in `tests/tailoring-matrix-25.test.ts` including `"Learning Angular"` negative control.
+4. **ATS-01 (`PARTIAL — Parity Verified`) & DB-01 (`PARTIAL — Local Postgres Verified`):** Verified `T21` (+/- 0 score parity across Studio, `PATCH`, Dashboard) in `tests/v1-stabilization-20.test.ts`, and verified `tailored_resumes_user_updated_idx` (`0.036 ms`), `resume_publications_published_resume_idx` (`0.018 ms`), and `resume_publications_slug_published_idx` (`0.019 ms`) Index Scans on isolated Postgres 16 with all 10 migrations applied.
+5. **FIT-01 (`VERIFIED`), DOC-01 (`VERIFIED Local`), & UI-01 (`VERIFIED`):** Fixed bulk accept/reset disabled states in `DiffStudioPanel.tsx`; removed hardcoded Tailwind `leading-*` overrides on body/summary/bullets/headings in `PortfolioClassicTemplate.tsx` so `--rb-line-height` governs rendering; unified `A4_SAFE_SINGLE_MAX_PX = 1112` / Letter `1046` across `auto-fit.ts` and `ResumeRenderer.tsx`, capped 2-col gap balancing (`MAX_BALANCED_SECTION_GAP_PX = 38`, tight `<= 22px` during `t < 0` compression), stripped `analysis_snapshot`/`tailoring_meta` from `contentKey`, wired `headingGapPx`/`paragraphGapPx` into `pagination.ts`, fixed multi-page 2-col reading order in `pdf-validator.ts`, and updated `(4, 3)` fixture in `tests/e2e/pdf-export.spec.ts`. Visually verified `landing-{1440-light,320-dark}.png`, `studio-{after-1440-light,1440-dark,letter-light,768-light,390-light}.png`, `after-accept-1page.pdf`, `multipage-a4.pdf`, and OOXML `.docx` (`12304` bytes).
+6. **ARCH-01 (`PARTIAL — First Pure Seam Extracted`):** Extracted pure section/entry visibility helpers into [`src/lib/resume/sections.ts`](../../src/lib/resume/sections.ts), wired into `auto-fit.ts`, `analysis-engine.ts`, and `PortfolioClassicTemplate.tsx`, and characterized in `tests/smart-auto-fit.test.ts`.
+7. **UI-POLISH-01 (`VERIFIED`):** Authored permanent design engineering standards in [`UI_POLISH.md`](UI_POLISH.md) and expanded [`08_DESIGN_SYSTEM.md`](08_DESIGN_SYSTEM.md), [`AGENTS.md`](../../AGENTS.md), and [`GEMINI.md`](../../GEMINI.md). Added OKLCH semantic tokens, timing/radius/shadow vars, and PDF-isolated editorial typography in `src/app/globals.css`; optimized compositor motion (`rb-brand-wordmark-enter`, `home-redesign.css`, `lib/motion.ts`, `HomeThemeSwitcher.tsx`, glass header buttons without `box-shadow` transitions — improving theme toggle from `54 FPS` / `2` slow frames to `59 FPS` / `0` slow frames `>24ms`, `60 FPS` scroll); raised `<640px` mobile hit targets (`>= 44×44px`) in auth forms, `ThemeSwitcher`, `HelpCategories`, `TemplateSelector`, `HomeFooter`, `SharedHeader`, and `EditorHeader`; added `src/lib/seo/metadata.ts` (`buildPublicMetadata`, `SITE_VIEWPORT`), `src/app/apple-icon.tsx`, `viewport.themeColor`, and an upgraded `1200×630` `src/app/opengraph-image.tsx` featuring the `#34D399` logo and synthetic Portfolio Classic preview card (zero PII).
+
+8. **UI-POLISH-V1-02 (`VERIFIED`):** Executed comprehensive V1 UI/UX Polish, Design System & Responsive Refinement documented in [`docs/ui-polish-v1/`](../ui-polish-v1/10-CODEX-HANDOFF.md) (`01-BASELINE.md`..`10-CODEX-HANDOFF.md` + `24` before/after PNGs). Added complete Light/Dark semantic tokens (`--background*`, `--surface*`, `--text-*`, `--border-*`, `--brand-*`, `--danger`, `--info`, radius, timing, optical quote fallback) in `src/app/globals.css`, restrained timing in `src/lib/motion.ts`, hid `HomeThemeSwitcher` when signed in (`AccountMenu` owns authenticated `Appearance`), fixed blank-`displayName` email duplication & keyboard `Home`/`End` nav in `AccountMenu.tsx`, fixed `DashboardHeader.tsx` `xl:` grid so full subtitle & all 4 filter pills display without clipping, refined `ResumeDashboard.tsx` card labels/CTAs & raised `<640px` mobile hit targets (`208 -> 0` small controls across `320..430px`), surfaced `"Layout fits"` label on `/preview`, anchored `/profile` pagination & sticky rail (`hasSidebarInternalScroll === false`), fixed `"Privacy Policy."` orphan break & laptop fit in auth UI, and removed neon green glow shadows from standard CTA buttons while preserving `#34D399`, orbital rings, dotted desk, and Portfolio Classic PDF fidelity.
+9. **UX-RELIABILITY-V1 (`VERIFIED` — Phases A–J):** Completed 30-pattern SaaS UX/reliability/performance audit, baseline/after telemetry, and implementation documented in [`docs/ux-reliability-v1/`](../ux-reliability-v1/10-CODEX-HANDOFF.md) (`01-PATTERN-AUDIT.md`..`10-CODEX-HANDOFF.md`, `baseline-metrics.json`, `after-metrics.json`). Added `rb_profile_drafts_v1` IDB backup + quota detection, `AuthProvider.tsx` 3-store logout wipe, `20s`/`45s` `AbortSignal` timeouts (`408`), `BroadcastChannel` clean-tab sync + `409` `Save copy` + precision autosave labels + clickable `role="status"` retry button, optimistic `saveRename` & skill updates with rollback, `Skeleton.tsx` + `src/app/error.tsx` + `src/app/(workspace)/error.tsx` + `motion-safe:animate-pulse`, Dashboard/Studio/Settings error cards + `Retry measurement` on `/preview`, inline validation + focus-first-invalid-field + `tags.max(60)` + `freelancer` onboarding stage, `created` sort + `Reset` + `sessionStorage` controls, `useDebouncedValue.ts` (`220ms`/`500ms`), `useKeyboardShortcuts.ts` (IME-safe `Ctrl/Cmd+S`/`Z`/`Shift+Z`), Undo toast on custom section removal, lazy `Ctrl/Cmd+K` `CommandPalette` (+ `useOptionalTheme()`), and opt-in Dashboard bulk duplicate/confirmed delete (`Select resumes` icon button integrated into `DashboardHeader.tsx`, preserving `cardGrid.y <= 190px`). `#14` Reusable Data Table & `#17` Subscription/Referral remain `DEFERRED TO V2`.
+10. **RELEASE-V1-PHASE00 (`BASELINE AUDIT — HOLD`, 2026-12-24):** Zero `src/` edits. Authored [`RESEARCH.md`](RESEARCH.md), [`docs/release-audit/00-BASELINE-AUDIT.md`](../release-audit/00-BASELINE-AUDIT.md), and [`docs/release-audit/01-PRIORITIZED-PLAN.md`](../release-audit/01-PRIORITIZED-PLAN.md). Measured canonical `src/` (`314` files, `2.42 MB`, `62,707` lines; `20` page / `14` API routes; `10` migrations; `src/proxy.ts`). Fresh `qa/vitest.qa.config.mts` 6-suite run (`52/53` pass, `1` fail on historical `reality.test.ts:117`) reproduced live 100-pair drift: **`82/100` strict, `88/100` relaxed, `91/100` band, `17` failed, `0` leaks** (incl. `gt-088` `mismatch → direct`, `gt-057/061/066` `mismatch → transferable`), plus missing `contradict`/`transferable`/`needs_confirmation` handling in `questionEngine.ts`, unbounded `GET /api/resumes`, legacy `ats_score_after` fallback (`analysis-engine.ts:1483-1518`), and `checkRevoked: true` only on `/api/account/route.ts:21`. *(Side effect: `reality.test.ts` updated untracked `qa/phase2/matrix.json`.)* Awaiting owner approval before editing `src/`.
+
+### Modified & Created Files (Wave 1–4 + UI Polish V1)
+- Created (`UX-RELIABILITY-V1`): `src/lib/master-bank/local-profile-drafts.ts`, `src/components/ui/Skeleton.tsx`, `src/app/error.tsx`, `src/app/(workspace)/error.tsx`, `src/hooks/useDebouncedValue.ts`, `src/hooks/useKeyboardShortcuts.ts`, `src/components/navigation/CommandPalette.tsx`, `src/components/navigation/CommandPaletteDialog.tsx`, `tests/ux-reliability-v1.test.ts`, `docs/ux-reliability-v1/{01-PATTERN-AUDIT,02-IMPLEMENTATION-PLAN,03-STATE-MANAGEMENT,04-AUTOSAVE-RECOVERY,05-DATABASE-PERFORMANCE,06-RESPONSIVE-RESULTS,07-ACCESSIBILITY,08-TEST-EVIDENCE,09-KNOWN-ISSUES,10-CODEX-HANDOFF}.md`, `docs/ux-reliability-v1/{baseline-metrics,after-metrics}.json`
+- Modified (`UX-RELIABILITY-V1`): `src/lib/api/client.ts`, `src/lib/resume/local-drafts.ts`, `src/lib/resume/dashboard-filter.ts`, `src/lib/ai/schemas.ts`, `src/features/onboarding/services/{onboardingPersistence,onboardingValidation}.ts`, `src/features/onboarding/hooks/useOnboardingDraft.ts`, `src/features/onboarding/data/{careerStages,sectionRules,skills}.ts`, `src/components/auth/AuthProvider.tsx`, `src/components/providers/AppProviders.tsx`, `src/components/theme/ThemeProvider.tsx`, `src/components/navigation/EditorHeader.tsx`, `src/components/resumes/{DashboardHeader,ResumeDashboard,ResumeStudio,ResumeFields,AtsScorePanel,useResumeDraft}.tsx/.ts`, `src/components/resume/ResumeThumbnail.tsx`, `src/components/profile/{profile-sections,useCareerProfile,CareerProfileWorkspace,CareerProfileHeader,ProfileSectionNav}.ts/.tsx`, `src/components/profile/sections/{PersonalInfoSection,LinksSection,RepeatableEntriesSection}.tsx`, `src/components/settings/{AccountSettingsWorkspace,PublishedLinksSettings}.tsx`, `src/components/preview/PreviewStatusFeedback.tsx`, `src/components/onboarding/sections/AboutYouSection.tsx`, `src/components/master-bank/ResumeImportModal.tsx`, `tests/profile-redesign.test.ts`, `tests/e2e/{performance-caching,profile-redesign}.spec.ts`
+- Created (Waves 1–4 + UI Polish V1): `src/lib/resume/sections.ts`, `src/lib/ai/sanitize-pii.ts`, `src/lib/seo/metadata.ts`, `src/app/apple-icon.tsx`, `docs/project/UI_POLISH.md`, `docs/ui-polish-v1/{01-BASELINE,02-UI-AUDIT,03-DESIGN-SYSTEM,04-IMPLEMENTATION,05-RESPONSIVE-MATRIX,06-ACCESSIBILITY,07-PERFORMANCE,08-REGRESSION-RESULTS,09-KNOWN-ISSUES,10-CODEX-HANDOFF}.md`, `docs/ui-polish-v1/screenshots/{before,after}/` (`24` PNGs + `report.json` each)
+- Modified Source (Waves 1–4 + UI Polish V1): `src/app/globals.css`, `src/app/layout.tsx`, `src/app/opengraph-image.tsx`, `src/app/page.tsx`, `src/app/preview/page.tsx`, `src/app/how-it-works/page.tsx`, `src/app/guides/page.tsx`, `src/app/guides/[slug]/page.tsx`, `src/app/resume-examples/page.tsx`, `src/app/help/page.tsx`, `src/app/(marketing)/[info]/page.tsx`, `src/app/r/[slug]/page.tsx`, `src/app/(workspace)/profile/page.tsx`, `src/app/(workspace)/tailor/page.tsx`, `src/components/auth/{AuthCard,AuthGateView}.tsx`, `src/features/auth/components/{AuthFooter,ForgotPasswordForm,SignInForm,SignUpForm}.tsx`, `src/components/home/{home-redesign.css,HomeStudioShowcase,HomeThemeSwitcher,HomeFooter,LandingAccess,MarketingChrome}.tsx`, `src/components/layout/SecondaryPageLayout.tsx`, `src/components/navigation/{AccountMenu,AuthHeader,BrandIdentity,EditorHeader,HeaderFrame,SharedHeader,ThemeSwitcher}.tsx`, `src/components/preview/{DownloadMenu,PreviewStatusFeedback,TemplateSelector,TemplateWorkspaceHeader}.tsx`, `src/components/profile/{CareerProfileHeader,ProfileSectionNav,ProfileSectionPagination}.tsx`, `src/components/resumes/{DashboardHeader,ResumeDashboard}.tsx`, `src/components/help/HelpCategories.tsx`, `src/components/settings/PasswordInput.tsx`, `src/lib/motion.ts`, plus Waves 1–4 core files (`local-drafts.ts`, `AuthProvider.tsx`, `skillRelations.ts`, `jobIntelligence.ts`, `evidenceMatcher.ts`, `DiffStudioPanel.tsx`, `PortfolioClassicTemplate.tsx`, `ResumeRenderer.tsx`, `auto-fit.ts`, `pagination.ts`, `analysis-engine.ts`).
+- Modified Tests & Docs: `tests/dashboard-polish.test.ts`, `tests/home-background-auth.test.ts`, `tests/public-trust-seo.test.ts`, `tests/header-navigation.test.ts`, `tests/e2e/{dashboard-layout,merged-published-resumes,pdf-export,profile-redesign,tailoring-engine,v1-stabilization,workspace}.spec.ts`, `tests/{tailoring-matrix-25,tailoring-reproduction,v1-stabilization-20,smart-auto-fit}.test.ts`, `AGENTS.md`, `GEMINI.md`, `CURRENT_TASK.md`, `docs/project/{08_DESIGN_SYSTEM,11_AGENT_HANDOFF}.md`
+
+### Final Verification Matrix (Post-Edit Observed Results)
+| Check | Scope | Outcome |
+|---|---|---|
+| `npm run lint` | Full ESLint across repo | **PASS** (`0` errors, `1` pre-existing warning in `qa/phase3/vitest.config.mts`) |
+| `npm run typecheck` | `next typegen && tsc --noEmit` | **PASS** (`0` errors) |
+| `npm test` | All `34` Vitest suites (`229` tests, incl. `ux-reliability-v1.test.ts`) | **PASS** (`229 / 229`) |
+| `npm run build` | Next.js `16.4.6` production build (`45/45` routes) | **PASS** (`0` errors) |
+| UX Reliability V1 (`verify-ux-reliability-v1.mjs`, `next start` `:3118`) | Hard tests, 13 viewports, `720×450` zoom, `dense-3page.pdf`, 5 PNGs | **PASS** (`16` PASS, `2` PARTIALLY VERIFIED: `T02`, `T09`; `0` console/page/hydration errors; `dashLoadFromSignInMs: 636ms`, `previewUpdateMs: 88ms`, `3` pages / `4,686` chars PDF) |
+| `npx vitest run --config qa/phase3/vitest.config.mts` | Phase 3 regression checks (`3/3`) | **PASS** (`3 / 3`) |
+| Isolated `workspace.spec.ts` (`Postgres 16 + Auth Emulator`) | Full auth/DB E2E + sign-out IDB wipe + cross-user leak check | **PASS** (`9 / 9`, `314`-file parity `diff=0`, `MIGRATIONS_OK count=10`, `remainingDrafts=0`, `leakToB=false`, `blockedAFromB=true`, Index Scans `0.071 ms` / `0.023 ms`) |
+| 13 mocked/public Playwright E2E specs (`next start`) | Full UI, tailoring, onboarding, caching, SEO, PDF E2E suite | **PASS** (`38 / 38`, `HOME_PERF_METRICS`: `lcpMs=108, cls=0, ttfbMs=4`) |
+| WebKit / Real Devices / Screen Readers / Live AI / Prod Deploy | Out-of-scope / not installed locally | **NOT TESTED / OWNER-GATED** (`docs/ux-reliability-v1/09-KNOWN-ISSUES.md`) |
+
+### Architectural Decisions Preserved ([`09_DECISIONS.md`](09_DECISIONS.md))
+- Preserved Firebase Auth (Google + Email/Password ONLY), server-only Supabase (`service_role`), single `PortfolioClassicTemplate` renderer, strict AI grounding, orbital ring / radial dark & light / Liquid Glass surfaces, and frozen matching weights.
+- Kept legacy `ats_score_after` retirement (`ATS-01`), `?view=summary` pagination API contract (`DB-01`), and `OPS / OWNER` legal/device/prod gates unexecuted awaiting explicit owner approval.
+
+### Known Issues & Deferred Scope (This Session)
+- `390px` Dashboard search placeholder `"Find a resume"` visually truncates to `"Find a resum"` beside `Sort` + `44px` `Select resumes` button; `Published 1` sits at the inner scroll edge of `Filter resumes`.
+- `T02` (cold offline reload w/o Service Worker) and `T09` (onboarding welcome-to-stage browser step) are `PARTIALLY VERIFIED`; `#14` Reusable Data Table & `#17` Subscription/Referral are `DEFERRED TO V2`.
+- Scratch `run-src01-isolated.mjs` 3rd ad-hoc `EXPLAIN` errored on nonexistent `user_id` column in `resume_publications` (test-script query typo; first two Index Scans passed at `0.071 ms` and `0.023 ms`).
+
+### Remaining Work & Next Recommended Action
+1. Obtain explicit owner sign-off on `OPS / OWNER` release checklist (`PUBLIC_WEBSITE_TRUST_SEO_REPORT.md`, `qa/phase2/devices.md` physical One Tap verification, prod `010_performance_indexes.sql`), `ATS-01` legacy `ats_score_after` column retirement, and `DB-01` `?view=summary` pagination contract.
+2. Execute live AI acceptance run (`AI-02`) and Linux Poppler (`pdfinfo`/`pdftotext`) CI check (`DOC-01`) once API budget and CI environment are authorized.
+3. Optional minor polish: shorten `390px` search placeholder / fix 3rd ad-hoc `EXPLAIN` in scratch `run-src01-isolated.mjs`.

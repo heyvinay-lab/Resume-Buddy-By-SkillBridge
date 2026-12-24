@@ -1,0 +1,3613 @@
+{
+  "timestamp": "2026-12-19T01:09:05.197Z",
+  "detectedThemeStorage": {
+    "darkState": {
+      "hasDarkClass": true,
+      "storage": {
+        "rb-theme": "dark"
+      }
+    },
+    "lightState": {
+      "hasDarkClass": false,
+      "storage": {
+        "rb-theme": "light"
+      }
+    }
+  },
+  "viewports": [
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": false,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": false,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "width": 320,
+      "height": 568,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 320,
+      "scrollWidth": 320,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-360",
+      "width": 360,
+      "height": 800,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-375",
+      "width": 375,
+      "height": 812,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 375,
+      "scrollWidth": 375,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-390",
+      "width": 390,
+      "height": 844,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-412",
+      "width": 412,
+      "height": 915,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 412,
+      "scrollWidth": 412,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-480",
+      "width": 480,
+      "height": 853,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 480,
+      "scrollWidth": 480,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "width": 768,
+      "height": 1024,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 768,
+      "scrollWidth": 768,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-1024",
+      "width": 1024,
+      "height": 768,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1024,
+      "scrollWidth": 1024,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "laptop-1280",
+      "width": 1280,
+      "height": 800,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1280,
+      "scrollWidth": 1280,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "width": 1440,
+      "height": 900,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1440,
+      "scrollWidth": 1440,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1920",
+      "width": 1920,
+      "height": 1080,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 1920,
+      "scrollWidth": 1920,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "darkClass": true,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 4,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        },
+        {
+          "tag": "button",
+          "text": "Light",
+          "w": 28,
+          "h": 28
+        },
+        {
+          "tag": "button",
+          "text": "Dark",
+          "w": 28,
+          "h": 28
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "A4",
+          "w": 37,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "width": 2560,
+      "height": 1440,
+      "route": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "darkClass": true,
+      "innerWidth": 2560,
+      "scrollWidth": 2560,
+      "hOverflowPx": 0,
+      "h1Count": 1,
+      "smallTargetsCount": 2,
+      "smallTargets": [
+        {
+          "tag": "a",
+          "text": "Skip to content",
+          "w": 32,
+          "h": 16
+        },
+        {
+          "tag": "button",
+          "text": "Show password",
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "offscreenCount": 0,
+      "offscreen": [],
+      "missingAltImgs": 0,
+      "unlabelledControlsCount": 0,
+      "unlabelledControls": [],
+      "bodyFontPx": 16,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "failedRequests": []
+    }
+  ],
+  "routes": [
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/",
+      "status": 200,
+      "loadMs": 737,
+      "finalPath": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "metaDescLen": 109,
+      "canonical": "https://resume-buddy-sand.vercel.app",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 2,
+        "nav": 2,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "One permanent profile. Tailored resumes for every role.",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 423,
+      "ttfbMs": 113,
+      "fcpMs": 336,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/preview",
+      "status": 200,
+      "loadMs": 500,
+      "finalPath": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "metaDescLen": 98,
+      "canonical": "https://resume-buddy-sand.vercel.app/preview",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 2,
+        "nav": 2,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Portfolio Resume Layout",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 241,
+      "ttfbMs": 60,
+      "fcpMs": 156,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/sign-in",
+      "status": 200,
+      "loadMs": 476,
+      "finalPath": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 0,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Sign in to Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 162,
+      "ttfbMs": 65,
+      "fcpMs": 112,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/help",
+      "status": 200,
+      "loadMs": 596,
+      "finalPath": "/help",
+      "title": "Help | Resume Buddy",
+      "metaDescLen": 59,
+      "canonical": "https://resume-buddy-sand.vercel.app/help",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Help",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 145,
+      "ttfbMs": 128,
+      "fcpMs": 200,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/privacy",
+      "status": 200,
+      "loadMs": 476,
+      "finalPath": "/privacy",
+      "title": "Privacy Policy | Resume Buddy",
+      "metaDescLen": 79,
+      "canonical": "https://resume-buddy-sand.vercel.app/privacy",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Privacy Policy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 146,
+      "ttfbMs": 68,
+      "fcpMs": 164,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/terms",
+      "status": 200,
+      "loadMs": 546,
+      "finalPath": "/terms",
+      "title": "Terms of Service | Resume Buddy",
+      "metaDescLen": 50,
+      "canonical": "https://resume-buddy-sand.vercel.app/terms",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Terms of Service",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 146,
+      "ttfbMs": 105,
+      "fcpMs": 200,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/contact",
+      "status": 200,
+      "loadMs": 477,
+      "finalPath": "/contact",
+      "title": "Contact | Resume Buddy",
+      "metaDescLen": 79,
+      "canonical": "https://resume-buddy-sand.vercel.app/contact",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Contact",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 135,
+      "ttfbMs": 75,
+      "fcpMs": 144,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/about",
+      "status": 200,
+      "loadMs": 467,
+      "finalPath": "/about",
+      "title": "About Resume Buddy | Resume Buddy",
+      "metaDescLen": 116,
+      "canonical": "https://resume-buddy-sand.vercel.app/about",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "About Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 139,
+      "ttfbMs": 78,
+      "fcpMs": 140,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/dashboard",
+      "status": 200,
+      "loadMs": 1130,
+      "finalPath": "/sign-in?next=%2Fdashboard",
+      "title": "Sign in | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 0,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Sign in to Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 161,
+      "ttfbMs": 90,
+      "fcpMs": 168,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "darkClass": false,
+      "route": "/r/nonexistent-audit-slug-999",
+      "status": 200,
+      "loadMs": 542,
+      "finalPath": "/r/nonexistent-audit-slug-999",
+      "title": "Shared resume | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex",
+      "ogComplete": false,
+      "landmarks": {
+        "header": 0,
+        "nav": 0,
+        "main": 0,
+        "footer": 0
+      },
+      "h1Text": "404",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 62,
+      "ttfbMs": 81,
+      "fcpMs": 160,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/",
+      "status": 200,
+      "loadMs": 713,
+      "finalPath": "/",
+      "title": "Resume Buddy by SkillBridge",
+      "metaDescLen": 109,
+      "canonical": "https://resume-buddy-sand.vercel.app",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 2,
+        "nav": 2,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "One permanent profile. Tailored resumes for every role.",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 423,
+      "ttfbMs": 89,
+      "fcpMs": 308,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/preview",
+      "status": 200,
+      "loadMs": 543,
+      "finalPath": "/preview",
+      "title": "Resume Layout Preview | Resume Buddy",
+      "metaDescLen": 98,
+      "canonical": "https://resume-buddy-sand.vercel.app/preview",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 2,
+        "nav": 2,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Portfolio Resume Layout",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 233,
+      "ttfbMs": 77,
+      "fcpMs": 204,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/sign-in",
+      "status": 200,
+      "loadMs": 536,
+      "finalPath": "/sign-in",
+      "title": "Sign in | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 0,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Sign in to Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 154,
+      "ttfbMs": 64,
+      "fcpMs": 112,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/help",
+      "status": 200,
+      "loadMs": 638,
+      "finalPath": "/help",
+      "title": "Help | Resume Buddy",
+      "metaDescLen": 59,
+      "canonical": "https://resume-buddy-sand.vercel.app/help",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Help",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 137,
+      "ttfbMs": 111,
+      "fcpMs": 208,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/privacy",
+      "status": 200,
+      "loadMs": 534,
+      "finalPath": "/privacy",
+      "title": "Privacy Policy | Resume Buddy",
+      "metaDescLen": 79,
+      "canonical": "https://resume-buddy-sand.vercel.app/privacy",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Privacy Policy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 138,
+      "ttfbMs": 100,
+      "fcpMs": 200,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/terms",
+      "status": 200,
+      "loadMs": 462,
+      "finalPath": "/terms",
+      "title": "Terms of Service | Resume Buddy",
+      "metaDescLen": 50,
+      "canonical": "https://resume-buddy-sand.vercel.app/terms",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Terms of Service",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 138,
+      "ttfbMs": 74,
+      "fcpMs": 136,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/contact",
+      "status": 200,
+      "loadMs": 489,
+      "finalPath": "/contact",
+      "title": "Contact | Resume Buddy",
+      "metaDescLen": 79,
+      "canonical": "https://resume-buddy-sand.vercel.app/contact",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "Contact",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 127,
+      "ttfbMs": 94,
+      "fcpMs": 160,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/about",
+      "status": 200,
+      "loadMs": 511,
+      "finalPath": "/about",
+      "title": "About Resume Buddy | Resume Buddy",
+      "metaDescLen": 116,
+      "canonical": "https://resume-buddy-sand.vercel.app/about",
+      "robots": null,
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      },
+      "h1Text": "About Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 131,
+      "ttfbMs": 85,
+      "fcpMs": 164,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/dashboard",
+      "status": 200,
+      "loadMs": 1099,
+      "finalPath": "/sign-in?next=%2Fdashboard",
+      "title": "Sign in | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex, nofollow",
+      "ogComplete": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 0,
+        "main": 1,
+        "footer": 0
+      },
+      "h1Text": "Sign in to Resume Buddy",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 153,
+      "ttfbMs": 69,
+      "fcpMs": 128,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "darkClass": true,
+      "route": "/r/nonexistent-audit-slug-999",
+      "status": 200,
+      "loadMs": 525,
+      "finalPath": "/r/nonexistent-audit-slug-999",
+      "title": "Shared resume | Resume Buddy",
+      "metaDescLen": 109,
+      "canonical": null,
+      "robots": "noindex",
+      "ogComplete": false,
+      "landmarks": {
+        "header": 0,
+        "nav": 0,
+        "main": 0,
+        "footer": 0
+      },
+      "h1Text": "404",
+      "skippedHeading": false,
+      "skippedPairs": [],
+      "domNodes": 62,
+      "ttfbMs": 83,
+      "fcpMs": 160,
+      "lowContrastCount": 0,
+      "lowContrast": [],
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "interactions": {
+    "homeKeyboardTab": [
+      {
+        "tag": "a",
+        "text": "Skip to content",
+        "outline": "rgb(4, 120, 87) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(4, 120, 87) 0px 0px 0px 2px, rgba(0, 0, 0, 0.1) 0px 4px 6px -1px, rgba(0, 0, 0, 0.1) 0px 2px 4px -2px"
+      },
+      {
+        "tag": "a",
+        "text": "Resume Buddy\nby SkillBridge",
+        "outline": "rgb(4, 120, 87) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.5) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "Features",
+        "outline": "rgb(87, 83, 78) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "Sample Resume",
+        "outline": "rgb(87, 83, 78) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "How it works",
+        "outline": "rgb(87, 83, 78) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "FAQ",
+        "outline": "rgb(84, 84, 78) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "Sign in",
+        "outline": "rgb(25, 111, 85) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 2px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+      },
+      {
+        "tag": "a",
+        "text": "Build my resume",
+        "outline": "rgb(5, 46, 22) solid 2px",
+        "boxShadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(255, 255, 255) 0px 0px 0px 2px, oklab(0.508122 -0.101623 0.0260828 / 0.6) 0px 0px 0px 4px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+      }
+    ],
+    "mobileDrawer": {
+      "navVisible": true,
+      "navClosedAfterEsc": true
+    }
+  },
+  "pdfCheck": {
+    "bytes": 104771,
+    "startsWithPdf": true
+  }
+}

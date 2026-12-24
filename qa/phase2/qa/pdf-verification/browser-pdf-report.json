@@ -1,0 +1,41 @@
+{
+  "previewA4": {
+    "pages": 1,
+    "matchedPaper": "a4",
+    "selectableChars": 787,
+    "compatibilityScore": 100,
+    "extractedPreview": "ALEX MORGAN\nChicago, IL alex@example.com\nPROFESSIONAL SUMMARY\nProduct designer focused on making complex workflows\neasier to understand. I work across research, interaction\ndesign, and design systems.\nPROFESSIONAL EXPERIENCE\nProduct Designer\nHarbor Studio 2022 – Present\nLed discovery and design for "
+  },
+  "previewLetter": {
+    "pages": 1,
+    "matchedPaper": "letter",
+    "widthMm": 215.9,
+    "heightMm": 279.4,
+    "selectableChars": 787
+  },
+  "denseMultiPage": {
+    "pages": 3,
+    "matchedPaper": "a4",
+    "page1Chars": 1785,
+    "selectableChars": 3485,
+    "compatibilityScore": 80,
+    "issues": [
+      {
+        "severity": "warning",
+        "section": "Content",
+        "expected": "No unintentionally repeated text lines",
+        "extracted": "Mentored cross-functional squads delivering PostgreSQL, Docker,",
+        "explanation": "Long text lines appear multiple times in the extracted stream, which can occur from duplicated print headers/footers.",
+        "recommendedFix": "Disable browser print headers/footers when saving PDF and verify entries are not duplicated."
+      },
+      {
+        "severity": "warning",
+        "section": "Reading Order",
+        "expected": "Professional summary -> Work experience -> Projects -> Education -> Technical and soft skills -> Languages",
+        "extracted": "Professional summary -> Work experience -> Technical and soft skills -> Languages -> Projects -> Education",
+        "explanation": "PDF text stream extracted sections out of configured order (4 inversion(s)).",
+        "recommendedFix": "Right-column sections appear after left-column content in raw two-column streams; verify the extracted section order above."
+      }
+    ]
+  }
+}

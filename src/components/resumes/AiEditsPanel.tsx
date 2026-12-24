@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import { CheckCircle2, Loader2, Minimize2, Sparkles } from "lucide-react";
 import { DiffStudioPanel } from "@/components/resumes/DiffStudioPanel";
-import type { DiffItem } from "@/types/resume";
+import type { DiffItem, SpacingMode } from "@/types/resume";
 
 export type AssistGoal = "impact" | "concise" | "tailor";
 export type AssistScope = "all" | "summary" | "projects";
@@ -31,7 +31,7 @@ const PRE_RUN_CHECKS: ReadonlyArray<{ title: string; detail: string }> = [
   },
   {
     title: "Conciseness",
-    detail: "Cuts filler words so dense bullets scan cleanly on Page 1.",
+    detail: "Cuts filler words and duplicate lines so your resume fits cleanly on Page 1.",
   },
 ];
 
@@ -40,6 +40,10 @@ interface AiEditsPanelProps {
   saved: boolean;
   saving: boolean;
   reviewing: boolean;
+  pageCount?: number | null;
+  overflowMm?: number | null;
+  spacingMode?: SpacingMode;
+  onFitToOnePage?: () => void;
   onRunReview: (goal: AssistGoal, scope: AssistScope) => Promise<void> | void;
   onUpdateDiffs: (nextDiffs: DiffItem[]) => Promise<void>;
 }
@@ -49,11 +53,16 @@ export function AiEditsPanel({
   saved,
   saving,
   reviewing,
+  pageCount,
+  overflowMm,
+  spacingMode,
+  onFitToOnePage,
   onRunReview,
   onUpdateDiffs,
 }: AiEditsPanelProps) {
   const [goal, setGoal] = useState<AssistGoal>("impact");
   const [scope, setScope] = useState<AssistScope>("all");
+  const isOverflowing = (pageCount ?? 1) >= 2 || (overflowMm ?? 0) > 1;
 
   return (
     <div className="space-y-4">
@@ -110,6 +119,28 @@ export function AiEditsPanel({
           </div>
         </div>
 
+        {goal === "concise" && isOverflowing ? (
+          <div className="space-y-2 rounded-xl border border-amber-300/70 bg-amber-50/75 p-2.5 text-xs dark:border-amber-500/30 dark:bg-amber-500/10">
+            <p className="font-medium leading-relaxed text-amber-950 dark:text-amber-200">
+              Currently{" "}
+              <strong className="font-semibold">
+                {pageCount && pageCount >= 2 ? `${pageCount} pages` : `+${Math.round(overflowMm ?? 0)}mm over 1 page`}
+              </strong>
+              . Suggests shorter bullets &amp; removes duplicate lines to fit Page 1.
+            </p>
+            {spacingMode !== "compact" && onFitToOnePage ? (
+              <button
+                type="button"
+                onClick={onFitToOnePage}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-amber-400/70 bg-white/85 px-2.5 py-1 text-[11px] font-semibold text-amber-900 transition hover:bg-white dark:border-amber-400/35 dark:bg-[#14141B]/80 dark:text-amber-200"
+              >
+                <Minimize2 aria-hidden="true" className="h-3 w-3" />
+                <span>Also switch to Compact Fit spacing</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="space-y-1.5 pt-1">
           <button
             type="button"
@@ -124,10 +155,14 @@ export function AiEditsPanel({
             )}
             <span>
               {reviewing
-                ? "Reviewing your draft…"
+                ? goal === "concise"
+                  ? "Finding 1-page cuts…"
+                  : "Reviewing your draft…"
                 : !saved
                   ? "Saving latest changes…"
-                  : "Review & suggest edits"}
+                  : goal === "concise"
+                    ? "Suggest 1-page cuts"
+                    : "Review & suggest edits"}
             </span>
           </button>
           <p className="text-center text-[11px] text-ink-muted">

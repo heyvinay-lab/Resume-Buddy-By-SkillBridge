@@ -1,4 +1,5 @@
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
+import { safeRandomUuid } from "@/lib/uuid";
 import { RESUME_SECTIONS, type MasterBankItem, type ResumeLayout, type ResumeTemplateId, type TailoredResumeContent } from "@/types/resume";
 
 export const ENTRY_SECTIONS = {
@@ -18,14 +19,14 @@ export const DEFAULT_RESUME_LAYOUT: ResumeLayout = {
   section_order: [],
   hidden_sections: [],
   font: "default",
-  font_size: 10.5,
-  accent_color: "#4c237a",
+  font_size: 10,
+  accent_color: "#7f13ec",
   margin_mm: 14,
   section_gap: 14,
-  line_height: 1.42,
+  line_height: 1.5,
   entry_gap: 10,
   paragraph_gap: 4,
-  heading_scale: 1.06,
+  heading_scale: 1,
   paper_size: "a4",
 };
 
@@ -50,17 +51,11 @@ export function resetFormattingLayout(current?: ResumeLayout): ResumeLayout {
   };
 }
 
-const preferredOrder: Partial<Record<ResumeTemplateId, string[]>> = {
-  technical: ["summary", "skills", "experience", "projects"],
-  student: ["summary", "education", "projects", "skills", "experience"],
-  executive: ["summary", "achievements", "experience"],
-  creative: ["summary", "projects", "experience"],
-};
-
 export function resumeSectionIds(content: TailoredResumeContent, template?: ResumeTemplateId): string[] {
+  void template;
   const available = [...RESUME_SECTIONS, ...(content.custom_sections ?? []).map((section) => section.id)];
   const explicit = content.layout?.section_order;
-  const order = explicit?.length ? explicit : template ? preferredOrder[template] ?? [] : [];
+  const order = explicit?.length ? explicit : [];
   return [...new Set([...order, ...available])].filter((id) => available.includes(id));
 }
 
@@ -84,7 +79,7 @@ export function emptyResume(name = ""): TailoredResumeContent {
 
 export function newResumeEntry(userId: string, type: MasterBankItem["item_type"], title: string, position: number): MasterBankItem {
   const now = new Date().toISOString();
-  return { id: crypto.randomUUID(), user_id: userId, item_type: type, title, subtitle: null, location: null,
+  return { id: safeRandomUuid(), user_id: userId, item_type: type, title, subtitle: null, location: null,
     start_date: null, end_date: null, is_current: false, bullets: [], tags: [], metadata: {},
     sort_order: position, created_at: now, updated_at: now };
 }

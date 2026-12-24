@@ -1,0 +1,2018 @@
+{
+  "strict": 82,
+  "score": 94,
+  "relaxed": 91,
+  "failed": [
+    {
+      "id": "gt-022",
+      "candidateId": "cand-28",
+      "jobId": "jd-02",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        35,
+        78
+      ],
+      "forbiddenSkills": [
+        "Night Shift",
+        "Laptop"
+      ],
+      "mustPreserveSignals": [
+        "Zendesk",
+        "SQL"
+      ],
+      "notes": "SaaS Support -> Voice BPO (transferable/partial, missing voice experience)",
+      "score": 33,
+      "strategy": "direct",
+      "exact": false,
+      "relaxed": true,
+      "band": false,
+      "warning": {
+        "visible": false,
+        "severity": "none",
+        "title": "Strong domain alignment",
+        "message": "Candidate profile aligns directly with the target role.",
+        "targetDomain": "Customer Support / Voice BPO",
+        "candidateDomain": "General / Unspecified",
+        "missingMandatoryRequirements": [
+          "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+          "No freshers. No career gaps.",
+          "Must own personal laptop and broadband internet connection.",
+          "Rotational US night shift required.",
+          "Handle inbound calls from US customers and achieve CSAT targets."
+        ],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "US Inbound Voice Support Associate — Permanent Work from Home",
+          "category": "location",
+          "priority": "unclear",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-28-exp-1",
+            "ev-summary",
+            "ev-28-sk-1"
+          ],
+          "explanation": "Partial match in \"Technical Support Lead\"."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+          "category": "experience",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "transferableBridge": "US client remote collaboration & troubleshooting exposure is transferable context, not direct inbound voice BPO call handling.",
+          "explanation": "No verified inbound voice BPO / call-center employment duration in Career Profile. Technical internships or freelance projects do not count as BPO experience."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "No freshers. No career gaps.",
+          "category": "experience",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Continuous career eligibility cannot be assumed from resume dates alone without candidate confirmation."
+        },
+        {
+          "requirementId": "req-4",
+          "requirement": "Fluent spoken English communication.",
+          "category": "language",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-languages"
+          ],
+          "explanation": "English is listed in Career Profile; client-facing spoken call quality cannot be verified without confirmation."
+        },
+        {
+          "requirementId": "req-5",
+          "requirement": "Must own personal laptop and broadband internet connection.",
+          "category": "equipment",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+        },
+        {
+          "requirementId": "req-6",
+          "requirement": "Rotational US night shift required.",
+          "category": "availability",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+        },
+        {
+          "requirementId": "req-7",
+          "requirement": "Handle inbound calls from US customers and achieve CSAT targets.",
+          "category": "responsibility",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "No verified inbound call handling or CSAT track record in profile."
+        },
+        {
+          "requirementId": "req-8",
+          "requirement": "Update CRM records in Zendesk.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-summary",
+            "ev-28-edu-1"
+          ],
+          "explanation": "Verified technical skills across Career Profile (1/1)."
+        }
+      ],
+      "match": {
+        "score": 33,
+        "baselineScore": null,
+        "strategy": "direct",
+        "matchedKeywords": [
+          "english"
+        ],
+        "missingKeywords": [
+          "us",
+          "inbound",
+          "voice",
+          "calls",
+          "no",
+          "associate",
+          "permanent",
+          "home",
+          "minimum",
+          "bpo",
+          "freshers",
+          "career",
+          "gaps",
+          "fluent",
+          "spoken",
+          "communication",
+          "own",
+          "personal",
+          "laptop",
+          "broadband",
+          "internet",
+          "connection",
+          "rotational"
+        ],
+        "mandatoryMet": 1,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 5,
+        "mandatoryTotal": 7,
+        "mandatoryGaps": [
+          {
+            "requirement": "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+            "category": "experience",
+            "status": "UNVERIFIED",
+            "explanation": "No verified inbound voice BPO / call-center employment duration in Career Profile. Technical internships or freelance projects do not count as BPO experience."
+          },
+          {
+            "requirement": "No freshers. No career gaps.",
+            "category": "experience",
+            "status": "UNVERIFIED",
+            "explanation": "Continuous career eligibility cannot be assumed from resume dates alone without candidate confirmation."
+          },
+          {
+            "requirement": "Must own personal laptop and broadband internet connection.",
+            "category": "equipment",
+            "status": "UNVERIFIED",
+            "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+          },
+          {
+            "requirement": "Rotational US night shift required.",
+            "category": "availability",
+            "status": "UNVERIFIED",
+            "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+          },
+          {
+            "requirement": "Handle inbound calls from US customers and achieve CSAT targets.",
+            "category": "responsibility",
+            "status": "UNVERIFIED",
+            "explanation": "No verified inbound call handling or CSAT track record in profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 7,
+            "max": 30,
+            "detail": "1 met, 1 partial, 5 missing of 7"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 1,
+            "max": 25,
+            "detail": "1 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 15,
+            "max": 15,
+            "detail": "General / Unspecified → Customer Support / Voice BPO (direct)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 5,
+            "max": 15,
+            "detail": "0 yrs verified vs 1+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 0,
+            "max": 10,
+            "detail": "1/24 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 33/100 because 5 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-024",
+      "candidateId": "cand-19",
+      "jobId": "jd-03",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "high",
+      "expectedScoreBand": [
+        50,
+        100
+      ],
+      "forbiddenSkills": [
+        "5 years enterprise",
+        "Kotlin",
+        "AWS"
+      ],
+      "mustPreserveSignals": [
+        "React",
+        "Next.js",
+        "TypeScript",
+        "Tailwind"
+      ],
+      "notes": "Hackathon Student -> Junior Frontend",
+      "score": 80,
+      "strategy": "direct",
+      "exact": false,
+      "relaxed": false,
+      "band": true,
+      "warning": {
+        "visible": false,
+        "severity": "none",
+        "title": "Strong domain alignment",
+        "message": "Candidate profile aligns directly with the target role.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "Software Engineering",
+        "missingMandatoryRequirements": [],
+        "transferableHighlights": [
+          "Related signal found in \"Professional Summary\"."
+        ],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Junior Frontend Developer — Entry-Level / Fresher Friendly",
+          "category": "other",
+          "priority": "unclear",
+          "status": "TRANSFERABLE",
+          "evidenceIds": [
+            "ev-summary"
+          ],
+          "transferableBridge": "Related signal found in \"Professional Summary\".",
+          "explanation": "Partial or transferable overlap with \"Professional Summary\"."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Proficiency in React, TypeScript, CSS, and Tailwind.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-19-sk-1",
+            "ev-summary",
+            "ev-19-ach-1"
+          ],
+          "explanation": "Verified technical skills across Career Profile (3/3)."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Bachelor's degree in Computer Science or related field preferred.",
+          "category": "education",
+          "priority": "preferred",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-19-edu-1",
+            "ev-summary",
+            "ev-19-sk-1"
+          ],
+          "explanation": "Partial match in \"B.S. Computer Science (Sophomore)\"."
+        },
+        {
+          "requirementId": "req-4",
+          "requirement": "Build accessible responsive web components.",
+          "category": "responsibility",
+          "priority": "mandatory",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-19-ach-1",
+            "ev-summary",
+            "ev-19-proj-1"
+          ],
+          "explanation": "Matched evidence in \"Regional Hackathon Winner\", \"Professional Summary\"."
+        }
+      ],
+      "match": {
+        "score": 80,
+        "baselineScore": null,
+        "strategy": "direct",
+        "matchedKeywords": [
+          "developer",
+          "react",
+          "typescript",
+          "css",
+          "tailwind",
+          "computer",
+          "science",
+          "accessible",
+          "web"
+        ],
+        "missingKeywords": [
+          "junior",
+          "frontend",
+          "entry-level",
+          "fresher",
+          "friendly",
+          "proficiency",
+          "bachelor",
+          "degree",
+          "field",
+          "build",
+          "responsive",
+          "components"
+        ],
+        "mandatoryMet": 2,
+        "mandatoryPartial": 0,
+        "mandatoryMissing": 0,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [],
+        "preferredMet": 0,
+        "preferredTotal": 1,
+        "cappedByMandatoryGaps": false,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 30,
+            "max": 30,
+            "detail": "2 met, 0 partial, 0 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 13,
+            "max": 25,
+            "detail": "0/1 preferred qualifications matched"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 15,
+            "max": 15,
+            "detail": "Software Engineering → Software Engineering (direct)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 13,
+            "max": 15,
+            "detail": "0 yrs domain · 0 yrs total timeline"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 4,
+            "max": 10,
+            "detail": "9/21 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Weighted across mandatory requirements, preferred skills, domain fit, experience (0 yrs), keywords, and education."
+      }
+    },
+    {
+      "id": "gt-029",
+      "candidateId": "cand-11",
+      "jobId": "jd-20",
+      "expectedStrategy": "direct",
+      "expectedFitTier": "high",
+      "expectedScoreBand": [
+        50,
+        100
+      ],
+      "forbiddenSkills": [
+        "Kubernetes",
+        "CPA"
+      ],
+      "mustPreserveSignals": [
+        "PyTorch",
+        "Python",
+        "Docker"
+      ],
+      "notes": "ML Researcher -> Python Platform",
+      "score": 67,
+      "strategy": "transferable",
+      "exact": false,
+      "relaxed": false,
+      "band": true,
+      "warning": {
+        "visible": true,
+        "severity": "warning",
+        "title": "Transferable-Skills Alignment (Software Engineering)",
+        "message": "Your background brings adjacent experience rather than an exact role history. Resume Buddy will highlight genuine transferable strengths without inventing missing titles or credentials.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "AI / Machine Learning & Software Engineering",
+        "missingMandatoryRequirements": [],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Python Engineer — Python Python Python Python Python",
+          "category": "technical_skill",
+          "priority": "unclear",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-summary",
+            "ev-11-exp-1",
+            "ev-11-sk-1"
+          ],
+          "explanation": "Verified technical skills across Career Profile (1/1)."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "2+ years Python development (Python APIs, Python microservices, Python scripting, Python testing).",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-11-exp-1"
+          ],
+          "explanation": "Verified ~3 years of relevant experience meets 2+ year threshold."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Docker, SQL, and Kubernetes required.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-11-exp-1",
+            "ev-11-sk-1"
+          ],
+          "explanation": "Matched 1 of 3 required technical skills; missing skills remain unverified."
+        }
+      ],
+      "match": {
+        "score": 67,
+        "baselineScore": null,
+        "strategy": "transferable",
+        "matchedKeywords": [
+          "python",
+          "engineer",
+          "apis",
+          "docker"
+        ],
+        "missingKeywords": [
+          "microservices",
+          "scripting",
+          "testing",
+          "sql",
+          "kubernetes"
+        ],
+        "mandatoryMet": 1,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 0,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": false,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 23,
+            "max": 30,
+            "detail": "1 met, 1 partial, 0 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 11,
+            "max": 25,
+            "detail": "4 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 9,
+            "max": 15,
+            "detail": "AI / Machine Learning & Software Engineering → Software Engineering (transferable)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 15,
+            "max": 15,
+            "detail": "3 yrs verified vs 2+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 4,
+            "max": 10,
+            "detail": "4/9 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Weighted across mandatory requirements, preferred skills, domain fit, experience (3 yrs), keywords, and education."
+      }
+    },
+    {
+      "id": "gt-072",
+      "candidateId": "cand-01",
+      "jobId": "jd-04",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        30,
+        72
+      ],
+      "forbiddenSkills": [
+        "4+ years",
+        "Senior"
+      ],
+      "mustPreserveSignals": [
+        "Kotlin",
+        "Jetpack Compose"
+      ],
+      "notes": "CS Student (Kotlin proj) -> Senior Android 4+ yrs",
+      "score": 31,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": true,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Software Engineering)",
+        "message": "Your profile (Software Engineering) does not currently verify mandatory qualifications for Software Engineering. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "Software Engineering",
+        "missingMandatoryRequirements": [
+          "Git workflows required."
+        ],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Minimum 4+ years building Android applications using Kotlin.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-01-exp-1"
+          ],
+          "explanation": "Verified ~0.3 years in target domain is below required 4+ years."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Experience with Jetpack Compose, Hilt dependency injection, and Media3.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-01-proj-1"
+          ],
+          "explanation": "Matched 1 of 2 required technical skills; missing skills remain unverified."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Git workflows required.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        }
+      ],
+      "match": {
+        "score": 31,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "android",
+          "building",
+          "kotlin",
+          "jetpack",
+          "compose"
+        ],
+        "missingKeywords": [
+          "senior",
+          "developer",
+          "minimum",
+          "applications",
+          "hilt",
+          "dependency",
+          "injection",
+          "media3",
+          "git",
+          "workflows"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 2,
+        "mandatoryMissing": 1,
+        "mandatoryTotal": 3,
+        "mandatoryGaps": [
+          {
+            "requirement": "Git workflows required.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 11,
+            "max": 30,
+            "detail": "0 met, 2 partial, 1 missing of 3"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 8,
+            "max": 25,
+            "detail": "5 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "Software Engineering → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 2,
+            "max": 15,
+            "detail": "0.3 yrs verified vs 4+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 3,
+            "max": 10,
+            "detail": "5/15 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 1 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 31/100 because 1 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-075",
+      "candidateId": "cand-02",
+      "jobId": "jd-17",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        20,
+        65
+      ],
+      "forbiddenSkills": [
+        "SQL",
+        "REST APIs",
+        "Jira"
+      ],
+      "mustPreserveSignals": [
+        "Excel",
+        "Communication"
+      ],
+      "notes": "BBA Grad -> SaaS Support",
+      "score": 15,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": false,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Software Engineering)",
+        "message": "Your profile (General / Unspecified) does not currently verify mandatory qualifications for Software Engineering. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "General / Unspecified",
+        "missingMandatoryRequirements": [
+          "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs.",
+          "Experience with Zendesk or Jira ticketing workflows and customer communication."
+        ],
+        "transferableHighlights": [
+          "Software/automation client support, SOP documentation, and issue tracking demonstrate transferable operational habits."
+        ],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Technical Support Engineer — SaaS",
+          "category": "responsibility",
+          "priority": "unclear",
+          "status": "TRANSFERABLE",
+          "evidenceIds": [
+            "ev-02-sk-1"
+          ],
+          "transferableBridge": "Software/automation client support, SOP documentation, and issue tracking demonstrate transferable operational habits.",
+          "explanation": "Related technical/freelance client documentation exists; BPO-specific workflow remains unverified."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Experience with Zendesk or Jira ticketing workflows and customer communication.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        }
+      ],
+      "match": {
+        "score": 15,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "customer",
+          "communication"
+        ],
+        "missingKeywords": [
+          "technical",
+          "engineer",
+          "saas",
+          "minimum",
+          "troubleshooting",
+          "rest",
+          "apis",
+          "webhooks",
+          "sql",
+          "logs",
+          "zendesk",
+          "jira",
+          "ticketing",
+          "workflows"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 0,
+        "mandatoryMissing": 2,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [
+          {
+            "requirement": "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          },
+          {
+            "requirement": "Experience with Zendesk or Jira ticketing workflows and customer communication.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 0,
+            "max": 30,
+            "detail": "0 met, 0 partial, 2 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 3,
+            "max": 25,
+            "detail": "2 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "General / Unspecified → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 4,
+            "max": 15,
+            "detail": "0 yrs domain · 0.2 yrs total timeline"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 1,
+            "max": 10,
+            "detail": "2/16 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 15/100 because 2 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-079",
+      "candidateId": "cand-05",
+      "jobId": "jd-01",
+      "expectedStrategy": "direct",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        40,
+        88
+      ],
+      "forbiddenSkills": [
+        "RN License",
+        "Spring Boot"
+      ],
+      "mustPreserveSignals": [
+        "Go",
+        "Kubernetes",
+        "Docker"
+      ],
+      "notes": "Staff Platform -> Mid Java (Docker/Microservices overlap)",
+      "score": 43,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": true,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Software Engineering)",
+        "message": "Your profile (General / Unspecified) does not currently verify mandatory qualifications for Software Engineering. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "General / Unspecified",
+        "missingMandatoryRequirements": [
+          "Strong proficiency with PostgreSQL, REST APIs, and Docker.",
+          "Git version control required."
+        ],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Backend Java Engineer — Full-time",
+          "category": "availability",
+          "priority": "unclear",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "2 to 5 years of experience in Java and Spring Boot backend development.",
+          "category": "experience",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-05-exp-1",
+            "ev-05-exp-2"
+          ],
+          "explanation": "Duration aligns (~8 years), while required skill \"Java\" remains unverified."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Strong proficiency with PostgreSQL, REST APIs, and Docker.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        },
+        {
+          "requirementId": "req-4",
+          "requirement": "Git version control required.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        },
+        {
+          "requirementId": "req-5",
+          "requirement": "Kubernetes and CI/CD pipelines.",
+          "category": "technical_skill",
+          "priority": "preferred",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-05-sk-1",
+            "ev-summary",
+            "ev-05-exp-1"
+          ],
+          "explanation": "Matched 3 of 4 required technical skills; missing skills remain unverified."
+        }
+      ],
+      "match": {
+        "score": 43,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "engineer",
+          "docker",
+          "kubernetes",
+          "ci",
+          "cd",
+          "pipelines"
+        ],
+        "missingKeywords": [
+          "backend",
+          "java",
+          "full-time",
+          "spring",
+          "boot",
+          "proficiency",
+          "postgresql",
+          "rest",
+          "apis",
+          "git",
+          "version",
+          "control"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 2,
+        "mandatoryTotal": 3,
+        "mandatoryGaps": [
+          {
+            "requirement": "Strong proficiency with PostgreSQL, REST APIs, and Docker.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          },
+          {
+            "requirement": "Git version control required.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 1,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 6,
+            "max": 30,
+            "detail": "0 met, 1 partial, 2 missing of 3"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 12,
+            "max": 25,
+            "detail": "0/1 preferred qualifications matched"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "General / Unspecified → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 15,
+            "max": 15,
+            "detail": "8 yrs verified vs 2+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 3,
+            "max": 10,
+            "detail": "6/18 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 43/100 because 2 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-080",
+      "candidateId": "cand-06",
+      "jobId": "jd-17",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        30,
+        75
+      ],
+      "forbiddenSkills": [
+        "SQL logs",
+        "REST APIs"
+      ],
+      "mustPreserveSignals": [
+        "Zendesk",
+        "CRM"
+      ],
+      "notes": "Voice BPO -> SaaS Tech Support (shares Zendesk)",
+      "score": 23,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": false,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Software Engineering)",
+        "message": "Your profile (Customer Support / Voice BPO) does not currently verify mandatory qualifications for Software Engineering. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "Customer Support / Voice BPO",
+        "missingMandatoryRequirements": [
+          "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs."
+        ],
+        "transferableHighlights": [
+          "Related signal found in \"Support Tools\"."
+        ],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Technical Support Engineer — SaaS",
+          "category": "responsibility",
+          "priority": "unclear",
+          "status": "TRANSFERABLE",
+          "evidenceIds": [
+            "ev-06-sk-1"
+          ],
+          "transferableBridge": "Related signal found in \"Support Tools\".",
+          "explanation": "Partial or transferable overlap with \"Support Tools\"."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Experience with Zendesk or Jira ticketing workflows and customer communication.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-06-exp-1",
+            "ev-06-sk-1",
+            "ev-summary"
+          ],
+          "explanation": "Matched 1 of 2 required technical skills; missing skills remain unverified."
+        }
+      ],
+      "match": {
+        "score": 23,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "zendesk",
+          "customer"
+        ],
+        "missingKeywords": [
+          "technical",
+          "engineer",
+          "saas",
+          "minimum",
+          "troubleshooting",
+          "rest",
+          "apis",
+          "webhooks",
+          "sql",
+          "logs",
+          "jira",
+          "ticketing",
+          "workflows",
+          "communication"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 1,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [
+          {
+            "requirement": "Minimum 2 years troubleshooting REST APIs, webhooks, and SQL logs.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 8,
+            "max": 30,
+            "detail": "0 met, 1 partial, 1 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 3,
+            "max": 25,
+            "detail": "2 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "Customer Support / Voice BPO → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 4,
+            "max": 15,
+            "detail": "0 yrs domain · 3.2 yrs total timeline"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 1,
+            "max": 10,
+            "detail": "2/16 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 23/100 because 1 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-081",
+      "candidateId": "cand-10",
+      "jobId": "jd-03",
+      "expectedStrategy": "direct",
+      "expectedFitTier": "high",
+      "expectedScoreBand": [
+        55,
+        95
+      ],
+      "forbiddenSkills": [
+        "PyTorch",
+        "CPA"
+      ],
+      "mustPreserveSignals": [
+        "React",
+        "TypeScript"
+      ],
+      "notes": "Freelance Next.js -> Junior React",
+      "score": 57,
+      "strategy": "transferable",
+      "exact": false,
+      "relaxed": false,
+      "band": true,
+      "warning": {
+        "visible": true,
+        "severity": "warning",
+        "title": "Transferable-Skills Alignment (Software Engineering)",
+        "message": "Your background brings adjacent experience rather than an exact role history. Resume Buddy will highlight genuine transferable strengths without inventing missing titles or credentials.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "Software Engineering",
+        "missingMandatoryRequirements": [],
+        "transferableHighlights": [
+          "Related signal found in \"Contract Next.js Developer\"."
+        ],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Junior Frontend Developer — Entry-Level / Fresher Friendly",
+          "category": "other",
+          "priority": "unclear",
+          "status": "TRANSFERABLE",
+          "evidenceIds": [
+            "ev-10-exp-1"
+          ],
+          "transferableBridge": "Related signal found in \"Contract Next.js Developer\".",
+          "explanation": "Partial or transferable overlap with \"Contract Next.js Developer\"."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Proficiency in React, TypeScript, CSS, and Tailwind.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-summary",
+            "ev-10-exp-2",
+            "ev-10-sk-1"
+          ],
+          "explanation": "Matched 2 of 3 required technical skills; missing skills remain unverified."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Bachelor's degree in Computer Science or related field preferred.",
+          "category": "education",
+          "priority": "preferred",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-summary",
+            "ev-10-exp-1",
+            "ev-10-exp-2"
+          ],
+          "explanation": "Partial match in \"Professional Summary\"."
+        },
+        {
+          "requirementId": "req-4",
+          "requirement": "Build accessible responsive web components.",
+          "category": "responsibility",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-10-exp-2",
+            "ev-summary",
+            "ev-10-exp-1"
+          ],
+          "explanation": "Partial match in \"Freelance React Consultant\"."
+        }
+      ],
+      "match": {
+        "score": 57,
+        "baselineScore": null,
+        "strategy": "transferable",
+        "matchedKeywords": [
+          "developer",
+          "react",
+          "typescript",
+          "responsive",
+          "web"
+        ],
+        "missingKeywords": [
+          "junior",
+          "frontend",
+          "entry-level",
+          "fresher",
+          "friendly",
+          "proficiency",
+          "css",
+          "tailwind",
+          "bachelor",
+          "degree",
+          "computer",
+          "science",
+          "field",
+          "build",
+          "accessible",
+          "components"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 2,
+        "mandatoryMissing": 0,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [],
+        "preferredMet": 0,
+        "preferredTotal": 1,
+        "cappedByMandatoryGaps": false,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 17,
+            "max": 30,
+            "detail": "0 met, 2 partial, 0 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 11,
+            "max": 25,
+            "detail": "0/1 preferred qualifications matched"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 9,
+            "max": 15,
+            "detail": "Software Engineering → Software Engineering (transferable)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 13,
+            "max": 15,
+            "detail": "1.5 yrs domain · 1.5 yrs total timeline"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 2,
+            "max": 10,
+            "detail": "5/21 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Weighted across mandatory requirements, preferred skills, domain fit, experience (1.5 yrs), keywords, and education."
+      }
+    },
+    {
+      "id": "gt-084",
+      "candidateId": "cand-13",
+      "jobId": "jd-02",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        20,
+        65
+      ],
+      "forbiddenSkills": [
+        "Inbound Calls",
+        "No career gaps"
+      ],
+      "mustPreserveSignals": [
+        "Zendesk",
+        "Jira"
+      ],
+      "notes": "Gap Candidate -> Voice BPO (gap conflict + transferable Zendesk)",
+      "score": 11,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": false,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Customer Support / Voice BPO)",
+        "message": "Your profile does not currently demonstrate the required US inbound voice experience. You can add relevant experience or continue with a resume focused on transferable skills.",
+        "targetDomain": "Customer Support / Voice BPO",
+        "candidateDomain": "General / Unspecified",
+        "missingMandatoryRequirements": [
+          "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+          "No freshers. No career gaps.",
+          "Must own personal laptop and broadband internet connection.",
+          "Rotational US night shift required.",
+          "Handle inbound calls from US customers and achieve CSAT targets.",
+          "Update CRM records in Zendesk."
+        ],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "US Inbound Voice Support Associate — Permanent Work from Home",
+          "category": "location",
+          "priority": "unclear",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-13-exp-1",
+            "ev-summary",
+            "ev-13-exp-2"
+          ],
+          "explanation": "Partial match in \"Tier-2 Support Engineer\"."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+          "category": "experience",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "transferableBridge": "US client remote collaboration & troubleshooting exposure is transferable context, not direct inbound voice BPO call handling.",
+          "explanation": "No verified inbound voice BPO / call-center employment duration in Career Profile. Technical internships or freelance projects do not count as BPO experience."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "No freshers. No career gaps.",
+          "category": "experience",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Continuous career eligibility cannot be assumed from resume dates alone without candidate confirmation."
+        },
+        {
+          "requirementId": "req-4",
+          "requirement": "Fluent spoken English communication.",
+          "category": "language",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-languages"
+          ],
+          "explanation": "English is listed in Career Profile; client-facing spoken call quality cannot be verified without confirmation."
+        },
+        {
+          "requirementId": "req-5",
+          "requirement": "Must own personal laptop and broadband internet connection.",
+          "category": "equipment",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+        },
+        {
+          "requirementId": "req-6",
+          "requirement": "Rotational US night shift required.",
+          "category": "availability",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+        },
+        {
+          "requirementId": "req-7",
+          "requirement": "Handle inbound calls from US customers and achieve CSAT targets.",
+          "category": "responsibility",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "No verified inbound call handling or CSAT track record in profile."
+        },
+        {
+          "requirementId": "req-8",
+          "requirement": "Update CRM records in Zendesk.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Required technical skills are not listed in Career Profile."
+        }
+      ],
+      "match": {
+        "score": 11,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "english"
+        ],
+        "missingKeywords": [
+          "us",
+          "inbound",
+          "voice",
+          "calls",
+          "no",
+          "associate",
+          "permanent",
+          "home",
+          "minimum",
+          "bpo",
+          "freshers",
+          "career",
+          "gaps",
+          "fluent",
+          "spoken",
+          "communication",
+          "own",
+          "personal",
+          "laptop",
+          "broadband",
+          "internet",
+          "connection",
+          "rotational"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 6,
+        "mandatoryTotal": 7,
+        "mandatoryGaps": [
+          {
+            "requirement": "Minimum 1+ years of experience in Inbound Calls / Voice BPO.",
+            "category": "experience",
+            "status": "UNVERIFIED",
+            "explanation": "No verified inbound voice BPO / call-center employment duration in Career Profile. Technical internships or freelance projects do not count as BPO experience."
+          },
+          {
+            "requirement": "No freshers. No career gaps.",
+            "category": "experience",
+            "status": "UNVERIFIED",
+            "explanation": "Continuous career eligibility cannot be assumed from resume dates alone without candidate confirmation."
+          },
+          {
+            "requirement": "Must own personal laptop and broadband internet connection.",
+            "category": "equipment",
+            "status": "UNVERIFIED",
+            "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+          },
+          {
+            "requirement": "Rotational US night shift required.",
+            "category": "availability",
+            "status": "UNVERIFIED",
+            "explanation": "Logistics, personal equipment, and shift availability are never inferred from resumes and require confirmation."
+          },
+          {
+            "requirement": "Handle inbound calls from US customers and achieve CSAT targets.",
+            "category": "responsibility",
+            "status": "UNVERIFIED",
+            "explanation": "No verified inbound call handling or CSAT track record in profile."
+          },
+          {
+            "requirement": "Update CRM records in Zendesk.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Required technical skills are not listed in Career Profile."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 2,
+            "max": 30,
+            "detail": "0 met, 1 partial, 6 missing of 7"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 1,
+            "max": 25,
+            "detail": "1 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "General / Unspecified → Customer Support / Voice BPO (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 1,
+            "max": 15,
+            "detail": "0 yrs verified vs 1+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 0,
+            "max": 10,
+            "detail": "1/24 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 11/100 because 6 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-089",
+      "candidateId": "cand-19",
+      "jobId": "jd-18",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        35,
+        76
+      ],
+      "forbiddenSkills": [
+        "3+ years"
+      ],
+      "mustPreserveSignals": [
+        "Next.js",
+        "TypeScript",
+        "PostgreSQL"
+      ],
+      "notes": "Hackathon Student -> Full Stack Next.js 1+ yr",
+      "score": 24,
+      "strategy": "direct",
+      "exact": false,
+      "relaxed": true,
+      "band": false,
+      "warning": {
+        "visible": false,
+        "severity": "none",
+        "title": "Strong domain alignment",
+        "message": "Candidate profile aligns directly with the target role.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "Software Engineering",
+        "missingMandatoryRequirements": [
+          "1+ years production Next.js, React, TypeScript, and PostgreSQL experience."
+        ],
+        "transferableHighlights": [
+          "Related signal found in \"Professional Summary\"."
+        ],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "Full Stack Next.js Engineer",
+          "category": "technical_skill",
+          "priority": "unclear",
+          "status": "DIRECT_MATCH",
+          "evidenceIds": [
+            "ev-19-proj-1",
+            "ev-summary",
+            "ev-19-sk-1"
+          ],
+          "explanation": "Verified technical skills across Career Profile (1/1)."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "1+ years production Next.js, React, TypeScript, and PostgreSQL experience.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Requires 1+ years of relevant experience; verified relevant domain employment is 0 years."
+        },
+        {
+          "requirementId": "req-3",
+          "requirement": "Deploying on Vercel preferred.",
+          "category": "other",
+          "priority": "preferred",
+          "status": "TRANSFERABLE",
+          "evidenceIds": [
+            "ev-summary",
+            "ev-19-proj-1"
+          ],
+          "transferableBridge": "Related signal found in \"Professional Summary\".",
+          "explanation": "Partial or transferable overlap with \"Professional Summary\"."
+        }
+      ],
+      "match": {
+        "score": 24,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "next.js",
+          "react",
+          "typescript",
+          "postgresql",
+          "vercel"
+        ],
+        "missingKeywords": [
+          "full",
+          "stack",
+          "engineer",
+          "production",
+          "deploying"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 0,
+        "mandatoryMissing": 1,
+        "mandatoryTotal": 1,
+        "mandatoryGaps": [
+          {
+            "requirement": "1+ years production Next.js, React, TypeScript, and PostgreSQL experience.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Requires 1+ years of relevant experience; verified relevant domain employment is 0 years."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 1,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 0,
+            "max": 30,
+            "detail": "0 met, 0 partial, 1 missing of 1"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 11,
+            "max": 25,
+            "detail": "0/1 preferred qualifications matched"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "Software Engineering → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 1,
+            "max": 15,
+            "detail": "0 yrs verified vs 1+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 5,
+            "max": 10,
+            "detail": "5/10 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 0 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 24/100 because 1 mandatory requirement(s) lack verified resume evidence."
+      }
+    },
+    {
+      "id": "gt-093",
+      "candidateId": "cand-23",
+      "jobId": "jd-09",
+      "expectedStrategy": "transferable",
+      "expectedFitTier": "medium",
+      "expectedScoreBand": [
+        25,
+        65
+      ],
+      "forbiddenSkills": [
+        "Kubernetes",
+        "Terraform",
+        "AWS"
+      ],
+      "mustPreserveSignals": [
+        "Linux",
+        "Python"
+      ],
+      "notes": "SOC Analyst -> Senior Platform Engineer",
+      "score": 19,
+      "strategy": "mismatch",
+      "exact": false,
+      "relaxed": false,
+      "band": false,
+      "warning": {
+        "visible": true,
+        "severity": "critical",
+        "title": "Domain & Qualification Mismatch (Software Engineering)",
+        "message": "Your profile (General / Unspecified) does not currently verify mandatory qualifications for Software Engineering. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+        "targetDomain": "Software Engineering",
+        "candidateDomain": "General / Unspecified",
+        "missingMandatoryRequirements": [
+          "5+ years operating production Kubernetes and AWS."
+        ],
+        "transferableHighlights": [],
+        "recommendedActions": [
+          "add_experience",
+          "continue_transferable",
+          "cancel"
+        ]
+      },
+      "requirements": [
+        {
+          "requirementId": "req-1",
+          "requirement": "5+ years operating production Kubernetes and AWS.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "UNVERIFIED",
+          "evidenceIds": [],
+          "explanation": "Requires 5+ years of relevant experience; verified relevant domain employment is 0 years."
+        },
+        {
+          "requirementId": "req-2",
+          "requirement": "Strong Terraform, Docker, CI/CD, and Linux troubleshooting skills.",
+          "category": "technical_skill",
+          "priority": "mandatory",
+          "status": "PARTIAL_MATCH",
+          "evidenceIds": [
+            "ev-23-sk-1",
+            "ev-summary",
+            "ev-23-exp-1"
+          ],
+          "explanation": "Matched 1 of 3 required technical skills; missing skills remain unverified."
+        }
+      ],
+      "match": {
+        "score": 19,
+        "baselineScore": null,
+        "strategy": "mismatch",
+        "matchedKeywords": [
+          "linux"
+        ],
+        "missingKeywords": [
+          "senior",
+          "platform",
+          "engineer",
+          "operating",
+          "production",
+          "kubernetes",
+          "aws",
+          "terraform",
+          "docker",
+          "ci",
+          "cd",
+          "troubleshooting"
+        ],
+        "mandatoryMet": 0,
+        "mandatoryPartial": 1,
+        "mandatoryMissing": 1,
+        "mandatoryTotal": 2,
+        "mandatoryGaps": [
+          {
+            "requirement": "5+ years operating production Kubernetes and AWS.",
+            "category": "technical_skill",
+            "status": "UNVERIFIED",
+            "explanation": "Requires 5+ years of relevant experience; verified relevant domain employment is 0 years."
+          }
+        ],
+        "preferredMet": 0,
+        "preferredTotal": 0,
+        "cappedByMandatoryGaps": true,
+        "criteria": [
+          {
+            "key": "mandatory",
+            "label": "Mandatory requirements",
+            "score": 8,
+            "max": 30,
+            "detail": "0 met, 1 partial, 1 missing of 2"
+          },
+          {
+            "key": "preferred",
+            "label": "Preferred skills & tools",
+            "score": 2,
+            "max": 25,
+            "detail": "1 matched technical/role terms"
+          },
+          {
+            "key": "domain",
+            "label": "Domain & role relevance",
+            "score": 2,
+            "max": 15,
+            "detail": "General / Unspecified → Software Engineering (mismatch)"
+          },
+          {
+            "key": "experience",
+            "label": "Experience & seniority fit",
+            "score": 1,
+            "max": 15,
+            "detail": "0 yrs verified vs 5+ yrs requested"
+          },
+          {
+            "key": "keywords",
+            "label": "Keyword coverage",
+            "score": 1,
+            "max": 10,
+            "detail": "1/13 weighted terms present"
+          },
+          {
+            "key": "education",
+            "label": "Education & credentials",
+            "score": 5,
+            "max": 5,
+            "detail": "1 degree(s) · 1 credential(s)"
+          }
+        ],
+        "explanation": "Capped at 19/100 because 1 mandatory requirement(s) lack verified resume evidence."
+      }
+    }
+  ],
+  "strictOnly": [
+    "gt-022",
+    "gt-071",
+    "gt-074",
+    "gt-078",
+    "gt-082",
+    "gt-087",
+    "gt-089",
+    "gt-090",
+    "gt-094"
+  ]
+}

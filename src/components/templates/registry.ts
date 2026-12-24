@@ -1,155 +1,153 @@
 import type {
+  ActiveResumeTemplateId,
   PaperSize,
   ResumeLayout,
   ResumeTemplateId,
+  SpacingMode,
   TemplateAtsTier,
 } from "@/types/resume";
+import { ACTIVE_TEMPLATE_IDS, DEFAULT_TEMPLATE_ID } from "@/types/resume";
+
+export { ACTIVE_TEMPLATE_IDS, DEFAULT_TEMPLATE_ID };
+
+export type TemplateAvailability = "available" | "internal" | "deprecated";
+
+export type TemplateCustomizationKey =
+  | "font"
+  | "font_size"
+  | "heading_scale"
+  | "line_height"
+  | "margin_mm"
+  | "section_gap"
+  | "entry_gap"
+  | "paragraph_gap"
+  | "accent_color";
 
 export interface ResumeTemplateSpec {
-  id: ResumeTemplateId;
+  id: ActiveResumeTemplateId;
   name: string;
+  shortName: string;
+  version: string;
+  availability: TemplateAvailability;
+  thumbnailVariant: "portfolio-two-column";
   format: "A4";
   supportedPaperSizes: readonly PaperSize[];
+  supportedCustomizations: readonly TemplateCustomizationKey[];
   columns: number;
-  category: "Portfolio Two-Column" | "ATS-First Single Column" | "Editorial";
+  category: "Portfolio Two-Column";
   atsTier: TemplateAtsTier;
   atsCompatibilityNote: string;
   limitations: string;
   recommendedFor: string;
   defaultTypeface: ResumeLayout["font"];
   defaultAccent: string;
+  defaultConfig: {
+    spacingMode: SpacingMode;
+    paperSize: PaperSize;
+    font: ResumeLayout["font"];
+    accentColor: string;
+  };
   description: string;
   implemented: boolean;
 }
 
-export const DEFAULT_RESUME_TEMPLATE_ID: ResumeTemplateId = "portfolio-v1";
+export const DEFAULT_RESUME_TEMPLATE_ID: ActiveResumeTemplateId = DEFAULT_TEMPLATE_ID;
 
-export const TEMPLATE_REGISTRY = [
+export const TEMPLATE_REGISTRY: readonly ResumeTemplateSpec[] = [
   {
-    id: "portfolio-v1",
-    name: "Portfolio Two-Column A4",
+    id: DEFAULT_TEMPLATE_ID,
+    name: "Portfolio Classic A4",
+    shortName: "Portfolio Classic",
+    version: "2.0.0",
+    availability: "available",
+    thumbnailVariant: "portfolio-two-column",
+    format: "A4",
+    supportedPaperSizes: ["a4", "letter"],
+    supportedCustomizations: [
+      "font",
+      "font_size",
+      "heading_scale",
+      "line_height",
+      "margin_mm",
+      "section_gap",
+      "entry_gap",
+      "paragraph_gap",
+      "accent_color",
+    ],
     columns: 2,
     category: "Portfolio Two-Column",
     atsTier: "two-column",
     atsCompatibilityNote:
-      "Modern column-aware parsers read Left -> Right columns cleanly; some legacy ATS tools prefer single-column layouts.",
+      "Uses logical DOM reading order, Space Grotesk real selectable typography, standard section headings, and extractable hyperlinks.",
     limitations:
-      "Uses two columns (62/38 split). Switch to Classic ATS or Modern Professional for strict legacy single-column portals.",
-    recommendedFor: "Product builders, engineers & designers sharing portfolio links or QR codes",
+      "Uses the canonical two-column portfolio layout (63/37 split) while preserving full Left -> Right text selection and print pagination.",
+    recommendedFor:
+      "Engineering, product, design, student, and professional roles across all experience levels",
     defaultTypeface: "default",
-    defaultAccent: "#4c237a",
+    defaultAccent: "#7f13ec",
+    defaultConfig: {
+      spacingMode: "auto",
+      paperSize: "a4",
+      font: "default",
+      accentColor: "#7f13ec",
+    },
     description:
-      "Editorial two-column layout with scannable sections, vertical divider, and an optional portfolio QR code.",
+      "Original Portfolio System two-column A4 resume with uppercase slate nameplate, underlined section rules, purple skill labels, and optional QR code.",
+    implemented: true,
   },
-  {
-    id: "classic-ats",
-    name: "Classic ATS",
-    columns: 1,
-    category: "ATS-First Single Column",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Single-column linear flow with standard ATS section headings, selectable hyperlinks, and grayscale ink contrast.",
-    limitations: "Prioritizes pure parsing reliability over decorative styling or two-column density.",
-    recommendedFor: "Enterprise portals, Workday/Taleo/Greenhouse, and general applications",
-    defaultTypeface: "default",
-    defaultAccent: "#0f172a",
-    description:
-      "Single-column ATS standard with crisp headings, aligned dates, and predictable reading order.",
-  },
-  {
-    id: "modern-professional",
-    name: "Modern Professional",
-    columns: 1,
-    category: "ATS-First Single Column",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Single-column linear DOM with split header metadata and clean structured work history.",
-    limitations: "Header contact sits opposite the name on print/screen, kept linear in text extraction.",
-    recommendedFor: "Mid-to-senior corporate, product, operations & consulting roles",
-    defaultTypeface: "default",
-    defaultAccent: "#1e3a5f",
-    description:
-      "Refined navy-accent split header paired with structured linear single-column experience blocks.",
-  },
-  {
-    id: "minimal",
-    name: "Minimal",
-    columns: 1,
-    category: "Editorial",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Clean single-column hierarchy without pill boxes, tables, or heavy borders.",
-    limitations: "Quiet typographic hierarchy looks best with concise, well-edited bullets.",
-    recommendedFor: "Designers, writers, analysts & candidates preferring restrained Swiss typography",
-    defaultTypeface: "default",
-    defaultAccent: "#18181b",
-    description:
-      "Swiss-inspired whitespace, crisp hairline rules, and chip-free typographic skill lines.",
-  },
-  {
-    id: "executive",
-    name: "Executive",
-    columns: 1,
-    category: "Editorial",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Single-column linear serif hierarchy leading with Summary, Achievements, and Leadership Experience.",
-    limitations: "Serif typeface and prominent leadership framing suit multi-year track records.",
-    recommendedFor: "Directors, VPs, senior leads & academic-executive candidates",
-    defaultTypeface: "serif",
-    defaultAccent: "#1e293b",
-    description:
-      "Authoritative Source Serif typography, centered nameplate with double rule, and achievement lead.",
-  },
-  {
-    id: "technical",
-    name: "Technical",
-    columns: 1,
-    category: "ATS-First Single Column",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Single-column linear flow with monospace date/stack metadata and skills prioritized at the top.",
-    limitations: "Optimized for technical stacks, repositories, and engineering impact.",
-    recommendedFor: "Software engineers, DevOps, data & security practitioners",
-    defaultTypeface: "default",
-    defaultAccent: "#0f4c5c",
-    description:
-      "Engineering spec-sheet hierarchy elevating core skills, live project links, and clean tabular dates.",
-  },
-  {
-    id: "student",
-    name: "Student and Fresher",
-    columns: 1,
-    category: "ATS-First Single Column",
-    atsTier: "ats-first",
-    atsCompatibilityNote:
-      "Single-column linear layout placing Education, GPA, Coursework, and Projects immediately below Summary.",
-    limitations: "Leads with academics and projects before experience; switch templates once experience grows.",
-    recommendedFor: "University students, recent graduates, internships & entry-level roles",
-    defaultTypeface: "default",
-    defaultAccent: "#334155",
-    description:
-      "Education- and project-first single-column layout highlighting degrees, GPAs, and internships.",
-  },
-  {
-    id: "creative",
-    name: "Creative Professional",
-    columns: 2,
-    category: "Portfolio Two-Column",
-    atsTier: "two-column",
-    atsCompatibilityNote:
-      "Two-column showcase built with grayscale-safe architectural rules and real selectable text.",
-    limitations:
-      "Two-column layout puts Projects above Experience and secondary metadata in a sidebar.",
-    recommendedFor: "UX/UI designers, frontend creatives, portfolio roles & direct recruiter outreach",
-    defaultTypeface: "default",
-    defaultAccent: "#312e81",
-    description:
-      "Architectural two-column showcase with high-contrast monochrome-safe header and project focus.",
-  },
-].map((template) => ({
-  ...template,
-  format: "A4" as const,
-  supportedPaperSizes: ["a4", "letter"] as readonly PaperSize[],
-  implemented: true,
-})) as readonly ResumeTemplateSpec[];
+] as const;
+
+const ACTIVE_SET = new Set<string>(ACTIVE_TEMPLATE_IDS);
+
+/**
+ * Returns only templates ready for user selection (`availability === "available"`
+ * and `implemented === true`). Never returns placeholders or unfinished layouts.
+ */
+export function getAvailableTemplates(): readonly ResumeTemplateSpec[] {
+  return TEMPLATE_REGISTRY.filter(
+    (spec) => spec.implemented && spec.availability === "available"
+  );
+}
+
+/**
+ * Checks whether switching to `targetId` requires resetting any incompatible
+ * formatting preferences (paper size or customization keys) so UI can warn
+ * before dropping incompatible values without silently mutating user data.
+ */
+export function checkTemplateCompatibility(
+  targetId: ActiveResumeTemplateId,
+  layout: ResumeLayout
+): { compatible: boolean; incompatibleFields: string[] } {
+  const spec = findTemplateSpec(targetId);
+  const incompatibleFields: string[] = [];
+  const paper = layout.paper_size ?? "a4";
+  if (!spec.supportedPaperSizes.includes(paper)) {
+    incompatibleFields.push(`Paper size (${paper.toUpperCase()})`);
+  }
+  return {
+    compatible: incompatibleFields.length === 0,
+    incompatibleFields,
+  };
+}
+
+/**
+ * Safely maps any active or legacy saved database template ID
+ * (`portfolio-v1`, `classic-ats`, `modern-professional`, etc.) to `"classic"`.
+ */
+export function resolveActiveTemplateId(
+  raw: string | null | undefined
+): ActiveResumeTemplateId {
+  if (raw && ACTIVE_SET.has(raw)) {
+    return raw as ActiveResumeTemplateId;
+  }
+  return DEFAULT_TEMPLATE_ID;
+}
+
+export function findTemplateSpec(
+  raw?: ResumeTemplateId | string | null
+): ResumeTemplateSpec {
+  const resolved = resolveActiveTemplateId(raw);
+  return (
+    TEMPLATE_REGISTRY.find((spec) => spec.id === resolved) ?? TEMPLATE_REGISTRY[0]
+  );
+}

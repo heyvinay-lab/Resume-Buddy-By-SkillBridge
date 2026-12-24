@@ -1,4 +1,4 @@
-import { formatLinkLabel, safeResumeUrl } from "@/lib/resume/links";
+import { formatLinkLabel, normalizeImportedUrl } from "@/lib/resume/links";
 import type { MasterBankItem, TailoredResumeContact } from "@/types/resume";
 
 /**
@@ -24,7 +24,7 @@ export function formatProjectHeading(
 }
 
 /**
- * Uniformly formats date ranges across all 8 templates, preserving end-date-only
+ * Uniformly formats date ranges across templates, preserving end-date-only
  * education/certification entries (`endDate`) without silent omission.
  */
 export function formatResumeDateRange(
@@ -75,7 +75,7 @@ export function collectSafeResumeLinks(
   const seen = new Set<string>();
   const out: SafeResumeLink[] = [];
   for (const entry of raw) {
-    const safe = safeResumeUrl(entry.url);
+    const safe = normalizeImportedUrl(entry.url);
     if (!safe || seen.has(safe)) continue;
     seen.add(safe);
     out.push({

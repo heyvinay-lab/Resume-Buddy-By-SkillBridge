@@ -12,7 +12,8 @@ export class QuotaError extends Error {
 
 function trustedIp(request: Request): string | null {
   if (process.env.VERCEL !== "1") return null;
-  const address = request.headers.get("x-vercel-forwarded-for")?.trim();
+  const raw = request.headers.get("x-vercel-forwarded-for");
+  const address = raw?.split(",")[0]?.trim();
   return address && isIP(address) ? address : null;
 }
 

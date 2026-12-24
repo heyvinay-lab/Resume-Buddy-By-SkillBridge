@@ -1,24 +1,40 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/config/site";
+import { EDITORIAL_LAST_MODIFIED, SITE_URL } from "@/lib/config/site";
+import { RESUME_GUIDES } from "@/lib/content/guides";
 import { getSupabaseServerClientOrNull } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = [
-    "/",
-    "/preview",
-    "/about",
-    "/help",
-    "/privacy",
-    "/terms",
-    "/contact",
-  ].map((path) => ({
+  const staticEntries: MetadataRoute.Sitemap = (
+    [
+      { path: "/", lastModified: EDITORIAL_LAST_MODIFIED.home, changeFrequency: "weekly", priority: 1.0 },
+      { path: "/how-it-works", lastModified: EDITORIAL_LAST_MODIFIED.howItWorks, changeFrequency: "monthly", priority: 0.85 },
+      { path: "/preview", lastModified: EDITORIAL_LAST_MODIFIED.preview, changeFrequency: "monthly", priority: 0.85 },
+      { path: "/resume-examples", lastModified: EDITORIAL_LAST_MODIFIED.resumeExamples, changeFrequency: "monthly", priority: 0.85 },
+      { path: "/guides", lastModified: EDITORIAL_LAST_MODIFIED.guidesHub, changeFrequency: "weekly", priority: 0.85 },
+      { path: "/about", lastModified: EDITORIAL_LAST_MODIFIED.about, changeFrequency: "monthly", priority: 0.7 },
+      { path: "/help", lastModified: EDITORIAL_LAST_MODIFIED.help, changeFrequency: "monthly", priority: 0.7 },
+      { path: "/privacy", lastModified: EDITORIAL_LAST_MODIFIED.privacy, changeFrequency: "yearly", priority: 0.4 },
+      { path: "/terms", lastModified: EDITORIAL_LAST_MODIFIED.terms, changeFrequency: "yearly", priority: 0.4 },
+      { path: "/contact", lastModified: EDITORIAL_LAST_MODIFIED.contact, changeFrequency: "yearly", priority: 0.5 },
+    ] as const
+  ).map(({ path, ...rest }) => ({
     url: new URL(path, SITE_URL).href,
+    ...rest,
   }));
 
+  const guideEntries: MetadataRoute.Sitemap = RESUME_GUIDES.map((guide) => ({
+    url: new URL(`/guides/${guide.slug}`, SITE_URL).href,
+    lastModified: guide.dateModified,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  const baseEntries = [...staticEntries, ...guideEntries];
+
   const db = getSupabaseServerClientOrNull();
-  if (!db) return staticEntries;
+  if (!db) return baseEntries;
 
   try {
     const result = await db
@@ -27,7 +43,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("published", true)
       .limit(500);
 
-    if (result.error || !result.data) return staticEntries;
+    if (result.error || !result.data) return baseEntries;
 
     const indexedResumes: MetadataRoute.Sitemap = result.data
       .filter((row) => {
@@ -39,8 +55,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         ...(row.updated_at ? { lastModified: row.updated_at } : {}),
       }));
 
-    return [...staticEntries, ...indexedResumes];
+    return [...baseEntries, ...indexedResumes];
   } catch {
-    return staticEntries;
+    return baseEntries;
   }
 }

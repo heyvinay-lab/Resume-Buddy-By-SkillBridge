@@ -66,7 +66,7 @@ export function BrandLoader({
       <div
         role="status"
         aria-live="polite"
-        className={`inline-flex items-center gap-3 rounded-full border border-border/90 bg-surface/95 px-4 py-2.5 shadow-[0_8px_24px_-10px_rgba(20,20,19,0.14)] backdrop-blur-md dark:border-white/[0.11] dark:bg-[#14141B]/95 ${className}`.trim()}
+        className={`rb-liquid-glass inline-flex items-center gap-3 rounded-full border px-4 py-2.5 backdrop-blur-md ${className}`.trim()}
       >
         <Logo size={size ?? 20} motion="loading" className="shrink-0" />
         <span className="text-sm font-medium text-ink-muted">{label}</span>

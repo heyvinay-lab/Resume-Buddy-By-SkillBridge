@@ -1,7 +1,8 @@
 import { Type } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { generateStructuredJson, parseJsonWithZod } from "@/lib/ai/provider";
+import { formatGeminiSchemaOutline, generateStructuredJson, parseJsonWithZod } from "@/lib/ai/provider";
+import { tailorResponseGeminiSchema } from "@/lib/ai/gemini-schemas";
 
 const gemini = vi.hoisted(() => vi.fn());
 
@@ -43,5 +44,14 @@ describe("Structured provider fallback", () => {
     expect(parseJsonWithZod('Here is the JSON:\n{"result":"ok"}\nDone.', z.object({ result: z.string() }))).toEqual({
       result: "ok",
     });
+  });
+
+  it("formats single-value and multi-value enums cleanly without embedded double quotes for Groq JSON outlines", () => {
+    const outline = formatGeminiSchemaOutline(tailorResponseGeminiSchema) as {
+      constraints: { grounding_mode: string };
+      recommended_spacing_mode: string;
+    };
+    expect(outline.constraints.grounding_mode).toBe("strict_master_bank_only");
+    expect(outline.recommended_spacing_mode).not.toContain('"');
   });
 });

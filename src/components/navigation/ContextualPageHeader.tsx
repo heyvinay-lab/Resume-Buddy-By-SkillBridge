@@ -24,7 +24,7 @@ export function ContextualPageHeader({
 }: ContextualPageHeaderProps) {
   return (
     <div
-      className={`mb-6 flex flex-col justify-between gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end dark:border-white/[0.08] print:hidden ${className}`}
+      className={`mb-4 flex flex-col justify-between gap-3 border-b border-border/70 pb-3.5 sm:flex-row sm:items-end dark:border-white/[0.08] print:hidden ${className}`}
     >
       <div className="min-w-0">
         {breadcrumbs && breadcrumbs.length > 0 ? (

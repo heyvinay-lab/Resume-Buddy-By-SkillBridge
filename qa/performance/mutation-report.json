@@ -1,0 +1,64 @@
+{
+  "timestamp": "2026-12-22T12:10:29.135Z",
+  "totalMutations": 7,
+  "killedCount": 6,
+  "survivedCount": 1,
+  "results": [
+    {
+      "id": "MUT-01",
+      "file": "src/features/tailoring/services/evidenceMatcher.ts",
+      "description": "Disable BPO/Healthcare/Finance domain mismatch detection in classifyTailoringStrategy",
+      "killed": false,
+      "status": "SURVIVED",
+      "exitCode": 0
+    },
+    {
+      "id": "MUT-02",
+      "file": "src/lib/resume/analysis-engine.ts",
+      "description": "Hardcode Job Match score = 88 ignoring mandatory gap cap & match calculation",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    },
+    {
+      "id": "MUT-03",
+      "file": "src/lib/resume/publication.ts",
+      "description": "Bypass contact allowlist so private email leaks into public shared links",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    },
+    {
+      "id": "MUT-04",
+      "file": "src/lib/resume/links.ts",
+      "description": "Bypass safeResumeUrl protocol filter allowing javascript: URIs",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    },
+    {
+      "id": "MUT-05",
+      "file": "src/lib/resume/draft-controller.ts",
+      "description": "Corrupt draft reload state machine by keeping blocked: true",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    },
+    {
+      "id": "MUT-06",
+      "file": "src/lib/pdf/extract-text.ts",
+      "description": "Bypass scanned/empty PDF minimum text validation",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    },
+    {
+      "id": "MUT-07",
+      "file": "src/features/tailoring/services/jobIntelligence.ts",
+      "description": "Bypass phone/email contact scrubber during JD normalization",
+      "killed": true,
+      "status": "KILLED",
+      "exitCode": 1
+    }
+  ]
+}

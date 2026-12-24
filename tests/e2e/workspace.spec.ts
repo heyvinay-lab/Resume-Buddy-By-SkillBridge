@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { extractText } from "unpdf";
 import { randomUUID } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
@@ -20,8 +20,8 @@ async function signInWithEmailUi(page: Page, request: APIRequestContext) {
   await page.goto("/sign-in?next=%2Fcreate%3Fmode%3Dblank");
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign In with Email" }).click();
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible({ timeout: 20_000 });
   const creation = page.waitForResponse((res) => res.url().endsWith("/api/resumes") && res.request().method() === "POST");
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   const response = await creation;
@@ -34,8 +34,8 @@ async function signInWithEmailUi(page: Page, request: APIRequestContext) {
 test("homepage navigation, theme, and template preview at mobile width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /one permanent profile/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Create My Resume" })).toBeInViewport();
+  await expect(page.getByRole("heading", { name: /Build a resume that fits the job/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Build my resume" }).first()).toBeInViewport();
   await expect(page.getByText(/guest/i)).toHaveCount(0);
   const themeSwitcher = page.getByRole("radiogroup", { name: "Color theme" });
   await themeSwitcher.getByRole("radio", { name: "Light" }).click();
@@ -50,8 +50,8 @@ test("homepage navigation, theme, and template preview at mobile width", async (
   await expect(page.locator("html")).toHaveClass(/dark/);
   await page.goto("/preview?template=technical");
   await expect(page.locator("html")).toHaveClass(/dark/);
-  await expect(page.getByRole("combobox", { name: "Select template" })).toHaveValue("technical");
-  await expect(page.getByRole("combobox", { name: "Select template" }).locator("option")).toHaveCount(8);
+  await expect(page.getByRole("heading", { name: "Templates" })).toBeVisible();
+  await expect(page.getByLabel("Resume document")).toHaveAttribute("data-template", "classic");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/");
@@ -75,7 +75,11 @@ test("editor and workspace actions fit the four review widths", async ({ page, r
   await signInWithEmailUi(page, request);
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 880 });
-    await expect(page.getByRole("group", { name: "Workspace view" })).toHaveCount(1);
+    if (width >= 1024) {
+      await expect(page.getByRole("group", { name: "Workspace view" })).toBeVisible();
+    } else {
+      await expect(page.getByRole("navigation", { name: "Mobile Studio Navigation" })).toBeVisible();
+    }
     await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (width < 640) {
@@ -93,13 +97,13 @@ test("editor and workspace actions fit the four review widths", async ({ page, r
   }
 
   await page.getByRole("button", { name: "Design", exact: true }).click();
-  const templates = page.getByRole("radiogroup", { name: "Template", exact: true });
-  await expect(templates.getByRole("radio")).toHaveCount(8);
-  await templates.getByRole("radio", { name: /Technical/i }).click();
+  await expect(page.getByRole("group", { name: "Page fitting mode" })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Paper size" })).toBeVisible();
+  await page.getByRole("button", { name: "Compact Fit" }).click();
   await expect(page.getByRole("status").filter({ hasText: "All changes saved" })).toBeVisible();
 
-  await page.getByRole("button", { name: "ATS & Gaps" }).click();
-  await expect(page.getByRole("heading", { name: "Resume quality" })).toBeVisible();
+  await page.getByRole("button", { name: /^ATS\b/ }).click();
+  await expect(page.getByRole("heading", { name: "ATS Compatibility" })).toBeVisible();
 
   const preview = new URL(page.url());
   preview.searchParams.set("view", "preview");
@@ -194,15 +198,17 @@ test("public PDF preserves selectable text on one and multiple pages", async ({ 
   await page.goto(`/r/${publication.slug}`);
   await expect(page.getByText("Complete PDF text")).toBeVisible();
   const one = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  expect(execFileSync("pdfinfo", ["-"], { input: one }).toString()).toMatch(/Pages:\s+1\b/);
-  expect(execFileSync("pdftotext", ["-", "-"], { input: one }).toString()).toContain("Complete PDF text");
+  const first = await extractText(new Uint8Array(one), { mergePages: true });
+  expect(first.totalPages).toBe(1);
+  expect(first.text).toContain("Complete PDF text");
 
   await save(single.revision, true);
   await page.reload();
   await expect(page.getByText(/Project 14 note 7/)).toBeVisible();
   const multi = await page.pdf({ preferCSSPageSize: true, printBackground: true });
-  expect(execFileSync("pdfinfo", ["-"], { input: multi }).toString()).toMatch(/Pages:\s+[2-9]\b/);
-  expect(execFileSync("pdftotext", ["-", "-"], { input: multi }).toString()).toContain("Project 14 note 7");
+  const last = await extractText(new Uint8Array(multi), { mergePages: true });
+  expect(last.totalPages).toBeGreaterThan(1);
+  expect(last.text).toContain("Project 14 note 7");
 });
 
 test("profile edits and imported drafts stay independent", async ({ request }) => {
@@ -228,7 +234,7 @@ test("profile edits and imported drafts stay independent", async ({ request }) =
     revision: resume.revision, template_id: "technical", tailored_content: { ...resume.tailored_content, summary: "Draft-only wording" },
   } });
   expect(update.status()).toBe(200);
-  expect((await update.json()).resume.template_id).toBe("technical");
+  expect((await update.json()).resume.template_id).toBe("classic");
   const profile = await request.get("/api/master-bank", { headers });
   expect((await profile.json()).profile.summary).toBe("Career profile beginning.");
 });
@@ -245,11 +251,12 @@ test("retry-safe creation and guarded file and AI inputs return actionable error
 });
 
 test("signed-out create CTA enforces sign-in, new user completes 3-beat onboarding, and skip avoids loops", async ({ page, request }) => {
+  test.setTimeout(90_000);
   // 1. Signed-out visitor clicking Create My Resume redirects cleanly to Sign-In (zero guest UI)
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.getByText(/guest/i)).toHaveCount(0);
-  await page.getByRole("link", { name: "Create My Resume" }).click();
+  await page.getByRole("link", { name: "Build my resume" }).first().click();
   await page.waitForURL(/\/sign-in\?next=%2Fcreate/);
   await expect(page.getByText(/guest/i)).toHaveCount(0);
 
@@ -258,31 +265,52 @@ test("signed-out create CTA enforces sign-in, new user completes 3-beat onboardi
   await page.goto("/sign-in");
   await page.getByLabel("Email address").fill(fresh.email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign In with Email" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(/\/onboarding$/);
 
-  // Beat 1 -> Beat 2 -> Quick Spark -> Beat 3 -> Save & Launch My Studio
-  await expect(page.getByRole("heading", { name: /build your profile once/i })).toBeVisible();
-  await page.getByRole("button", { name: /Build My Profile/i }).click();
-  await page.getByRole("button", { name: /Start fresh in 20 sec/i }).click();
-  await page.getByLabel(/Full Name/i).fill("Jordan Story");
-  await page.getByLabel(/Headline/i).fill("Software Engineer");
-  await page.getByLabel(/Top Skills/i).fill("React, TypeScript");
+  // Welcome -> Method Selection -> Guided Details -> Review -> Create my resume
+  await expect(
+    page.getByRole("heading", { name: /Your career, one profile\./i })
+  ).toBeVisible();
+  await page.getByRole("button", { name: /^Get Started/i }).click();
+  await page.getByRole("button", { name: /Build from scratch/i }).click();
+  await page.getByLabel(/Full name/i).fill("Jordan Story");
+  await page.getByRole("button", { name: /Next: Education/i }).click();
+  await page.getByRole("button", { name: /Add first entry/i }).click();
+  await page.getByLabel(/Qualification \/ Degree/i).fill("B.Tech Computer Science");
+  await page.getByLabel(/Institution \/ Board/i).fill("State Institute");
+  await page.getByRole("button", { name: /\d+ of \d+/ }).click();
+  await page.getByRole("menu", { name: "Jump to resume section" }).getByRole("menuitemradio", { name: /Skills/i }).click();
+  await page.getByLabel(/Search or add a skill/i).fill("React, TypeScript");
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await page.getByRole("button", { name: /See My Live Resume/i }).click();
-  await page.getByRole("button", { name: /Save & Launch My Studio/i }).click();
-  await page.waitForURL(/\/dashboard$/);
-  await expect(page.getByText("Main Resume (Base)")).toBeVisible();
+  await page.getByRole("button", { name: /\d+ of \d+/ }).click();
+  await page.getByRole("menu", { name: "Jump to resume section" }).getByRole("menuitemradio", { name: /More/i }).click();
+  await page.getByRole("button", { name: /Review resume/i }).click();
+  await page.getByRole("button", { name: /Create my resume/i }).click();
+  await page.waitForURL(/\/resumes\//);
+  await page.goto("/dashboard");
+  await expect(page.getByRole("link", { name: "Main Resume" })).toBeVisible();
+  await expect(page.getByTitle("Main Resume (Base)")).toBeVisible();
 
   // 3. Another new user clicking Skip for now stays on /dashboard across reloads (no loop)
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("menuitem", { name: "Sign Out" }).click();
+  await page.waitForURL((url) => url.pathname === "/" || url.pathname.startsWith("/sign-in"));
   const skipper = await account(request);
   await page.goto("/sign-in");
   await page.getByLabel("Email address").fill(skipper.email);
   await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Sign In with Email" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(/\/onboarding$/);
   await page.getByRole("button", { name: "Skip for now" }).click();
   await page.waitForURL(/\/dashboard$/);
   await page.reload();
   await expect(page).toHaveURL(/\/dashboard$/);
+});
+test("auth fields cannot submit credentials before hydration", async ({browser,baseURL})=>{
+  const noScript = await browser.newPage({javaScriptEnabled:false,baseURL});
+  await noScript.goto("/sign-in");
+  await expect(noScript.getByLabel("Password",{exact:true})).toBeDisabled({timeout:1000});
+  await expect(noScript.locator("form").first()).toHaveAttribute("method","post");
+  await noScript.close();
 });

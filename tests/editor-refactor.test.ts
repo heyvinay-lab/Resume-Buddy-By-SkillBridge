@@ -7,6 +7,7 @@ import { AiEditsPanel } from "@/components/resumes/AiEditsPanel";
 import { AtsScorePanel } from "@/components/resumes/AtsScorePanel";
 import { LayoutControlsPanel } from "@/components/resumes/LayoutControlsPanel";
 import { FitStatusBadge } from "@/components/templates/FitStatusBadge";
+import { PortfolioClassicTemplate } from "@/components/templates/PortfolioClassicTemplate";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { tokensForT, type FitMetricsReport } from "@/lib/resume/auto-fit";
@@ -21,7 +22,7 @@ function sampleTailoredResume(): TailoredResume {
     title: "VINAY KUMAR — Resume",
     kind: "tailored",
     job_description: "",
-    template_id: "portfolio-v1",
+    template_id: "classic",
     spacing_mode: "auto",
     tailored_content: {
       ...base,
@@ -109,19 +110,20 @@ describe("Editor Workspace Refactor", () => {
 
     expect(html).toContain('href="/dashboard"');
     expect(html).toContain("Save as PDF");
+    expect(html).toContain("All changes saved");
+    expect(html).not.toContain("Preview A4");
     expect(html).not.toContain('title="Template and design controls"');
     expect(html).not.toContain('aria-label="ATS &amp; Gaps"');
   });
 
-  it("renders visual template picker, accurate overflow metric, untruncated Paper Size, and accent presets", () => {
+  it("renders Page Fitting controls, accurate overflow metric, untruncated Paper Size, and accent presets without template picker", () => {
     const resume = sampleTailoredResume();
     const html = renderToStaticMarkup(
       createElement(LayoutControlsPanel, {
-        templateId: "portfolio-v1",
+        templateId: "classic",
         spacingMode: "standard",
         layout: resume.tailored_content.layout!,
         fitMetrics: overflowMetrics(),
-        onTemplateChange: vi.fn(),
         onSpacingModeChange: vi.fn(),
         onLayoutPatch: vi.fn(),
         onResetDefaults: vi.fn(),
@@ -129,13 +131,14 @@ describe("Editor Workspace Refactor", () => {
       })
     );
 
-    expect(html).toContain('role="radiogroup" aria-label="Template"');
-    expect(html).toContain("ATS-friendly");
-    expect(html).toContain("103% of Page 1 (+10mm overflow)");
+    expect(html).not.toContain('role="radiogroup" aria-label="Template"');
+    expect(html).toContain("Page fitting");
+    expect(html).toContain("Exceeds one-page target");
     expect(html).not.toContain("Fill: 4%");
     expect(html).toContain("Fit to 1 Page");
     expect(html).toContain("210 × 297 mm");
     expect(html).toContain("8.5 × 11 in");
+    expect(html).toContain('aria-label="Accent Portfolio Purple"');
     expect(html).toContain('aria-label="Accent SkillBridge Emerald"');
     expect(html).toContain('aria-label="Accent hex code"');
   });
@@ -148,10 +151,49 @@ describe("Editor Workspace Refactor", () => {
       })
     );
 
-    expect(html).toContain("2 Pages · 10mm overflow");
+    for (const [pageCount, clipped, label] of [[1,false,"1 page · Fits"], [3,false,"3 pages · A4"], [3,true,"Content exceeds page boundaries"]] as const) {
+      expect(renderToStaticMarkup(createElement(FitStatusBadge, {
+        metrics: { ...overflowMetrics(), pageCount, clipped },
+      }))).toContain(label);
+    }
+    expect(html).toContain("2 pages · A4");
     expect(html).toContain("Auto-fit");
+    expect(html).toContain("Adjusts margins, font scale, and section spacing to fit cleanly on 1 page");
     expect(html).not.toContain("10.5pt");
     expect(html).not.toContain("32px pad");
+  });
+
+  it("syncs bare-domain Portfolio, LinkedIn, GitHub, and custom social links into PortfolioClassicTemplate Links section and QR", () => {
+    const resume = sampleTailoredResume();
+    resume.tailored_content.contact.portfolio_url = "https://portfolio.heyvinay.in/";
+    resume.tailored_content.contact.linkedin_url = "linkedin.com/in/yourname";
+    resume.tailored_content.contact.github_url = "github.com/heyvinay-lab/";
+    resume.tailored_content.contact.social_links = [
+      {
+        id: "22222222-2222-4222-8222-222222222222",
+        label: "Dribbble",
+        url: "https://dribbble.com/vinay",
+      },
+    ];
+    resume.tailored_content.languages = [
+      { id: "33333333-3333-4333-8333-333333333333", name: "English", proficiency: "Fluent" },
+    ];
+
+    const html = renderToStaticMarkup(
+      createElement(PortfolioClassicTemplate, {
+        content: resume.tailored_content,
+        spacingMode: "auto",
+        interactiveLinks: true,
+      })
+    );
+
+    expect(html).toContain('data-template="classic"');
+    expect(html).toContain("Portfolio QR");
+    expect(html).toContain("portfolio.heyvinay.in");
+    expect(html).toContain("linkedin.com/in/yourname");
+    expect(html).toContain("github.com/heyvinay-lab");
+    expect(html).toContain("dribbble.com/vinay");
+    expect(html).toContain("grid-cols-[minmax(0,63fr)_minmax(0,37fr)]");
   });
 
   it("renders guided AI Edits intent/scope chips, filled CTA, and pre-run checklist", () => {
@@ -187,10 +229,16 @@ describe("Editor Workspace Refactor", () => {
       })
     );
 
-    expect(html).toContain("Section completeness");
-    expect(html).toContain("Formatting &amp; typography");
-    expect(html).toContain("Concise bullet quality");
+    expect(html).toContain("Contact &amp; Structure");
+    expect(html).toContain("Selectable Text &amp; Typography");
+    expect(html).toContain("Content Parseability");
+    expect(html).toContain("ATS Compatibility");
+    expect(html).toContain("Resume Quality");
+    expect(html).toContain("Job Match");
+    expect(html).toContain("Document Health");
+    expect(html).toContain("Add a job description to check job match.");
     expect(html).toContain("Paste");
     expect(html).toContain("Analyze match");
+    expect(html).toContain("Adjust formatting in Design tab");
   });
 });

@@ -1,0 +1,92 @@
+{
+  "timestamp": "2026-12-23T18:35:03.250Z",
+  "cards50FullPayloadBytes": 90883,
+  "cards50SummaryPayloadBytes": 38932,
+  "summaryPayloadReductionPct": 57.2,
+  "dashWarmRequests": {
+    "getResumesCount": 15,
+    "getMasterBankCount": 1
+  },
+  "dashLoadFromSignInMs": 636,
+  "rapid15EditsDurationMs": 1080,
+  "coalescedPatchRequests": 1,
+  "saveLatencyMs": 1622,
+  "previewUpdateMs": 88,
+  "tests": {
+    "T07_50_cards_sort_search_filter": {
+      "status": "PASS",
+      "detail": "createdTop=\"Frontend Engineer #49 — Horizon\" alphaTop=\"Frontend Engineer #1 — Horizon\""
+    },
+    "T01_rapid_coalesced_typing": {
+      "status": "PASS",
+      "detail": "15 edits -> 1 PATCHes, typing=1080ms, saveAck=1622ms"
+    },
+    "T16_command_palette_and_shortcuts": {
+      "status": "PASS",
+      "detail": "dark=true focusRestored=Resume name ctrlSPatched=true"
+    },
+    "T18_theme_switch_mid_edit": {
+      "status": "PASS",
+      "detail": "titleAfterTheme=\"Unsaved Mid-Theme Edit\""
+    },
+    "T06_failed_patch_ui_state": {
+      "status": "PASS",
+      "detail": "keptEdit=true"
+    },
+    "T03_two_tab_conflict": {
+      "status": "PASS",
+      "detail": "saveCopyBtn=true"
+    },
+    "T11_unicode_long_name": {
+      "status": "PASS",
+      "detail": "previewUpdateMs=88"
+    },
+    "T10_ai_failure_continuity": {
+      "status": "PASS",
+      "detail": ""
+    },
+    "T05_navigate_away_flush": {
+      "status": "PASS",
+      "detail": "patchesDelta=1"
+    },
+    "T12_studio_dashboard_sync": {
+      "status": "PASS",
+      "detail": ""
+    },
+    "T13_cancel_delete_and_bulk_partial": {
+      "status": "PASS",
+      "detail": ""
+    },
+    "T02_offline_edit_and_reload": {
+      "status": "PARTIALLY VERIFIED",
+      "detail": "IDB backup & offline handler verified in unit/code; real service-workerless offline navigation requires cached tab (tested via unit/hook + offline toggle below)"
+    },
+    "T08_3page_dense_pdf": {
+      "status": "PASS",
+      "detail": "bytes=170118"
+    },
+    "T09_fresher_onboarding": {
+      "status": "PARTIALLY VERIFIED",
+      "detail": "Stage chip not visible after Build from scratch click"
+    },
+    "T15_401_session_expiration": {
+      "status": "PASS",
+      "detail": ""
+    },
+    "T19_13_viewports_overflow": {
+      "status": "PASS",
+      "detail": "all 13 viewports overflow-free"
+    },
+    "T17_200pct_zoom_emulation": {
+      "status": "PASS",
+      "detail": "720x450 overflowFree=true"
+    },
+    "T20_zero_console_errors_hydration": {
+      "status": "PASS",
+      "detail": "console=0 pageErrors=0 hydration=0"
+    }
+  },
+  "unexpectedConsoleErrors": [],
+  "pageErrors": [],
+  "hydrationWarnings": []
+}

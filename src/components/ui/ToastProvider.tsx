@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       setToasts((prev) => [
-        ...prev.slice(-3),
+        ...prev.filter((item) => item.message !== message).slice(-2),
         { id, type, message, durationMs, actionLabel, onAction },
       ]);
 
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:bottom-5 sm:w-full sm:max-w-sm print:hidden"
+        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:bottom-20 sm:w-full sm:max-w-sm print:hidden"
       >
         {toasts.map((toast) => {
           const styles =
@@ -117,6 +117,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
+}
+
+export function useOptionalToast(): ToastContextValue | null {
+  return useContext(ToastContext);
 }
 
 export function useToast(): ToastContextValue {

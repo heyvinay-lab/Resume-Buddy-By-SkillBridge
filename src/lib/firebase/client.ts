@@ -2,13 +2,19 @@
 
 import { getApp, getApps, initializeApp, type FirebaseApp } from "firebase/app";
 import {
+  browserLocalPersistence,
+  browserPopupRedirectResolver,
   createUserWithEmailAndPassword,
   connectAuthEmulator,
+  linkWithCredential,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
+  reload,
   EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
+  indexedDBLocalPersistence,
+  initializeAuth,
   OAuthProvider,
   onIdTokenChanged,
   sendPasswordResetEmail,
@@ -16,29 +22,26 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updatePassword,
   type Auth,
   type Unsubscribe,
   type User,
   type UserCredential,
 } from "firebase/auth";
+import {
+  authMessage,
+  firebaseClientConfig,
+  getFirebaseEmulatorUrl,
+  isFirebaseClientConfigured,
+  isFirebaseEmulatorConfigured,
+} from "@/lib/firebase/config";
+import { markPerf, PERF_MARKS } from "@/lib/perf/user-timing";
 
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+export {
+  authMessage,
+  isFirebaseClientConfigured,
+  isFirebaseEmulatorConfigured,
 };
-
-export function isFirebaseClientConfigured(): boolean {
-  return Boolean(
-    firebaseConfig.apiKey &&
-      firebaseConfig.authDomain &&
-      firebaseConfig.projectId &&
-      firebaseConfig.appId
-  );
-}
 
 export function getFirebaseClientApp(): FirebaseApp {
   if (!isFirebaseClientConfigured()) {
@@ -46,67 +49,140 @@ export function getFirebaseClientApp(): FirebaseApp {
       "Firebase client environment variables are not configured."
     );
   }
-  return getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-}
-
-const emulatorUrl = process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_URL;
-
-export function isFirebaseEmulatorConfigured(): boolean {
-  return Boolean(
-    firebaseConfig.projectId?.startsWith("demo-") &&
-      emulatorUrl &&
-      /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(emulatorUrl)
-  );
+  return getApps().length > 0 ? getApp() : initializeApp(firebaseClientConfig);
 }
 
 function connectLocalEmulator(auth: Auth) {
+  const emulatorUrl = getFirebaseEmulatorUrl();
   if (!auth.emulatorConfig && isFirebaseEmulatorConfigured() && emulatorUrl) {
     connectAuthEmulator(auth, emulatorUrl, { disableWarnings: true });
   }
   return auth;
 }
 
-export function getFirebaseClientAuth(): Auth {
-  return connectLocalEmulator(getAuth(getFirebaseClientApp()));
+let cachedAuth: Auth | null = null;
+
+function createInitializedAuth(app: FirebaseApp): Auth {
+  if (cachedAuth) return cachedAuth;
+  // Use initializeAuth with IndexedDB + localStorage persistence so initial hydration
+  // skips eager browserPopupRedirectResolver iframe initialization; popup flows pass
+  // browserPopupRedirectResolver explicitly when invoked.
+  if (
+    typeof initializeAuth === "function" &&
+    typeof indexedDBLocalPersistence === "object" &&
+    typeof browserLocalPersistence === "object"
+  ) {
+    try {
+      cachedAuth = initializeAuth(app, {
+        persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      });
+      return cachedAuth;
+    } catch {
+      cachedAuth = getAuth(app);
+      return cachedAuth;
+    }
+  }
+  cachedAuth = getAuth(app);
+  return cachedAuth;
 }
 
-function firebaseErrorCode(error: unknown) {
-  return typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
+export function getFirebaseClientAuth(): Auth {
+  markPerf(PERF_MARKS.firebaseInitStart, { once: true });
+  const auth = connectLocalEmulator(createInitializedAuth(getFirebaseClientApp()));
+  markPerf(PERF_MARKS.firebaseInitComplete, { once: true });
+  return auth;
+}
+
+function buildGoogleProvider(loginHint?: string | null): GoogleAuthProvider {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({
+    prompt: "select_account",
+    ...(loginHint ? { login_hint: loginHint } : {}),
+  });
+  return provider;
 }
 
 export async function confirmCurrentSignIn(password?: string) {
   const user = getFirebaseClientAuth().currentUser;
-  if (!user) return;
-  if (password && user.email) {
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
-  } else {
-    await reauthenticateWithPopup(user, new GoogleAuthProvider());
+  if (!user || user.isAnonymous) {
+    throw new Error("Sign in to confirm your identity.");
   }
+  if (password !== undefined) {
+    if (!user.email || !password) {
+      throw new Error("Enter your current password to continue.");
+    }
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email, password)
+    );
+  } else {
+    const result = await reauthenticateWithPopup(
+      user,
+      buildGoogleProvider(user.email),
+      browserPopupRedirectResolver
+    );
+    if (result.user.uid !== user.uid) {
+      throw new Error("Confirm sign-in with the same Google account.");
+    }
+  }
+  await reload(user).catch(() => {});
   await user.getIdToken(true);
 }
 
-export function authMessage(error: unknown): string {
-  switch (firebaseErrorCode(error)) {
-    case "auth/popup-closed-by-user": return "The sign-in window was closed. Try again when ready.";
-    case "auth/popup-blocked": return "Allow popups for this site to sign in with Google.";
-    case "auth/invalid-credential":
-    case "auth/wrong-password":
-    case "auth/user-not-found": return "Check your email and password and try again.";
-    case "auth/weak-password": return "Choose a stronger password.";
-    case "auth/too-many-requests": return "Too many attempts. Try again later.";
-    case "auth/network-request-failed": return "Could not reach the sign-in service. Check your connection.";
-    case "auth/account-exists-with-different-credential": return "Use the sign-in method already linked to this email.";
-    case "auth/email-already-in-use": return "An account already uses this email. Sign in to continue.";
-    default: return error instanceof Error && !firebaseErrorCode(error)
-      ? error.message : "Sign-in could not be completed. Try again.";
+export async function linkPasswordToCurrentUser(newPassword: string): Promise<User> {
+  const auth = getFirebaseClientAuth();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) {
+    throw new Error("Sign in with an email address before setting a password.");
   }
+  const hasPasswordAlready = user.providerData.some(
+    (provider) => provider.providerId === "password"
+  );
+  if (hasPasswordAlready) {
+    throw new Error("Password sign-in is already enabled. Use Change password instead.");
+  }
+
+  await confirmCurrentSignIn();
+  const refreshedUser = auth.currentUser ?? user;
+  const credential = EmailAuthProvider.credential(refreshedUser.email ?? user.email, newPassword);
+  const linked = await linkWithCredential(refreshedUser, credential);
+  await reload(linked.user);
+  await linked.user.getIdToken(true);
+  return linked.user;
+}
+
+export async function updateCurrentUserPassword(
+  currentPassword: string,
+  newPassword: string
+): Promise<User> {
+  const auth = getFirebaseClientAuth();
+  const user = auth.currentUser;
+  if (!user || user.isAnonymous || !user.email) {
+    throw new Error("Sign in with email and password before updating your password.");
+  }
+
+  await reauthenticateWithCredential(
+    user,
+    EmailAuthProvider.credential(user.email, currentPassword)
+  );
+  await updatePassword(user, newPassword);
+  await reload(user);
+  await user.getIdToken(true);
+  return user;
+}
+
+export async function reloadCurrentUser(): Promise<User | null> {
+  const user = getFirebaseClientAuth().currentUser;
+  if (!user) return null;
+  await reload(user);
+  return getFirebaseClientAuth().currentUser;
 }
 
 export async function signInWithGoogle(): Promise<UserCredential> {
   const auth = getFirebaseClientAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  return signInWithPopup(auth, provider);
+  return signInWithPopup(auth, provider, browserPopupRedirectResolver);
 }
 
 export async function signInWithGoogleCredential(
@@ -149,10 +225,16 @@ export async function signOutFirebase(): Promise<void> {
 export async function getFirebaseIdToken(
   forceRefresh = false
 ): Promise<string | null> {
+  markPerf(PERF_MARKS.tokenRequestStart, { once: true });
   const auth = getFirebaseClientAuth();
   const currentUser = auth.currentUser;
-  if (!currentUser || currentUser.isAnonymous) return null;
-  return currentUser.getIdToken(forceRefresh);
+  if (!currentUser || currentUser.isAnonymous) {
+    markPerf(PERF_MARKS.tokenRequestComplete, { once: true });
+    return null;
+  }
+  const token = await currentUser.getIdToken(forceRefresh);
+  markPerf(PERF_MARKS.tokenRequestComplete, { once: true });
+  return token;
 }
 
 export function subscribeToAuthState(

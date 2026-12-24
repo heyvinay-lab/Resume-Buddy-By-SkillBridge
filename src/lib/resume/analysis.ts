@@ -1,4 +1,4 @@
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { findTemplateSpec } from "@/components/templates/registry";
 import { ENTRY_SECTIONS, type EntrySection } from "@/lib/resume/document";
 import type { ResumeTemplateId, TailoredResumeContent } from "@/types/resume";
 
@@ -26,7 +26,11 @@ export function terms(text: string): string[] {
 }
 
 function requirementLines(job: string): string[][] {
-  return job
+  const scrubbed = job
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, " ")
+    .replace(/(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3,5}\)?[\s.-]?)?\d{3,5}[\s.-]?\d{4}\b/g, " ")
+    .replace(/\b(?:hr contact|whatsapp|call\/whatsapp)\s*:[^\n]*/gi, " ");
+  return scrubbed
     .split(/\n+|;|\.\s+/)
     .map((line) => [
       ...new Set(
@@ -103,8 +107,8 @@ export function analyzeResume(
       Math.ceil(line.length / 2)
   ).length;
 
-  const templateSpec = TEMPLATE_REGISTRY.find((spec) => spec.id === template);
-  const isSingleColumn = templateSpec?.atsTier === "ats-first";
+  const templateSpec = findTemplateSpec(template);
+  const hasStructuredHeadingOrder = Boolean(entries.length || paragraphs.length);
 
   const checks = [
     [Boolean(content.contact.full_name.trim()), "Add your name."],
@@ -142,8 +146,8 @@ export function analyzeResume(
 
   const formatChecks = [
     [
-      isSingleColumn,
-      "Try a single-column template when an employer specifies ATS-friendly formatting.",
+      hasStructuredHeadingOrder,
+      "Include structured career sections for clean ATS parsing.",
     ],
     [(content.layout?.font_size ?? 10) >= 10, "Use text at least 10 pt for readability."],
     [Boolean(entries.length || paragraphs.length), "Add selectable resume text to the page."],
@@ -210,19 +214,16 @@ export function analyzeResume(
     documentCompatibility: {
       estimatedCompatibility: documentScore,
       badgeLabel: "Estimated parsing compatibility" as const,
-      templateTier: templateSpec?.atsTier ?? "ats-first",
-      readingOrderLabel: isSingleColumn
-        ? "Single-column linear flow"
-        : "Two-column layout (Left -> Right DOM order)",
+      templateTier: templateSpec.atsTier,
+      readingOrderLabel: "Portfolio Two-Column DOM flow (Left -> Right selectable text)",
       completenessScore: dimensions.completeness,
       completenessMax: weights.completeness,
       formatScore: dimensions.format,
       formatMax: weights.format,
       contentQualityScore: dimensions.readability,
       contentQualityMax: weights.readability,
-      explanation: isSingleColumn
-        ? "Calculated strictly from visible sections, readable typography (>=10pt), concise statements, and single-column linear structure — unaffected by job keywords."
-        : "Calculated strictly from visible sections, readable typography, concise statements, and column layout — unaffected by job keywords. Use a single-column template for strict legacy ATS portals.",
+      explanation:
+        "Calculated strictly from visible sections, readable typography (>=10pt), concise statements, and logical DOM reading order — unaffected by job keywords.",
       limitations: [
         "Template compatibility checks layout and visible fields only; missing job skills never penalize this metric.",
         "Upload an exported PDF below to verify extracted text, links, and reading order against the actual file.",

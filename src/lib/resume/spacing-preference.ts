@@ -1,9 +1,16 @@
+import { resolveActiveTemplateId } from "@/components/templates/registry";
 import {
   DEFAULT_RESUME_LAYOUT,
   fitModeFromSpacing,
   resetFormattingLayout,
 } from "@/lib/resume/document";
-import type { ResumeLayout, SpacingMode, TailoredResume } from "@/types/resume";
+import type {
+  ResumeLayout,
+  ResumeTemplateId,
+  SpacingMode,
+  TailoredResume,
+  TailoredResumeContent,
+} from "@/types/resume";
 
 const AUTO_KEY_PREFIX = "rb_auto_spacing_";
 const MANUAL_KEY_PREFIX = "rb_manual_spacing_";
@@ -127,50 +134,63 @@ export function recordManualSpacingPreference(
  * - Treats pre-migration DB `"standard"` fallback rows with no manual override
  *   as `"auto"` so shorter resumes fill the A4 sheet consistently everywhere.
  */
-export function resolveEffectiveSpacing(resume: TailoredResume): TailoredResume {
-  const fitMode = resume.tailored_content?.layout?.fit_mode;
-  if (resume.spacing_mode === "standard" && fitMode) {
+export function resolveEffectiveSpacing<
+  T extends {
+    id: string;
+    template_id: ResumeTemplateId;
+    spacing_mode: SpacingMode;
+    tailored_content?: TailoredResumeContent;
+  },
+>(resume: T): T {
+  const normalizedTemplate = resolveActiveTemplateId(resume.template_id);
+  const withTemplate: T =
+    resume.template_id === normalizedTemplate
+      ? resume
+      : { ...resume, template_id: normalizedTemplate };
+
+  const fitMode = withTemplate.tailored_content?.layout?.fit_mode;
+  if (withTemplate.spacing_mode === "standard" && fitMode) {
     if (fitMode === "smart") {
       if (typeof window !== "undefined") {
         try {
-          window.localStorage.removeItem(`${AUTO_KEY_PREFIX}${resume.id}`);
-          window.localStorage.removeItem(`${MANUAL_KEY_PREFIX}${resume.id}`);
+          window.localStorage.removeItem(`${AUTO_KEY_PREFIX}${withTemplate.id}`);
+          window.localStorage.removeItem(`${MANUAL_KEY_PREFIX}${withTemplate.id}`);
         } catch {
           // Ignore storage failures
         }
       }
-      return { ...resume, spacing_mode: "auto" };
+      return { ...withTemplate, spacing_mode: "auto" };
     }
-    if (fitMode === "compact") return { ...resume, spacing_mode: "compact" };
-    if (fitMode === "manual") return resume;
+    if (fitMode === "compact") return { ...withTemplate, spacing_mode: "compact" };
+    if (fitMode === "manual") return withTemplate;
   }
 
-  if (resume.spacing_mode === "auto") {
-    return resume;
+  if (withTemplate.spacing_mode === "auto") {
+    return withTemplate;
   }
 
   if (typeof window !== "undefined") {
     try {
       const manual = window.localStorage.getItem(
-        `${MANUAL_KEY_PREFIX}${resume.id}`
+        `${MANUAL_KEY_PREFIX}${withTemplate.id}`
       );
       if (isManualMode(manual)) {
-        return resume.spacing_mode === manual
-          ? resume
-          : { ...resume, spacing_mode: manual };
+        return withTemplate.spacing_mode === manual
+          ? withTemplate
+          : { ...withTemplate, spacing_mode: manual };
       }
 
-      if (window.localStorage.getItem(`${AUTO_KEY_PREFIX}${resume.id}`) === "1") {
-        return { ...resume, spacing_mode: "auto" };
+      if (window.localStorage.getItem(`${AUTO_KEY_PREFIX}${withTemplate.id}`) === "1") {
+        return { ...withTemplate, spacing_mode: "auto" };
       }
     } catch {
       // Ignore storage failures
     }
   }
 
-  if (resume.spacing_mode === "standard") {
-    return { ...resume, spacing_mode: "auto" };
+  if (withTemplate.spacing_mode === "standard") {
+    return { ...withTemplate, spacing_mode: "auto" };
   }
 
-  return resume;
+  return withTemplate;
 }

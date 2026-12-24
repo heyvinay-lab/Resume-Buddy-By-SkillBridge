@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { Check, RotateCcw, Sliders, Sparkles } from "lucide-react";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
 import {
   PAPER_DIMENSIONS,
   type FitMetricsReport,
@@ -16,11 +15,11 @@ import type {
 } from "@/types/resume";
 
 interface LayoutControlsPanelProps {
-  templateId: ResumeTemplateId;
+  templateId?: ResumeTemplateId;
   spacingMode: SpacingMode;
   layout: ResumeLayout;
   fitMetrics?: FitMetricsReport | null;
-  onTemplateChange: (templateId: ResumeTemplateId) => void;
+  onTemplateChange?: (templateId: ResumeTemplateId) => void;
   onSpacingModeChange: (mode: SpacingMode) => void;
   onLayoutPatch: (patch: Partial<ResumeLayout>, promoteToManual?: boolean) => void;
   onResetDefaults: () => void;
@@ -51,12 +50,12 @@ const FIT_MODES: ReadonlyArray<{
 ];
 
 const ACCENT_PRESETS: ReadonlyArray<{ label: string; hex: string }> = [
+  { label: "Portfolio Purple", hex: "#7f13ec" },
   { label: "Editorial Plum", hex: "#4c237a" },
   { label: "SkillBridge Emerald", hex: "#047857" },
   { label: "Slate Ink", hex: "#0f172a" },
   { label: "Corporate Navy", hex: "#1e3a5f" },
   { label: "Deep Teal", hex: "#0f4c5c" },
-  { label: "Indigo Studio", hex: "#312e81" },
 ];
 
 const PAPER_OPTIONS: ReadonlyArray<{
@@ -69,85 +68,12 @@ const PAPER_OPTIONS: ReadonlyArray<{
 ];
 
 const controlInputClass =
-  "min-h-9 w-full rounded-xl border border-border bg-canvas px-3 py-1.5 text-xs font-medium text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400";
-
-function TemplateMiniWireframe({
-  id,
-  columns,
-  accent,
-}: {
-  id: ResumeTemplateId;
-  columns: number;
-  accent: string;
-}) {
-  if (columns === 2) {
-    return (
-      <div className="w-11 shrink-0 rounded-md border border-slate-200 bg-white p-1.5 shadow-2xs">
-        <div className="mb-1 flex items-center justify-between">
-          <div className="h-1 w-5 rounded-full bg-slate-800" />
-          <div
-            className="h-1.5 w-1.5 rounded-xs"
-            style={{ backgroundColor: accent }}
-          />
-        </div>
-        <div className="grid grid-cols-[1.35fr_0.9fr] gap-1">
-          <div className="space-y-0.5">
-            <div
-              className="h-0.5 w-full rounded"
-              style={{ backgroundColor: accent }}
-            />
-            <div className="h-0.5 w-4/5 rounded bg-slate-300" />
-            <div className="h-0.5 w-full rounded bg-slate-300" />
-            <div className="h-0.5 w-3/4 rounded bg-slate-200" />
-          </div>
-          <div className="space-y-0.5">
-            <div className="h-1.5 w-full rounded-xs bg-slate-100" />
-            <div className="h-0.5 w-4/5 rounded bg-slate-200" />
-            <div className="h-0.5 w-full rounded bg-slate-200" />
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  const centeredHeader = id === "executive";
-  const splitHeader = id === "modern-professional";
-
-  return (
-    <div className="w-11 shrink-0 rounded-md border border-slate-200 bg-white p-1.5 shadow-2xs">
-      <div
-        className={`mb-1 flex items-center ${
-          centeredHeader
-            ? "justify-center"
-            : splitHeader
-              ? "justify-between"
-              : "justify-start"
-        }`}
-      >
-        <div className="h-1 w-6 rounded-full bg-slate-800" />
-        {splitHeader ? (
-          <div className="h-0.5 w-2.5 rounded-full bg-slate-300" />
-        ) : null}
-      </div>
-      <div className="space-y-0.5">
-        <div
-          className="h-0.5 w-5 rounded"
-          style={{ backgroundColor: accent }}
-        />
-        <div className="h-0.5 w-full rounded bg-slate-300" />
-        <div className="h-0.5 w-5/6 rounded bg-slate-300" />
-        <div className="h-0.5 w-full rounded bg-slate-200" />
-      </div>
-    </div>
-  );
-}
+  "min-h-11 sm:min-h-9 w-full rounded-xl border border-border bg-canvas px-3 py-2 sm:py-1.5 text-base sm:text-xs font-medium text-ink focus:border-accent focus:outline-none dark:border-white/10 dark:bg-[#0B0B0F] dark:focus:border-emerald-400";
 
 export function LayoutControlsPanel({
-  templateId,
   spacingMode,
   layout,
   fitMetrics,
-  onTemplateChange,
   onSpacingModeChange,
   onLayoutPatch,
   onResetDefaults,
@@ -167,13 +93,9 @@ export function LayoutControlsPanel({
   const [hexDraft, setHexDraft] = useState<string | null>(null);
 
   const paper = PAPER_DIMENSIONS[fitMetrics?.paperSize ?? layout.paper_size ?? "a4"];
-  const pageHeightMm = Math.round(paper.heightMm);
   const page1FillPct = fitMetrics
     ? Math.round((fitMetrics.naturalHeightPx / paper.heightPx) * 100)
     : null;
-  const overflowMm = fitMetrics
-    ? Math.max(0, fitMetrics.heightMm - pageHeightMm)
-    : 0;
   const isOverflowing = Boolean(
     fitMetrics &&
       (fitMetrics.overflows ||
@@ -205,75 +127,6 @@ export function LayoutControlsPanel({
 
   return (
     <div className={compact ? "grid gap-3.5" : "grid gap-4"}>
-      {/* Visual 2-Column Template Picker */}
-      <div className="grid gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-ink-muted">Template</span>
-          <span className="text-[11px] font-medium text-ink-muted">
-            {TEMPLATE_REGISTRY.length} layouts
-          </span>
-        </div>
-
-        <div
-          role="radiogroup"
-          aria-label="Template"
-          className="grid grid-cols-2 gap-2"
-        >
-          {TEMPLATE_REGISTRY.map((tpl) => {
-            const selected = templateId === tpl.id;
-            const atsFriendly = tpl.atsTier === "ats-first";
-            return (
-              <button
-                key={tpl.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => onTemplateChange(tpl.id)}
-                className={`group relative flex min-w-0 flex-col items-start gap-2 rounded-2xl border p-2.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
-                  selected
-                    ? "border-accent bg-accent-soft/45 ring-1 ring-accent dark:border-emerald-400 dark:bg-emerald-500/15 dark:ring-emerald-400"
-                    : "border-border bg-canvas/65 hover:border-accent/40 hover:bg-surface dark:border-white/[0.08] dark:bg-[#0B0B0F]"
-                }`}
-              >
-                <div className="flex w-full items-start justify-between gap-1.5">
-                  <TemplateMiniWireframe
-                    id={tpl.id}
-                    columns={tpl.columns}
-                    accent={tpl.defaultAccent}
-                  />
-                  {selected ? (
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-ink">
-                      <Check aria-hidden="true" className="h-3 w-3" />
-                    </span>
-                  ) : (
-                    <span
-                      className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold leading-none ${
-                        atsFriendly
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/25 dark:bg-emerald-500/15 dark:text-emerald-300"
-                          : "border-border bg-surface text-ink-muted dark:border-white/10 dark:bg-elevated"
-                      }`}
-                    >
-                      {atsFriendly ? "ATS-friendly" : "2-Col"}
-                    </span>
-                  )}
-                </div>
-
-                <div className="min-w-0 w-full">
-                  <span className="block truncate text-xs font-semibold text-ink">
-                    {tpl.name}
-                  </span>
-                  {selected && atsFriendly ? (
-                    <span className="mt-0.5 inline-block rounded-full bg-emerald-100/80 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-200">
-                      ATS-friendly
-                    </span>
-                  ) : null}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Page Fitting Mode + Human-Readable Page-Fill Meter */}
       <div className="grid gap-2 rounded-2xl border border-border/80 bg-canvas/55 p-3 dark:border-white/[0.08] dark:bg-[#0B0B0F]/60">
         <div className="flex items-center justify-between gap-2">
@@ -305,7 +158,7 @@ export function LayoutControlsPanel({
                 aria-pressed={active}
                 title={option.hint}
                 onClick={() => onSpacingModeChange(option.value)}
-                className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                className={`rounded-lg px-2 py-2.5 sm:py-1.5 text-xs sm:text-[11px] font-semibold transition ${
                   active
                     ? "bg-accent-soft text-accent shadow-2xs ring-1 ring-accent/25 dark:bg-emerald-500/20 dark:text-emerald-300 dark:ring-emerald-400/25"
                     : "text-ink-muted hover:text-ink"
@@ -326,11 +179,9 @@ export function LayoutControlsPanel({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0 space-y-0.5">
                 <span className="block text-xs font-semibold tabular-nums text-ink">
-                  {overflowMm > 0
-                    ? `${page1FillPct}% of Page 1 (+${overflowMm}mm overflow)`
-                    : fitMetrics.pageCount >= 2
-                      ? `${page1FillPct}% of Page 1 (${fitMetrics.pageCount} pages)`
-                      : `${page1FillPct}% of Page 1 · Fits cleanly`}
+                  {fitMetrics.clipped ? "Content exceeds page boundaries"
+                    : fitMetrics.pageCount > 1 ? "Exceeds one-page target"
+                    : "1 page · Fits"}
                 </span>
                 {!isManual ? (
                   <span className="block text-[11px] text-ink-muted">
@@ -369,8 +220,8 @@ export function LayoutControlsPanel({
             {/* Visual Page-Fill Bar */}
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-border/80 dark:bg-white/[0.1]">
               <div
-                className={`h-full rounded-full transition-all duration-300 ${
-                  overflowMm > 0 || fitMetrics.statusKind === "overflow"
+                className={`h-full rounded-full transition-[width,background-color] duration-200 ease-[var(--ease-out)] ${
+                  fitMetrics.clipped
                     ? "bg-amber-500"
                     : "bg-emerald-500"
                 }`}
@@ -456,7 +307,7 @@ export function LayoutControlsPanel({
                   onClick={() =>
                     onLayoutPatch({ accent_color: preset.hex }, false)
                   }
-                  className={`relative flex h-7 w-7 items-center justify-center rounded-full border transition ${
+                  className={`relative flex h-9 w-9 sm:h-7 sm:w-7 items-center justify-center rounded-full border transition ${
                     selected
                       ? "scale-105 border-ink ring-2 ring-accent/40 dark:border-white"
                       : "border-black/15 hover:scale-105 dark:border-white/20"
@@ -473,11 +324,11 @@ export function LayoutControlsPanel({
               );
             })}
 
-            <div className="ml-auto flex h-8 items-center gap-1.5 rounded-xl border border-border bg-canvas px-2 dark:border-white/10 dark:bg-[#0B0B0F]">
+            <div className="ml-auto flex h-10 sm:h-8 items-center gap-1.5 rounded-xl border border-border bg-canvas px-2 dark:border-white/10 dark:bg-[#0B0B0F]">
               <input
                 type="color"
                 aria-label="Accent color"
-                className="h-5 w-6 cursor-pointer rounded border-0 bg-transparent p-0"
+                className="h-6 w-6 sm:h-5 cursor-pointer rounded border-0 bg-transparent p-0"
                 value={layout.accent_color}
                 onChange={(event) => {
                   setHexDraft(null);
@@ -496,7 +347,7 @@ export function LayoutControlsPanel({
                     commitHexDraft(event.currentTarget.value);
                   }
                 }}
-                className="w-[62px] bg-transparent font-mono text-[11px] uppercase text-ink focus:outline-none"
+                className="w-[74px] sm:w-[62px] bg-transparent font-mono text-base sm:text-[11px] uppercase text-ink focus:outline-none"
               />
             </div>
           </div>

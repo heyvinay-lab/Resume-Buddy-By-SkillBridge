@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
+import { AuthProvider, useAuth, useOptionalAuth } from "@/components/auth/AuthProvider";
 import { BrandLoader } from "@/components/ui/BrandLoader";
 import { MotionRoot } from "@/components/ui/MotionPrimitives";
 import { ToastProvider } from "@/components/ui/ToastProvider";
@@ -58,7 +58,7 @@ function WorkspaceAccess() {
         )}
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
-            {user ? "Welcome back" : "Your Resume Buddy workspace"}
+            {user ? "Your workspace is ready" : "Your Resume Buddy workspace"}
           </h2>
           <p className="mt-1 text-sm leading-6 text-ink-muted">
             Access your career profile, tailored resumes, and shared links.
@@ -77,6 +77,11 @@ function WorkspaceAccess() {
 }
 
 export function LandingAccess() {
+  const existingAuth = useOptionalAuth();
+  if (existingAuth) {
+    return <WorkspaceAccess />;
+  }
+
   return (
     <MotionRoot>
       <ToastProvider>

@@ -1,0 +1,437 @@
+{
+  "timestamp": "2026-12-19T12:49:09.340Z",
+  "viewports": [
+    {
+      "theme": "light",
+      "viewport": "zoom400-320x256",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "zoom400-320x256",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "zoom400-320x256",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-320",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "tablet-768",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "desktop-1440",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "light",
+      "viewport": "ultrawide-2560",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": false,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "zoom400-320x256",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "zoom400-320x256",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "zoom400-320x256",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-320",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "mobile-landscape-844x390",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "tablet-768",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "desktop-1440",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "route": "/",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "route": "/preview",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    },
+    {
+      "theme": "dark",
+      "viewport": "ultrawide-2560",
+      "route": "/sign-in",
+      "hOverflowPx": 0,
+      "darkClass": true,
+      "consoleErrors": [],
+      "pageErrors": []
+    }
+  ],
+  "cwv": [
+    {
+      "route": "/",
+      "ttfbMs": 8,
+      "fcpMs": 288,
+      "lcpMs": 288,
+      "cls": 0
+    },
+    {
+      "route": "/preview",
+      "ttfbMs": 13,
+      "fcpMs": 112,
+      "lcpMs": 112,
+      "cls": 0.0399
+    },
+    {
+      "route": "/sign-in",
+      "ttfbMs": 12,
+      "fcpMs": 92,
+      "lcpMs": 124,
+      "cls": 0
+    },
+    {
+      "route": "/help",
+      "ttfbMs": 14,
+      "fcpMs": 100,
+      "lcpMs": 100,
+      "cls": 0
+    }
+  ],
+  "keyboardFocus": {
+    "dialogVisible": true,
+    "dialogClosedAfterEsc": true,
+    "focusReturnedToTrigger": true
+  },
+  "previewControlsAndPdfs": {
+    "darkPrintColors": {
+      "bodyBg": "rgb(255, 255, 255)",
+      "sheetBg": "rgb(255, 255, 255)"
+    },
+    "a4DarkReport": {
+      "totalPages": 1,
+      "pages": [
+        {
+          "pageNumber": 1,
+          "widthMm": 209.9,
+          "heightMm": 297,
+          "visibleChars": 787,
+          "invisibleChars": 0,
+          "sample": "ALEX MORGAN\nChicago, IL alex@example.com\nPROFESSIONAL SUMMARY\nProduct designer focused on making complex workflows\neasie"
+        }
+      ],
+      "linksCount": 0,
+      "links": [],
+      "streamTextLength": 787
+    },
+    "letterReport": {
+      "totalPages": 1,
+      "pages": [
+        {
+          "pageNumber": 1,
+          "widthMm": 215.9,
+          "heightMm": 279.4,
+          "visibleChars": 787,
+          "invisibleChars": 0,
+          "sample": "ALEX MORGAN\nChicago, IL alex@example.com\nPROFESSIONAL SUMMARY\nProduct designer focused on making complex workflows easie"
+        }
+      ],
+      "linksCount": 0,
+      "links": [],
+      "streamTextLength": 787
+    },
+    "resetPaper": "a4",
+    "multiOverflow": 0,
+    "unicodeExtracted": false,
+    "longUrlExtracted": true,
+    "multiReport": {
+      "totalPages": 2,
+      "pages": [
+        {
+          "pageNumber": 1,
+          "widthMm": 209.9,
+          "heightMm": 297,
+          "visibleChars": 861,
+          "invisibleChars": 0,
+          "sample": "ZOË MÜLLER-ŁUKASZEWSKI\nChicago, IL alex@example.com\nPROFESSIONAL SUMMARY\nStaff Compiler Engineer in Zürich · São Paulo m"
+        },
+        {
+          "pageNumber": 2,
+          "widthMm": 209.9,
+          "heightMm": 297,
+          "visibleChars": 1212,
+          "invisibleChars": 0,
+          "sample": "PROFESSIONAL SUMMARY\nStaff Compiler Engineer in Zürich · São Paulo maintaining https://portfolio.alexandria-vance-\nhough"
+        }
+      ],
+      "linksCount": 0,
+      "links": [],
+      "streamTextLength": 2073
+    }
+  },
+  "offlineResilience": {
+    "pageErrors": [],
+    "offlineAlert": [
+      ""
+    ],
+    "pageStillResponsive": true
+  }
+}

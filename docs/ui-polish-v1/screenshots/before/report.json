@@ -1,0 +1,497 @@
+{
+  "phase": "before",
+  "timestamp": "2026-12-23T04:13:33.125Z",
+  "browser": "Chromium (headless)",
+  "overflowCount": 0,
+  "smallMobileControlsCount": 208,
+  "responsiveResults": [
+    {
+      "route": "/dashboard",
+      "width": 320,
+      "height": 568,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 140,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 57,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 71,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 91,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 103,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 360,
+      "height": 640,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 360,
+      "height": 800,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 375,
+      "height": 667,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 390,
+      "height": 844,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 393,
+      "height": 852,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 412,
+      "height": 915,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 430,
+      "height": 932,
+      "kind": "mobile",
+      "overflow": 0,
+      "smallTouchCount": 26,
+      "smallTouchSample": [
+        {
+          "tag": "A",
+          "text": "Resume Buddy\nby SkillBridge",
+          "w": 147,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "All\n2",
+          "w": 65,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Base\n1",
+          "w": 79,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Tailored\n1",
+          "w": 99,
+          "h": 40
+        },
+        {
+          "tag": "BUTTON",
+          "text": "Published\n1",
+          "w": 111,
+          "h": 40
+        }
+      ]
+    },
+    {
+      "route": "/dashboard",
+      "width": 768,
+      "height": 1024,
+      "kind": "tablet",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 820,
+      "height": 1180,
+      "kind": "tablet",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1024,
+      "height": 1366,
+      "kind": "tablet",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1280,
+      "height": 720,
+      "kind": "laptop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1366,
+      "height": 768,
+      "kind": "laptop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1440,
+      "height": 900,
+      "kind": "laptop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1536,
+      "height": 864,
+      "kind": "laptop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 1920,
+      "height": 1080,
+      "kind": "desktop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    },
+    {
+      "route": "/dashboard",
+      "width": 2560,
+      "height": 1440,
+      "kind": "desktop",
+      "overflow": 0,
+      "smallTouchCount": 0,
+      "smallTouchSample": []
+    }
+  ],
+  "motion": {
+    "themeSwitchFps": {
+      "frames": 39,
+      "fps": 56,
+      "avgMs": 17.9,
+      "maxMs": 50,
+      "over24": 2,
+      "over41": 1
+    },
+    "dashFilterFps": {
+      "frames": 42,
+      "fps": 60,
+      "avgMs": 16.7,
+      "maxMs": 16.8,
+      "over24": 0,
+      "over41": 0
+    },
+    "dropdownFps": {
+      "frames": 41,
+      "fps": 59,
+      "avgMs": 17.1,
+      "maxMs": 33.2,
+      "over24": 1,
+      "over41": 0
+    },
+    "profileSidebarFps": {
+      "frames": 42,
+      "fps": 60,
+      "avgMs": 16.7,
+      "maxMs": 17.2,
+      "over24": 0,
+      "over41": 0
+    },
+    "previewZoomFps": {
+      "frames": 42,
+      "fps": 60,
+      "avgMs": 16.7,
+      "maxMs": 17.1,
+      "over24": 0,
+      "over41": 0
+    }
+  },
+  "contrast": {
+    "homeContrastLight": {
+      "route": "/ (light)",
+      "h1Count": 1,
+      "lowContrast": [],
+      "missingNames": []
+    },
+    "homeContrastDark": {
+      "route": "/ (dark)",
+      "h1Count": 1,
+      "lowContrast": [],
+      "missingNames": []
+    },
+    "dashContrast": {
+      "route": "/dashboard",
+      "h1Count": 1,
+      "lowContrast": [],
+      "missingNames": []
+    }
+  },
+  "labPerfMedian": {
+    "lcpMs": 272,
+    "cls": 0,
+    "runs": [
+      {
+        "lcpMs": 224,
+        "cls": 0
+      },
+      {
+        "lcpMs": 276,
+        "cls": 0
+      },
+      {
+        "lcpMs": 272,
+        "cls": 0
+      }
+    ]
+  },
+  "pdfCheck": {
+    "pages": 1,
+    "selectableChars": 904,
+    "hasSampleHeader": true
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

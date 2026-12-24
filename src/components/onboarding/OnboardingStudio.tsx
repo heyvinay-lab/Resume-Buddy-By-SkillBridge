@@ -1,101 +1,149 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthGateView } from "@/components/auth/AuthGateView";
+import { useOptionalQueryClient } from "@/components/providers/QueryProvider";
+import { AIReviewDialog } from "@/components/onboarding/AIReviewDialog";
+import { DraftRecoveryBanner } from "@/components/onboarding/DraftRecoveryBanner";
+import { GuidedForm } from "@/components/onboarding/GuidedForm";
+import { MethodSelection } from "@/components/onboarding/MethodSelection";
+import { OnboardingFooter } from "@/components/onboarding/OnboardingFooter";
 import { OnboardingHeader } from "@/components/onboarding/OnboardingHeader";
-import {
-  OnboardingPreviewBeat,
-} from "@/components/onboarding/OnboardingPreviewBeat";
-import {
-  OnboardingSparkBeat,
-  type SparkQuickStartPayload,
-} from "@/components/onboarding/OnboardingSparkBeat";
+import { OnboardingPreviewBeat } from "@/components/onboarding/OnboardingPreviewBeat";
+import { OnboardingFullscreenPreviewDialog } from "@/components/onboarding/OnboardingPreviewPanel";
+import { OnboardingShell } from "@/components/onboarding/OnboardingShell";
 import { OnboardingStoryBeat } from "@/components/onboarding/OnboardingStoryBeat";
 import {
-  emptyEntry,
   EXTRACTION_STAGES,
-  toApiItem,
-  toEditableEntry,
+  mergeExtractedOnboardingFields,
   toTitleCaseFirstName,
-  type EditableCareerEntry,
-  type OnboardingBeat,
 } from "@/components/onboarding/onboarding-types";
 import {
   countNonWhitespaceChars,
   MIN_PASTE_NON_WS_CHARS,
-  type ResumeInputTab,
 } from "@/components/resume/ResumeSourceInput";
+import { resolveActiveTemplateId } from "@/components/templates/registry";
 import { BrandLoader } from "@/components/ui/BrandLoader";
 import { AnimatedCheckIcon } from "@/components/ui/MotionPrimitives";
 import { useToast } from "@/components/ui/ToastProvider";
 import {
+  hasDraftUserProgress,
+  useOnboardingDraft,
+} from "@/features/onboarding/hooks/useOnboardingDraft";
+import { useOnboardingProgress } from "@/features/onboarding/hooks/useOnboardingProgress";
+import { useResumePreview } from "@/features/onboarding/hooks/useResumePreview";
+import {
+  createDraftUuid,
+  type DraftProjectItem,
+  type OnboardingAISuggestionMode,
+  type OnboardingWritingObjective,
+} from "@/features/onboarding/schemas/onboardingSchema";
+import {
+  careerProfileToDraftPatch,
+  draftToMasterBankItems,
+  draftToProfileUpdate,
+  importedDataToDraftPatch,
+} from "@/features/onboarding/services/onboardingMapper";
+import { clearUserOnboardingDraft } from "@/features/onboarding/services/onboardingPersistence";
+import { areTextsEffectivelyEqual } from "@/features/onboarding/services/textDiff";
+import {
   ApiClientError,
   dismissOnboarding,
   fetchMasterBank,
+  fetchOnboardingStatus,
   ingestResume,
+  requestOnboardingAssist,
   submitOnboarding,
-  type MasterBankItemInput,
 } from "@/lib/api/client";
 import { writeOnboardingDismissed } from "@/lib/auth/onboarding-status";
 import { buildSignInHref } from "@/lib/auth/return-path";
 import { EDITORIAL_TRANSITION } from "@/lib/motion";
-import {
-  buildBaseResumeContent,
-  hasCompletedOnboarding,
-} from "@/lib/resume/base-resume";
+import { queryKeys } from "@/lib/query/query-keys";
 import { recordAutoSpacingPreference } from "@/lib/resume/spacing-preference";
-import type {
-  LanguageEntry,
-  MasterBankItem,
-  MasterBankItemType,
-  Profile,
-  ResumeTemplateId,
-  SocialLinkEntry,
-} from "@/types/resume";
+import type { MasterBankItem, ResumeTemplateId } from "@/types/resume";
 
 export function OnboardingStudio({
-  initialTemplate = "portfolio-v1",
+  initialTemplate = "classic",
 }: {
   initialTemplate?: ResumeTemplateId;
 }) {
   const router = useRouter();
+  const queryClient = useOptionalQueryClient();
   const { user, loading: authLoading, isConfigured } = useAuth();
   const { showToast } = useToast();
 
-  const [beat, setBeat] = useState<OnboardingBeat>(1);
-  const [highestUnlocked, setHighestUnlocked] = useState<OnboardingBeat>(1);
-  const [initializing, setInitializing] = useState(true);
-  const [skipping, setSkipping] = useState(false);
+  const uid = user?.uid ?? null;
+  const resolvedTemplate = resolveActiveTemplateId(initialTemplate);
+  const {
+    draft,
+    dispatch,
+    saveStatus,
+    recoverableDraft,
+    resumeSavedDraft,
+    discardSavedDraft,
+    pendingAiSuggestion,
+    setPendingAiSuggestion,
+    undoSnapshot,
+    recordUndoSnapshot,
+    undoLastAiAccept,
+  } = useOnboardingDraft(uid);
 
-  // Beat 2 import state
-  const [resumeMode, setResumeMode] = useState<ResumeInputTab>("file");
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const {
+    sections,
+    currentSectionMeta,
+    prevSection,
+    nextSection,
+    completedSectionIds,
+    readiness,
+  } = useOnboardingProgress(draft);
+
+  const { previewContent, isPreviewPending } = useResumePreview(draft);
+
+  const [initializing, setInitializing] = useState(true);
+  const [hasUsableProfile, setHasUsableProfile] = useState(false);
+  const [existingProfileCount, setExistingProfileCount] = useState(0);
+  const [existingBankItems, setExistingBankItems] = useState<MasterBankItem[]>([]);
+  const [loadingProfile, setLoadingProfile] = useState(false);
+  const [methodPickerOpen, setMethodPickerOpen] = useState(true);
+  const [previewFullscreenOpen, setPreviewFullscreenOpen] = useState(false);
+
+  // Import state preserved safely across method changes
   const [rawResumeText, setRawResumeText] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [extracting, setExtracting] = useState(false);
   const [extractStage, setExtractStage] = useState(0);
   const [error422, setError422] = useState<string | null>(null);
 
-  // Career profile + live preview state
-  const [baseTemplateId, setBaseTemplateId] =
-    useState<ResumeTemplateId>(initialTemplate);
-  const [autofilledFromAccount, setAutofilledFromAccount] = useState(false);
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [location, setLocation] = useState("");
-  const [githubUrl, setGithubUrl] = useState("");
-  const [linkedinUrl, setLinkedinUrl] = useState("");
-  const [portfolioUrl, setPortfolioUrl] = useState("");
-  const [socialLinks, setSocialLinks] = useState<SocialLinkEntry[]>([]);
-  const [summary, setSummary] = useState("");
-  const [languages, setLanguages] = useState<LanguageEntry[]>([]);
-  const [entries, setEntries] = useState<EditableCareerEntry[]>([]);
-
+  const [skipping, setSkipping] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
+
+  // Dedicated AI Review Dialog state
+  const [aiDialogOpen, setAiDialogOpen] = useState(false);
+  const [aiDialogTargetLabel, setAiDialogTargetLabel] = useState("Writing");
+  const [aiLoadingTarget, setAiLoadingTarget] = useState<string | null>(null);
+  const [aiErrorMessage, setAiErrorMessage] = useState<string | null>(null);
+  const [aiObjective, setAiObjective] =
+    useState<OnboardingWritingObjective>("improve_clarity");
+  const aiOriginButtonRef = useRef<HTMLElement | null>(null);
+  const aiAbortRef = useRef<AbortController | null>(null);
+  const aiRequestSeqRef = useRef(0);
+  const aiLastRequestRef = useRef<{
+    mode: OnboardingAISuggestionMode;
+    objective: OnboardingWritingObjective;
+    targetKey: string;
+    targetLabel: string;
+    text: string;
+    apply: (editedText: string, editedBullets?: string[]) => void;
+  } | null>(null);
+
+  const submitRequestIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    submitRequestIdRef.current = null;
+  }, [draft.revision]);
 
   useEffect(() => {
     if (!authLoading && !user && isConfigured) {
@@ -105,56 +153,94 @@ export function OnboardingStudio({
   }, [authLoading, user, isConfigured, router]);
 
   useEffect(() => {
-    if (authLoading || !user) return;
-    const currentUser = user;
+    if (draft.templateId !== resolvedTemplate) {
+      dispatch({ type: "PATCH_DRAFT", patch: { templateId: resolvedTemplate } });
+    }
+  }, [resolvedTemplate, draft.templateId, dispatch]);
+
+  const userDisplayNameRef = useRef(user?.displayName ?? "");
+  const userEmailRef = useRef(user?.email ?? "");
+  useEffect(() => {
+    userDisplayNameRef.current = user?.displayName ?? "";
+    userEmailRef.current = user?.email ?? "";
+  }, [user?.displayName, user?.email]);
+
+  // Single deduplicated startup metadata check keyed strictly by uid
+  useEffect(() => {
+    if (authLoading || !uid) return;
     let active = true;
 
-    async function loadInitial() {
+    dispatch({
+      type: "PREFILL_FROM_AUTH",
+      fullName: userDisplayNameRef.current.trim(),
+      email: userEmailRef.current.trim(),
+    });
+
+    async function loadSummary() {
       try {
-        const bank = await fetchMasterBank((msg) =>
-          showToast({ type: "error", message: msg })
-        );
+        const activeUid = uid as string;
+        const summary = queryClient
+          ? await queryClient.fetchQuery({
+              queryKey: [...queryKeys.onboarding(activeUid), "summary"],
+              queryFn: () =>
+                fetchOnboardingStatus(undefined, undefined, {
+                  summaryOnly: true,
+                  uid: activeUid,
+                }),
+              staleTime: 60_000,
+            })
+          : await fetchOnboardingStatus(undefined, undefined, {
+              summaryOnly: true,
+              uid: activeUid,
+            });
+
         if (!active) return;
 
-        const p = bank.profile;
-        const resolvedName =
-          p.full_name?.trim() || currentUser.displayName?.trim() || "";
-        const resolvedEmail =
-          p.email?.trim() || currentUser.email?.trim() || "";
+        setHasUsableProfile(Boolean(summary.has_usable_profile));
+        setExistingProfileCount(summary.item_count ?? summary.items.length ?? 0);
 
-        setAutofilledFromAccount(
-          Boolean(currentUser.displayName || currentUser.email)
-        );
-        setFullName(resolvedName);
-        setEmail(resolvedEmail);
-        setPhone(p.phone ?? "");
-        setLocation(p.location ?? "");
-        setGithubUrl(p.github_url ?? "");
-        setLinkedinUrl(p.linkedin_url ?? "");
-        setPortfolioUrl(p.portfolio_url ?? "");
-        setSocialLinks(p.social_links ?? []);
-        setSummary(p.summary ?? "");
-        setLanguages(p.languages ?? []);
-        setEntries(bank.items.map((item) => toEditableEntry(item)));
-
-        if (hasCompletedOnboarding(p, bank.items)) {
-          setBeat(3);
-          setHighestUnlocked(3);
-        }
+        const profileName =
+          summary.profile.full_name?.trim() || userDisplayNameRef.current.trim();
+        const profileEmail =
+          summary.profile.email?.trim() || userEmailRef.current.trim();
+        dispatch({
+          type: "PREFILL_FROM_AUTH",
+          fullName: profileName,
+          email: profileEmail,
+        });
       } catch {
-        if (!active) return;
-        setFullName(currentUser.displayName ?? "");
-        setEmail(currentUser.email ?? "");
+        // Non-blocking fallback
       } finally {
         if (active) setInitializing(false);
       }
     }
 
-    loadInitial();
+    void loadSummary();
     return () => {
       active = false;
     };
-  }, [authLoading, user, showToast]);
+  }, [authLoading, uid, queryClient, dispatch]);
+
+  useEffect(() => {
+    if (
+      draft.currentStage !== "review" ||
+      !hasUsableProfile ||
+      existingBankItems.length > 0 ||
+      !uid
+    ) {
+      return;
+    }
+    let active = true;
+    void fetchMasterBank().then(
+      (bank) => {
+        if (active) setExistingBankItems(bank.items);
+      },
+      () => {}
+    );
+    return () => {
+      active = false;
+    };
+  }, [draft.currentStage, hasUsableProfile, existingBankItems.length, uid]);
 
   useEffect(() => {
     if (!extracting) return;
@@ -166,36 +252,68 @@ export function OnboardingStudio({
     return () => window.clearInterval(timer);
   }, [extracting]);
 
-  const goToBeat = (nextBeat: OnboardingBeat) => {
-    setBeat(nextBeat);
-    setHighestUnlocked((prev) => (nextBeat > prev ? nextBeat : prev));
-  };
-
   const handleSkip = async () => {
     if (skipping) return;
     setSkipping(true);
-    writeOnboardingDismissed(user?.uid, true);
+    writeOnboardingDismissed(uid ?? undefined, true);
     try {
       await dismissOnboarding();
+      if (queryClient && uid) {
+        await queryClient.invalidateQueries({
+          queryKey: queryKeys.onboarding(uid),
+        });
+      }
     } catch {
-      // Local storage persistence ensures no loop even if network fails
+      // Dismissal flag persisted locally too
     }
     router.push("/dashboard");
   };
 
+  const handleSaveAndExit = () => {
+    showToast({
+      type: "success",
+      message: "Your draft is saved safely on this device.",
+    });
+    router.push("/dashboard");
+  };
+
+  const handleUseCareerProfile = async () => {
+    if (!uid || loadingProfile) return;
+    setLoadingProfile(true);
+    try {
+      const bank = queryClient
+        ? await queryClient.fetchQuery({
+            queryKey: queryKeys.careerProfile(uid),
+            queryFn: () =>
+              fetchMasterBank((msg) => showToast({ type: "error", message: msg })),
+            staleTime: 60_000,
+          })
+        : await fetchMasterBank((msg) => showToast({ type: "error", message: msg }));
+
+      setExistingBankItems(bank.items);
+      const patch = careerProfileToDraftPatch(bank.profile, bank.items, draft);
+      dispatch({ type: "PATCH_DRAFT", patch });
+      setMethodPickerOpen(false);
+      showToast({
+        type: "success",
+        message: "Prefilled from your saved Career Profile.",
+      });
+    } finally {
+      setLoadingProfile(false);
+    }
+  };
+
   const handleExtractResume = async () => {
     setError422(null);
+    const mode = draft.creationMethod === "paste" ? "paste" : "file";
 
-    if (resumeMode === "file" && !selectedFile) {
-      showToast({
-        type: "error",
-        message: "Select a .pdf or .docx resume file first.",
-      });
+    if (mode === "file" && !selectedFile) {
+      showToast({ type: "error", message: "Select a .pdf or .docx resume file first." });
       return;
     }
 
     if (
-      resumeMode === "paste" &&
+      mode === "paste" &&
       countNonWhitespaceChars(rawResumeText) < MIN_PASTE_NON_WS_CHARS
     ) {
       showToast({
@@ -209,38 +327,48 @@ export function OnboardingStudio({
     setExtracting(true);
     try {
       const res = await ingestResume(
-        resumeMode === "file" && selectedFile
+        mode === "file" && selectedFile
           ? { file: selectedFile, autoSave: false }
           : { rawText: rawResumeText, autoSave: false }
       );
 
-      const { profile: parsedProfile, items: parsedItems } = res.draft;
+      const currentInfo = draft.personalInformation;
+      const mergedContact = mergeExtractedOnboardingFields(
+        {
+          phone: currentInfo.phone,
+          location: currentInfo.location,
+          githubUrl: currentInfo.github_url,
+          linkedinUrl: currentInfo.linkedin_url,
+          portfolioUrl: currentInfo.portfolio_url,
+          summary: currentInfo.summary,
+        },
+        res.draft.profile
+      );
 
-      setFullName(
-        (prev) => parsedProfile.full_name?.trim() || prev || user?.displayName || ""
-      );
-      setEmail(
-        (prev) => parsedProfile.email?.trim() || prev || user?.email || ""
-      );
-      setPhone(parsedProfile.phone?.trim() || "");
-      setLocation(parsedProfile.location?.trim() || "");
-      setGithubUrl(parsedProfile.github_url?.trim() || "");
-      setLinkedinUrl(parsedProfile.linkedin_url?.trim() || "");
-      setPortfolioUrl(parsedProfile.portfolio_url?.trim() || "");
-      setSummary(parsedProfile.summary?.trim() || "");
-      if (parsedProfile.languages && parsedProfile.languages.length > 0) {
-        setLanguages(parsedProfile.languages);
-      }
-      if (parsedItems.length > 0) {
-        setEntries(parsedItems.map((item) => toEditableEntry(item)));
-      }
+      const patch = importedDataToDraftPatch(res.draft, draft);
+      dispatch({
+        type: "PATCH_DRAFT",
+        patch: {
+          ...patch,
+          creationMethod: mode === "file" ? "upload" : "paste",
+          personalInformation: {
+            ...(patch.personalInformation ?? currentInfo),
+            phone: mergedContact.phone,
+            location: mergedContact.location,
+            github_url: mergedContact.githubUrl,
+            linkedin_url: mergedContact.linkedinUrl,
+            portfolio_url: mergedContact.portfolioUrl,
+            summary: mergedContact.summary,
+          },
+        },
+      });
 
       setExtractStage(EXTRACTION_STAGES.length - 1);
+      setMethodPickerOpen(false);
       showToast({
         type: "success",
-        message: `Organized ${parsedItems.length} career item(s) into your live A4 preview.`,
+        message: `Organized ${res.draft.items.length} item(s) into the guided builder.`,
       });
-      goToBeat(3);
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 422) {
         setError422(err.message);
@@ -248,9 +376,7 @@ export function OnboardingStudio({
         showToast({
           type: "error",
           message:
-            err instanceof Error
-              ? err.message
-              : "Could not extract resume fields.",
+            err instanceof Error ? err.message : "Could not read that resume input.",
         });
       }
     } finally {
@@ -258,114 +384,219 @@ export function OnboardingStudio({
     }
   };
 
-  const handleCompleteSpark = (spark: SparkQuickStartPayload) => {
-    setFullName(spark.fullName);
-    const skillSummary =
-      spark.skills.length > 0
-        ? ` focused on ${spark.skills.slice(0, 6).join(", ")}`
-        : "";
-    const roleLabel = spark.headline || spark.titleOrDegree || "Professional";
-    setSummary(
-      `${roleLabel}${skillSummary}. Building reliable work and measurable outcomes across real projects.`
-    );
-
-    const sparkTag = "spark-seed";
-    const nextSparkEntries: EditableCareerEntry[] = [];
-    if (spark.organization || spark.titleOrDegree) {
-      const base = emptyEntry(spark.entryKind);
-      base.localId = `${sparkTag}-primary`;
-      base.title = spark.titleOrDegree || spark.organization;
-      base.subtitle = spark.titleOrDegree ? spark.organization : "";
-      base.is_current = true;
-      nextSparkEntries.push(base);
+  const restoreFocusToOrigin = () => {
+    const el = aiOriginButtonRef.current;
+    if (el && typeof el.focus === "function") {
+      window.requestAnimationFrame(() => el.focus());
     }
-    if (spark.skills.length > 0) {
-      nextSparkEntries.push({
-        ...emptyEntry("skill"),
-        localId: `${sparkTag}-skills`,
-        title: "Core Skills",
-        tagsText: spark.skills.join(", "),
-      });
-    }
-
-    setEntries((prev) => {
-      const preserved = prev.filter((item) => !item.localId.startsWith(sparkTag));
-      return preserved.length > 0 && nextSparkEntries.length === 0
-        ? preserved
-        : [...nextSparkEntries, ...preserved];
-    });
-
-    goToBeat(3);
   };
 
-  const updateEntry = (
-    localId: string,
-    patch: Partial<EditableCareerEntry>
+  const closeAiDialog = () => {
+    aiAbortRef.current?.abort();
+    setAiDialogOpen(false);
+    setAiLoadingTarget(null);
+    setAiErrorMessage(null);
+    setPendingAiSuggestion(null);
+    restoreFocusToOrigin();
+  };
+
+  const cancelAiLoading = () => {
+    aiAbortRef.current?.abort();
+    aiRequestSeqRef.current++;
+    setAiLoadingTarget(null);
+  };
+
+  const triggerAiAssist = useCallback(
+    async (opts: {
+      mode: OnboardingAISuggestionMode;
+      objective?: OnboardingWritingObjective;
+      targetKey: string;
+      targetLabel: string;
+      text: string;
+      extraSkills?: string[];
+      originButton?: HTMLElement | null;
+      apply: (editedText: string, editedBullets?: string[]) => void;
+    }) => {
+      if (opts.originButton) {
+        aiOriginButtonRef.current = opts.originButton;
+      }
+      const resolvedObjective = opts.objective ?? aiObjective;
+      aiAbortRef.current?.abort();
+      const controller = new AbortController();
+      aiAbortRef.current = controller;
+      const requestSeq = ++aiRequestSeqRef.current;
+
+      aiLastRequestRef.current = {
+        ...opts,
+        objective: resolvedObjective,
+      };
+      setAiDialogTargetLabel(opts.targetLabel);
+      setAiErrorMessage(null);
+      setPendingAiSuggestion(null);
+      setAiDialogOpen(true);
+      setAiLoadingTarget(opts.targetKey);
+
+      try {
+        const mergedSkills = Array.from(
+          new Set([
+            ...(opts.extraSkills ?? []).filter(Boolean),
+            ...draft.skills.map((s) => s.name),
+          ])
+        ).slice(0, 12);
+
+        const res = await requestOnboardingAssist(
+          {
+            mode: opts.mode,
+            objective: resolvedObjective,
+            text: opts.text,
+            target_role: draft.targetRole.trim(),
+            career_stage: draft.careerStage,
+            skills: mergedSkills,
+          },
+          undefined,
+          controller.signal
+        );
+
+        if (requestSeq !== aiRequestSeqRef.current) return;
+
+        const orig = res.original_text || opts.text;
+        const cand =
+          opts.mode === "project_bullets"
+            ? (res.suggested_bullets ?? []).join("\n")
+            : res.suggested_text ?? "";
+        const unchanged =
+          Boolean(res.unchanged) ||
+          (orig.trim().length > 0 && areTextsEffectivelyEqual(orig, cand));
+
+        setPendingAiSuggestion({
+          requestId: createDraftUuid(),
+          mode: opts.mode,
+          objective: resolvedObjective,
+          targetKey: opts.targetKey,
+          targetLabel: opts.targetLabel,
+          originalText: orig,
+          suggestedText: res.suggested_text,
+          suggestedBullets: res.suggested_bullets,
+          rationale: unchanged
+            ? "Your wording is already clear. No changes suggested."
+            : res.rationale,
+          unchanged,
+        });
+      } catch (err) {
+        if (controller.signal.aborted || requestSeq !== aiRequestSeqRef.current) {
+          return;
+        }
+        setAiErrorMessage(
+          err instanceof Error
+            ? err.message
+            : "AI writing helper is unavailable right now. You can continue writing directly."
+        );
+      } finally {
+        if (requestSeq === aiRequestSeqRef.current) {
+          setAiLoadingTarget(null);
+        }
+      }
+    },
+    [
+      aiObjective,
+      draft.targetRole,
+      draft.careerStage,
+      draft.skills,
+      setPendingAiSuggestion,
+    ]
+  );
+
+  const handleRequestAiProjectBullets = (
+    proj: DraftProjectItem,
+    originButton?: HTMLElement | null
   ) => {
-    setEntries((prev) =>
-      prev.map((entry) =>
-        entry.localId === localId ? { ...entry, ...patch } : entry
-      )
-    );
+    const cleanedResult =
+      proj.resultPrompt && !/^not measured yet$/i.test(proj.resultPrompt.trim())
+        ? proj.resultPrompt.trim()
+        : "";
+    const userText = [
+      proj.builtPrompt.trim(),
+      proj.contributionPrompt.trim(),
+      cleanedResult,
+      ...proj.bullets.map((b) => b.trim()),
+    ]
+      .filter(Boolean)
+      .join(". ");
+    const techTags = proj.techStack
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    void triggerAiAssist({
+      mode: "project_bullets",
+      targetKey: `project:${proj.id}`,
+      targetLabel: proj.title || "Project bullets",
+      text: userText || proj.title.trim(),
+      extraSkills: techTags,
+      originButton,
+      apply: (_text, editedBullets) => {
+        dispatch({
+          type: "UPSERT_PROJECT",
+          item: {
+            ...proj,
+            bullets:
+              editedBullets && editedBullets.length > 0 ? editedBullets : proj.bullets,
+          },
+        });
+      },
+    });
   };
 
-  const removeEntry = (localId: string) => {
-    setEntries((prev) => prev.filter((entry) => entry.localId !== localId));
+  const handleAcceptAiSuggestion = (
+    editedText: string,
+    editedBullets?: string[]
+  ) => {
+    const last = aiLastRequestRef.current;
+    if (!last) return;
+    recordUndoSnapshot(last.targetLabel, last.targetKey);
+    last.apply(editedText, editedBullets);
+    setPendingAiSuggestion(null);
+    setAiDialogOpen(false);
+    showToast({
+      type: "success",
+      message: `Applied AI update to ${last.targetLabel}.`,
+    });
+    restoreFocusToOrigin();
   };
 
-  const addEntry = (type: MasterBankItemType) => {
-    setEntries((prev) => [...prev, emptyEntry(type)]);
+  const handleRegenerateAiSuggestion = (nextObjective?: OnboardingWritingObjective) => {
+    if (!aiLastRequestRef.current) return;
+    void triggerAiAssist({
+      ...aiLastRequestRef.current,
+      objective: nextObjective ?? aiObjective,
+    });
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-
-    if (!fullName.trim()) {
-      showToast({
-        type: "error",
-        message: "Full Name is required to build your Base Resume.",
-      });
+  const handleSubmit = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (submitting || !readiness.canSubmit) {
+      if (!readiness.canSubmit && readiness.blockingReasons[0]) {
+        showToast({ type: "error", message: readiness.blockingReasons[0] });
+      }
       return;
     }
 
-    const validItems = entries
-      .map((entry, idx) => toApiItem(entry, idx))
-      .filter((item): item is MasterBankItemInput => item !== null);
-
-    if (validItems.length === 0 && !summary.trim()) {
-      showToast({
-        type: "error",
-        message:
-          "Add a Professional Summary or at least one career entry before continuing.",
-      });
-      return;
-    }
+    const requestId = submitRequestIdRef.current ?? createDraftUuid();
+    submitRequestIdRef.current = requestId;
 
     setSubmitting(true);
     try {
-      const cleanedLanguages = languages
-        .map((l) => ({
-          name: l.name.trim(),
-          proficiency: l.proficiency.trim() || "Professional",
-        }))
-        .filter((l) => l.name.length > 0);
+      const profileUpdate = draftToProfileUpdate(draft);
+      const items = draftToMasterBankItems(draft);
 
       const res = await submitOnboarding(
         {
-          profile: {
-            full_name: fullName.trim(),
-            email: email.trim() || null,
-            phone: phone.trim() || null,
-            location: location.trim() || null,
-            github_url: githubUrl.trim() || null,
-            linkedin_url: linkedinUrl.trim() || null,
-            portfolio_url: portfolioUrl.trim() || null,
-            ...(socialLinks.length > 0 ? { social_links: socialLinks } : {}),
-            summary: summary.trim() || null,
-            languages: cleanedLanguages,
-          },
-          items: validItems,
-          template_id: baseTemplateId,
+          request_id: requestId,
+          save_to_profile: draft.syncToCareerProfile,
+          resume_title: draft.resumeTitle.trim() || undefined,
+          profile: profileUpdate,
+          items,
+          template_id: resolvedTemplate,
         },
         (msg) => showToast({ type: "error", message: msg })
       );
@@ -374,75 +605,23 @@ export function OnboardingStudio({
         recordAutoSpacingPreference(res.base_resume.id);
       }
 
-      writeOnboardingDismissed(user?.uid, false);
+      if (uid) {
+        await clearUserOnboardingDraft(uid);
+        if (queryClient) {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.resumes(uid) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.careerProfile(uid) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.onboarding(uid) });
+        }
+      }
+
+      writeOnboardingDismissed(uid ?? undefined, false);
       setCelebrating(true);
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
-      router.push("/dashboard");
+      await new Promise((resolve) => window.setTimeout(resolve, 420));
+      router.push(res.base_resume?.id ? `/resumes/${res.base_resume.id}` : "/dashboard");
     } catch {
       setSubmitting(false);
     }
   };
-
-  const livePreviewContent = useMemo(() => {
-    const nowIso = "2026-01-01T00:00:00.000Z";
-    const previewProfile: Profile = {
-      id: user?.uid ?? "preview",
-      full_name: fullName.trim() || "Your Name",
-      email: email.trim() || null,
-      phone: phone.trim() || null,
-      location: location.trim() || null,
-      github_url: githubUrl.trim() || null,
-      linkedin_url: linkedinUrl.trim() || null,
-      portfolio_url: portfolioUrl.trim() || null,
-      social_links: socialLinks,
-      summary:
-        summary.trim() ||
-        "Add a concise professional summary or career highlight to anchor the top of your resume.",
-      languages: languages.filter((l) => l.name.trim().length > 0),
-      is_guest: false,
-      created_at: nowIso,
-      updated_at: nowIso,
-    };
-
-    const previewItems: MasterBankItem[] = entries
-      .map((entry, idx) => {
-        const apiItem = toApiItem(entry, idx);
-        if (!apiItem) return null;
-        return {
-          id: entry.localId,
-          user_id: user?.uid ?? "preview",
-          item_type: apiItem.item_type,
-          title: apiItem.title,
-          subtitle: apiItem.subtitle ?? null,
-          location: apiItem.location ?? null,
-          start_date: apiItem.start_date ?? null,
-          end_date: apiItem.end_date ?? null,
-          is_current: Boolean(apiItem.is_current),
-          bullets: apiItem.bullets ?? [],
-          tags: apiItem.tags ?? [],
-          metadata: apiItem.metadata ?? {},
-          sort_order: idx,
-          created_at: nowIso,
-          updated_at: nowIso,
-        } satisfies MasterBankItem;
-      })
-      .filter((item): item is MasterBankItem => item !== null);
-
-    return buildBaseResumeContent(previewProfile, previewItems);
-  }, [
-    user?.uid,
-    fullName,
-    email,
-    phone,
-    location,
-    githubUrl,
-    linkedinUrl,
-    portfolioUrl,
-    socialLinks,
-    summary,
-    languages,
-    entries,
-  ]);
 
   if (authLoading || (!user && isConfigured) || (Boolean(user) && initializing)) {
     return (
@@ -463,32 +642,193 @@ export function OnboardingStudio({
   }
 
   const firstName = toTitleCaseFirstName(
-    fullName || user.displayName || undefined
+    draft.personalInformation.full_name || user.displayName || undefined
   );
+  const autofilledFromAccount = Boolean(user.displayName || user.email);
+  const hasMeaningfulDraft = hasDraftUserProgress(draft);
+  const isGuidedView = draft.currentStage === "details" && !methodPickerOpen;
+
+  const canExtract =
+    draft.creationMethod === "upload"
+      ? Boolean(selectedFile)
+      : countNonWhitespaceChars(rawResumeText) >= MIN_PASTE_NON_WS_CHARS;
+
+  let footerNode: React.ReactNode = null;
+  if (draft.currentStage === "details" && methodPickerOpen) {
+    if (draft.creationMethod === "upload" || draft.creationMethod === "paste") {
+      footerNode = (
+        <OnboardingFooter
+          backLabel="Change method"
+          backDisabled={extracting}
+          onBack={() => {
+            setError422(null);
+            dispatch({ type: "SET_METHOD", method: null });
+          }}
+          primaryLabel={
+            draft.creationMethod === "upload"
+              ? "Import & Review"
+              : "Extract & Review"
+          }
+          onPrimaryClick={() => void handleExtractResume()}
+          primaryDisabled={!canExtract}
+          primaryBusy={extracting}
+          primaryBusyLabel={EXTRACTION_STAGES[extractStage]}
+        />
+      );
+    } else {
+      footerNode = (
+        <OnboardingFooter
+          backLabel="Back"
+          onBack={() => dispatch({ type: "SET_STAGE", stage: "welcome" })}
+        />
+      );
+    }
+  } else if (isGuidedView) {
+    const isOptionalSection = draft.currentSection !== "about";
+    footerNode = (
+      <OnboardingFooter
+        backLabel={prevSection ? prevSection.shortLabel : "Change method"}
+        onBack={() => {
+          if (prevSection) {
+            dispatch({ type: "SET_SECTION", section: prevSection.id });
+          } else {
+            dispatch({ type: "SET_METHOD", method: null });
+            setMethodPickerOpen(true);
+          }
+        }}
+        mobileSticky
+        mobileCenterAction={{
+          label: "Preview",
+          onClick: () => setPreviewFullscreenOpen(true),
+        }}
+        skipLabel={isOptionalSection ? "Skip section" : undefined}
+        onSkipSection={
+          isOptionalSection
+            ? () => {
+                if (nextSection) {
+                  dispatch({ type: "SET_SECTION", section: nextSection.id });
+                } else {
+                  dispatch({ type: "SET_STAGE", stage: "review" });
+                }
+              }
+            : undefined
+        }
+        primaryLabel={nextSection ? `Next: ${nextSection.shortLabel}` : "Review resume"}
+        onPrimaryClick={() => {
+          if (nextSection) {
+            dispatch({ type: "SET_SECTION", section: nextSection.id });
+          } else {
+            dispatch({ type: "SET_STAGE", stage: "review" });
+          }
+        }}
+      />
+    );
+  } else if (draft.currentStage === "review") {
+    footerNode = (
+      <OnboardingFooter
+        backLabel="Back to details"
+        backDisabled={submitting}
+        onBack={() => {
+          setMethodPickerOpen(false);
+          dispatch({ type: "SET_STAGE", stage: "details" });
+        }}
+        mobileSticky
+        primaryLabel="Create my resume"
+        primaryType="button"
+        onPrimaryClick={() => void handleSubmit()}
+        primaryDisabled={!readiness.canSubmit}
+        primaryBusy={submitting}
+        primaryBusyLabel="Creating resume…"
+      />
+    );
+  }
 
   return (
-    <div className="relative min-h-screen overflow-x-clip bg-canvas text-ink">
-      <OnboardingHeader
-        beat={beat}
-        highestUnlocked={highestUnlocked}
-        onSelectBeat={setBeat}
-        onSkip={() => void handleSkip()}
-        skipping={skipping}
-      />
+    <>
+      <OnboardingShell
+        header={
+          <OnboardingHeader
+            stage={draft.currentStage}
+            highestStageReached={draft.highestStageReached}
+            navMode={isGuidedView ? "sections" : "stages"}
+            sections={sections}
+            currentSection={draft.currentSection}
+            completedSectionIds={completedSectionIds}
+            hasMeaningfulDraft={hasMeaningfulDraft}
+            onSelectStage={(stage) => {
+              dispatch({ type: "SET_STAGE", stage });
+            }}
+            onSelectSection={(section) => {
+              setMethodPickerOpen(false);
+              dispatch({
+                type: "PATCH_DRAFT",
+                patch: {
+                  creationMethod: draft.creationMethod ?? "manual",
+                  currentStage: "details",
+                  currentSection: section,
+                },
+              });
+            }}
+            onSkip={() => void handleSkip()}
+            onSaveAndExit={handleSaveAndExit}
+            skipping={skipping}
+            saveStatus={saveStatus}
+          />
+        }
+        footer={footerNode}
+      >
+        {recoverableDraft ? (
+          <div className="mb-4 shrink-0">
+            <DraftRecoveryBanner
+              savedDraft={recoverableDraft}
+              onResume={() => {
+                resumeSavedDraft();
+                if (
+                  recoverableDraft.creationMethod === "manual" ||
+                  recoverableDraft.creationMethod === "profile"
+                ) {
+                  setMethodPickerOpen(false);
+                }
+              }}
+              onDiscard={() => {
+                dispatch({ type: "SET_METHOD", method: null });
+                setMethodPickerOpen(true);
+                void discardSavedDraft();
+              }}
+            />
+          </div>
+        ) : null}
 
-      <main id="main-content" className="px-4 py-6 sm:px-6 sm:py-8">
         <AnimatePresence mode="wait" initial={false}>
-          {beat === 1 ? (
+          {draft.currentStage === "welcome" ? (
             <OnboardingStoryBeat
               firstName={firstName}
               avatarUrl={user.photoURL}
-              onContinue={() => goToBeat(2)}
+              onContinue={() => {
+                dispatch({ type: "SET_METHOD", method: null });
+                setMethodPickerOpen(true);
+                dispatch({ type: "SET_STAGE", stage: "details" });
+              }}
             />
-          ) : beat === 2 ? (
-            <OnboardingSparkBeat
-              initialFullName={fullName}
-              resumeMode={resumeMode}
-              onResumeModeChange={setResumeMode}
+          ) : draft.currentStage === "details" && methodPickerOpen ? (
+            <MethodSelection
+              hasUsableProfile={hasUsableProfile}
+              existingProfileCount={existingProfileCount}
+              selectedMethod={draft.creationMethod}
+              loadingProfile={loadingProfile}
+              onChooseManual={() => {
+                dispatch({ type: "SET_METHOD", method: "manual" });
+                setMethodPickerOpen(false);
+              }}
+              onChooseUpload={() => {
+                setError422(null);
+                dispatch({ type: "SET_METHOD", method: "upload" });
+              }}
+              onChoosePaste={() => {
+                setError422(null);
+                dispatch({ type: "SET_METHOD", method: "paste" });
+              }}
+              onUseCareerProfile={() => void handleUseCareerProfile()}
               rawResumeText={rawResumeText}
               onRawResumeTextChange={setRawResumeText}
               selectedFile={selectedFile}
@@ -497,47 +837,117 @@ export function OnboardingStudio({
               extractStage={extractStage}
               error422={error422}
               onClearError422={() => setError422(null)}
-              onExtractResume={() => void handleExtractResume()}
-              onCompleteSpark={handleCompleteSpark}
-              onBack={() => setBeat(1)}
+            />
+          ) : draft.currentStage === "details" ? (
+            <GuidedForm
+              draft={draft}
+              autofilledFromAccount={autofilledFromAccount}
+              currentSectionMeta={currentSectionMeta}
+              previewContent={previewContent}
+              isPreviewPending={isPreviewPending}
+              onRequestFullscreen={() => setPreviewFullscreenOpen(true)}
+              onPatchDraft={(patch) => dispatch({ type: "PATCH_DRAFT", patch })}
+              onPatchPersonal={(patch) => dispatch({ type: "PATCH_PERSONAL", patch })}
+              onUpsertEducation={(item) => dispatch({ type: "UPSERT_EDUCATION", item })}
+              onRemoveEducation={(id) => dispatch({ type: "REMOVE_EDUCATION", id })}
+              onAddSkill={(skill) => dispatch({ type: "ADD_SKILL", skill })}
+              onUpdateSkillCategory={(id, category) =>
+                dispatch({ type: "UPDATE_SKILL_CATEGORY", id, category })
+              }
+              onRemoveSkill={(id) => dispatch({ type: "REMOVE_SKILL", id })}
+              onToggleTrack={(track) => dispatch({ type: "TOGGLE_EXPERIENCE_TRACK", track })}
+              onPatchBeginnerAssistance={(patch) =>
+                dispatch({
+                  type: "PATCH_DRAFT",
+                  patch: {
+                    beginnerAssistance: { ...draft.beginnerAssistance, ...patch },
+                  },
+                })
+              }
+              onUpsertProject={(item) => dispatch({ type: "UPSERT_PROJECT", item })}
+              onRemoveProject={(id) => dispatch({ type: "REMOVE_PROJECT", id })}
+              onUpsertExperience={(item) => dispatch({ type: "UPSERT_EXPERIENCE", item })}
+              onRemoveExperience={(id) => dispatch({ type: "REMOVE_EXPERIENCE", id })}
+              onUpsertAdditional={(item) => dispatch({ type: "UPSERT_ADDITIONAL", item })}
+              onRemoveAdditional={(id) => dispatch({ type: "REMOVE_ADDITIONAL", id })}
+              onRequestAiProjectBullets={handleRequestAiProjectBullets}
+              onRequestAiImproveText={({
+                targetKey,
+                targetLabel,
+                text,
+                originButton,
+                onApply,
+              }) =>
+                void triggerAiAssist({
+                  mode: "improve_writing",
+                  targetKey,
+                  targetLabel,
+                  text,
+                  originButton,
+                  apply: (editedText) => onApply(editedText),
+                })
+              }
+              onRequestAiSummary={(mode, originButton) =>
+                void triggerAiAssist({
+                  mode,
+                  targetKey: "summary",
+                  targetLabel: "Professional summary",
+                  text: draft.personalInformation.summary,
+                  originButton,
+                  apply: (editedText) =>
+                    dispatch({
+                      type: "PATCH_PERSONAL",
+                      patch: { summary: editedText },
+                    }),
+                })
+              }
+              aiLoadingTarget={aiLoadingTarget}
+              undoSnapshot={undoSnapshot}
+              onUndoLastAi={undoLastAiAccept}
             />
           ) : (
             <OnboardingPreviewBeat
-              baseTemplateId={baseTemplateId}
-              onSelectTemplate={setBaseTemplateId}
-              autofilledFromAccount={autofilledFromAccount}
-              fullName={fullName}
-              onFullNameChange={setFullName}
-              email={email}
-              onEmailChange={setEmail}
-              phone={phone}
-              onPhoneChange={setPhone}
-              location={location}
-              onLocationChange={setLocation}
-              githubUrl={githubUrl}
-              onGithubUrlChange={setGithubUrl}
-              linkedinUrl={linkedinUrl}
-              onLinkedinUrlChange={setLinkedinUrl}
-              portfolioUrl={portfolioUrl}
-              onPortfolioUrlChange={setPortfolioUrl}
-              summary={summary}
-              onSummaryChange={setSummary}
-              entries={entries}
-              onAddEntry={addEntry}
-              onUpdateEntry={updateEntry}
-              onRemoveEntry={removeEntry}
-              languages={languages}
-              onLanguagesChange={setLanguages}
-              livePreviewContent={livePreviewContent}
-              submitting={submitting}
-              onBack={() => setBeat(2)}
+              draft={draft}
+              readiness={readiness}
+              previewContent={previewContent}
+              existingBankItems={existingBankItems}
+              onRequestFullscreen={() => setPreviewFullscreenOpen(true)}
+              onPatchDraft={(patch) => dispatch({ type: "PATCH_DRAFT", patch })}
+              onJumpToSection={(section) => {
+                dispatch({ type: "SET_SECTION", section });
+                setMethodPickerOpen(false);
+                dispatch({
+                  type: "PATCH_DRAFT",
+                  patch: { creationMethod: "manual", currentStage: "details" },
+                });
+              }}
               onSubmit={handleSubmit}
             />
           )}
         </AnimatePresence>
-      </main>
+      </OnboardingShell>
 
-      {/* Editorial 450ms completion confirmation overlay */}
+      <AIReviewDialog
+        open={aiDialogOpen}
+        targetLabel={aiDialogTargetLabel}
+        suggestion={pendingAiSuggestion}
+        loading={Boolean(aiLoadingTarget)}
+        errorMessage={aiErrorMessage}
+        objective={aiObjective}
+        onObjectiveChange={setAiObjective}
+        onAccept={handleAcceptAiSuggestion}
+        onRegenerate={handleRegenerateAiSuggestion}
+        onCancelLoading={cancelAiLoading}
+        onClose={closeAiDialog}
+      />
+
+      <OnboardingFullscreenPreviewDialog
+        open={previewFullscreenOpen}
+        templateId={draft.templateId}
+        previewContent={previewContent}
+        onClose={() => setPreviewFullscreenOpen(false)}
+      />
+
       <AnimatePresence>
         {celebrating ? (
           <motion.div
@@ -552,21 +962,21 @@ export function OnboardingStudio({
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={EDITORIAL_TRANSITION}
-              className="flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-surface px-8 py-7 text-center shadow-2xl dark:border-emerald-400/25"
+              className="flex flex-col items-center gap-3 rounded-3xl border border-accent/25 bg-surface px-8 py-7 text-center shadow-2xl dark:border-emerald-400/25 dark:bg-elevated"
             >
               <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-ink shadow-md shadow-primary/30">
                 <AnimatedCheckIcon className="h-6 w-6" />
               </span>
               <h2 className="font-display text-lg font-bold text-ink">
-                Your Resume Studio is ready
+                Your resume is ready
               </h2>
               <p className="text-xs text-ink-muted">
-                Opening your workspace with your Base Resume…
+                Opening the resume studio…
               </p>
             </motion.div>
           </motion.div>
         ) : null}
       </AnimatePresence>
-    </div>
+    </>
   );
 }

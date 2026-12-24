@@ -3,7 +3,10 @@ import {
   formatProjectHeading,
   formatResumeDateRange,
 } from "@/components/templates/formatters";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import {
+  DEFAULT_RESUME_TEMPLATE_ID,
+  findTemplateSpec,
+} from "@/components/templates/registry";
 import type { PdfInspectionResult } from "@/lib/pdf/inspect-pdf";
 import { resolvePaperSize } from "@/lib/resume/auto-fit";
 import {
@@ -160,10 +163,10 @@ export function validateExtractedResumePdf(
     expectedPaperSize?: PaperSize;
   }
 ): PostExportValidationReport {
-  const templateId = options?.templateId ?? "portfolio-v1";
+  const templateId = options?.templateId ?? DEFAULT_RESUME_TEMPLATE_ID;
   const expectedPaperSize =
     options?.expectedPaperSize ?? resolvePaperSize(content.layout);
-  const templateSpec = TEMPLATE_REGISTRY.find((spec) => spec.id === templateId);
+  const templateSpec = findTemplateSpec(templateId);
 
   const normalizedStream = normalizeExtractedForMatch(inspection.streamText);
   const alnumStream = normalizeAlnum(inspection.streamText);
@@ -217,12 +220,33 @@ export function validateExtractedResumePdf(
     });
   }
 
-  if (inspection.duplicateLines.length > 0) {
+  // Collect authored multi-entry duplicate lines so source repetition is not misreported as print header duplication.
+  const sourceLineCounts = new Map<string, number>();
+  for (const sectionKey of Object.keys(ENTRY_SECTIONS) as EntrySection[]) {
+    if (content.layout?.hidden_sections?.includes(sectionKey)) continue;
+    for (const item of content[sectionKey] ?? []) {
+      if (item.metadata.visible === false) continue;
+      for (const bullet of item.bullets) {
+        const prefix = normalizeExtractedForMatch(bullet).slice(0, 48);
+        if (prefix.length >= 24) {
+          sourceLineCounts.set(prefix, (sourceLineCounts.get(prefix) ?? 0) + 1);
+        }
+      }
+    }
+  }
+  const unexpectedDuplicates = inspection.duplicateLines.filter((line) => {
+    const norm = normalizeExtractedForMatch(line).slice(0, 48);
+    if (!norm) return true;
+    const expectedCount = sourceLineCounts.get(norm) ?? 0;
+    return expectedCount <= 1;
+  });
+
+  if (unexpectedDuplicates.length > 0) {
     issues.push({
       severity: "warning",
       section: "Content",
       expected: "No unintentionally repeated text lines",
-      extracted: inspection.duplicateLines[0] ?? "",
+      extracted: unexpectedDuplicates[0] ?? "",
       explanation:
         "Long text lines appear multiple times in the extracted stream, which can occur from duplicated print headers/footers.",
       recommendedFix:
@@ -396,7 +420,22 @@ export function validateExtractedResumePdf(
     : orderedIds;
 
   const expectedSectionLabels: string[] = [];
-  const extractedOrderPositions: Array<{ label: string; pos: number }> = [];
+  const extractedOrderPositions: Array<{ id: string; label: string; pos: number }> = [];
+
+  // Precompute normalized line entries with character offsets so standalone
+  // section heading lines (`LANGUAGES`, `EXPERIENCE`, `PROJECTS`) are preferred
+  // over false substring matches in prose or skill category titles (`Languages & Frameworks`).
+  const rawLines = inspection.streamText.split(/\r?\n/);
+  const indexedLines: Array<{ norm: string; offset: number }> = [];
+  let runningOffset = 0;
+  for (const rawLine of rawLines) {
+    const norm = normalizeExtractedForMatch(rawLine);
+    const offset = norm ? normalizedStream.indexOf(norm, runningOffset) : -1;
+    if (norm && offset !== -1) {
+      indexedLines.push({ norm, offset });
+      runningOffset = offset + norm.length;
+    }
+  }
 
   for (const id of expectedFlowIds) {
     let hasContent = false;
@@ -425,12 +464,25 @@ export function validateExtractedResumePdf(
     expectedSectionLabels.push(label);
     const variants = headingVariants(id, label);
     let foundIdx = -1;
+
+    // 1. Prefer exact standalone heading lines (`l.norm === v`)
     for (const v of variants) {
-      const idx = normalizedStream.indexOf(v);
-      if (idx !== -1 && (foundIdx === -1 || idx < foundIdx)) {
-        foundIdx = idx;
+      const exactLine = indexedLines.find((l) => l.norm === v);
+      if (exactLine && (foundIdx === -1 || exactLine.offset < foundIdx)) {
+        foundIdx = exactLine.offset;
       }
     }
+
+    // 2. Fall back to full-stream match if PDF merged headings inline
+    if (foundIdx === -1) {
+      for (const v of variants) {
+        const idx = normalizedStream.indexOf(v);
+        if (idx !== -1 && (foundIdx === -1 || idx < foundIdx)) {
+          foundIdx = idx;
+        }
+      }
+    }
+
     const matched = foundIdx !== -1;
     fieldChecks.push({
       category: "Section Headings",
@@ -440,7 +492,7 @@ export function validateExtractedResumePdf(
       status: matched ? "pass" : "fail",
     });
     if (matched) {
-      extractedOrderPositions.push({ label, pos: foundIdx });
+      extractedOrderPositions.push({ id, label, pos: foundIdx });
     } else {
       issues.push({
         severity: "warning",
@@ -454,8 +506,14 @@ export function validateExtractedResumePdf(
   }
 
   let invertedPairs = 0;
+  // On multi-page two-column exports, Page 1 right-column sections appear before Page 2 left-column sections
+  // in linear stream order; verify ordering strictly within each column unless it's a single-page sheet.
+  const comparePerColumnOnly = isTwoCol && inspection.totalPages > 1;
   for (let i = 0; i < extractedOrderPositions.length; i += 1) {
     for (let j = i + 1; j < extractedOrderPositions.length; j += 1) {
+      const aRight = rightSet.has(extractedOrderPositions[i].id);
+      const bRight = rightSet.has(extractedOrderPositions[j].id);
+      if (comparePerColumnOnly && aRight !== bRight) continue;
       if (extractedOrderPositions[i].pos > extractedOrderPositions[j].pos) {
         invertedPairs += 1;
       }
@@ -475,7 +533,7 @@ export function validateExtractedResumePdf(
       explanation: `PDF text stream extracted sections out of configured order (${invertedPairs} inversion(s)).`,
       recommendedFix:
         isTwoCol || inspection.hasParallelColumns
-          ? "Consider switching to a single-column template (Classic ATS or Modern Professional) for strict sequential ATS parsing."
+          ? "Right-column sections appear after left-column content in raw two-column streams; verify the extracted section order above."
           : "Re-check section order settings and re-export PDF.",
     });
   } else if (inspection.hasParallelColumns) {
@@ -487,7 +545,7 @@ export function validateExtractedResumePdf(
       explanation:
         "Modern column-aware parsers read Left -> Right columns cleanly, though older Y-sorted ATS parsers can interleave two-column lines.",
       recommendedFix:
-        "If applying through older enterprise portals (Taleo/Workday), verify with Classic ATS or Modern Professional.",
+        "Inspect the extracted text preview above if submitting to legacy portals to confirm every heading and bullet appears intact.",
     });
   }
 
@@ -643,7 +701,7 @@ export function validateExtractedResumePdf(
         15 -
           (inspection.replacementCharCount > 0 ? 6 : 0) -
           (inspection.totalInvisibleChars > 0 ? 5 : 0) -
-          (inspection.duplicateLines.length > 0 ? 4 : 0)
+          (unexpectedDuplicates.length > 0 ? 4 : 0)
       );
 
   const estimatedParsingCompatibility = isSelectableText

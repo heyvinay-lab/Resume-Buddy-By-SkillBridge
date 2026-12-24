@@ -8,10 +8,8 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from "react";
-import { motion } from "framer-motion";
 import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme/ThemeProvider";
-import { SNAPPY_SPRING } from "@/lib/motion";
 import type { ThemePreference } from "@/lib/theme";
 
 const THEME_OPTIONS: ReadonlyArray<{
@@ -28,7 +26,7 @@ const THEME_OPTIONS: ReadonlyArray<{
 const emptySubscribe = () => () => {};
 
 interface ThemeSwitcherProps {
-  /** Shared layoutId for segmented active pill animation in adaptive mode. */
+  /** Legacy prop kept for caller compatibility. */
   layoutId?: string;
   showLabel?: boolean;
   align?: "left" | "right";
@@ -37,12 +35,13 @@ interface ThemeSwitcherProps {
 }
 
 export function ThemeSwitcher({
-  layoutId = "theme-pill",
+  layoutId: _layoutId = "theme-pill",
   showLabel = false,
   align = "right",
   compact = false,
   variant = "dropdown",
 }: ThemeSwitcherProps) {
+  void _layoutId;
   const { theme, setTheme } = useTheme();
   const hydrated = useSyncExternalStore(
     emptySubscribe,
@@ -104,7 +103,7 @@ export function ThemeSwitcher({
           onClick={cycleTheme}
           aria-label={`Color theme: ${currentOption.label}. Switch theme`}
           title={`${currentOption.label} — tap to switch`}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 lg:hidden dark:border-white/[0.1] dark:bg-elevated dark:hover:text-emerald-300"
+          className="rb-liquid-glass-button inline-flex h-11 w-11 items-center justify-center rounded-full border text-ink transition-[background-color,border-color,transform] duration-150 hover:text-accent active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 sm:h-9 sm:w-9 dark:hover:text-emerald-300 lg:hidden"
         >
           <ActiveIcon aria-hidden="true" className="h-4 w-4 shrink-0" />
         </button>
@@ -113,7 +112,7 @@ export function ThemeSwitcher({
         <div
           role="radiogroup"
           aria-label="Color theme"
-          className="hidden items-center gap-0.5 rounded-full border border-border bg-canvas/85 p-0.5 lg:inline-flex dark:border-white/[0.08] dark:bg-[#0B0B0F]"
+          className="rb-liquid-glass-well hidden items-center gap-0.5 rounded-full border p-0.5 lg:inline-flex"
         >
           {THEME_OPTIONS.map((option) => {
             const Icon = option.icon;
@@ -125,17 +124,12 @@ export function ThemeSwitcher({
                 role="radio"
                 aria-checked={selected}
                 onClick={() => setTheme(option.value)}
-                className={`relative isolate inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
-                  selected ? "text-ink" : "text-ink-muted hover:text-ink"
+                className={`relative inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${
+                  selected
+                    ? "rb-liquid-glass-pill text-ink"
+                    : "text-ink-muted hover:text-ink"
                 }`}
               >
-                {selected ? (
-                  <motion.span
-                    layoutId={layoutId}
-                    transition={SNAPPY_SPRING}
-                    className="absolute inset-0 -z-10 rounded-full bg-surface shadow-2xs ring-1 ring-border/70 dark:bg-elevated dark:ring-white/10"
-                  />
-                ) : null}
                 <Icon aria-hidden="true" className="h-3 w-3 shrink-0" />
                 <span>{option.shortLabel}</span>
               </button>
@@ -213,8 +207,8 @@ export function ThemeSwitcher({
         title={`Color theme: ${currentOption.label}`}
         className={`inline-flex items-center justify-center gap-1 rounded-full border border-border bg-surface text-xs font-semibold text-ink transition-colors duration-150 hover:border-accent/40 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 min-[360px]:gap-1.5 dark:border-white/[0.1] dark:bg-elevated dark:hover:border-emerald-400/45 dark:hover:text-emerald-300 ${
           compact
-            ? "h-9 px-1.5 min-[360px]:px-2"
-            : "min-h-10 px-2 min-[360px]:px-2.5 sm:min-h-9 sm:px-3"
+            ? "h-11 px-2.5 sm:h-9 sm:px-2"
+            : "min-h-11 px-2.5 sm:min-h-9 sm:px-3"
         }`}
       >
         <ActiveIcon aria-hidden="true" className="h-4 w-4 shrink-0" />

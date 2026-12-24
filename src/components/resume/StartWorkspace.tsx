@@ -6,16 +6,20 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useOptionalQueryClient } from "@/components/providers/QueryProvider";
+import { syncCreatedResumeCache } from "@/lib/query/cache-sync";
 import { actionClass, MarketingFooter, secondaryClass } from "@/components/home/MarketingChrome";
 import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
 import { MarketingHeader } from "@/components/navigation/MarketingHeader";
 import { WorkspaceHeader } from "@/components/navigation/WorkspaceHeader";
 import { MIN_PASTE_NON_WS_CHARS, ResumeSourceInput, countNonWhitespaceChars, type ResumeInputTab } from "@/components/resume/ResumeSourceInput";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { DEFAULT_RESUME_TEMPLATE_ID, resolveActiveTemplateId } from "@/components/templates/registry";
 import { ApiClientError, createResume, ingestResume } from "@/lib/api/client";
 import type { ParsedResumeDraft } from "@/lib/ai/schemas";
 import { buildSignInHref } from "@/lib/auth/return-path";
-import type { ResumeTemplateId } from "@/types/resume";
+import { readPreviewLayoutPreset } from "@/lib/resume/preview-preset";
+import { safeRandomUuid } from "@/lib/uuid";
+import type { PaperSize, ResumeLayout, ResumeTemplateId, SpacingMode } from "@/types/resume";
 
 const OPTIONS = {
   blank: { title: "Start from scratch", icon: FilePlus, description: "Open a blank resume and write it section by section." },
@@ -26,11 +30,18 @@ const OPTIONS = {
 export function StartWorkspace({
   mode,
   templateId,
+  spacingMode,
+  paperSize,
+  font,
 }: {
   mode?: keyof typeof OPTIONS;
   templateId?: ResumeTemplateId;
+  spacingMode?: SpacingMode;
+  paperSize?: PaperSize;
+  font?: ResumeLayout["font"];
 }) {
   const auth = useAuth();
+  const queryClient = useOptionalQueryClient();
   const router = useRouter();
   const [method, setMethod] = useState<ResumeInputTab>("file");
   const [file, setFile] = useState<File | null>(null);
@@ -55,20 +66,31 @@ export function StartWorkspace({
     setError("");
     try {
       if (selected === "tailor") {
-        router.push(templateId ? `/tailor?template=${templateId}` : "/tailor");
+        router.push("/tailor");
       } else if (selected === "import" && !imported) {
         const result = await ingestResume(method === "file" && file ? { file } : { rawText: raw });
         requestId.current = null;
         setDraft(result.draft);
       } else {
-        requestId.current ??= crypto.randomUUID();
+        requestId.current ??= safeRandomUuid();
+        const storedPreset = readPreviewLayoutPreset();
+        const resolvedSpacing = spacingMode ?? storedPreset?.spacingMode;
+        const layoutPatch: Partial<ResumeLayout> = {
+          ...(storedPreset?.layout ?? {}),
+          ...(paperSize ? { paper_size: paperSize } : {}),
+          ...(font ? { font } : {}),
+        };
+        const hasLayoutPatch = Object.keys(layoutPatch).length > 0;
         const result = await createResume(imported
           ? { kind: "import", request_id: requestId.current, draft: imported }
           : {
               kind: "manual",
               request_id: requestId.current,
-              ...(templateId ? { template_id: templateId } : {}),
+              template_id: resolveActiveTemplateId(templateId ?? DEFAULT_RESUME_TEMPLATE_ID),
+              ...(resolvedSpacing ? { spacing_mode: resolvedSpacing } : {}),
+              ...(hasLayoutPatch ? { layout: layoutPatch } : {}),
             });
+        syncCreatedResumeCache(queryClient, auth.user?.uid, result.resume);
         router.push(`/resumes/${result.resume.id}`);
       }
     } catch (failure) {
@@ -83,7 +105,7 @@ export function StartWorkspace({
       setPending(false);
       starting.current = false;
     }
-  }, [auth.user, router, method, file, raw, templateId]);
+  }, [auth.user, queryClient, router, method, file, raw, templateId, spacingMode, paperSize, font]);
 
   if (auth.loading || (!auth.user && auth.isConfigured)) {
     return (
@@ -97,9 +119,6 @@ export function StartWorkspace({
   }
 
   const eligible = method === "file" ? Boolean(file) : countNonWhitespaceChars(raw) >= MIN_PASTE_NON_WS_CHARS;
-  const selectedTemplate = templateId
-    ? TEMPLATE_REGISTRY.find((item) => item.id === templateId)
-    : undefined;
   const breadcrumbs = mode
     ? [
         { label: "My Resumes", href: "/dashboard" },
@@ -115,16 +134,14 @@ export function StartWorkspace({
         <ContextualPageHeader
           title={mode ? OPTIONS[mode].title : "Create resume"}
           subtitle={
-            selectedTemplate
-              ? `${mode ? OPTIONS[mode].description : "Choose how to start."} Template: ${selectedTemplate.name}.`
-              : mode
-                ? OPTIONS[mode].description
-                : "Choose how you would like to start your resume."
+            mode
+              ? OPTIONS[mode].description
+              : "Choose how you would like to start your resume."
           }
           breadcrumbs={breadcrumbs}
           actions={
             mode ? (
-              <Link href={templateId ? `/create?template=${templateId}` : "/create"} className={secondaryClass}>
+              <Link href="/create" className={secondaryClass}>
                 <ArrowLeft aria-hidden="true" className="size-4" />
                 All starting points
               </Link>
@@ -137,7 +154,7 @@ export function StartWorkspace({
             {(Object.entries(OPTIONS) as Array<[keyof typeof OPTIONS, typeof OPTIONS[keyof typeof OPTIONS]]>).map(([key, option]) => (
               <Link
                 key={key}
-                href={templateId ? `/create?mode=${key}&template=${templateId}` : `/create?mode=${key}`}
+                href={`/create?mode=${key}`}
                 className="group flex flex-col items-start rounded-2xl border border-border bg-surface p-4 shadow-2xs transition hover:-translate-y-0.5 hover:border-accent/45 hover:shadow-md sm:p-5 dark:border-white/[0.08]"
               >
                 <span className="grid size-9 place-items-center rounded-xl bg-accent-soft text-accent dark:text-emerald-300">
@@ -188,7 +205,7 @@ export function StartWorkspace({
 
         {!auth.isConfigured && (
           <p role="status" className="mt-5 text-sm text-ink-muted">
-            Sign-in is unavailable in this environment. You can still preview the templates.
+            Sign-in is unavailable in this environment. You can still preview the sample A4 resume.
           </p>
         )}
 

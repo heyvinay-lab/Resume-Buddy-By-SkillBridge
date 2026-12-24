@@ -2,11 +2,12 @@ import mammoth from "mammoth";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
-import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
-import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
+import { PortfolioClassicTemplate } from "@/components/templates/PortfolioClassicTemplate";
 import { formatResumeDateRange } from "@/components/templates/formatters";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import {
+  TEMPLATE_REGISTRY,
+  resolveActiveTemplateId,
+} from "@/components/templates/registry";
 import type { PdfInspectionResult } from "@/lib/pdf/inspect-pdf";
 import { analyzeResume } from "@/lib/resume/analysis";
 import {
@@ -20,6 +21,9 @@ import { DEFAULT_RESUME_LAYOUT } from "@/lib/resume/document";
 import { exportResumeDocxBytes } from "@/lib/resume/export-docx";
 import { validateExtractedResumePdf } from "@/lib/resume/pdf-validator";
 import {
+  ACTIVE_TEMPLATE_IDS,
+  DEFAULT_TEMPLATE_ID,
+  LEGACY_TEMPLATE_IDS,
   RESUME_TEMPLATE_IDS,
   type PaperSize,
   type ResumeTemplateId,
@@ -32,45 +36,30 @@ function renderTemplateHtml(
   content: TailoredResumeContent,
   interactiveLinks = true
 ): string {
-  if (templateId === "portfolio-v1") {
-    return renderToStaticMarkup(
-      createElement(PortfolioV1Template, {
-        content,
-        spacingMode: "auto",
-        interactiveLinks,
-      })
-    );
-  }
-  if (templateId === "classic-ats") {
-    return renderToStaticMarkup(
-      createElement(ClassicAtsTemplate, {
-        content,
-        spacingMode: "auto",
-        interactiveLinks,
-      })
-    );
-  }
+  void templateId;
   return renderToStaticMarkup(
-    createElement(StructuredTemplate, {
+    createElement(PortfolioClassicTemplate, {
       content,
-      templateId,
       spacingMode: "auto",
       interactiveLinks,
     })
   );
 }
 
-describe("All 8 Templates × 10 Synthetic Fixtures", () => {
-  it("keeps distinct metadata, paper sizes, recommended use cases, and ATS tiers in TEMPLATE_REGISTRY", () => {
-    expect(TEMPLATE_REGISTRY).toHaveLength(8);
-    const ids = TEMPLATE_REGISTRY.map((t) => t.id);
-    expect(new Set(ids).size).toBe(8);
-    for (const spec of TEMPLATE_REGISTRY) {
-      expect(spec.supportedPaperSizes).toEqual(["a4", "letter"]);
-      expect(spec.recommendedFor.length).toBeGreaterThan(10);
-      expect(spec.limitations.length).toBeGreaterThan(10);
-      expect(spec.atsCompatibilityNote.length).toBeGreaterThan(10);
-      expect(["ats-first", "two-column"]).toContain(spec.atsTier);
+describe("Single Canonical Portfolio Template × 10 Synthetic Fixtures", () => {
+  it("keeps the canonical classic template in TEMPLATE_REGISTRY and maps legacy template IDs safely", () => {
+    expect(DEFAULT_TEMPLATE_ID).toBe("classic");
+    expect(ACTIVE_TEMPLATE_IDS).toEqual(["classic"]);
+    expect(TEMPLATE_REGISTRY).toHaveLength(1);
+    const [spec] = TEMPLATE_REGISTRY;
+    expect(spec.id).toBe("classic");
+    expect(spec.supportedPaperSizes).toEqual(["a4", "letter"]);
+    expect(spec.recommendedFor.length).toBeGreaterThan(10);
+    expect(spec.limitations.length).toBeGreaterThan(10);
+    expect(spec.atsCompatibilityNote.length).toBeGreaterThan(10);
+    expect(spec.atsTier).toBe("two-column");
+    for (const legacyId of LEGACY_TEMPLATE_IDS) {
+      expect(resolveActiveTemplateId(legacyId)).toBe("classic");
     }
   });
 
@@ -107,7 +96,7 @@ describe("All 8 Templates × 10 Synthetic Fixtures", () => {
     });
   }
 
-  it("escapes injected script strings and blocks unsafe javascript: URLs across all 8 templates", () => {
+  it("escapes injected script strings and blocks unsafe javascript: URLs in PortfolioClassicTemplate", () => {
     const hostile: TailoredResumeContent = {
       ...SYNTHETIC_RESUME_FIXTURES.minimal,
       contact: {
@@ -191,7 +180,7 @@ describe("A4 & US Letter Paper Dimensions + Auto-Fit", () => {
 
     const report = solveSmartAutoFit(mockEl, {
       spacingMode: "auto",
-      templateId: "classic-ats",
+      templateId: "classic",
       layout: { ...DEFAULT_RESUME_LAYOUT, paper_size: "letter" },
     });
 
@@ -213,11 +202,11 @@ describe("Semantic DOCX Export (.docx)", () => {
       template: ResumeTemplateId;
       paper?: PaperSize;
     }> = [
-      { key: "fresher", template: "student", paper: "a4" },
+      { key: "fresher", template: "classic", paper: "a4" },
       { key: "softwareEngineer", template: "technical", paper: "letter" },
-      { key: "executive", template: "executive", paper: "a4" },
+      { key: "executive", template: "classic", paper: "a4" },
       { key: "academicResearcher", template: "classic-ats", paper: "letter" },
-      { key: "unicodeSpecial", template: "minimal", paper: "a4" },
+      { key: "unicodeSpecial", template: "classic", paper: "a4" },
     ];
 
     for (const { key, template, paper } of fixturesToExport) {
@@ -317,7 +306,7 @@ describe("Post-Export PDF Validation Engine & Transparent ATS Separation", () =>
     };
 
     const report = validateExtractedResumePdf(content, inspection, {
-      templateId: "classic-ats",
+      templateId: "classic",
       expectedPaperSize: "a4",
     });
 
@@ -357,7 +346,7 @@ describe("Post-Export PDF Validation Engine & Transparent ATS Separation", () =>
       duplicateLines: [],
     };
     const scanReport = validateExtractedResumePdf(content, imageOnly, {
-      templateId: "classic-ats",
+      templateId: "classic",
     });
     expect(scanReport.isSelectableText).toBe(false);
     expect(scanReport.estimatedParsingCompatibility).toBe(0);
@@ -388,7 +377,7 @@ describe("Post-Export PDF Validation Engine & Transparent ATS Separation", () =>
       duplicateLines: ["Repeated header banner across every exported page chunk"],
     };
     const anomalyReport = validateExtractedResumePdf(content, invertedCorrupt, {
-      templateId: "classic-ats",
+      templateId: "classic",
       expectedPaperSize: "a4",
     });
     expect(anomalyReport.readingOrder.invertedPairs).toBeGreaterThan(0);
@@ -400,10 +389,10 @@ describe("Post-Export PDF Validation Engine & Transparent ATS Separation", () =>
 
   it("keeps Document Compatibility strictly isolated from missing JD keywords", () => {
     const content = SYNTHETIC_RESUME_FIXTURES.softwareEngineer;
-    const withoutJd = analyzeResume(content, "classic-ats", "");
+    const withoutJd = analyzeResume(content, "classic", "");
     const unrelatedJd = analyzeResume(
       content,
-      "classic-ats",
+      "classic",
       "Seeking a Cardiac Surgeon skilled in echocardiography, open-heart bypass procedures, medical board licensing, and clinical surgical rounds."
     );
 
@@ -413,5 +402,71 @@ describe("Post-Export PDF Validation Engine & Transparent ATS Separation", () =>
     expect(unrelatedJd.jobRelevance.hasJob).toBe(true);
     expect(unrelatedJd.jobRelevance.estimatedRelevance).toBeLessThan(35);
     expect(unrelatedJd.documentCompatibility.estimatedCompatibility).toBeGreaterThanOrEqual(85);
+  });
+
+  it("DOC-01: validates multi-page two-column section reading order per column and allows authored bullet repetition", () => {
+    const repeatedBullet = "Built high-throughput PostgreSQL APIs across distributed services.";
+    const content = {
+      ...SYNTHETIC_RESUME_FIXTURES.softwareEngineer,
+      experience: [
+        {
+          ...SYNTHETIC_RESUME_FIXTURES.softwareEngineer.experience[0],
+          bullets: [repeatedBullet],
+        },
+        {
+          ...SYNTHETIC_RESUME_FIXTURES.softwareEngineer.experience[0],
+          id: "00000000-0000-4000-8000-000000000099",
+          title: "Backend Engineer",
+          subtitle: "CloudScale Labs",
+          bullets: [repeatedBullet],
+        },
+      ],
+    };
+
+    const multiPageTwoCol: PdfInspectionResult = {
+      totalPages: 2,
+      pages: [
+        {
+          pageNumber: 1,
+          widthMm: 210,
+          heightMm: 297,
+          matchedPaper: "a4",
+          visibleTextLength: 900,
+          invisibleTextLength: 0,
+          imageCount: 0,
+          imageCoverage: 0,
+          text: "Priya Nair\nSummary\nExperience\nSkills",
+        },
+        {
+          pageNumber: 2,
+          widthMm: 210,
+          heightMm: 297,
+          matchedPaper: "a4",
+          visibleTextLength: 600,
+          invisibleTextLength: 0,
+          imageCount: 0,
+          imageCoverage: 0,
+          text: "Projects\nEducation",
+        },
+      ],
+      // Page 1 right column ("Skills") appears before Page 2 left column ("Projects", "Education")
+      streamText:
+        "Priya Nair\nSummary\nExperience\nSkills\nProjects\nEducation\nBuilt high-throughput PostgreSQL APIs across distributed services.",
+      annotationUrls: [],
+      totalVisibleChars: 1500,
+      totalInvisibleChars: 0,
+      maxImageCoverage: 0,
+      hasParallelColumns: true,
+      replacementCharCount: 0,
+      duplicateLines: [repeatedBullet],
+    };
+
+    const report = validateExtractedResumePdf(content, multiPageTwoCol, {
+      templateId: "classic",
+      expectedPaperSize: "a4",
+    });
+    expect(report.readingOrder.passed).toBe(true);
+    expect(report.readingOrder.invertedPairs).toBe(0);
+    expect(report.issues.some((i) => i.section === "Content")).toBe(false);
   });
 });

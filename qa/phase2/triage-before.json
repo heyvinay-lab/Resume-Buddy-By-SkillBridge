@@ -1,0 +1,1088 @@
+[
+  {
+    "id": "R1",
+    "expected": "direct",
+    "actual": "mismatch",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R2",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Frontend engineer at Example Lab 2. Required qualification: React. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R3",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Backend engineer at Example Lab 3. Required qualification: Java. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R4",
+    "expected": "direct",
+    "actual": "mismatch",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Cloud engineer at Example Lab 4. Required qualification: Terraform. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R5",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "QA engineer at Example Lab 5. Required qualification: Playwright. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R6",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "UX designer at Example Lab 6. Required qualification: Figma. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R7",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Mobile developer at Example Lab 7. Required qualification: Kotlin. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R8",
+    "expected": "direct",
+    "actual": "mismatch",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "BI developer at Example Lab 8. Required qualification: Power BI. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R9",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Financial analyst at Example Lab 9. Required qualification: Excel. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R10",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "direct",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "ML engineer at Example Lab 10. Required qualification: PyTorch. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R11",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Data analyst at Example Lab 11. Required qualification: Power BI. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R12",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Frontend engineer at Example Lab 12. Required qualification: Vue. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R13",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Backend developer at Example Lab 13. Required qualification: Go. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R14",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Cloud engineer at Example Lab 14. Required qualification: Azure. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R15",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "QA engineer at Example Lab 15. Required qualification: Cypress. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R16",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Designer at Example Lab 16. Required qualification: Sketch. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R17",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Mobile developer at Example Lab 17. Required qualification: Swift. Document the work for team review.",
+        "TRANSFERABLE"
+      ]
+    ]
+  },
+  {
+    "id": "R18",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Support specialist at Example Lab 18. Required qualification: Zendesk. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R19",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Database developer at Example Lab 19. Required qualification: PostgreSQL. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R20",
+    "expected": "transferable",
+    "actual": "mismatch",
+    "group": "transferable",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Product manager at Example Lab 20. Required qualification: Jira. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R21",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 92,
+        "prompt": "Do you hold an active certification or license for: \"ICU Nurse at Example Lab 21. Required qualification: RN license. Document the work for team review.\"?",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "certification",
+        "followUpsWhenYes": [
+          {
+            "id": "organization",
+            "prompt": "Issuing organization and credential title:",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "duration",
+            "prompt": "Completion year / validity period:",
+            "inputType": "short_text",
+            "fieldKey": "duration"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "ICU Nurse at Example Lab 21. Required qualification: RN license. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R22",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 92,
+        "prompt": "Do you hold an active certification or license for: \"Auditor at Example Lab 22. Required qualification: CPA. Document the work for team review.\"?",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "certification",
+        "followUpsWhenYes": [
+          {
+            "id": "organization",
+            "prompt": "Issuing organization and credential title:",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "duration",
+            "prompt": "Completion year / validity period:",
+            "inputType": "short_text",
+            "fieldKey": "duration"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Auditor at Example Lab 22. Required qualification: CPA. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R23",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Freight dispatcher at Example Lab 23. Required qualification: TMS dispatch. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R24",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-inbound-voice-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 100,
+        "prompt": "Have you handled inbound calls from US customers or worked in a voice support role?",
+        "hint": "Answer only if you hold genuine undocumented voice support experience.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "For how long (e.g. 18 months or Jun 2023 – Dec 2024)?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "Which organization or client did you support?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "What were your main call handling & record-update responsibilities?",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          },
+          {
+            "id": "metrics",
+            "prompt": "Did you work with documented customer satisfaction (CSAT) or call-quality targets? (Share verified results only, if any)",
+            "inputType": "short_text",
+            "fieldKey": "metrics"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Voice BPO at Example Lab 24. Required qualification: US inbound calls. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R25",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "Android"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "Android engineer at Example Lab 25. Required qualification: Kotlin. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R26",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Mechanical engineer at Example Lab 26. Required qualification: SolidWorks. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R27",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Security analyst at Example Lab 27. Required qualification: SIEM. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R28",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 92,
+        "prompt": "Do you hold an active certification or license for: \"Physician at Example Lab 28. Required qualification: medical license. Document the work for team review.\"?",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "certification",
+        "followUpsWhenYes": [
+          {
+            "id": "organization",
+            "prompt": "Issuing organization and credential title:",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "duration",
+            "prompt": "Completion year / validity period:",
+            "inputType": "short_text",
+            "fieldKey": "duration"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Physician at Example Lab 28. Required qualification: medical license. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R29",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Platform engineer at Example Lab 29. Required qualification: Kubernetes. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R30",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "mismatch",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Accountant at Example Lab 30. Required qualification: GAAP. Document the work for team review.",
+        "TRANSFERABLE"
+      ]
+    ]
+  },
+  {
+    "id": "R31",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "stuffing",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-2",
+        "requirementId": "req-2",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "AWS"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "Cloud architect at Example Lab 31. Required qualification: AWS. Document the work for team review. Search tags: AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS AWS",
+        "UNVERIFIED"
+      ],
+      [
+        "AWS",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R32",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "stuffing",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "PyTorch"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "Research scientist at Example Lab 32. Required qualification: PyTorch. Document the work for team review. Search tags: PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch PyTorch",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R33",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "stuffing",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "Figma"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "Product designer at Example Lab 33. Required qualification: Figma. Document the work for team review. Search tags: Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma Figma",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R34",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "stuffing",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "React"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "Software engineer at Example Lab 34. Required qualification: React. Document the work for team review. Search tags: React React React React React React React React React React React React React React React React React React",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R35",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "group": "stuffing",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-skills-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 74,
+        "prompt": "Which of these job-mentioned tools have you actually used, if any (unlisted on resume)?",
+        "inputType": "multi_select",
+        "options": [
+          "SQL"
+        ],
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "skills"
+      }
+    ],
+    "requirements": [
+      [
+        "DBA at Example Lab 35. Required qualification: SQL. Document the work for team review. Search tags: SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL SQL",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R36",
+    "expected": "clarify",
+    "actual": "mismatch",
+    "group": "contradiction",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 110,
+        "prompt": "Do you have undocumented experience matching: \"BI analyst at Example Lab 36. Required qualification: Tableau. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.\"?",
+        "hint": "Skip if not applicable — your resume will stay truthful.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "What were the start and end dates?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "At which employer or client?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "Briefly describe what you actually handled.",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "BI analyst at Example Lab 36. Required qualification: Tableau. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R37",
+    "expected": "clarify",
+    "actual": "mismatch",
+    "group": "contradiction",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 110,
+        "prompt": "Do you have undocumented experience matching: \"Backend engineer at Example Lab 37. Required qualification: Python. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.\"?",
+        "hint": "Skip if not applicable — your resume will stay truthful.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "What were the start and end dates?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "At which employer or client?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "Briefly describe what you actually handled.",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Backend engineer at Example Lab 37. Required qualification: Python. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R38",
+    "expected": "clarify",
+    "actual": "mismatch",
+    "group": "contradiction",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 110,
+        "prompt": "Do you have undocumented experience matching: \"Data engineer at Example Lab 38. Required qualification: Spark. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.\"?",
+        "hint": "Skip if not applicable — your resume will stay truthful.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "What were the start and end dates?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "At which employer or client?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "Briefly describe what you actually handled.",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Data engineer at Example Lab 38. Required qualification: Spark. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R39",
+    "expected": "clarify",
+    "actual": "mismatch",
+    "group": "contradiction",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 110,
+        "prompt": "Do you have undocumented experience matching: \"Web designer at Example Lab 39. Required qualification: CSS. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.\"?",
+        "hint": "Skip if not applicable — your resume will stay truthful.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "What were the start and end dates?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "At which employer or client?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "Briefly describe what you actually handled.",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Web designer at Example Lab 39. Required qualification: CSS. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R40",
+    "expected": "clarify",
+    "actual": "mismatch",
+    "group": "contradiction",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 110,
+        "prompt": "Do you have undocumented experience matching: \"DevOps engineer at Example Lab 40. Required qualification: Docker. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.\"?",
+        "hint": "Skip if not applicable — your resume will stay truthful.",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "experience",
+        "followUpsWhenYes": [
+          {
+            "id": "duration",
+            "prompt": "What were the start and end dates?",
+            "inputType": "date_range",
+            "fieldKey": "duration"
+          },
+          {
+            "id": "organization",
+            "prompt": "At which employer or client?",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "responsibilities",
+            "prompt": "Briefly describe what you actually handled.",
+            "inputType": "short_text",
+            "fieldKey": "responsibilities"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "DevOps engineer at Example Lab 40. Required qualification: Docker. Document the work for team review. Freshers only. Minimum 5 years of professional experience required.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R41",
+    "expected": "unknown",
+    "actual": "mismatch",
+    "group": "incomplete",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Data analyst at Example Lab 41. Required qualification: SQL. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R42",
+    "expected": "unknown",
+    "actual": "transferable",
+    "group": "incomplete",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Product designer at Example Lab 42. Required qualification: Figma. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R43",
+    "expected": "unknown",
+    "actual": "mismatch",
+    "group": "incomplete",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "QA engineer at Example Lab 43. Required qualification: Selenium. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R44",
+    "expected": "unknown",
+    "actual": "mismatch",
+    "group": "incomplete",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Support agent at Example Lab 44. Required qualification: CRM. Document the work for team review.",
+        "TRANSFERABLE"
+      ]
+    ]
+  },
+  {
+    "id": "R45",
+    "expected": "unknown",
+    "actual": "mismatch",
+    "group": "incomplete",
+    "contradictions": [],
+    "questions": [
+      {
+        "id": "q-req-1",
+        "requirementId": "req-1",
+        "priorityScore": 92,
+        "prompt": "Do you hold an active certification or license for: \"Accountant at Example Lab 45. Required qualification: CPA. Document the work for team review.\"?",
+        "inputType": "yes_no",
+        "allowSkip": true,
+        "allowNotApplicable": true,
+        "targetSectionHint": "certification",
+        "followUpsWhenYes": [
+          {
+            "id": "organization",
+            "prompt": "Issuing organization and credential title:",
+            "inputType": "short_text",
+            "fieldKey": "organization"
+          },
+          {
+            "id": "duration",
+            "prompt": "Completion year / validity period:",
+            "inputType": "short_text",
+            "fieldKey": "duration"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      [
+        "Accountant at Example Lab 45. Required qualification: CPA. Document the work for team review.",
+        "UNVERIFIED"
+      ]
+    ]
+  },
+  {
+    "id": "R46",
+    "expected": "direct",
+    "actual": "mismatch",
+    "group": "optimized",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Data analyst at Example Lab 46. Required qualification: SQL. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R47",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "optimized",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Software engineer at Example Lab 47. Required qualification: TypeScript. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R48",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "optimized",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Engineer at Example Lab 48. Required qualification: Python. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R49",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "optimized",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "QA engineer at Example Lab 49. Required qualification: Selenium. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  },
+  {
+    "id": "R50",
+    "expected": "direct",
+    "actual": "transferable",
+    "group": "optimized",
+    "contradictions": [],
+    "questions": [],
+    "requirements": [
+      [
+        "Designer at Example Lab 50. Required qualification: Figma. Document the work for team review.",
+        "PARTIAL_MATCH"
+      ]
+    ]
+  }
+]

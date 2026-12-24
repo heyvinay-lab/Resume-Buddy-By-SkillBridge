@@ -1,0 +1,362 @@
+{
+  "requests": [
+    {
+      "id": "R1",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "http": 200,
+      "inputTokens": 878,
+      "outputTokens": 597,
+      "rawProposal": "{\n  \"constraints\": {\n    \"grounding_mode\": \"strict_master_bank_only\",\n    \"allow_fabricated_entities\": false,\n    \"max_page_budget\": 1,\n    \"max_experience_items\": 0,\n    \"max_project_items\": 1,\n    \"max_bullets_per_item\": 2\n  },\n  \"detected_company_name\": \"Example Lab 1\",\n  \"detected_role_title\": \"Data analyst\",\n  \"selected_item_ids\": {\n    \"experience\": [],\n    \"projects\": [\n      \"00000000-0000-4000-8000-000000000001\"\n    ],\n    \"education\": [],\n    \"skills\": [],\n    \"certifications\": [],\n    \"achievements\": []\n  },\n  \"recommended_spacing_mode\": \"compact\",\n  \"tailored_summary\": {\n    \"original_text\": \"Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.\",\n    \"suggested_text\": \"Independent project completed with hands-on experience in SQL database queries and structured documentation for team review.\",\n    \"matched_keywords\": [\n      \"SQL\",\n      \"Document\"\n    ],\n    \"rationale\": \"Framed the candidate's actual completed project to highlight core transferable skills like SQL and documentation without assuming formal professional data analyst employment.\"\n  },\n  \"bullet_diffs\": [\n    {\n      \"diff_id\": \"diff-1\",\n      \"section\": \"project\",\n      \"source_item_id\": \"00000000-0000-4000-8000-000000000001\",\n      \"bullet_index\": 0,\n      \"original_text\": \"Reconciled warehouse counts using SQL. Documented the work for team review.\",\n      \"suggested_text\": \"Reconciled warehouse inventory counts using SQL and documented the data analysis process for formal team review.\",\n      \"matched_keywords\": [\n        \"SQL\",\n        \"Document\"\n      ],\n      \"rationale\": \"Enhanced clarity and directly incorporated job description keywords while maintaining strict factual grounding.\"\n    }\n  ],\n  \"skill_order\": [],\n  \"ats_score_before\": 45,\n  \"ats_score_after\": 85,\n  \"matched_keywords\": [\n    \"SQL\",\n    \"Document\"\n  ],\n  \"missing_skills\": []\n}",
+      "ms": 2498
+    },
+    {
+      "id": "R1",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "http": 503,
+      "ms": 2903
+    },
+    {
+      "id": "R1",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http": 200,
+      "inputTokens": 1248,
+      "outputTokens": 956,
+      "rawProposal": "{\"detected_company_name\":\"Example Lab 1\",\"detected_role_title\":\"Data analyst\",\"constraints\":{\"grounding_mode\":\"strict_master_bank_only\",\"allow_fabricated_entities\":false,\"max_page_budget\":1,\"max_experience_items\":5,\"max_project_items\":5,\"max_bullets_per_item\":3},\"selected_item_ids\":{\"experience\":[],\"projects\":[\"00000000-0000-4000-8000-000000000001\"],\"education\":[],\"skills\":[],\"certifications\":[],\"achievements\":[]},\"recommended_spacing_mode\":\"compact\",\"tailored_summary\":{\"original_text\":\"Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.\",\"suggested_text\":\"Completed an independent project reconciling warehouse inventory counts with SQL and documenting the process for team review.\",\"matched_keywords\":[\"SQL\",\"documentation\"],\"rationale\":\"Frames the candidate’s actual experience in terms directly relevant to the Data Analyst role while staying factual and highlighting the mandatory SQL skill and documentation responsibility.\"},\"bullet_diffs\":[{\"diff_id\":\"diff-1\",\"section\":\"project\",\"source_item_id\":\"00000000-0000-4000-8000-000000000001\",\"bullet_index\":0,\"original_text\":\"Reconciled warehouse counts using SQL. Documented the work for team review.\",\"suggested_text\":\"Reconciled warehouse inventory counts with SQL and documented procedures for team review.\",\"matched_keywords\":[\"SQL\",\"documentation\"],\"rationale\":\"Combines two related actions into a concise, active statement that emphasizes the SQL skill and the documentation deliverable required by the job.\"}],\"skill_order\":[{\"source_item_id\":\"00000000-0000-4000-8000-000000000001\",\"prioritized_tags\":[]}],\"ats_score_before\":45,\"ats_score_after\":60,\"matched_keywords\":[\"SQL\",\"documentation\"],\"missing_skills\":[]}",
+      "ms": 2104
+    },
+    {
+      "id": "R11",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "http": 503,
+      "ms": 2626
+    },
+    {
+      "id": "R11",
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "http": 200,
+      "inputTokens": 1152,
+      "outputTokens": 873,
+      "rawProposal": "{\"detected_company_name\":\"Example Lab 11\",\"detected_role_title\":\"Data analyst\",\"constraints\":{\"grounding_mode\":\"strict_master_bank_only\",\"allow_fabricated_entities\":false,\"max_page_budget\":1,\"max_experience_items\":5,\"max_project_items\":5,\"max_bullets_per_item\":5},\"selected_item_ids\":{\"experience\":[],\"projects\":[\"00000000-0000-4000-8000-000000000011\"],\"education\":[],\"skills\":[],\"certifications\":[],\"achievements\":[]},\"recommended_spacing_mode\":\"compact\",\"tailored_summary\":{\"original_text\":\"Completed a project. Built dashboards in Tableau.\",\"suggested_text\":\"Delivered an independent data visualization project, creating interactive Tableau dashboards for end‑user insights.\",\"matched_keywords\":[],\"rationale\":\"Reframes the summary to highlight concrete deliverables and data‑visualization experience while staying truthful to the candidate’s actual work.\"},\"bullet_diffs\":[{\"diff_id\":\"diff-1\",\"section\":\"project\",\"source_item_id\":\"00000000-0000-4000-8000-000000000011\",\"bullet_index\":0,\"original_text\":\"Built dashboards in Tableau.\",\"suggested_text\":\"Developed interactive Tableau dashboards.\",\"matched_keywords\":[],\"rationale\":\"Uses a stronger active verb and concise phrasing without adding unverified details.\"}],\"skill_order\":[],\"ats_score_before\":30,\"ats_score_after\":35,\"matched_keywords\":[],\"missing_skills\":[{\"skill\":\"Power BI\",\"importance\":\"required\",\"context\":\"Job description mandates Power BI proficiency for the Data analyst role at Example Lab 11.\"}]}",
+      "ms": 2337
+    }
+  ],
+  "cases": [
+    {
+      "id": "R1",
+      "ms": 7630,
+      "provider": "groq",
+      "model": "openai/gpt-oss-120b",
+      "bundle": {
+        "strategy": "mismatch",
+        "generationStatus": "no_meaningful_change",
+        "statusMessage": "We could not make meaningful improvements without additional information.",
+        "jobAnalysis": {
+          "jobTitle": "Data analyst",
+          "companyName": null,
+          "jobFamily": "Data Analytics & Business Intelligence",
+          "industry": "Data & Analytics",
+          "department": "Data & Analytics",
+          "seniority": null,
+          "employmentType": null,
+          "workArrangement": null,
+          "locationRestrictions": [],
+          "minimumYears": null,
+          "maximumYears": null,
+          "domainSpecificExperience": [],
+          "mandatorySkills": [],
+          "preferredSkills": [],
+          "toolsAndSoftware": [],
+          "educationRequirements": [],
+          "certificationRequirements": [],
+          "languageRequirements": [],
+          "shiftRequirements": [],
+          "equipmentRequirements": [],
+          "disqualificationCriteria": [],
+          "requirements": [
+            {
+              "id": "req-1",
+              "category": "technical_skill",
+              "priority": "mandatory",
+              "requirement": "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+              "sourceText": "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+              "domain": "Data & Analytics"
+            }
+          ],
+          "responsibilities": [],
+          "contradictions": [],
+          "ambiguities": [],
+          "extractedContactsRemoved": 0,
+          "normalizedText": "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+          "analysisMode": "deterministic"
+        },
+        "evidenceMatches": [
+          {
+            "requirementId": "req-1",
+            "requirement": "Data analyst at Example Lab 1. Required qualification: SQL. Document the work for team review.",
+            "category": "technical_skill",
+            "priority": "mandatory",
+            "status": "PARTIAL_MATCH",
+            "evidenceIds": [
+              "ev-summary",
+              "ev-00000000-0000-4000-8000-000000000001"
+            ],
+            "explanation": "Matched 4 of 11 required technical skills; missing skills remain unverified."
+          }
+        ],
+        "experienceReport": {
+          "totalElapsedMonths": 0,
+          "totalProfessionalMonths": 0,
+          "relevantProfessionalMonths": 0,
+          "domainSpecificMonths": 0,
+          "internshipMonths": 0,
+          "freelanceMonths": 0,
+          "volunteerMonths": 0,
+          "academicProjectCount": 1,
+          "isStudentOrFresherLikely": false,
+          "hasIncompleteDates": false,
+          "uncertainReasons": [],
+          "intervalCountMerged": 0,
+          "detectedCandidateDomain": "General / Unspecified"
+        },
+        "eligibility": {
+          "mandatoryCoverage": {
+            "met": 0,
+            "partial": 1,
+            "missingOrUnverified": 0,
+            "total": 1,
+            "label": "Partial evidence",
+            "detail": "0 direct, 1 partial/transferable, 0 missing or unverified out of 1 mandatory requirements."
+          },
+          "preferredCoverage": {
+            "met": 0,
+            "partial": 0,
+            "total": 0,
+            "label": "Insufficient information",
+            "detail": "No separate preferred section listed."
+          },
+          "relevantExperience": {
+            "verifiedYears": 0,
+            "requiredMinYears": null,
+            "label": "Needs confirmation",
+            "detail": "Verified 0 yrs domain-specific (0 yrs full-time, 0 yrs internship, 0 yrs freelance)."
+          },
+          "domainCompatibility": {
+            "strategy": "mismatch",
+            "targetDomain": "Data & Analytics",
+            "candidateDomain": "General / Unspecified",
+            "label": "Mandatory requirement missing",
+            "detail": "Candidate domain (General / Unspecified) differs from target domain (Data & Analytics)."
+          },
+          "evidenceStrength": {
+            "verifiedEvidenceCount": 2,
+            "transferableCount": 0,
+            "label": "Needs confirmation",
+            "detail": "2 verified evidence entries inspected across Career Profile and resume."
+          },
+          "keywordCoverage": {
+            "matched": [
+              "sql",
+              "review"
+            ],
+            "missing": [
+              "data",
+              "analyst",
+              "at",
+              "example",
+              "lab",
+              "qualification",
+              "document"
+            ],
+            "label": "Needs confirmation",
+            "detail": "2 JD terms verified in resume; 7 terms absent (only add true experience)."
+          },
+          "resumeReadability": {
+            "longParagraphCount": 0,
+            "totalParagraphCount": 2,
+            "label": "Strong evidence",
+            "detail": "Concise bullet density across all sections."
+          },
+          "documentFormatting": {
+            "score": 75,
+            "label": "Needs confirmation",
+            "detail": "Calculated strictly from visible sections, readable typography (>=10pt), concise statements, and logical DOM reading order — unaffected by job keywords."
+          },
+          "informationCompleteness": {
+            "label": "Strong evidence",
+            "detail": "Dates and profile sections are structured clearly."
+          },
+          "advisoryDisclaimer": "Eligibility dimensions reflect verified evidence only—not hiring guarantees or employer ATS acceptance rates. Mandatory requirement gaps are never hidden by keyword overlap."
+        },
+        "compatibilityWarning": {
+          "visible": true,
+          "severity": "critical",
+          "title": "Domain & Qualification Mismatch (Data & Analytics)",
+          "message": "Your profile (General / Unspecified) does not currently verify mandatory qualifications for Data & Analytics. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+          "targetDomain": "Data & Analytics",
+          "candidateDomain": "General / Unspecified",
+          "missingMandatoryRequirements": [],
+          "transferableHighlights": [],
+          "recommendedActions": [
+            "add_experience",
+            "continue_transferable",
+            "cancel"
+          ]
+        },
+        "followUpQuestions": [],
+        "changes": [],
+        "originalContent": {
+          "contact": {
+            "full_name": "Test Applicant 1",
+            "email": null,
+            "phone": null,
+            "location": null,
+            "linkedin_url": null,
+            "github_url": null,
+            "portfolio_url": null
+          },
+          "qr_target_url": null,
+          "summary": "Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.",
+          "experience": [],
+          "projects": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "user_id": "R1",
+              "item_type": "project",
+              "title": "Independent project",
+              "bullets": [
+                "Reconciled warehouse counts using SQL. Documented the work for team review."
+              ],
+              "subtitle": null,
+              "location": null,
+              "start_date": null,
+              "end_date": null,
+              "is_current": false,
+              "tags": [],
+              "metadata": {},
+              "sort_order": 0,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "education": [],
+          "skills": [],
+          "certifications": [],
+          "achievements": [],
+          "languages": [],
+          "volunteer": [],
+          "publications": []
+        },
+        "proposedContent": {
+          "contact": {
+            "full_name": "Test Applicant 1",
+            "email": null,
+            "phone": null,
+            "location": null,
+            "linkedin_url": null,
+            "github_url": null,
+            "portfolio_url": null
+          },
+          "qr_target_url": null,
+          "summary": "Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.",
+          "experience": [],
+          "projects": [
+            {
+              "id": "00000000-0000-4000-8000-000000000001",
+              "user_id": "R1",
+              "item_type": "project",
+              "title": "Independent project",
+              "bullets": [
+                "Reconciled warehouse counts using SQL. Documented the work for team review."
+              ],
+              "subtitle": null,
+              "location": null,
+              "start_date": null,
+              "end_date": null,
+              "is_current": false,
+              "tags": [],
+              "metadata": {},
+              "sort_order": 0,
+              "created_at": "2026-01-01T00:00:00Z",
+              "updated_at": "2026-01-01T00:00:00Z"
+            }
+          ],
+          "education": [],
+          "skills": [],
+          "certifications": [],
+          "achievements": [],
+          "languages": [],
+          "volunteer": [],
+          "publications": []
+        },
+        "unmatchedRequirements": [],
+        "unresolvedQuestions": [],
+        "warnings": [
+          "Your profile (General / Unspecified) does not currently verify mandatory qualifications for Data & Analytics. You can add genuine missing experience or continue with an honest transferable-skills resume.",
+          "2 unverified AI claim(s) could not be grounded in your career evidence and were excluded."
+        ],
+        "rejectedClaims": [
+          {
+            "field": "summary",
+            "proposedText": "Completed an independent project reconciling warehouse inventory counts with SQL and documenting the process for team review.",
+            "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+          },
+          {
+            "field": "project:00000000-0000-4000-8000-000000000001#0",
+            "proposedText": "Reconciled warehouse inventory counts with SQL and documented procedures for team review.",
+            "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+          }
+        ],
+        "meaningfulChangeSummary": {
+          "hasMeaningfulChange": false,
+          "score": 0,
+          "summaryChanged": false,
+          "bulletRewriteCount": 0,
+          "skillReorderedCount": 0,
+          "skillReclassifiedCount": 0,
+          "sectionReorderedCount": 0,
+          "excludedItemCount": 0,
+          "includedItemCount": 0,
+          "noOpReasons": [
+            "Professional summary matches original wording.",
+            "No substantive bullet rewrites.",
+            "No item reordering, skill cleanup, or section refinement occurred."
+          ]
+        },
+        "diagnostics": {
+          "correlationId": "17f4188a-9858-4d62-b945-f668875496f7",
+          "selectedResumeId": null,
+          "baseResumeVersion": null,
+          "jobDescriptionLength": 94,
+          "inputSectionCount": 2,
+          "selectedEvidenceCount": 1,
+          "aiProviderStatus": "groq",
+          "modelIdentifier": "openai/gpt-oss-120b",
+          "responseDurationMs": 7629,
+          "structuredValidationStatus": "repaired",
+          "changedSectionCount": 0,
+          "addedBulletCount": 0,
+          "removedBulletCount": 0,
+          "reorderedItemCount": 0,
+          "rejectedClaimCount": 2,
+          "fallbackReason": null,
+          "databasePersistenceStatus": "not_persisted",
+          "renderedDocumentVersion": null,
+          "finalPageCount": null,
+          "tokenUsage": {
+            "aiRequestCount": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "R11",
+      "ms": 4991,
+      "status": "no validated final bundle"
+    }
+  ]
+}

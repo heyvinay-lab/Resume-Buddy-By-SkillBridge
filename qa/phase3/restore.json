@@ -1,0 +1,31 @@
+{
+  "backupMs": 577,
+  "restoreMs": 500,
+  "results": [
+    {
+      "table": "profiles",
+      "source": 1,
+      "restored": 1,
+      "identical": true
+    },
+    {
+      "table": "master_bank_items",
+      "source": 1,
+      "restored": 1,
+      "identical": true
+    },
+    {
+      "table": "tailored_resumes",
+      "source": 4,
+      "restored": 4,
+      "identical": true
+    },
+    {
+      "table": "resume_publications",
+      "source": 1,
+      "restored": 1,
+      "identical": true
+    }
+  ],
+  "documentsOrphansIndependentAnalyzed": "4|0|1|4"
+}

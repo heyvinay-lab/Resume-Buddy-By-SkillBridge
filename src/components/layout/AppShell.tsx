@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AuthGateView } from "@/components/auth/AuthGateView";
 import { BrandLoader } from "@/components/ui/BrandLoader";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -10,7 +10,10 @@ import {
   type BreadcrumbItem,
 } from "@/components/navigation/ContextualPageHeader";
 import { WorkspaceHeader } from "@/components/navigation/WorkspaceHeader";
-import { buildSignInHref } from "@/lib/auth/return-path";
+import {
+  buildSignInHref,
+  rememberSettingsReturnPath,
+} from "@/lib/auth/return-path";
 
 export function AppShell({
   title,
@@ -32,6 +35,7 @@ export function AppShell({
   children: ReactNode;
 }) {
   const { user, loading, isConfigured } = useAuth();
+  const pathname = usePathname();
   const router = useRouter();
 
   useEffect(() => {
@@ -41,13 +45,32 @@ export function AppShell({
     }
   }, [loading, user, isConfigured, router]);
 
+  useEffect(() => {
+    if (!user || !pathname) return;
+    rememberSettingsReturnPath(`${window.location.pathname}${window.location.search}`);
+  }, [user, pathname]);
+
   if (loading || (!user && isConfigured)) {
+    if (hideWorkspaceNav) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
+          <BrandLoader
+            variant="pill"
+            label={loading ? "Loading your workspace..." : "Redirecting to sign in..."}
+          />
+        </div>
+      );
+    }
+
     return (
-      <div className="flex min-h-screen items-center justify-center bg-canvas px-4 text-ink">
-        <BrandLoader
-          variant="pill"
-          label={loading ? "Loading your workspace..." : "Redirecting to sign in..."}
-        />
+      <div className="min-h-screen bg-canvas text-ink print:min-h-0 print:bg-white">
+        <WorkspaceHeader maxWidth={maxWidth} />
+        <div className="flex min-h-[calc(100vh-5rem)] items-center justify-center px-4">
+          <BrandLoader
+            variant="pill"
+            label={loading ? "Loading your workspace..." : "Redirecting to sign in..."}
+          />
+        </div>
       </div>
     );
   }
@@ -69,7 +92,7 @@ export function AppShell({
       <WorkspaceHeader maxWidth={maxWidth} />
 
       <div
-        className={`mx-auto w-full px-3 pt-6 pb-16 sm:px-6 sm:pt-8 sm:pb-16 lg:px-8 print:max-w-none print:p-0 ${
+        className={`mx-auto w-full px-3 pt-4 pb-14 sm:px-6 sm:pt-5 sm:pb-14 lg:px-8 print:max-w-none print:p-0 ${
           maxWidth === "7xl" ? "max-w-7xl" : "max-w-6xl"
         }`}
       >

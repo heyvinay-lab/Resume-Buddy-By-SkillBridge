@@ -15,7 +15,7 @@ import {
   formatProjectHeading,
   formatResumeDateRange,
 } from "@/components/templates/formatters";
-import { TEMPLATE_REGISTRY } from "@/components/templates/registry";
+import { findTemplateSpec } from "@/components/templates/registry";
 import { resolvePaperSize } from "@/lib/resume/auto-fit";
 import {
   DEFAULT_RESUME_LAYOUT,
@@ -57,8 +57,9 @@ function resolveDocxFontFamily(
   templateId: ResumeTemplateId,
   layoutFont: string | undefined
 ): string {
+  void templateId;
   if (layoutFont === "mono") return "Consolas";
-  if (layoutFont === "serif" || templateId === "executive") {
+  if (layoutFont === "serif") {
     return "Georgia";
   }
   return "Calibri";
@@ -273,14 +274,14 @@ export function buildResumeDocxDocument(
 ): Document {
   const layout = content.layout ?? DEFAULT_RESUME_LAYOUT;
   const paperSize = resolvePaperSize(layout);
-  const templateSpec = TEMPLATE_REGISTRY.find((spec) => spec.id === templateId);
+  const templateSpec = findTemplateSpec(templateId);
   const accentHex = normalizeHex(
     layout.accent_color &&
       layout.accent_color.toLowerCase() !==
         DEFAULT_RESUME_LAYOUT.accent_color.toLowerCase()
       ? layout.accent_color
-      : templateSpec?.defaultAccent,
-    "0F172A"
+      : templateSpec.defaultAccent,
+    "7F13EC"
   );
   const fontFamily = resolveDocxFontFamily(templateId, layout.font);
   const basePts = Math.min(12, Math.max(9.5, layout.font_size || 10.5));

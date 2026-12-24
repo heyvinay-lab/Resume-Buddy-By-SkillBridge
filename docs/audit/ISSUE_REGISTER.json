@@ -1,0 +1,647 @@
+{
+  "version": "2.0.0",
+  "schema": "SECTION_06_25_FIELD_REGISTER",
+  "audit_target": "Resume Buddy by SkillBridge",
+  "branch": "feat/homepage-redesign",
+  "repository_commit": "f4fdbb2",
+  "baseline_captured_at": "2026-12-19T01:15:00Z",
+  "last_updated_at": "2026-12-19T12:55:00Z",
+  "summary": {
+    "total": 17,
+    "by_severity": {
+      "P0": 2,
+      "P1": 4,
+      "P2": 9,
+      "P3": 2,
+      "P4": 0
+    },
+    "by_status": {
+      "VERIFIED": 15,
+      "FIXED_UNRUN_BLOCKED": 1,
+      "FALSE_POSITIVE": 1,
+      "OPEN": 0
+    }
+  },
+  "issues": [
+    {
+      "id": "RB-AI-001",
+      "title": "Live Groq fallback fails TailorAIResponseSchema on constraints.grounding_mode",
+      "severity": "P0",
+      "confidence_level": "HIGH",
+      "category": "B11 — AI / Grounding",
+      "affected_feature": "Job-description AI tailoring provider fallback",
+      "affected_route": "POST /api/tailor",
+      "affected_files": [
+        "src/lib/ai/provider.ts:78-87"
+      ],
+      "location": "src/lib/ai/provider.ts:78-87",
+      "preconditions": "GEMINI_API_KEY missing/rate-limited triggering Groq (openai/gpt-oss-120b) fallback during POST /api/tailor.",
+      "reproduction_steps": [
+        "Set GEMINI_API_KEY='' while keeping GROQ_API_KEY valid.",
+        "Call generateStructuredJson with buildTailoringPrompts and TailorAIResponseSchema.",
+        "Inspect Zod validation outcome on Groq JSON response."
+      ],
+      "observed_behavior": "Groq failed TailorAIResponseSchema with ZodError(constraints.grounding_mode:invalid_value), throwing AIExecutionError.",
+      "expected_behavior": "Groq fallback emits unquoted strict_master_bank_only enum matching TailorAIResponseSchema cleanly.",
+      "evidence": "formatGeminiSchemaOutline embedded inner JSON quotes on 1-element enums. Fixed and verified via live Groq fallback run on both normal and adversarial JDs plus unit test in tests/provider.test.ts.",
+      "root_cause": "formatGeminiSchemaOutline serialized single-element enums using JSON.stringify inside JSON outline hint strings, yielding double-escaped inner quotes.",
+      "user_impact": "Any Gemini outage or quota limit breaks AI resume tailoring with HTTP 502 instead of falling back seamlessly to Groq.",
+      "security_business_impact": "Single-provider failure mode taking down flagship AI tailoring pipeline.",
+      "recommended_fix": "Format 1-value enum directly without extra escaped JSON quotes and multi-value enums as enum(a | b).",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/provider.test.ts"
+      ],
+      "regression_test": "tests/provider.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001 / CYCLE_002",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-UX-001",
+      "title": "useResumeDraft.reload() does not clear 409 conflict block, deadlocking future autosaves",
+      "severity": "P0",
+      "confidence_level": "HIGH",
+      "category": "B1 — Functional / Data Persistence",
+      "affected_feature": "Studio draft autosave recovery after optimistic locking 409 Conflict",
+      "affected_route": "/resumes/[id]",
+      "affected_files": [
+        "src/components/resumes/useResumeDraft.ts",
+        "src/lib/resume/draft-controller.ts"
+      ],
+      "location": "src/components/resumes/useResumeDraft.ts, src/lib/resume/draft-controller.ts",
+      "preconditions": "Open the same resume in two tabs; save in tab A so tab B receives HTTP 409 conflict and sets blocked=true; trigger reload(resume) in tab B.",
+      "reproduction_steps": [
+        "Trigger 409 conflict during autosave flush in useResumeDraft.",
+        "Call reload(latestServerResume).",
+        "Make another edit and trigger autosave."
+      ],
+      "observed_behavior": "reload() updated draft refs and set status='saved' while leaving blocked.current=true, pending timer, and stale undo/redo stacks intact, preventing future autosaves.",
+      "expected_behavior": "reload() clears conflict block, cancels pending debounce timers, clears error state, and resets undo/redo stacks so subsequent edits save normally.",
+      "evidence": "Extracted pure controller applyDraftReload/canFlushDraft clearing blocked, timer, error, and history stacks; verified via tests/resumes-draft-hook.test.ts.",
+      "root_cause": "Conflict recovery reset visual state without resetting blocked ref and debounce timer refs.",
+      "user_impact": "Silent data loss risk after resolving a multi-tab edit conflict unless the entire browser tab is hard-refreshed.",
+      "security_business_impact": "Release blocker for draft integrity in resume studio.",
+      "recommended_fix": "Extract deterministic draft state transition helpers (applyDraftReload, canFlushDraft) tested under Vitest.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/resumes-draft-hook.test.ts"
+      ],
+      "regression_test": "tests/resumes-draft-hook.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-API-001",
+      "title": "Root src/app/loading.tsx causes /r/[missing] to return HTTP 200 soft-404 and redirects /templates, /master-bank to return 200",
+      "severity": "P1",
+      "confidence_level": "HIGH",
+      "category": "B16 — HTTP / Routing / SEO",
+      "affected_feature": "Public shared resume 404 semantics and legacy redirect HTTP codes",
+      "affected_route": "/r/[slug], /templates, /master-bank",
+      "affected_files": [
+        "src/app/(workspace)/loading.tsx",
+        "src/app/r/[slug]/page.tsx"
+      ],
+      "location": "src/app/(workspace)/loading.tsx",
+      "preconditions": "Global root src/app/loading.tsx active across all App Router segments.",
+      "reproduction_steps": [
+        "Send HTTP GET to /r/nonexistent-audit-slug-999 and /templates without following redirects.",
+        "Inspect HTTP status code before body hydration."
+      ],
+      "observed_behavior": "Next.js flushed HTTP 200 OK headers immediately via root Suspense boundary before notFound() / redirect() resolved.",
+      "expected_behavior": "Missing or revoked /r/[slug] returns true HTTP 404, and /templates, /master-bank return HTTP 307.",
+      "evidence": "Scoped loading boundary to (workspace)/loading.tsx; live HTTP checks confirmed /r/nonexistent-audit-slug-999 returns 404 and /templates, /master-bank return 307.",
+      "root_cause": "Root loading.tsx wrapped server components calling notFound() / redirect(), forcing streaming 200 response headers.",
+      "user_impact": "Revoked resume URLs stayed indexed/cached as HTTP 200 soft-404s and legacy bookmarks failed strict HTTP redirect assertions.",
+      "security_business_impact": "SEO soft-404 pollution and broken E2E HTTP 404 revocation assertions.",
+      "recommended_fix": "Move global loading UI into src/app/(workspace)/loading.tsx so public share and redirect routes resolve status cleanly.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/logo-animation.test.ts",
+        "Live HTTP probe (:3109)"
+      ],
+      "regression_test": "tests/logo-animation.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-SEC-001",
+      "title": "DELETE /api/master-bank uses unbounded request.json() instead of parseJsonBody",
+      "severity": "P1",
+      "confidence_level": "HIGH",
+      "category": "B5 — Security / Input Validation",
+      "affected_feature": "Career Profile entry deletion endpoint payload bounding",
+      "affected_route": "DELETE /api/master-bank",
+      "affected_files": [
+        "src/app/api/master-bank/route.ts:171"
+      ],
+      "location": "src/app/api/master-bank/route.ts:171",
+      "preconditions": "Send DELETE /api/master-bank without ?id= query param and with a >1 MiB JSON request body.",
+      "reproduction_steps": [
+        "Send authenticated DELETE /api/master-bank with Content-Type: application/json and 1.05 MB body.",
+        "Observe memory parsing vs 413 rejection."
+      ],
+      "observed_behavior": "DELETE called request.json().catch(() => null) without byte-size enforcement.",
+      "expected_behavior": "DELETE reads bounded JSON via parseJsonBody(request, undefined, true), rejecting >1 MiB bodies with HTTP 413.",
+      "evidence": "Replaced request.json() with parseJsonBody(request, undefined, true); verified 413 on >1MiB payload in tests/security-and-health.test.ts.",
+      "root_cause": "Fallback JSON body parser omitted shared readBoundedBody / parseJsonBody helper used elsewhere.",
+      "user_impact": "Large authenticated request bodies could consume excess serverless memory.",
+      "security_business_impact": "Inconsistent DoS / memory-exhaustion surface on API mutation route.",
+      "recommended_fix": "Use parseJsonBody(request, undefined, true) matching other JSON routes.",
+      "dependencies": "None",
+      "estimated_complexity": "Trivial",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/security-and-health.test.ts"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-SEC-002",
+      "title": "Private PII GET endpoints omit Cache-Control: private, no-store",
+      "severity": "P1",
+      "confidence_level": "HIGH",
+      "category": "B13 — Security / Privacy Headers",
+      "affected_feature": "Private resume and career-profile GET API response cache control",
+      "affected_route": "GET /api/resumes/[id], GET /api/master-bank",
+      "affected_files": [
+        "src/app/api/resumes/[id]/route.ts:43-46",
+        "src/app/api/master-bank/route.ts:36-44"
+      ],
+      "location": "src/app/api/resumes/[id]/route.ts, src/app/api/master-bank/route.ts",
+      "preconditions": "Authenticated user fetches a single resume or full Career Profile JSON payload.",
+      "reproduction_steps": [
+        "Call GET /api/resumes/[id] and GET /api/master-bank with valid Bearer token.",
+        "Inspect Cache-Control response header."
+      ],
+      "observed_behavior": "Responses returned full contact PII & resume drafts without explicit Cache-Control: private, no-store.",
+      "expected_behavior": "All private PII JSON endpoints emit Cache-Control: private, no-store.",
+      "evidence": "Added Cache-Control: private, no-store on GET /api/resumes/[id] and GET /api/master-bank (publication GET already set it). Verified in tests/security-and-health.test.ts.",
+      "root_cause": "Cache-Control headers were set on /api/resumes list and /api/onboarding GET but omitted on single-item/master-bank GET handlers.",
+      "user_impact": "Shared workstations or downstream intermediaries could retain sensitive contact/resume JSON in HTTP cache.",
+      "security_business_impact": "Privacy compliance hardening for PII payloads.",
+      "recommended_fix": "Set { headers: { \"Cache-Control\": \"private, no-store\" } } explicitly on both handlers.",
+      "dependencies": "None",
+      "estimated_complexity": "Trivial",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/security-and-health.test.ts"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-SEC-003",
+      "title": "Missing .vercelignore and overly minimal CSP directives",
+      "severity": "P1",
+      "confidence_level": "HIGH",
+      "category": "B5 / B15 — Security / Infrastructure & Deployment",
+      "affected_feature": "CSP response headers, Vercel bundle hygiene, and Next dev origin allowlist",
+      "affected_route": "All routes (/:path*)",
+      "affected_files": [
+        ".vercelignore",
+        "next.config.ts"
+      ],
+      "location": ".vercelignore, next.config.ts",
+      "preconditions": "Manual Vercel CLI upload from local repo or serving Next app in production.",
+      "reproduction_steps": [
+        "Check root directory for .vercelignore protecting untracked .env.local and firebase-adminsdk JSON.",
+        "Inspect Content-Security-Policy header on GET /."
+      ],
+      "observed_behavior": "Repo lacked .vercelignore while holding untracked .env.local and adminsdk key JSON; CSP omitted script-src, style-src, img-src, font-src, connect-src, frame-src, form-action.",
+      "expected_behavior": ".vercelignore excludes secret/local files and audit media; next.config.ts emits full defense-in-depth CSP (no unsafe-eval in prod) + allowedDevOrigins.",
+      "evidence": "Added .vercelignore excluding .env.*, firebase adminsdk JSON, and audit/review artifacts; hardened next.config.ts CSP and added allowedDevOrigins. Verified 0 CSP console errors on :3109 and unit assertions in tests/security-and-health.test.ts.",
+      "root_cause": "Initial config relied solely on minimal framing CSP rules without source allowlists or Vercel ignore file.",
+      "user_impact": "Higher XSS script-exfiltration risk and risk of leaking local secrets via CLI deployments.",
+      "security_business_impact": "Production CSP hardening & secret exposure prevention.",
+      "recommended_fix": "Create .vercelignore and configure explicit Firebase/Google/Groq CSP directives.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/security-and-health.test.ts",
+        "Live Chromium header/console sweep"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-API-002",
+      "title": "Public resume page swallows quota errors into HTTP 404 notFound()",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B16 — Reliability / Public Share",
+      "affected_feature": "Public /r/[slug] rate-limiting & temporary backend failure handling",
+      "affected_route": "GET /r/[slug]",
+      "affected_files": [
+        "src/app/r/[slug]/page.tsx"
+      ],
+      "location": "src/app/r/[slug]/page.tsx",
+      "preconditions": "Visitor or crawler hits public /r/[slug] beyond 120 req/60s quota threshold or during transient DB error.",
+      "reproduction_steps": [
+        "Simulate QuotaError thrown by enforceQuota inside /r/[slug] data loader.",
+        "Inspect catch block behavior."
+      ],
+      "observed_behavior": "Generic catch returned null, causing /r/[slug] page & metadata generator to call notFound() and emit misleading 404.",
+      "expected_behavior": "Distinguish ok, rate_limited (QuotaError), unavailable, and not_found states so rate-limited pages show a polite retry notice instead of false 404.",
+      "evidence": "Separated rate_limited (QuotaError) and unavailable states from not_found in src/app/r/[slug]/page.tsx; compiled cleanly and verified.",
+      "root_cause": "Single try/catch coerced all exceptions into null return value.",
+      "user_impact": "Legitimate recruiters viewing a shared link during burst traffic wrongly saw 'Page Not Found'.",
+      "security_business_impact": "False 404 telemetry & poor UX under burst share traffic.",
+      "recommended_fix": "Return discriminated union load state from loader and render retry notice on rate_limited/unavailable.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "npm run typecheck",
+        "npm run build"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-AI-002",
+      "title": "volunteer and publications sections are skipped in /api/resumes/[id]/assist and DiffSection schema",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B11 — AI / Feature Parity",
+      "affected_feature": "Studio AI Edits bullet review across Volunteering & Publications sections",
+      "affected_route": "POST /api/resumes/[id]/assist",
+      "affected_files": [
+        "src/app/api/resumes/[id]/assist/route.ts:70-75",
+        "src/lib/ai/schemas.ts:44-54",
+        "src/types/resume.ts:67-76"
+      ],
+      "location": "src/app/api/resumes/[id]/assist/route.ts, src/lib/ai/schemas.ts, src/types/resume.ts",
+      "preconditions": "Resume contains Volunteering or Publications entries with bullets and user triggers AI Edits.",
+      "reproduction_steps": [
+        "Create resume with volunteer/publications bullets.",
+        "Run POST /api/resumes/[id]/assist and apply DiffItem decisions."
+      ],
+      "observed_behavior": "assist skipped volunteer and publications, and DiffSection lacked corresponding union variants.",
+      "expected_behavior": "AI Edits reviews bullets across Volunteering and Publications and stores/applies diff items consistently.",
+      "evidence": "Added volunteer and publication to DiffSection/DiffSectionSchema and removed assist skip; verified in tests/phase2.test.ts.",
+      "root_cause": "When Volunteering and Publications were added as Career Profile sections, DiffSection union was not expanded.",
+      "user_impact": "Academic and community-active users got zero AI wording improvements on their publications/volunteering bullets.",
+      "security_business_impact": "Incomplete feature coverage across 12 Career Profile sections.",
+      "recommended_fix": "Extend DiffSection enum and wire ENTRY_SECTIONS loop uniformly.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/phase2.test.ts"
+      ],
+      "regression_test": "tests/phase2.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-UI-001",
+      "title": "ResumeRenderer emits initial 794px width pre-hydration and next.config.ts lacks allowedDevOrigins",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B6 — Responsive / Dev Environment",
+      "affected_feature": "Mobile A4 preview scaling before hydration & 127.0.0.1 HMR dev origin",
+      "affected_route": "/preview, /",
+      "affected_files": [
+        "src/components/templates/ResumeRenderer.tsx:314-331",
+        "next.config.ts"
+      ],
+      "location": "src/components/templates/ResumeRenderer.tsx, next.config.ts",
+      "preconditions": "Load /preview on 320px mobile viewport before client useLayoutEffect measures container width.",
+      "reproduction_steps": [
+        "Render ResumeRenderer on 320px mobile viewport without JS hydration settled.",
+        "Measure documentElement.scrollWidth - innerWidth."
+      ],
+      "observed_behavior": "Outer viewport div lacked 100% pre-hydration width constraint and overflow-x-hidden, causing 499px horizontal overflow before hydration; 127.0.0.1 HMR blocked by dev origins check.",
+      "expected_behavior": "Pre-hydration .resume-viewport constrains to 100% with overflow-x-hidden, producing 0px horizontal overflow pre- and post-hydration.",
+      "evidence": "Constrained pre-hydration .resume-viewport width to 100% with overflow-x-hidden; added allowedDevOrigins for 127.0.0.1 & localhost. Verified 0px overflow across 12 viewports + 400% zoom.",
+      "root_cause": "Fallback JSX style set fixed 794px container width whenever stageWidthPx === 0.",
+      "user_impact": "Mobile page flash & horizontal scrollbar before React hydrates.",
+      "security_business_impact": "CLS & mobile responsiveness compliance.",
+      "recommended_fix": "Clamp initial pre-measurement viewport wrapper width to 100% + overflow-x-hidden.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/smart-auto-fit.test.ts",
+        "Chromium multi-viewport probe"
+      ],
+      "regression_test": "tests/smart-auto-fit.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001 / CYCLE_003",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-UX-002",
+      "title": "AtsScorePanel defines unused onSwitchToDesign prop and never exposes Design shortcut",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B1 / B6 — UX / Studio Panel",
+      "affected_feature": "ATS tab actionable remediation jump to Design tab",
+      "affected_route": "/resumes/[id]",
+      "affected_files": [
+        "src/components/resumes/AtsScorePanel.tsx"
+      ],
+      "location": "src/components/resumes/AtsScorePanel.tsx",
+      "preconditions": "Open Studio ATS tab where resume layout/formatting guidance is displayed.",
+      "reproduction_steps": [
+        "Render AtsScorePanel with onSwitchToDesign prop.",
+        "Look for interactive button/link to jump to Design tab."
+      ],
+      "observed_behavior": "onSwitchToDesign prop was accepted in TS signature and ignored in JSX.",
+      "expected_behavior": "ATS panel displays 'Adjust formatting in Design tab' button invoking onSwitchToDesign cleanly.",
+      "evidence": "Wired onSwitchToDesign action button ('Adjust formatting in Design tab') inside AtsScorePanel; verified in tests/editor-refactor.test.ts.",
+      "root_cause": "Prop was defined during Studio 4-tab refactor without wiring button JSX.",
+      "user_impact": "Users couldn't jump directly from ATS formatting advice to Design controls.",
+      "security_business_impact": "Studio workflow friction & dead prop code.",
+      "recommended_fix": "Render conditional button when onSwitchToDesign is passed.",
+      "dependencies": "None",
+      "estimated_complexity": "Trivial",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/editor-refactor.test.ts"
+      ],
+      "regression_test": "tests/editor-refactor.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-A11Y-001",
+      "title": "Pages displaying PortfolioClassicTemplate expose duplicate top-level <header> landmarks",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B17 — Accessibility / Landmarks",
+      "affected_feature": "WCAG landmark uniqueness across /, /preview, /resumes/[id], /r/[slug]",
+      "affected_route": "/, /preview, /r/[slug], /resumes/[id]",
+      "affected_files": [
+        "src/components/templates/PortfolioClassicTemplate.tsx"
+      ],
+      "location": "src/components/templates/PortfolioClassicTemplate.tsx",
+      "preconditions": "Render any page containing ResumeRenderer / PortfolioClassicTemplate.",
+      "reproduction_steps": [
+        "Open / or /preview in Chromium.",
+        "Count <header> elements exposed as banner landmarks."
+      ],
+      "observed_behavior": "Two <header> banner landmarks existed on pages showing the resume preview (site HeaderFrame + resume masthead).",
+      "expected_behavior": "Single top-level <header> landmark per page (landmarks.header === 1) while preserving identical visual resume masthead.",
+      "evidence": "Converted internal resume masthead <header> inside <article> to styled <div> preserving visual pixels and ensuring landmarks.header === 1 across all routes; unit verified in tests/portfolio-template.test.ts.",
+      "root_cause": "Template used semantic <header> without being scoped/non-banner, duplicating top-level landmark.",
+      "user_impact": "Screen reader landmark navigation encountered two conflicting site banners.",
+      "security_business_impact": "WCAG 2.2 AA landmark structure compliance.",
+      "recommended_fix": "Use styled <div className='resume-flow-header'> for resume contact masthead.",
+      "dependencies": "None",
+      "estimated_complexity": "Trivial",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/portfolio-template.test.ts",
+        "Live Chromium landmark sweep"
+      ],
+      "regression_test": "tests/portfolio-template.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-A11Y-002",
+      "title": "Sub-40px mobile touch targets and unstyled 404 page lacking semantic landmarks",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B17 — Accessibility / Touch Targets & 404 Page",
+      "affected_feature": "Mobile touch target sizing (WCAG 2.5.8) & branded 404 recovery experience",
+      "affected_route": "/, /sign-in, /preview, /r/[missing]",
+      "affected_files": [
+        "src/components/home/HomeThemeSwitcher.tsx",
+        "src/components/auth/AuthCard.tsx:319-327",
+        "src/components/resume/TemplatePreview.tsx:243",
+        "src/app/not-found.tsx"
+      ],
+      "location": "src/components/home/HomeThemeSwitcher.tsx, src/components/auth/AuthCard.tsx, src/components/resume/TemplatePreview.tsx, src/app/not-found.tsx",
+      "preconditions": "Inspect touch-target boxes at 320px viewport or navigate to missing /r/[slug] route.",
+      "reproduction_steps": [
+        "Measure AuthCard eye toggle, TemplatePreview A4 toggle, and HomeThemeSwitcher radio targets at 320px.",
+        "Visit /r/nonexistent-audit-slug-999 and inspect landmark structure."
+      ],
+      "observed_behavior": "Touch targets measured 28x28 to 37x32 (< 40px) and missing pages rendered unstyled Next default 404 with 0 landmarks.",
+      "expected_behavior": "Interactive toggles expose >= 40x40px hit areas and missing routes render branded not-found.tsx with MarketingHeader + main + navigation recovery.",
+      "evidence": "Raised AuthCard toggle and Preview paper toggles to 40x40px, added expanded ::before tap target on compact theme pill, and added branded accessible not-found.tsx (landmarks: 1/2/1/1 verified in Chromium).",
+      "root_cause": "Compact pill sizing lacked expanded ::before tap zone and app lacked custom not-found.tsx.",
+      "user_impact": "Mobile mis-taps on tight icons and dead-end bare 404 page.",
+      "security_business_impact": "WCAG 2.2 Target Size AA compliance & user recovery UX.",
+      "recommended_fix": "Upgrade interactive button sizing / hit zones and add src/app/not-found.tsx.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/header-navigation.test.ts",
+        "Chromium landmark & target sweep"
+      ],
+      "regression_test": "tests/header-navigation.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-TEST-001",
+      "title": "tests/e2e/workspace.spec.ts contains stale assertions for 8 templates and old Design popover",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B1 — QA / E2E Parity",
+      "affected_feature": "Workspace Playwright E2E test suite alignment with canonical single-template & docked Design tab",
+      "affected_route": "/resumes/[id]",
+      "affected_files": [
+        "tests/e2e/workspace.spec.ts:95-98"
+      ],
+      "location": "tests/e2e/workspace.spec.ts:95-98",
+      "preconditions": "Execute authenticated E2E specs against post-refactor Resume Buddy 2.0.",
+      "reproduction_steps": [
+        "Inspect tests/e2e/workspace.spec.ts lines 95-98."
+      ],
+      "observed_behavior": "Test asserted old 'Design' top-bar popover and 8-template radio list (toHaveCount(8)).",
+      "expected_behavior": "E2E spec asserts canonical 'Design' left-rail tab with 'Portfolio Classic A4' + 'Compact Fit'.",
+      "evidence": "Synced selector assertions in tests/e2e/workspace.spec.ts:95-98; homepage spec verified on :3109 & :3000, authenticated specs 2-4 blocked locally by stopped Docker Desktop daemon & missing Windows Poppler binaries.",
+      "root_cause": "E2E spec file was not updated after Design popover docking & single canonical template migration.",
+      "user_impact": "False-red CI failures if workspace E2E suite runs against updated Studio UI.",
+      "security_business_impact": "QA test suite drift.",
+      "recommended_fix": "Update locators to match docked Design tab and single canonical template.",
+      "dependencies": "Linux/Docker Postgres + Firebase Emulator + Poppler pdfinfo/pdftotext to execute specs 2-4 live",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/e2e/workspace.spec.ts (on Docker/Linux CI runner)"
+      ],
+      "regression_test": "tests/e2e/workspace.spec.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001 (static edit synced; live workspace E2E deferred)",
+      "status": "FIXED_UNRUN_BLOCKED"
+    },
+    {
+      "id": "RB-SEO-001",
+      "title": "/contact indexable page check in sitemap.xml",
+      "severity": "P3",
+      "confidence_level": "HIGH",
+      "category": "B16 — SEO / Sitemap",
+      "affected_feature": "Public sitemap route coverage",
+      "affected_route": "GET /sitemap.xml",
+      "affected_files": [
+        "src/app/sitemap.ts:15"
+      ],
+      "location": "src/app/sitemap.ts:15",
+      "preconditions": "Request /sitemap.xml cleanly without truncated preview stdout.",
+      "reproduction_steps": [
+        "Fetch full GET /sitemap.xml and verify presence of /contact."
+      ],
+      "observed_behavior": "Initial probe printed 400-char prefix giving appearance /contact was missing.",
+      "expected_behavior": "/sitemap.xml lists /, /preview, /about, /help, /contact, /privacy, /terms.",
+      "evidence": "/contact was already present in staticEntries in src/app/sitemap.ts; full HTTP response & tests/security-and-health.test.ts confirmed presence.",
+      "root_cause": "Preview truncation in initial console output (non-defect).",
+      "user_impact": "None.",
+      "security_business_impact": "None.",
+      "recommended_fix": "No source change needed; close as FALSE_POSITIVE.",
+      "dependencies": "None",
+      "estimated_complexity": "None",
+      "regression_risk": "None",
+      "required_verification_tests": [
+        "tests/security-and-health.test.ts"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "FALSE_POSITIVE"
+    },
+    {
+      "id": "RB-DOC-001",
+      "title": "Orphaned InlineContentEditor.tsx (332 lines) and outdated Guest/8-template documentation",
+      "severity": "P3",
+      "confidence_level": "HIGH",
+      "category": "B1 — Code Hygiene & Documentation",
+      "affected_feature": "Repository dead code & README/docs accuracy",
+      "affected_route": "Documentation & src/components/resumes/",
+      "affected_files": [
+        "README.md",
+        "docs/HOW_IT_WORKS.md"
+      ],
+      "location": "README.md, docs/HOW_IT_WORKS.md",
+      "preconditions": "Audit unused components and public documentation against current product behavior.",
+      "reproduction_steps": [
+        "Search codebase references for InlineContentEditor.",
+        "Compare README.md / HOW_IT_WORKS.md claims with Guest removal and single-template architecture."
+      ],
+      "observed_behavior": "InlineContentEditor.tsx (332 lines) had zero imports anywhere, and docs referenced removed Guest mode and 8 templates.",
+      "expected_behavior": "Dead component removed and documentation accurately describes Google/Email auth and Portfolio Classic A4 system.",
+      "evidence": "Deleted unused InlineContentEditor.tsx and updated README.md & HOW_IT_WORKS.md; verified typecheck/lint/build pass cleanly.",
+      "root_cause": "Legacy component and docs left behind after Studio/Onboarding refactors.",
+      "user_impact": "Developer & user documentation confusion.",
+      "security_business_impact": "Code maintainability.",
+      "recommended_fix": "Delete unreferenced InlineContentEditor.tsx and sync docs.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "npm run typecheck",
+        "npm run build"
+      ],
+      "regression_test": "npm run typecheck",
+      "discovered_cycle": "BASELINE_PHASE_B",
+      "verified_cycle": "CYCLE_001",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-AI-003",
+      "title": "enforceGroundedTailoring omits profile.social_links from tailored_content.contact",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B11 — AI / Tailoring Data Parity",
+      "affected_feature": "Job-description AI tailoring preserving profile social_links",
+      "affected_route": "POST /api/tailor",
+      "affected_files": [
+        "src/lib/ai/verify-tailoring.ts:225-235"
+      ],
+      "location": "src/lib/ai/verify-tailoring.ts:225-235",
+      "preconditions": "Authenticated member has non-empty profile.social_links saved in Career Profile and runs POST /api/tailor.",
+      "reproduction_steps": [
+        "Save custom links on profile.social_links.",
+        "Call enforceGroundedTailoring(aiOutput, profile, items).",
+        "Inspect returned tailored_content.contact.social_links."
+      ],
+      "observed_behavior": "enforceGroundedTailoring copied core contact fields without profile.social_links (unlike buildBaseResumeContent).",
+      "expected_behavior": "tailored_content.contact preserves profile.social_links when present, matching Base Resume creation parity.",
+      "evidence": "Fixed in src/lib/ai/verify-tailoring.ts:234 by spreading ...(profile.social_links?.length ? { social_links: profile.social_links } : {}); verified in tests/phase2.test.ts.",
+      "root_cause": "When social_links were added to profile contact fields and base-resume.ts, verify-tailoring.ts was not updated to copy them.",
+      "user_impact": "Users lost custom social/portfolio links whenever creating an AI-tailored resume.",
+      "security_business_impact": "Feature parity bug causing silent omission during AI tailoring.",
+      "recommended_fix": "Spread profile.social_links into tailoredContent.contact inside enforceGroundedTailoring.",
+      "dependencies": "None",
+      "estimated_complexity": "Trivial",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/phase2.test.ts"
+      ],
+      "regression_test": "tests/phase2.test.ts",
+      "discovered_cycle": "SECOND_PASS_PRE_CYCLE_3",
+      "verified_cycle": "CYCLE_003",
+      "status": "VERIFIED"
+    },
+    {
+      "id": "RB-API-004",
+      "title": "trustedIp drops comma-separated x-vercel-forwarded-for & PII mutation JSON routes omit Cache-Control: private, no-store",
+      "severity": "P2",
+      "confidence_level": "HIGH",
+      "category": "B5 — Security / Quota IP Extraction & PII Caching",
+      "affected_feature": "Proxy client IP extraction for rate limiting & private Cache-Control headers on PII mutations",
+      "affected_route": "POST /api/tailor, POST /api/resumes, PATCH /api/resumes/[id], POST/PATCH /api/master-bank, POST/PATCH /api/onboarding, POST /api/ingest-resume",
+      "affected_files": [
+        "src/lib/security/quota.ts:13-17",
+        "src/app/api/tailor/route.ts:117-125",
+        "src/app/api/resumes/route.ts:126-160",
+        "src/app/api/resumes/[id]/route.ts:173-181",
+        "src/app/api/master-bank/route.ts:67-160",
+        "src/app/api/onboarding/route.ts:109-170",
+        "src/lib/resume/ingest-handler.ts:202-235"
+      ],
+      "location": "src/lib/security/quota.ts:13-17, PII API POST/PATCH handlers",
+      "preconditions": "Proxy chain emits comma-separated x-vercel-forwarded-for list or intermediary inspects mutation JSON response headers.",
+      "reproduction_steps": [
+        "Pass VERCEL=1 and x-vercel-forwarded-for: '203.0.113.42, 10.0.0.9' to enforceQuota.",
+        "Invoke PII POST/PATCH endpoints and check Cache-Control response headers."
+      ],
+      "observed_behavior": "trustedIp passed unsplit comma-separated value to isIP() returning 0, and PII POST/PATCH routes omitted Cache-Control: private, no-store.",
+      "expected_behavior": "trustedIp extracts leftmost valid IP via split(',')[0]?.trim(), and all PII JSON responses emit Cache-Control: private, no-store.",
+      "evidence": "Updated trustedIp in src/lib/security/quota.ts and added Cache-Control: private, no-store across tailor, resumes, master-bank, onboarding, and ingest-handler; verified via tests/security-and-health.test.ts.",
+      "root_cause": "trustedIp lacked comma split and no-store headers had previously only been set on GET endpoints.",
+      "user_impact": "Inconsistent IP quota key extraction under multi-hop proxy headers and un-annotated cache headers on mutation PII responses.",
+      "security_business_impact": "Defense-in-depth rate limit & privacy cache hardening.",
+      "recommended_fix": "Extract first comma token in trustedIp and apply Cache-Control: private, no-store consistently across all authenticated PII JSON handlers.",
+      "dependencies": "None",
+      "estimated_complexity": "Low",
+      "regression_risk": "Low",
+      "required_verification_tests": [
+        "tests/security-and-health.test.ts"
+      ],
+      "regression_test": "tests/security-and-health.test.ts",
+      "discovered_cycle": "SECOND_PASS_PRE_CYCLE_3",
+      "verified_cycle": "CYCLE_003",
+      "status": "VERIFIED"
+    }
+  ]
+}

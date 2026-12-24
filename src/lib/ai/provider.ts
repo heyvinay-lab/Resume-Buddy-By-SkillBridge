@@ -75,11 +75,14 @@ function summarizeAiError(error: unknown): string {
   return "Unknown error";
 }
 
-function formatGeminiSchemaOutline(schema: Schema, depth = 0): unknown {
+export function formatGeminiSchemaOutline(schema: Schema, depth = 0): unknown {
   if (depth > 4) return "any";
   const nullable = schema.nullable ? " | null" : "";
   if (schema.enum?.length) {
-    return schema.enum.map((v) => JSON.stringify(v)).join(" | ") + nullable;
+    if (schema.enum.length === 1 && !nullable) {
+      return schema.enum[0];
+    }
+    return `enum(${schema.enum.join(" | ")})${nullable}`;
   }
   if (schema.type === Type.OBJECT && schema.properties) {
     const req = new Set(schema.required ?? []);

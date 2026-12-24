@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { DEFAULT_RESUME_TEMPLATE_ID } from "@/components/templates/registry";
 import { IMPORT_BODY_LIMIT, readBoundedBody } from "@/lib/api/body";
 import {
   TailoredResumeContentSchema,
@@ -19,7 +20,7 @@ export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
-    const authUser = await verifyAuthenticatedRequest(request);
+    const authUser = await verifyAuthenticatedRequest(request, { includeProfile: false });
     await enforceQuota(request, "api", authUser);
 
     const contentType = (request.headers.get("content-type") ?? "").toLowerCase();
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
     const templateId =
       typeof templateRaw === "string" && templateRaw
         ? TemplateIdSchema.parse(templateRaw)
-        : "portfolio-v1";
+        : DEFAULT_RESUME_TEMPLATE_ID;
     const paperRaw = formData.get("paper_size");
     const expectedPaperSize: PaperSize | undefined =
       paperRaw === "letter" ? "letter" : paperRaw === "a4" ? "a4" : undefined;
@@ -66,7 +67,10 @@ export async function POST(request: Request) {
       expectedPaperSize,
     });
 
-    return NextResponse.json({ report });
+    return NextResponse.json(
+      { report },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     return apiErrorResponse(error);
   }

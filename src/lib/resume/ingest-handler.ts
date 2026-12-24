@@ -11,9 +11,9 @@ import {
   type GenerateStructuredOptions,
   type GenerateStructuredResult,
 } from "@/lib/ai/provider";
+import { parsedResumeGeminiSchema } from "@/lib/ai/gemini-schemas";
 import {
   type ParsedResumeDraft,
-  parsedResumeGeminiSchema,
   ParsedResumeDraftSchema,
   ResumeRawTextIngestSchema,
 } from "@/lib/ai/schemas";
@@ -201,7 +201,25 @@ export async function handleResumeIngestionRequest(
     const draft = verifyImportedDraft(structured.data, input.text);
     if (input.autoSave) {
       const saved = await saveDraft({ authUser, draft });
-      return NextResponse.json({
+      return NextResponse.json(
+        {
+          status: "ok",
+          source_type: input.sourceType,
+          total_pages: input.totalPages,
+          extracted_char_count: input.nonWhitespaceChars,
+          provider_used: structured.provider,
+          model: structured.model,
+          draft,
+          auto_saved: true,
+          profile: saved.profile,
+          saved_items: saved.items,
+        },
+        { headers: { "Cache-Control": "private, no-store" } }
+      );
+    }
+
+    return NextResponse.json(
+      {
         status: "ok",
         source_type: input.sourceType,
         total_pages: input.totalPages,
@@ -209,22 +227,10 @@ export async function handleResumeIngestionRequest(
         provider_used: structured.provider,
         model: structured.model,
         draft,
-        auto_saved: true,
-        profile: saved.profile,
-        saved_items: saved.items,
-      });
-    }
-
-    return NextResponse.json({
-      status: "ok",
-      source_type: input.sourceType,
-      total_pages: input.totalPages,
-      extracted_char_count: input.nonWhitespaceChars,
-      provider_used: structured.provider,
-      model: structured.model,
-      draft,
-      auto_saved: false,
-    });
+        auto_saved: false,
+      },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     if (error instanceof ResumeValidationError) {
       return NextResponse.json(
