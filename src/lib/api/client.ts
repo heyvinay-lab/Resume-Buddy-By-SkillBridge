@@ -629,6 +629,23 @@ export function analyzeTailoringFit(
   });
 }
 
+export function reviewJobFit(
+  payload: {
+    job_description: string;
+    source_resume_id?: string;
+  },
+  signal?: AbortSignal,
+  onErrorToast?: (msg: string) => void
+) {
+  return apiFetch<import("@/lib/ai/job-fit").JobFit>("/api/tailor?mode=fit", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    signal,
+    onErrorToast,
+    timeoutMs: AI_API_TIMEOUT_MS,
+  });
+}
+
 export function tailorResume(
   payload: TailorResumeRequest,
   onErrorToast?: (msg: string) => void,

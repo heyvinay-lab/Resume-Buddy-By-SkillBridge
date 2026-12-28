@@ -4,8 +4,10 @@ import {
   analyzeTailoringOpportunity,
   runTailoringGeneration,
 } from "@/features/tailoring/services/tailoringEngine";
-import { AIExecutionError, AIProviderConfigError } from "@/lib/ai/provider";
 import { appearsInSource } from "@/lib/ai/grounding";
+import { buildFit, fitGemini, fitInput, fitSchema } from "@/lib/ai/job-fit";
+import { AIExecutionError, AIProviderConfigError, generateStructuredJson } from "@/lib/ai/provider";
+import { AiPrivacyError, type PiiContactContext } from "@/lib/ai/sanitize-pii";
 import { parseJsonBody } from "@/lib/api/helpers";
 import { apiErrorResponse, HttpError, verifyAuthenticatedRequest } from "@/lib/auth/verify";
 import { analyzeResume } from "@/lib/resume/analysis";
@@ -24,12 +26,110 @@ import type { MasterBankItem, TailoredResume, TailoredResumeContent } from "@/ty
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
+function mergePiiContext(
+  profile: PiiContactContext | undefined,
+  contact: Partial<PiiContactContext> | undefined
+): PiiContactContext {
+  const socialLinks = [
+    ...(profile?.social_links ?? []),
+    ...(contact?.social_links ?? []),
+  ];
+  return {
+    full_name: contact?.full_name?.trim() || profile?.full_name || null,
+    email: contact?.email?.trim() || profile?.email || null,
+    phone: contact?.phone?.trim() || profile?.phone || null,
+    location: contact?.location?.trim() || profile?.location || null,
+    linkedin_url: contact?.linkedin_url?.trim() || profile?.linkedin_url || null,
+    github_url: contact?.github_url?.trim() || profile?.github_url || null,
+    portfolio_url: contact?.portfolio_url?.trim() || profile?.portfolio_url || null,
+    ...(socialLinks.length > 0 ? { social_links: socialLinks } : {}),
+  };
+}
+
 export async function POST(request: Request) {
   try {
     const user = await verifyAuthenticatedRequest(request);
     const input = TailorV2RequestSchema.parse(await parseJsonBody(request, 128 * 1024));
     const db = getSupabaseServerClient();
     const groups = Object.keys(ENTRY_SECTIONS) as EntrySection[];
+    const mode = new URL(request.url).searchParams.get("mode");
+
+    // Optional AI Job Fit Review (project/bullet evidence + curated learning resources).
+    // Strictly read-only: queries only the selected owned resume (or Career Profile),
+    // redacts candidate PII before prompting, and never inserts or mutates a draft.
+    if (mode === "fit") {
+      let fitSourceContent: Partial<TailoredResumeContent>;
+      if (input.source_resume_id) {
+        const sourceOnly = await db
+          .from("tailored_resumes")
+          .select("id, revision, template_id, spacing_mode, tailored_content")
+          .eq("id", input.source_resume_id)
+          .eq("user_id", user.uid)
+          .maybeSingle<
+            Pick<
+              TailoredResume,
+              "id" | "revision" | "template_id" | "spacing_mode" | "tailored_content"
+            >
+          >();
+        if (sourceOnly.error) throw new Error("Could not load resume source.");
+        if (!sourceOnly.data) throw new HttpError("Source resume not found.", 404);
+        fitSourceContent = sourceOnly.data.tailored_content ?? {};
+      } else {
+        const bankOnly = await db
+          .from("master_bank_items")
+          .select("*")
+          .eq("user_id", user.uid)
+          .order("sort_order")
+          .order("created_at")
+          .returns<MasterBankItem[]>();
+        if (bankOnly.error) throw new Error("Could not load career profile.");
+        fitSourceContent = buildBaseResumeContent(user.profile, bankOnly.data ?? []);
+      }
+
+      const fitHidden = new Set(fitSourceContent.layout?.hidden_sections ?? []);
+      const visibleItems = groups.flatMap((group) =>
+        fitHidden.has(group) ? [] : (fitSourceContent[group] ?? [])
+      );
+      const visibleSummary = fitHidden.has("summary") ? "" : (fitSourceContent.summary ?? "");
+      const visibleLanguages = fitHidden.has("languages")
+        ? []
+        : (fitSourceContent.languages ?? []);
+
+      const hasVisibleEvidence =
+        Boolean(visibleSummary.trim()) ||
+        visibleItems.some((item) => item.metadata?.visible !== false && Boolean(item.title?.trim())) ||
+        visibleLanguages.some((lang) => Boolean(lang.name?.trim()));
+      if (!hasVisibleEvidence) {
+        throw new HttpError(
+          "Add visible experience, projects, education, skills, or a summary (or choose a saved resume) before reviewing job fit.",
+          400
+        );
+      }
+
+      const piiContext = mergePiiContext(user.profile, fitSourceContent.contact);
+      const { sanitizedJob, evidence, systemPrompt, userPrompt } = fitInput(
+        input.job_description,
+        visibleSummary,
+        visibleItems,
+        visibleLanguages,
+        piiContext
+      );
+      if (userPrompt.length > 90_000) {
+        throw new HttpError("Select a shorter resume for the fit review.", 413);
+      }
+
+      await enforceQuota(request, "ai", user);
+      const result = await generateStructuredJson({
+        systemPrompt,
+        userPrompt,
+        schema: fitSchema,
+        geminiSchema: fitGemini,
+        temperature: 0,
+      });
+      return NextResponse.json(buildFit(sanitizedJob, evidence, result.data, piiContext), {
+        headers: { "Cache-Control": "private, no-store" },
+      });
+    }
 
     const bankPromise = db
       .from("master_bank_items")
@@ -436,6 +536,12 @@ export async function POST(request: Request) {
       { status: 201, headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
+    if (error instanceof AiPrivacyError) {
+      return NextResponse.json(
+        { error: "Could not safely redact personal details for AI processing. Your draft is safe." },
+        { status: 422 }
+      );
+    }
     if (error instanceof AIProviderConfigError) {
       return NextResponse.json(
         { error: "AI tailoring is temporarily unavailable in this environment. Your draft is safe." },

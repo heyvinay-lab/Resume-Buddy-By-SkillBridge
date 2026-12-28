@@ -40,6 +40,7 @@ const defaultSpecs = [
   "tests/e2e/auth-redesign.spec.ts",
   "tests/e2e/dashboard-layout.spec.ts",
   "tests/e2e/help-redesign.spec.ts",
+  "tests/e2e/job-fit-review.spec.ts",
   "tests/e2e/merged-published-resumes.spec.ts",
   "tests/e2e/onboarding-freelancer.spec.ts",
   "tests/e2e/pdf-export.spec.ts",

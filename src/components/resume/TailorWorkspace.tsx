@@ -16,6 +16,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { actionClass } from "@/components/home/MarketingChrome";
 import { AppShell } from "@/components/layout/AppShell";
 import { useOptionalQueryClient } from "@/components/providers/QueryProvider";
+import { JobFitReview } from "@/components/resumes/JobFitReview";
 import { inputClass } from "@/components/resumes/ResumeFields";
 import {
   DEFAULT_RESUME_TEMPLATE_ID,
@@ -29,10 +30,12 @@ import type {
   TailoringChange,
   TailoringResponseBundle,
 } from "@/features/tailoring/schemas";
+import type { JobFit } from "@/lib/ai/job-fit";
 import {
   analyzeTailoringFit,
   fetchMasterBank,
   fetchResumeSummaries,
+  reviewJobFit,
   tailorResume,
   type AnalyzeTailorApiResponse,
 } from "@/lib/api/client";
@@ -138,6 +141,12 @@ function TailorWorkspaceInner({
 
   const [analysisResult, setAnalysisResult] =
     useState<AnalyzeTailorApiResponse | null>(null);
+  const [jobFitState, setJobFitState] = useState<{
+    stamp: string;
+    result: JobFit;
+  } | null>(null);
+  const [jobFitBusy, setJobFitBusy] = useState(false);
+  const [jobFitError, setJobFitError] = useState("");
   const [answers, setAnswers] = useState<FollowUpAnswer[]>(() =>
     Array.isArray(savedSession?.answers) ? savedSession.answers : []
   );
@@ -163,6 +172,8 @@ function TailorWorkspaceInner({
   // Stale async response protection (Section 29 TEST 19)
   const requestSeqRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
+  const jobFitSeqRef = useRef(0);
+  const jobFitAbortRef = useRef<AbortController | null>(null);
   const saveClientRequestIdRef = useRef<string | null>(null);
 
   // Persist user-scoped draft state locally without hitting server on every keystroke
@@ -196,13 +207,28 @@ function TailorWorkspaceInner({
     saveToCareerProfile,
   ]);
 
+  const cancelJobFitRequest = () => {
+    jobFitSeqRef.current += 1;
+    jobFitAbortRef.current?.abort();
+    jobFitAbortRef.current = null;
+    setJobFitBusy(false);
+  };
+
   const cancelInFlightRequests = () => {
     requestSeqRef.current += 1;
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
+    cancelJobFitRequest();
   };
 
-  useEffect(() => () => cancelInFlightRequests(), []);
+  useEffect(() => () => {
+    requestSeqRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    jobFitSeqRef.current += 1;
+    jobFitAbortRef.current?.abort();
+    jobFitAbortRef.current = null;
+  }, []);
 
   const bankQuery = useQuery({
     queryKey: uid ? queryKeys.careerProfile(uid) : ["user", "__none__", "career-profile"],
@@ -219,6 +245,10 @@ function TailorWorkspaceInner({
   });
 
   const resumes: ResumeListItem[] | null = resumesQuery.data?.resumes ?? null;
+  const selectedResumeMeta = resumes?.find((item) => item.id === source) ?? null;
+  const jobFitStamp = `${source}|${selectedResumeMeta?.revision ?? ""}|${selectedResumeMeta?.updated_at ?? ""}|${description}`;
+  const activeJobFit =
+    jobFitState && jobFitState.stamp === jobFitStamp ? jobFitState.result : null;
   const profileReady = Boolean(
     bankQuery.data &&
       (bankQuery.data.items.length > 0 || Boolean(bankQuery.data.profile.summary?.trim()))
@@ -238,7 +268,10 @@ function TailorWorkspaceInner({
       setLoadingStageText("");
     }
     setDescription(nextJd);
-    // Invalidate stale analysis/preview if user modifies JD after analyzing
+    // Invalidate stale analysis/preview/job-fit if user modifies JD after analyzing
+    cancelJobFitRequest();
+    setJobFitState(null);
+    setJobFitError("");
     if (analysisResult || generationBundle) {
       setAnalysisResult(null);
       setGenerationBundle(null);
@@ -248,6 +281,42 @@ function TailorWorkspaceInner({
       if (step !== "input") setStep("input");
     }
   };
+
+  async function runJobFitReview() {
+    if (jobFitBusy || description.trim().length < 40) return;
+    cancelJobFitRequest();
+    const mySeq = jobFitSeqRef.current;
+    const requestedStamp = jobFitStamp;
+    const controller = new AbortController();
+    jobFitAbortRef.current = controller;
+
+    setJobFitBusy(true);
+    setJobFitError("");
+    try {
+      const result = await reviewJobFit(
+        {
+          job_description: description,
+          source_resume_id: source || undefined,
+        },
+        controller.signal
+      );
+      if (jobFitSeqRef.current !== mySeq) return;
+      setJobFitState({ stamp: requestedStamp, result });
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError" || jobFitSeqRef.current !== mySeq) {
+        return;
+      }
+      setJobFitError(
+        err instanceof Error
+          ? err.message
+          : "Project fit review is temporarily unavailable. Your resume has not been changed."
+      );
+    } finally {
+      if (jobFitSeqRef.current === mySeq) {
+        setJobFitBusy(false);
+      }
+    }
+  }
 
   async function runAnalyzeStep(event?: FormEvent) {
     event?.preventDefault();
@@ -431,6 +500,8 @@ function TailorWorkspaceInner({
     setBusyMode("idle");
     setStep("input");
     setAnalysisResult(null);
+    setJobFitState(null);
+    setJobFitError("");
     setGenerationBundle(null);
     setChanges([]);
     setUndoStack([]);
@@ -564,8 +635,11 @@ function TailorWorkspaceInner({
                   className={inputClass}
                   value={source}
                   onChange={(event) => {
+                    cancelJobFitRequest();
                     setSource(event.target.value);
                     setAnalysisResult(null);
+                    setJobFitState(null);
+                    setJobFitError("");
                     setGenerationBundle(null);
                   }}
                 >
@@ -696,6 +770,53 @@ function TailorWorkspaceInner({
             }}
             onCancel={handleResetAll}
           />
+
+          <section
+            aria-labelledby="project-fit-review-heading"
+            className="space-y-4 rounded-3xl border border-border bg-surface p-5 shadow-2xs dark:border-white/[0.08] dark:bg-[#14141B]"
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1">
+                <h3
+                  id="project-fit-review-heading"
+                  className="font-display text-base font-bold text-ink"
+                >
+                  Project evidence &amp; learning resources (optional AI review)
+                </h3>
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  Checks role criteria against visible project and work bullets, explains gaps, and suggests official study links. Uses 1 AI request, makes no changes to your resume, and is separate from ATS parsing compatibility.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={busy || jobFitBusy || description.trim().length < 40}
+                onClick={() => void runJobFitReview()}
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-xl border border-border bg-canvas px-4 text-xs font-semibold text-ink transition hover:border-[#34D399] disabled:cursor-not-allowed disabled:opacity-55 dark:border-white/10 dark:bg-[#0B0B0F]"
+              >
+                {jobFitBusy ? (
+                  <Loader2 aria-hidden="true" className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Sparkles aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" />
+                )}
+                <span>
+                  {jobFitBusy
+                    ? "Reviewing projects & skills…"
+                    : activeJobFit
+                      ? "Refresh project fit review"
+                      : "Review projects & learning links"}
+                </span>
+              </button>
+            </div>
+            {jobFitError ? (
+              <p
+                role="alert"
+                className="rounded-2xl border border-amber-300 bg-amber-50/90 px-4 py-3 text-xs text-amber-950 dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200"
+              >
+                {jobFitError}
+              </p>
+            ) : null}
+            {activeJobFit ? <JobFitReview fit={activeJobFit} /> : null}
+          </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3 dark:border-white/[0.08] dark:bg-[#14141B]">
             <button
