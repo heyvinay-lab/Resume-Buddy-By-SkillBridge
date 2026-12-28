@@ -14,7 +14,13 @@ import {
 import type { User } from "firebase/auth";
 import { useOptionalQueryClient } from "@/components/providers/QueryProvider";
 import { clearOnboardingSummaryCache } from "@/lib/api/client";
-import { clearAllLocalDrafts, clearUserLocalDrafts } from "@/lib/resume/local-drafts";
+import {
+  activateOrReadLocalSessionFence,
+  broadcastLocalSessionEvent,
+  getActiveLocalSessionFence,
+  invalidateLocalSessionInMemory,
+  terminateLocalSessionAndClearDrafts,
+} from "@/lib/resume/local-drafts";
 import {
   clearAllLocalProfileDrafts,
   clearUserLocalProfileDraft,
@@ -92,26 +98,45 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => isConfigured && !isPublicDeferredAuthPath(pathname)
   );
   const prevUidRef = useRef<string | null>(null);
+  const logoutInFlightRef = useRef<Promise<void> | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
   const subscribingRef = useRef(false);
 
   const wipeUserSessionState = useCallback(
-    async (oldUid: string | null, options?: { clearAll?: boolean }) => {
+    async (
+      oldUid: string | null,
+      options?: { clearAll?: boolean; expectedGeneration?: number; reactivate?: boolean }
+    ) => {
       clearOnboardingSummaryCache(oldUid ?? undefined);
       if (queryClient) {
         await queryClient.cancelQueries().catch(() => {});
         queryClient.clear();
       }
+      const terminateResult = await terminateLocalSessionAndClearDrafts({
+        uid: oldUid ?? undefined,
+        clearAll: Boolean(options?.clearAll || !oldUid),
+        expectedGeneration: options?.expectedGeneration,
+        reactivate: Boolean(options?.reactivate),
+      }).catch(() => ({
+        ok: false as const,
+        reason: "error" as const,
+        skippedNewerSession: false,
+      }));
+
+      if (!terminateResult.ok && !terminateResult.skippedNewerSession) {
+        console.warn("[AuthProvider] Local session draft cleanup did not complete cleanly.", {
+          reason: terminateResult.reason ?? "error",
+        });
+      }
+
       if (oldUid && !options?.clearAll) {
         await Promise.all([
-          clearUserLocalDrafts(oldUid).catch(() => {}),
           clearUserLocalProfileDraft(oldUid).catch(() => {}),
           clearUserOnboardingDraft(oldUid).catch(() => {}),
         ]);
       } else {
         await Promise.all([
-          clearAllLocalDrafts().catch(() => {}),
           clearAllLocalProfileDrafts().catch(() => {}),
           clearAllOnboardingDrafts().catch(() => {}),
         ]);
@@ -123,6 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Ignore storage access errors.
         }
       }
+      return terminateResult;
     },
     [queryClient]
   );
@@ -138,37 +164,55 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((fb) => {
         if (!mountedRef.current || unsubscribeRef.current) return;
         unsubscribeRef.current = fb.subscribeToAuthState((nextUser) => {
-          markPerf(PERF_MARKS.authResolutionComplete, { once: true });
-          if (nextUser && !nextUser.isAnonymous) {
-            markPerf(PERF_MARKS.userIdentityAvailable, { once: true });
-          }
-          if (nextUser?.isAnonymous) {
-            const prevUid = prevUidRef.current;
-            prevUidRef.current = null;
-            if (prevUid) {
-              void wipeUserSessionState(prevUid);
+          void (async () => {
+            markPerf(PERF_MARKS.authResolutionComplete, { once: true });
+            if (nextUser && !nextUser.isAnonymous) {
+              markPerf(PERF_MARKS.userIdentityAvailable, { once: true });
             }
-            setUser(null);
+            if (nextUser?.isAnonymous) {
+              const prevUid = prevUidRef.current;
+              const prevGen = getActiveLocalSessionFence()?.generation;
+              prevUidRef.current = null;
+              invalidateLocalSessionInMemory(prevGen);
+              if (prevUid) {
+                await wipeUserSessionState(prevUid, { expectedGeneration: prevGen });
+              }
+              if (!mountedRef.current) return;
+              setUser(null);
+              setAuthRevision((r) => r + 1);
+              setResolvedOnce(true);
+              setLoading(false);
+              writeAuthHint(false);
+              void fb.signOutFirebase().catch(() => {});
+              return;
+            }
+
+            const prevUid = prevUidRef.current;
+            const nextUid = nextUser?.uid ?? null;
+            if (prevUid && prevUid !== nextUid) {
+              const prevGen = getActiveLocalSessionFence()?.generation;
+              invalidateLocalSessionInMemory(prevGen);
+              await wipeUserSessionState(prevUid, {
+                clearAll: false,
+                expectedGeneration: prevGen,
+                reactivate: Boolean(nextUid),
+              });
+            } else if (!prevUid && nextUid) {
+              // Fresh session entry / initial auth load / same-account login:
+              // idempotently joins an active fence (SG-07/SG-35) or rotates a terminated/missing fence (SG-01/SG-28)
+              // WITHOUT blocking initial editor/page render if IndexedDB is slow or stalled.
+              void activateOrReadLocalSessionFence().catch(() => undefined);
+            }
+            // Note: prevUid === nextUid (ordinary token refresh SG-25) leaves session_meta completely untouched.
+            prevUidRef.current = nextUid;
+            if (!mountedRef.current) return;
+
+            setUser(nextUser);
             setAuthRevision((r) => r + 1);
+            writeAuthHint(Boolean(nextUser));
             setResolvedOnce(true);
             setLoading(false);
-            writeAuthHint(false);
-            void fb.signOutFirebase().catch(() => {});
-            return;
-          }
-
-          const prevUid = prevUidRef.current;
-          const nextUid = nextUser?.uid ?? null;
-          if (prevUid && prevUid !== nextUid) {
-            void wipeUserSessionState(prevUid);
-          }
-          prevUidRef.current = nextUid;
-
-          setUser(nextUser);
-          setAuthRevision((r) => r + 1);
-          writeAuthHint(Boolean(nextUser));
-          setResolvedOnce(true);
-          setLoading(false);
+          })();
         });
       })
       .catch(() => {
@@ -287,16 +331,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(async () => {
-    const activeUid = prevUidRef.current ?? user?.uid ?? null;
-    prevUidRef.current = null;
-    disableGoogleOneTapAutoSelect();
-    setOneTapCooldown(ONE_TAP_SIGNOUT_COOLDOWN_MS);
-    writeAuthHint(false);
-    await wipeUserSessionState(activeUid, { clearAll: true });
-    const fb = await loadFirebaseClient();
-    await fb.signOutFirebase();
-    setUser(null);
-    setAuthRevision((r) => r + 1);
+    if (logoutInFlightRef.current) {
+      return logoutInFlightRef.current;
+    }
+    const run = (async () => {
+      const activeUid = prevUidRef.current ?? user?.uid ?? null;
+      const expectedGeneration = getActiveLocalSessionFence()?.generation;
+      prevUidRef.current = null;
+      invalidateLocalSessionInMemory(expectedGeneration);
+      if (expectedGeneration !== undefined) {
+        broadcastLocalSessionEvent({ type: "terminated", generation: expectedGeneration });
+      }
+      disableGoogleOneTapAutoSelect();
+      setOneTapCooldown(ONE_TAP_SIGNOUT_COOLDOWN_MS);
+      writeAuthHint(false);
+      await wipeUserSessionState(activeUid, {
+        clearAll: true,
+        expectedGeneration,
+      });
+      const fb = await loadFirebaseClient();
+      await fb.signOutFirebase();
+      setUser(null);
+      setAuthRevision((r) => r + 1);
+    })().finally(() => {
+      logoutInFlightRef.current = null;
+    });
+    logoutInFlightRef.current = run;
+    return run;
   }, [user?.uid, wipeUserSessionState]);
 
   const getToken = useCallback(async (forceRefresh = false) => {

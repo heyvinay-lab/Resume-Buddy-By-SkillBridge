@@ -332,7 +332,7 @@ describe("Wave 4.1 — Persistence, Concurrency & Truthful Status Regression Sui
 
     expect(tab1Save).toEqual({ ok: true, reason: "saved" });
     expect(tab2Save).toEqual({ ok: true, reason: "saved" });
-    expect(fake.getVersion()).toBe(2);
+    expect(fake.getVersion()).toBe(4);
     expect(fake.indexNames.has("by_uid_resume")).toBe(true);
 
     // All three records (legacy v1 + writer-tab-1 + writer-tab-2) must survive!

@@ -112,16 +112,56 @@ export function canApplyFreshServerVersion(params: {
   return { ok: true };
 }
 
+export function canCommitConflictResolution(params: {
+  mounted: boolean;
+  resolveSeq: number;
+  currentResolveSeq: number;
+  capturedUid: string;
+  currentUid: string;
+  expectedResumeId: string;
+  currentResumeId: string;
+  capturedGeneration: number;
+  currentGeneration: number;
+  capturedConflictId: number;
+  currentConflictId: number;
+  seqBeforeFetch: number;
+  currentSeq: number;
+  currentMinRevision: number;
+  fetched: TailoredResume;
+}):
+  | { ok: true }
+  | { ok: false; reason: "superseded" | "id_mismatch" | "stale_revision" | "edited_during_fetch" } {
+  if (
+    !params.mounted ||
+    params.resolveSeq !== params.currentResolveSeq ||
+    params.capturedUid !== params.currentUid ||
+    params.expectedResumeId !== params.currentResumeId ||
+    params.capturedGeneration !== params.currentGeneration ||
+    params.capturedConflictId !== params.currentConflictId
+  ) {
+    return { ok: false, reason: "superseded" };
+  }
+  return canApplyFreshServerVersion({
+    expectedResumeId: params.expectedResumeId,
+    currentMinRevision: params.currentMinRevision,
+    seqBeforeFetch: params.seqBeforeFetch,
+    currentSeq: params.currentSeq,
+    fetched: params.fetched,
+  });
+}
+
 export type HydrationDecision =
   | "ignore_stale_generation"
   | "auto_apply"
   | "conflict_stale_base"
   | "conflict_edited_during_read"
   | "conflict_server_changed"
-  | "conflict_multiple_branches";
+  | "conflict_multiple_branches"
+  | "conflict_ambiguous_discard_history";
 
 export function shouldAutoApplyRecoveredDraft(params: {
   dirtyBranchCount: number;
+  hasDiscardedSibling?: boolean;
   branchBaseRevision: number;
   currentServerRevision: number;
   seqBeforeRead: number;
@@ -141,6 +181,9 @@ export function shouldAutoApplyRecoveredDraft(params: {
   }
   if (params.dirtyBranchCount > 1) {
     return "conflict_multiple_branches";
+  }
+  if (params.hasDiscardedSibling) {
+    return "conflict_ambiguous_discard_history";
   }
   if (params.branchBaseRevision !== params.currentServerRevision) {
     return "conflict_stale_base";
@@ -371,7 +414,9 @@ export function deriveSavePresentation(
 
   if (cloud === "DIRTY") {
     if (localUnbacked) {
-      const text = "Changes are not backed up. Keep this page open.";
+      const text = hasHistoricalDraft
+        ? "A previous draft is available. Your latest changes are not backed up. Keep this page open."
+        : "Your latest changes are only in this tab (not backed up). Keep this tab open and retry saving before leaving.";
       return {
         legacyStatus: "failed",
         text,
@@ -390,7 +435,11 @@ export function deriveSavePresentation(
         legacyStatus: "pending",
         text: "Saving…",
         shortText: "Saving…",
-        detail: customError || "Local backup is in progress.",
+        detail:
+          customError ||
+          (hasHistoricalDraft
+            ? "A previous draft is available. Backup of your latest changes is in progress."
+            : "Local backup is in progress."),
         tone: "neutral",
         showReauthLink: false,
         showRetryButton: false,
@@ -408,6 +457,38 @@ export function deriveSavePresentation(
       showReauthLink: false,
       showRetryButton: false,
       showSaveNowButton: true,
+      showConflictActions: false,
+      showSpinner: false,
+    };
+  }
+
+  if ((cloud === "CLEAN" || cloud === "SAVED") && localUnbacked && hasHistoricalDraft) {
+    const text = "Latest version loaded — older draft couldn't be removed from storage.";
+    return {
+      legacyStatus: "local",
+      text,
+      shortText: "Cleanup",
+      detail: customError || text,
+      tone: "warn",
+      showReauthLink: false,
+      showRetryButton: true,
+      showSaveNowButton: false,
+      showConflictActions: false,
+      showSpinner: false,
+    };
+  }
+
+  if ((cloud === "CLEAN" || cloud === "SAVED") && hasHistoricalDraft) {
+    const text = customError || "Latest version loaded — another draft is saved on this device.";
+    return {
+      legacyStatus: "local",
+      text,
+      shortText: "Draft saved",
+      detail: text,
+      tone: "warn",
+      showReauthLink: false,
+      showRetryButton: false,
+      showSaveNowButton: false,
       showConflictActions: false,
       showSpinner: false,
     };

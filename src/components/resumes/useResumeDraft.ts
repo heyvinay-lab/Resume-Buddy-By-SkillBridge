@@ -10,7 +10,7 @@ import {
 import {
   applyDraftReload,
   buildConflictSummary,
-  canApplyFreshServerVersion,
+  canCommitConflictResolution,
   canFlushDraft,
   classifySaveError,
   computeRetryBackoffMs,
@@ -29,11 +29,20 @@ import {
 } from "@/lib/resume/draft-controller";
 import {
   deleteLocalResumeDraftBranchDetailed,
+  getActiveLocalSessionFence,
   hashDraftPayload,
-  readLocalResumeDraftBranches,
+  isLocalSessionFenceCurrent,
+  markLocalDraftSnapshotsDiscarded,
+  matchesLocalDraftSnapshot,
+  readCurrentLocalSessionFence,
+  readLocalResumeDraftBranchesDetailed,
   saveLocalResumeDraft,
+  SESSION_FENCE_CHANNEL_NAME,
+  setActiveLocalSessionFence,
+  subscribeLocalSessionInvalidated,
   type BranchDeleteOptions,
   type LocalResumeDraftRecord,
+  type LocalSessionFence,
 } from "@/lib/resume/local-drafts";
 import { resolveEffectiveSpacing } from "@/lib/resume/spacing-preference";
 import { safeRandomUuid } from "@/lib/uuid";
@@ -109,11 +118,14 @@ export function useResumeDraft(
 
   // Stable unique writer ownership per mounted editor instance (survives duplicated tabs).
   const writerIdRef = useRef<string>(safeRandomUuid());
+  const sessionFenceRef = useRef<LocalSessionFence | null>(getActiveLocalSessionFence());
+  const sessionInvalidatedRef = useRef(false);
   const uidRef = useRef(uid);
   const resumeIdRef = useRef(initial.id);
   const editorGenerationRef = useRef(1);
   const conflictInstanceIdRef = useRef(0);
   const conflictResolveSeqRef = useRef(0);
+  const activeKeepServerRef = useRef(false);
   const broadcastFetchSeqRef = useRef(0);
   const broadcastRetryTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const broadcastRetryCountRef = useRef(0);
@@ -145,6 +157,7 @@ export function useResumeDraft(
   const pendingUnmountFlushRef = useRef(false);
   const conflictServerResumeRef = useRef<TailoredResume | null>(null);
   const recoveredBranchRef = useRef<CapturedBranchDeleteSnapshot | null>(null);
+  const pendingObsoleteCleanupRef = useRef<CapturedBranchDeleteSnapshot[]>([]);
 
   useEffect(() => {
     const scopeChanged = uidRef.current !== uid || resumeIdRef.current !== initial.id;
@@ -153,6 +166,7 @@ export function useResumeDraft(
     if (scopeChanged) {
       highestKnownRevisionRef.current = initial.revision ?? 0;
       broadcastRetryCountRef.current = 0;
+      pendingObsoleteCleanupRef.current = [];
       clearTimeout(broadcastRetryTimerRef.current);
       broadcastRetryTimerRef.current = undefined;
     } else {
@@ -219,8 +233,26 @@ export function useResumeDraft(
 
   const persistLocalBackup = useCallback(
     (value: TailoredResume, payloadHash: string, baseRevision: number, dirty: boolean) => {
+      if (sessionInvalidatedRef.current) {
+        return;
+      }
       if (!uid) {
         applySyncState({ local: "UNAVAILABLE" });
+        return;
+      }
+      if (!sessionFenceRef.current) {
+        const liveFence = getActiveLocalSessionFence();
+        if (liveFence) sessionFenceRef.current = liveFence;
+      }
+      const capturedFence = sessionFenceRef.current ?? undefined;
+      if (capturedFence && !isLocalSessionFenceCurrent(capturedFence)) {
+        sessionInvalidatedRef.current = true;
+        blocked.current = true;
+        clearTimers();
+        applySyncState(
+          { local: "FAILED", cloud: "CONFLICT" },
+          "Your session ended in another tab. Refresh to continue — these edits were not saved."
+        );
         return;
       }
       const attemptId = ++localSaveAttemptRef.current;
@@ -232,6 +264,7 @@ export function useResumeDraft(
 
       void saveLocalResumeDraft(uid, value.id, {
         writerId: capturedWriterId,
+        sessionFence: capturedFence,
         baseRevision,
         lastConfirmedRevision: saved.current.revision ?? 0,
         localRevision: capturedSeq,
@@ -240,6 +273,19 @@ export function useResumeDraft(
         draft: value,
       }).then((result) => {
         if (!mounted.current) return;
+        if (result.reason === "skipped_session") {
+          sessionInvalidatedRef.current = true;
+          blocked.current = true;
+          clearTimers();
+          applySyncState(
+            { local: "FAILED", cloud: "CONFLICT" },
+            "Your session changed or signed out. Refresh to sign in again — these edits were not saved."
+          );
+          return;
+        }
+        if (sessionInvalidatedRef.current || (capturedFence && !isLocalSessionFenceCurrent(capturedFence))) {
+          return;
+        }
         const ackAccepted = shouldAcceptLocalAck({
           attemptId,
           currentAttemptId: localSaveAttemptRef.current,
@@ -272,6 +318,7 @@ export function useResumeDraft(
             void deleteLocalResumeDraftBranchDetailed(uid, value.id, capturedKey, {
               ...snapshotOptions,
               maxBaseRevision: saved.current.revision ?? 0,
+              sessionFence: capturedFence,
             });
             applySyncState({ local: "NOT_NEEDED" });
             return;
@@ -322,12 +369,22 @@ export function useResumeDraft(
         applySyncState({ local: nextLocal }, detail);
       });
     },
-    [uid, applySyncState]
+    [uid, applySyncState, clearTimers]
   );
 
   const flush = useCallback(
     async (options?: { keepalive?: boolean; forceOnUnmount?: boolean; manual?: boolean }) => {
       clearTimers();
+
+      const capturedFlushFence = sessionFenceRef.current ?? undefined;
+      if (
+        sessionInvalidatedRef.current ||
+        (capturedFlushFence && !isLocalSessionFenceCurrent(capturedFlushFence))
+      ) {
+        sessionInvalidatedRef.current = true;
+        blocked.current = true;
+        return;
+      }
 
       if (options?.manual && reauthBlocked.current) {
         reauthBlocked.current = false;
@@ -367,6 +424,67 @@ export function useResumeDraft(
       }
 
       if (
+        !dirtyNow &&
+        uid &&
+        pendingObsoleteCleanupRef.current.length > 0 &&
+        syncStateRef.current.cloud !== "CONFLICT" &&
+        !blocked.current
+      ) {
+        const remaining: CapturedBranchDeleteSnapshot[] = [];
+        let sawUnavailable = false;
+        const cleanupMaxRev = Math.max(
+          highestKnownRevisionRef.current,
+          saved.current.revision ?? 0
+        );
+        for (const target of pendingObsoleteCleanupRef.current) {
+          const res = await deleteLocalResumeDraftBranchDetailed(
+            uid,
+            latest.current.id,
+            target.key,
+            {
+              ...target.options,
+              maxBaseRevision: cleanupMaxRev,
+              sessionFence: capturedFlushFence,
+            }
+          );
+          if (
+            !mounted.current ||
+            sessionInvalidatedRef.current ||
+            (capturedFlushFence && !isLocalSessionFenceCurrent(capturedFlushFence)) ||
+            uidRef.current !== uid ||
+            resumeIdRef.current !== latest.current.id
+          ) {
+            return;
+          }
+          if (res.status === "skipped_session") {
+            sessionInvalidatedRef.current = true;
+            blocked.current = true;
+            return;
+          }
+          if (res.status === "unavailable") {
+            sawUnavailable = true;
+            remaining.push(target);
+          } else if (res.status === "error") {
+            remaining.push(target);
+          }
+        }
+        pendingObsoleteCleanupRef.current = remaining;
+        if (remaining.length > 0) {
+          applySyncState(
+            {
+              cloud: "CLEAN",
+              local: sawUnavailable ? "UNAVAILABLE" : "FAILED",
+              hasHistoricalDraft: true,
+            },
+            "Latest version loaded — older draft couldn't be removed from browser storage. Retry when storage is available."
+          );
+          return;
+        }
+        applySyncState({ cloud: "CLEAN", local: "NOT_NEEDED", hasHistoricalDraft: false }, "");
+        return;
+      }
+
+      if (
         !canFlushDraft({
           latest: latest.current,
           saved: saved.current,
@@ -388,7 +506,7 @@ export function useResumeDraft(
       if (!dirtyNow) {
         saved.current = latest.current;
         retryAttemptRef.current = 0;
-        applySyncState({ cloud: "CLEAN", local: "NOT_NEEDED" }, "");
+        applySyncState({ cloud: "CLEAN", local: "NOT_NEEDED", hasHistoricalDraft: false }, "");
         const ownSnap = ownLastSavedSnapshotRef.current;
         if (uid && ownSnap && ownSnap.options.expectedHash === latestHash) {
           ownLastSavedSnapshotRef.current = null;
@@ -455,6 +573,12 @@ export function useResumeDraft(
             );
 
             inFlightPayloadRef.current = null;
+            if (
+              sessionInvalidatedRef.current ||
+              (capturedFlushFence && !isLocalSessionFenceCurrent(capturedFlushFence))
+            ) {
+              return;
+            }
             retryAttemptRef.current = 0;
             const resolved = resolveEffectiveSpacing(response.resume);
             highestKnownRevisionRef.current = Math.max(
@@ -484,6 +608,7 @@ export function useResumeDraft(
                   void deleteLocalResumeDraftBranchDetailed(uid, resolved.id, ownSnap.key, {
                     ...ownSnap.options,
                     maxBaseRevision: resolved.revision ?? 0,
+                    sessionFence: capturedFlushFence,
                   });
                 }
                 const recovered = recoveredBranchRef.current;
@@ -492,6 +617,7 @@ export function useResumeDraft(
                   void deleteLocalResumeDraftBranchDetailed(uid, resolved.id, recovered.key, {
                     ...recovered.options,
                     maxBaseRevision: resolved.revision ?? 0,
+                    sessionFence: capturedFlushFence,
                   });
                 }
               }
@@ -542,7 +668,13 @@ export function useResumeDraft(
             }
           } catch (failure) {
             inFlightPayloadRef.current = null;
-            if (!mounted.current) return;
+            if (
+              !mounted.current ||
+              sessionInvalidatedRef.current ||
+              (capturedFlushFence && !isLocalSessionFenceCurrent(capturedFlushFence))
+            ) {
+              return;
+            }
             if (typeof navigator !== "undefined" && !navigator.onLine) {
               applySyncState({ cloud: "OFFLINE" }, "");
               return;
@@ -686,6 +818,9 @@ export function useResumeDraft(
 
   const queue = useCallback(
     (value: TailoredResume) => {
+      if (sessionInvalidatedRef.current) {
+        return;
+      }
       localEditSeqRef.current += 1;
       latest.current = value;
       setHistory({
@@ -721,6 +856,7 @@ export function useResumeDraft(
           void deleteLocalResumeDraftBranchDetailed(uid, value.id, ownSnap.key, {
             ...ownSnap.options,
             maxBaseRevision: saved.current.revision ?? 0,
+            sessionFence: sessionFenceRef.current ?? undefined,
           });
         }
         applySyncState({ cloud: "CLEAN", local: "NOT_NEEDED" }, "");
@@ -834,6 +970,7 @@ export function useResumeDraft(
         void deleteLocalResumeDraftBranchDetailed(uid, next.saved.id, ownSnap.key, {
           ...ownSnap.options,
           maxBaseRevision: next.saved.revision ?? 0,
+          sessionFence: sessionFenceRef.current ?? undefined,
         });
       }
     },
@@ -869,8 +1006,16 @@ export function useResumeDraft(
 
   const keepServerVersion = useCallback(
     async (branchKeyToDiscard?: string): Promise<{ ok: true } | { ok: false; error: string }> => {
+      if (activeKeepServerRef.current) {
+        return {
+          ok: false,
+          error: "Already loading the latest saved version. Please wait.",
+        };
+      }
+      activeKeepServerRef.current = true;
       const resolveSeq = ++conflictResolveSeqRef.current;
       const capturedUid = uidRef.current;
+      const capturedFence = sessionFenceRef.current ?? undefined;
       const expectedId = resumeIdRef.current;
       const capturedGeneration = editorGenerationRef.current;
       const capturedConflictId = conflictInstanceIdRef.current;
@@ -907,42 +1052,132 @@ export function useResumeDraft(
         );
       }
 
-      const isCurrentAttempt = () =>
+      const isCurrentScope = () =>
         mounted.current &&
-        resolveSeq === conflictResolveSeqRef.current &&
+        !sessionInvalidatedRef.current &&
+        (!capturedFence || isLocalSessionFenceCurrent(capturedFence)) &&
         uidRef.current === capturedUid &&
         resumeIdRef.current === expectedId &&
-        editorGenerationRef.current === capturedGeneration &&
+        editorGenerationRef.current === capturedGeneration;
+
+      const isCurrentAttempt = () =>
+        isCurrentScope() &&
+        resolveSeq === conflictResolveSeqRef.current &&
         conflictInstanceIdRef.current === capturedConflictId;
 
-      try {
-        const fresh = await fetchResumeById(expectedId);
-        if (!isCurrentAttempt()) {
-          return {
-            ok: false,
-            error: "Conflict resolution was superseded by a newer update or session change.",
-          };
+      const formatDurabilityNotice = (params: {
+        currentDurable: boolean;
+        earlierDurable: boolean;
+      }) => {
+        if (params.currentDurable) {
+          return "Your local draft was preserved.";
         }
+        if (params.earlierDurable) {
+          return "An earlier draft is saved on this device. Your latest changes are not backed up yet.";
+        }
+        return "Your latest changes are only in this tab. Keep this tab open and retry saving before leaving.";
+      };
 
-        const resolvedFresh = resolveEffectiveSpacing(fresh.resume);
-        // Dynamically revalidate against the LATEST known required revision (not pre-fetch value!).
+      const checkCommitGate = (fetched: TailoredResume) => {
         const liveMinRevision = Math.max(
           highestKnownRevisionRef.current,
           conflictServerResumeRef.current?.revision ?? 0,
           saved.current.revision ?? 0
         );
+        return {
+          liveMinRevision,
+          decision: canCommitConflictResolution({
+            mounted: mounted.current,
+            resolveSeq,
+            currentResolveSeq: conflictResolveSeqRef.current,
+            capturedUid,
+            currentUid: uidRef.current,
+            expectedResumeId: expectedId,
+            currentResumeId: resumeIdRef.current,
+            capturedGeneration,
+            currentGeneration: editorGenerationRef.current,
+            capturedConflictId,
+            currentConflictId: conflictInstanceIdRef.current,
+            seqBeforeFetch,
+            currentSeq: localEditSeqRef.current,
+            currentMinRevision: liveMinRevision,
+            fetched,
+          }),
+        };
+      };
 
-        const decision = canApplyFreshServerVersion({
-          expectedResumeId: expectedId,
-          currentMinRevision: liveMinRevision,
-          seqBeforeFetch,
-          currentSeq: localEditSeqRef.current,
-          fetched: resolvedFresh,
-        });
+      try {
+        // Retry path for post-commit obsolete cleanup that previously failed due to storage error/unavailable.
+        if (
+          capturedUid &&
+          pendingObsoleteCleanupRef.current.length > 0 &&
+          syncStateRef.current.cloud !== "CONFLICT"
+        ) {
+          const remaining: CapturedBranchDeleteSnapshot[] = [];
+          let sawUnavailable = false;
+          let sawError = false;
+          const cleanupMaxRev = Math.max(
+            highestKnownRevisionRef.current,
+            saved.current.revision ?? 0
+          );
+          for (const target of pendingObsoleteCleanupRef.current) {
+            const res = await deleteLocalResumeDraftBranchDetailed(
+              capturedUid,
+              expectedId,
+              target.key,
+              {
+                ...target.options,
+                maxBaseRevision: cleanupMaxRev,
+                sessionFence: capturedFence,
+              }
+            );
+            if (!isCurrentScope()) {
+              return { ok: false, error: "Session or resume changed before cleanup finished." };
+            }
+            if (res.status === "skipped_session") {
+              sessionInvalidatedRef.current = true;
+              blocked.current = true;
+              return { ok: false, error: "Your session changed or signed out. Refresh to sign in again." };
+            }
+            if (res.status === "unavailable") {
+              sawUnavailable = true;
+              remaining.push(target);
+            } else if (res.status === "error") {
+              sawError = true;
+              remaining.push(target);
+            }
+          }
+          pendingObsoleteCleanupRef.current = remaining;
+          if (sawUnavailable || sawError) {
+            applySyncState(
+              { local: sawUnavailable ? "UNAVAILABLE" : "FAILED", hasHistoricalDraft: true },
+              "Latest version loaded — older draft couldn't be removed from browser storage. Retry when storage is available."
+            );
+            return {
+              ok: false,
+              error:
+                "Latest version is loaded, but browser storage could not remove the old draft copy. Retry when storage is available.",
+            };
+          }
+          applySyncState({ local: "NOT_NEEDED", hasHistoricalDraft: false }, "");
+          return { ok: true };
+        }
 
-        if (!decision.ok) {
-          if (decision.reason === "edited_during_fetch") {
-            if ((resolvedFresh.revision ?? 0) >= liveMinRevision) {
+        const fresh = await fetchResumeById(expectedId);
+        const resolvedFresh = resolveEffectiveSpacing(fresh.resume);
+        const initialGate = checkCommitGate(resolvedFresh);
+
+        if (!initialGate.decision.ok) {
+          if (initialGate.decision.reason === "superseded") {
+            return {
+              ok: false,
+              error: "Conflict resolution was superseded by a newer update or session change.",
+            };
+          }
+          const isCurrentDurable = syncStateRef.current.local === "DURABLE";
+          const hasEarlier = Boolean(syncStateRef.current.hasHistoricalDraft);
+          if (initialGate.decision.reason === "edited_during_fetch") {
+            if ((resolvedFresh.revision ?? 0) >= initialGate.liveMinRevision) {
               highestKnownRevisionRef.current = Math.max(
                 highestKnownRevisionRef.current,
                 resolvedFresh.revision ?? 0
@@ -960,20 +1195,18 @@ export function useResumeDraft(
             }
             return {
               ok: false,
-              error:
-                "You edited this draft while loading the latest version. Review the updated changes before discarding.",
+              error: `You edited this draft while loading the latest version. Review the updated changes before discarding. ${formatDurabilityNotice({ currentDurable: isCurrentDurable, earlierDurable: hasEarlier })}`,
             };
           }
-          if (decision.reason === "stale_revision") {
+          if (initialGate.decision.reason === "stale_revision") {
             return {
               ok: false,
-              error: `The server returned an older revision than the newer revision required (${liveMinRevision}). Your local draft was kept safely — please retry.`,
+              error: `A newer saved version is available (server returned an older revision; newer revision required). Review the latest version before continuing. ${formatDurabilityNotice({ currentDurable: isCurrentDurable, earlierDurable: hasEarlier })}`,
             };
           }
           return {
             ok: false,
-            error:
-              "Received unexpected resume data from the server. Your local draft was kept safely.",
+            error: `Received unexpected resume data from the server. ${formatDurabilityNotice({ currentDurable: isCurrentDurable, earlierDurable: hasEarlier })}`,
           };
         }
 
@@ -982,36 +1215,100 @@ export function useResumeDraft(
           resolvedFresh.revision ?? 0
         );
 
-        // Conditional atomic cleanup in IndexedDB using exact captured snapshots.
-        if (capturedUid && deleteTargets.size > 0) {
+        // OPTION A (Non-Destructive Recovery):
+        // Never delete the only durable recovery copy before resolution commits!
+        // First inspect IndexedDB read-only to confirm target snapshots are unmodified
+        // and storage is reachable. Any staleness, edit, or error aborts with 0 deletes.
+        const pendingTargets = Array.from(deleteTargets.values());
+        if (capturedUid && pendingTargets.length > 0) {
+          const readOutcome = await readLocalResumeDraftBranchesDetailed(
+            capturedUid,
+            expectedId,
+            capturedFence
+          );
+          const midGate = checkCommitGate(resolvedFresh);
+
+          if (!midGate.decision.ok) {
+            if (isCurrentScope()) {
+              const currentHash = buildPayloadHash(latest.current);
+              const dirtyRows =
+                readOutcome.status === "ok"
+                  ? readOutcome.branches.filter((b) => b.dirty)
+                  : [];
+              const currentConfirmedDurable =
+                readOutcome.status === "ok" &&
+                localEditSeqRef.current === seqBeforeFetch &&
+                dirtyRows.some((b) => b.payloadHash === currentHash || pendingTargets.some((t) => t.key === b.key && t.options.expectedHash === b.payloadHash));
+              const earlierConfirmedDurable = dirtyRows.length > 0;
+              const nextLocal =
+                currentConfirmedDurable
+                  ? "DURABLE"
+                  : readOutcome.status === "unavailable"
+                    ? "UNAVAILABLE"
+                    : "FAILED";
+              const durabilityText = formatDurabilityNotice({
+                currentDurable: currentConfirmedDurable,
+                earlierDurable: earlierConfirmedDurable,
+              });
+              const statusMsg =
+                midGate.decision.reason === "stale_revision"
+                  ? `A newer saved version is available (server returned an older revision; newer revision required). Review the latest version before continuing. ${durabilityText}`
+                  : midGate.decision.reason === "edited_during_fetch"
+                    ? `You edited this draft during conflict review. ${durabilityText}`
+                    : `Conflict resolution was superseded before applying. ${durabilityText}`;
+              applySyncState(
+                {
+                  cloud: "CONFLICT",
+                  local: nextLocal,
+                  hasHistoricalDraft: earlierConfirmedDurable,
+                },
+                statusMsg
+              );
+              return { ok: false, error: statusMsg };
+            }
+            return {
+              ok: false,
+              error: "Conflict resolution was superseded before applying.",
+            };
+          }
+
+          if (readOutcome.status !== "ok") {
+            if (isCurrentAttempt()) {
+              applySyncState(
+                {
+                  local: readOutcome.status === "unavailable" ? "UNAVAILABLE" : "FAILED",
+                  cloud: "CONFLICT",
+                },
+                "Your latest changes are only in this tab. Keep this tab open and retry saving before leaving."
+              );
+            }
+            return {
+              ok: false,
+              error:
+                "Local browser storage could not verify your draft. Your latest changes are only in this tab. Keep this tab open and retry when storage is available.",
+            };
+          }
+
+          // Check whether any targeted recovery snapshot changed concurrently (including higher localRevision with identical content).
+          const byKey = new Map(readOutcome.branches.map((b) => [b.key, b]));
           let sawModified = false;
-          let sawUnavailable = false;
-          let sawError = false;
-          for (const target of deleteTargets.values()) {
-            const res = await deleteLocalResumeDraftBranchDetailed(
-              capturedUid,
-              expectedId,
-              target.key,
-              {
+          for (const target of pendingTargets) {
+            const existing = byKey.get(target.key);
+            if (
+              existing &&
+              !matchesLocalDraftSnapshot(existing, capturedUid, expectedId, {
                 ...target.options,
                 maxBaseRevision: resolvedFresh.revision ?? 0,
-              }
-            );
-            if (!isCurrentAttempt()) {
-              return {
-                ok: false,
-                error: "Conflict resolution was superseded during local cleanup.",
-              };
+              })
+            ) {
+              sawModified = true;
+              break;
             }
-            if (res.status === "skipped_modified") sawModified = true;
-            if (res.status === "unavailable") sawUnavailable = true;
-            if (res.status === "error") sawError = true;
           }
 
           if (sawModified) {
-            const refreshedBranches = await readLocalResumeDraftBranches(capturedUid, expectedId);
             if (isCurrentAttempt()) {
-              const dirtyRemaining = refreshedBranches.filter((b) => b.dirty);
+              const dirtyRemaining = readOutcome.branches.filter((b) => b.dirty);
               conflictServerResumeRef.current = resolvedFresh;
               if (dirtyRemaining.length > 0) {
                 setConflictBranches(dirtyRemaining);
@@ -1028,29 +1325,238 @@ export function useResumeDraft(
                   })
                 );
               }
-              applySyncState({ cloud: "CONFLICT", hasHistoricalDraft: dirtyRemaining.length > 0 });
+              applySyncState({
+                cloud: "CONFLICT",
+                hasHistoricalDraft: dirtyRemaining.length > 0,
+              });
             }
             return {
               ok: false,
               error:
-                "A newer draft update was written during cleanup and was preserved. Review the updated drafts before discarding.",
-            };
-          }
-
-          if (sawUnavailable || sawError) {
-            applySyncState({
-              local: sawUnavailable ? "UNAVAILABLE" : "FAILED",
-              cloud: "CONFLICT",
-            });
-            return {
-              ok: false,
-              error:
-                "Local browser storage could not clean up the resolved draft. Keep this page open or retry once storage is available.",
+                "A newer draft update was written during recovery and was kept intact. Review the updated drafts before discarding.",
             };
           }
         }
 
+        // Final synchronous commit validation BEFORE mutating editor state or touching IDB.
+        const finalGate = checkCommitGate(resolvedFresh);
+        if (!finalGate.decision.ok) {
+          const isCurrentDurable = syncStateRef.current.local === "DURABLE";
+          const hasEarlier = Boolean(syncStateRef.current.hasHistoricalDraft);
+          const durabilityText = formatDurabilityNotice({
+            currentDurable: isCurrentDurable,
+            earlierDurable: hasEarlier,
+          });
+          if (isCurrentScope()) {
+            applySyncState({
+              cloud: "CONFLICT",
+              hasHistoricalDraft: hasEarlier || conflictBranchesRef.current.length > 0,
+            });
+          }
+          return {
+            ok: false,
+            error:
+              finalGate.decision.reason === "stale_revision"
+                ? `A newer saved version is available (server returned an older revision; newer revision required). Review the latest version before continuing. ${durabilityText}`
+                : `Conflict resolution was superseded before commit. ${durabilityText}`,
+          };
+        }
+
+        // Persist durable exact-snapshot discard decision BEFORE committing reload or deleting.
+        // If persisting the discard decision fails (e.g. QuotaExceededError / AbortError / unavailable),
+        // abort safely without claiming completion or deleting the only durable copy.
+        let markedTargets: CapturedBranchDeleteSnapshot[] = [];
+        if (capturedUid && pendingTargets.length > 0) {
+          const markResult = await markLocalDraftSnapshotsDiscarded(
+            capturedUid,
+            expectedId,
+            pendingTargets,
+            resolvedFresh.revision ?? 0,
+            () => checkCommitGate(resolvedFresh).decision.ok,
+            capturedFence
+          );
+
+          if (markResult.status === "skipped_session") {
+            sessionInvalidatedRef.current = true;
+            blocked.current = true;
+            clearTimers();
+            return {
+              ok: false,
+              error: "Your session changed or signed out. Refresh to sign in again.",
+            };
+          }
+
+          if (markResult.status === "aborted_superseded") {
+            const postAbortGate = checkCommitGate(resolvedFresh);
+            const isCurrentDurable = syncStateRef.current.local === "DURABLE";
+            const hasEarlier = Boolean(syncStateRef.current.hasHistoricalDraft);
+            const durabilityText = formatDurabilityNotice({
+              currentDurable: isCurrentDurable,
+              earlierDurable: hasEarlier,
+            });
+            if (isCurrentScope()) {
+              applySyncState({
+                cloud: "CONFLICT",
+                hasHistoricalDraft: hasEarlier || conflictBranchesRef.current.length > 0,
+              });
+            }
+            const postAbortReason = postAbortGate.decision.ok
+              ? null
+              : postAbortGate.decision.reason;
+            return {
+              ok: false,
+              error:
+                postAbortReason === "stale_revision"
+                  ? `A newer saved version is available (server returned an older revision; newer revision required). Review the latest version before continuing. ${durabilityText}`
+                  : postAbortReason === "edited_during_fetch"
+                    ? `You edited this draft during conflict review. ${durabilityText}`
+                    : `Conflict resolution was superseded before commit. ${durabilityText}`,
+            };
+          }
+
+          if (markResult.status === "skipped_modified") {
+            const refreshed = await readLocalResumeDraftBranchesDetailed(capturedUid, expectedId);
+            if (isCurrentAttempt()) {
+              const dirtyRemaining = refreshed.branches.filter((b) => b.dirty);
+              conflictServerResumeRef.current = resolvedFresh;
+              if (dirtyRemaining.length > 0) {
+                setConflictBranches(dirtyRemaining);
+                setSelectedBranchKey(dirtyRemaining[0].key);
+                selectedBranchSnapshotRef.current = snapshotFromRecord(dirtyRemaining[0]);
+                setConflictInfo(
+                  buildConflictSummary({
+                    reason: "other_tab",
+                    local: latest.current,
+                    localRevisionBase: dirtyRemaining[0].baseRevision,
+                    localUpdatedAtMs: dirtyRemaining[0].updatedAtMs,
+                    server: resolvedFresh,
+                    serverSnapshotAvailable: true,
+                  })
+                );
+              }
+              applySyncState({
+                cloud: "CONFLICT",
+                hasHistoricalDraft: dirtyRemaining.length > 0,
+              });
+            }
+            return {
+              ok: false,
+              error:
+                "A newer draft update was written during recovery and was kept intact. Review the updated drafts before discarding.",
+            };
+          }
+
+          if (markResult.status !== "marked") {
+            if (isCurrentAttempt()) {
+              applySyncState(
+                {
+                  cloud: "CONFLICT",
+                  local: markResult.status === "unavailable" ? "UNAVAILABLE" : "FAILED",
+                  hasHistoricalDraft: conflictBranchesRef.current.length > 0,
+                },
+                "Could not finish updating this draft. Your changes have not been discarded. Please retry."
+              );
+            }
+            return {
+              ok: false,
+              error:
+                "Could not finish updating this draft. Your changes have not been discarded. Please retry.",
+            };
+          }
+
+          // Guard against a broadcast/edit arriving between IDB queue and JS oncomplete resolution.
+          const postMarkGate = checkCommitGate(resolvedFresh);
+          if (!postMarkGate.decision.ok) {
+            if (isCurrentScope()) {
+              applySyncState({
+                cloud: "CONFLICT",
+                hasHistoricalDraft: true,
+              });
+            }
+            return {
+              ok: false,
+              error:
+                postMarkGate.decision.reason === "stale_revision"
+                  ? "A newer saved version is available (server returned an older revision; newer revision required). This draft was marked discarded in browser storage — save a copy or retry loading the latest version."
+                  : postMarkGate.decision.reason === "edited_during_fetch"
+                    ? "You edited this draft while updating recovery state. Keep this tab open to save your latest edits."
+                    : "Conflict resolution was superseded before applying the latest version.",
+            };
+          }
+
+          const markedKeySet = new Set(markResult.markedKeys);
+          markedTargets = pendingTargets
+            .filter((t) => markedKeySet.has(t.key))
+            .map((t) => ({
+              key: t.key,
+              options: {
+                ...t.options,
+                expectedDiscarded: true,
+              },
+            }));
+        }
+
+        // Commit the resolution once discard decisions are durably persisted.
+        pendingObsoleteCleanupRef.current = [];
         reload(resolvedFresh, { skipLocalDelete: true });
+
+        // Post-commit conditional atomic cleanup: removes ONLY exact marked-discarded snapshots.
+        // Newer/modified/unrelated writer branches remain completely untouched.
+        // Even if deletion fails (e.g. AbortError), the durable discard marker prevents resurrection across reloads.
+        if (capturedUid && markedTargets.length > 0) {
+          const failedTargets: CapturedBranchDeleteSnapshot[] = [];
+          let sawUnavailable = false;
+          let sawModifiedPost = false;
+          for (const target of markedTargets) {
+            if (!mounted.current || uidRef.current !== capturedUid || resumeIdRef.current !== expectedId) {
+              break;
+            }
+            const res = await deleteLocalResumeDraftBranchDetailed(
+              capturedUid,
+              expectedId,
+              target.key,
+              {
+                ...target.options,
+                maxBaseRevision: resolvedFresh.revision ?? 0,
+                sessionFence: capturedFence,
+              }
+            );
+            if (res.status === "unavailable") {
+              sawUnavailable = true;
+              failedTargets.push(target);
+            } else if (res.status === "error") {
+              failedTargets.push(target);
+            } else if (res.status === "skipped_modified") {
+              sawModifiedPost = true;
+            }
+          }
+
+          if (failedTargets.length > 0) {
+            pendingObsoleteCleanupRef.current = failedTargets;
+            if (mounted.current && uidRef.current === capturedUid && resumeIdRef.current === expectedId) {
+              applySyncState(
+                {
+                  local: sawUnavailable ? "UNAVAILABLE" : "FAILED",
+                  hasHistoricalDraft: true,
+                },
+                "Latest version loaded — older draft couldn't be removed from browser storage. Retry when storage is available."
+              );
+            }
+            return {
+              ok: false,
+              error:
+                "Loaded the latest saved version, but browser storage could not remove the old draft copy. Retry when storage is available.",
+            };
+          }
+
+          if (sawModifiedPost && mounted.current && uidRef.current === capturedUid && resumeIdRef.current === expectedId) {
+            applySyncState(
+              { hasHistoricalDraft: true },
+              "Latest version loaded. A newer local draft branch appeared and was kept intact."
+            );
+          }
+        }
+
         return { ok: true };
       } catch (failure) {
         if (!isCurrentAttempt()) {
@@ -1059,24 +1565,36 @@ export function useResumeDraft(
             error: "Conflict resolution was superseded by a newer update.",
           };
         }
+        const isCurrentDurable = syncStateRef.current.local === "DURABLE";
+        const hasEarlier = Boolean(syncStateRef.current.hasHistoricalDraft);
+        const durabilityText = formatDurabilityNotice({
+          currentDurable: isCurrentDurable,
+          earlierDurable: hasEarlier,
+        });
+        const serverFailureDurabilityText = isCurrentDurable
+          ? "Your local edits were preserved."
+          : durabilityText;
         if (failure instanceof ApiClientError && failure.status === 401) {
           reauthBlocked.current = true;
           blocked.current = true;
           applySyncState({ auth: "REAUTH_REQUIRED", cloud: "CONFLICT" }, "");
           return {
             ok: false,
-            error:
-              "Your session expired. Sign in again to load the latest version — your local edits were preserved.",
+            error: `Your session expired. Sign in again to load the latest version. ${serverFailureDurabilityText}`,
           };
         }
         const message =
           failure instanceof ApiClientError
-            ? `Couldn't load the latest saved version (${failure.message}). Your local edits were preserved.`
-            : "Couldn't reach the server to load the latest saved version. Your local edits were preserved — try again when online.";
+            ? `Couldn't load the latest saved version (${failure.message}). ${serverFailureDurabilityText}`
+            : `Couldn't reach the server to load the latest saved version. ${serverFailureDurabilityText}`;
         return { ok: false, error: message };
+      } finally {
+        if (resolveSeq === conflictResolveSeqRef.current) {
+          activeKeepServerRef.current = false;
+        }
       }
     },
-    [applySyncState, reload]
+    [applySyncState, clearTimers, reload]
   );
 
   const undo = useCallback(() => {
@@ -1108,25 +1626,70 @@ export function useResumeDraft(
     const capturedEditSeq = localEditSeqRef.current;
     const capturedServerRev = saved.current.revision ?? 0;
 
-    void readLocalResumeDraftBranches(capturedUid, capturedResumeId).then((branches) => {
+    void (async () => {
+      if (!sessionFenceRef.current) {
+        const liveFence = getActiveLocalSessionFence();
+        if (liveFence) {
+          sessionFenceRef.current = liveFence;
+        } else {
+          const readFence = await readCurrentLocalSessionFence();
+          if (readFence.status === "active") {
+            sessionFenceRef.current = readFence.fence;
+            if (!getActiveLocalSessionFence()) {
+              setActiveLocalSessionFence(readFence.fence);
+            }
+          } else if (readFence.status === "terminated") {
+            sessionInvalidatedRef.current = true;
+            blocked.current = true;
+            return;
+          }
+        }
+      }
+      const capturedFence = sessionFenceRef.current ?? undefined;
+      const readResult = await readLocalResumeDraftBranchesDetailed(
+        capturedUid,
+        capturedResumeId,
+        capturedFence
+      );
       if (
         !active ||
         !mounted.current ||
+        sessionInvalidatedRef.current ||
+        (capturedFence && !isLocalSessionFenceCurrent(capturedFence)) ||
         uidRef.current !== capturedUid ||
-        resumeIdRef.current !== capturedResumeId
+        resumeIdRef.current !== capturedResumeId ||
+        readResult.status !== "ok"
       ) {
+        if (readResult.status === "skipped_session") {
+          sessionInvalidatedRef.current = true;
+          blocked.current = true;
+        }
         return;
       }
 
+      const { branches, discardedBranches } = readResult;
       const dirtyBranches = branches.filter(
         (b) => b.dirty && b.payloadHash !== savedHashRef.current
       );
-      if (dirtyBranches.length === 0) return;
+      if (dirtyBranches.length === 0) {
+        // Opportunistically purge leftover already-discarded snapshots (exact match only).
+        // Never touches active/newer drafts because `expectedDiscarded: true` is enforced atomically.
+        for (const disc of discardedBranches) {
+          void deleteLocalResumeDraftBranchDetailed(capturedUid, capturedResumeId, disc.key, {
+            ...snapshotFromRecord(disc).options,
+            expectedDiscarded: true,
+            sessionFence: capturedFence,
+          });
+        }
+        return;
+      }
 
+      const hasDiscardedSibling = discardedBranches.length > 0;
       const primary = dirtyBranches[0];
       const currentServerRev = saved.current.revision ?? 0;
       const decision = shouldAutoApplyRecoveredDraft({
         dirtyBranchCount: dirtyBranches.length,
+        hasDiscardedSibling,
         branchBaseRevision: primary.baseRevision,
         currentServerRevision: currentServerRev,
         seqBeforeRead: capturedEditSeq,
@@ -1191,11 +1754,13 @@ export function useResumeDraft(
       const message =
         decision === "conflict_multiple_branches"
           ? `${dirtyBranches.length} offline drafts were found for this resume. Review each draft, save a copy, or keep the latest saved version.`
-          : decision === "conflict_edited_during_read"
-            ? "An offline draft finished loading after you started editing. Your current edits were kept — review the recovered draft before choosing."
-            : "An offline draft on this device is based on an older version. Review differences, keep the latest saved version, or save your edits as a copy.";
+          : decision === "conflict_ambiguous_discard_history"
+            ? "A previously discarded draft is still awaiting cleanup on this device. Review this remaining draft before choosing whether to keep the latest saved version."
+            : decision === "conflict_edited_during_read"
+              ? "An offline draft finished loading after you started editing. Your current edits were kept — review the recovered draft before choosing."
+              : "An offline draft on this device is based on an older version. Review differences, keep the latest saved version, or save your edits as a copy.";
 
-      // CRITICAL (W42-02): Historical recovery MUST NOT falsely mark newer active edits DURABLE!
+          // CRITICAL (W42-02): Historical recovery MUST NOT falsely mark newer active edits DURABLE!
       if (keepActiveEdits) {
         applySyncState({ cloud: "CONFLICT", hasHistoricalDraft: true }, message);
       } else {
@@ -1208,7 +1773,7 @@ export function useResumeDraft(
           message
         );
       }
-    });
+    })();
 
     return () => {
       active = false;
@@ -1287,6 +1852,12 @@ export function useResumeDraft(
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
     const fetchBroadcastRevision = (announcedRev: number, isRetry: boolean) => {
+      if (
+        sessionInvalidatedRef.current ||
+        (sessionFenceRef.current && !isLocalSessionFenceCurrent(sessionFenceRef.current))
+      ) {
+        return;
+      }
       const fetchSeq = ++broadcastFetchSeqRef.current;
       const capturedGeneration = editorGenerationRef.current;
       const capturedUid = uidRef.current;
@@ -1322,11 +1893,14 @@ export function useResumeDraft(
           }
           const serverLatest = resolveEffectiveSpacing(fresh.resume);
           const liveRequiredRev = Math.max(highestKnownRevisionRef.current, minRequiredRevision);
-          const isDirtyNow = isDraftDirtyWithInFlight({
-            nextHash: buildPayloadHash(latest.current),
-            savedHash: savedHashRef.current,
-            inFlightHash: inFlightPayloadRef.current?.hash ?? null,
-          });
+          const isDirtyNow =
+            blocked.current ||
+            activeKeepServerRef.current ||
+            isDraftDirtyWithInFlight({
+              nextHash: buildPayloadHash(latest.current),
+              savedHash: savedHashRef.current,
+              inFlightHash: inFlightPayloadRef.current?.hash ?? null,
+            });
           const outcome = resolveBroadcastFetchOutcome({
             fetchSeq,
             latestFetchSeq: broadcastFetchSeqRef.current,
@@ -1404,11 +1978,14 @@ export function useResumeDraft(
             return;
           }
           const liveRequiredRev = Math.max(highestKnownRevisionRef.current, minRequiredRevision);
-          const isDirtyNow = isDraftDirtyWithInFlight({
-            nextHash: buildPayloadHash(latest.current),
-            savedHash: savedHashRef.current,
-            inFlightHash: inFlightPayloadRef.current?.hash ?? null,
-          });
+          const isDirtyNow =
+            blocked.current ||
+            activeKeepServerRef.current ||
+            isDraftDirtyWithInFlight({
+              nextHash: buildPayloadHash(latest.current),
+              savedHash: savedHashRef.current,
+              inFlightHash: inFlightPayloadRef.current?.hash ?? null,
+            });
           const outcome = resolveBroadcastFetchOutcome({
             fetchSeq,
             latestFetchSeq: broadcastFetchSeqRef.current,
@@ -1463,14 +2040,60 @@ export function useResumeDraft(
       }
     }
 
+    let sessionChannel: BroadcastChannel | null = null;
+    const unsubscribeSession = subscribeLocalSessionInvalidated((invalidatedGen) => {
+      const ownGen = sessionFenceRef.current?.generation;
+      if (invalidatedGen !== undefined && ownGen !== undefined && ownGen > invalidatedGen) {
+        return;
+      }
+      sessionInvalidatedRef.current = true;
+      blocked.current = true;
+      pendingObsoleteCleanupRef.current = [];
+      clearTimers();
+    });
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        sessionChannel = new BroadcastChannel(SESSION_FENCE_CHANNEL_NAME);
+        sessionChannel.onmessage = (
+          event: MessageEvent<{ type?: string; generation?: number; nonce?: string }>
+        ) => {
+          const msg = event.data;
+          const ownFence = sessionFenceRef.current;
+          if (!msg || typeof msg.generation !== "number") return;
+          if (msg.type === "terminated") {
+            if (!ownFence || ownFence.generation <= msg.generation) {
+              sessionInvalidatedRef.current = true;
+              blocked.current = true;
+              pendingObsoleteCleanupRef.current = [];
+              clearTimers();
+            }
+          } else if (msg.type === "activated") {
+            // Never relabel an existing editor's captured generation; only mark invalidated
+            // if a newer generation became active elsewhere (SG-01 / SG-04).
+            if (ownFence && msg.generation > ownFence.generation) {
+              sessionInvalidatedRef.current = true;
+              blocked.current = true;
+              pendingObsoleteCleanupRef.current = [];
+              clearTimers();
+            }
+          }
+        };
+      } catch {
+        sessionChannel = null;
+      }
+    }
+
     return () => {
       clearTimers();
+      unsubscribeSession();
+      sessionChannel?.close();
       const dirty = isDraftDirtyWithInFlight({
         nextHash: buildPayloadHash(latest.current),
         savedHash: savedHashRef.current,
         inFlightHash: inFlightPayloadRef.current?.hash ?? null,
       });
       if (
+        !sessionInvalidatedRef.current &&
         !blocked.current &&
         dirty &&
         (typeof navigator === "undefined" || navigator.onLine)

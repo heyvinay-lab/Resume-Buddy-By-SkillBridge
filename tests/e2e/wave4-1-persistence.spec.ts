@@ -718,7 +718,7 @@ test.describe("Wave 4.1 — Browser Persistence & Concurrency Races", () => {
     await page.evaluate(
       ({ uid, resumeId, resume }) =>
         new Promise<void>((resolve) => {
-          const req = indexedDB.open("rb_workspace_drafts_v1", 2);
+          const req = indexedDB.open("rb_workspace_drafts_v1");
           req.onupgradeneeded = () => {
             const db = req.result;
             const s = db.objectStoreNames.contains("resume_drafts")

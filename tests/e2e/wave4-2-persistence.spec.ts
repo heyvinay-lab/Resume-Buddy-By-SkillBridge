@@ -336,7 +336,7 @@ async function seedBranches(
   await page.evaluate(
     ({ uid, items }) =>
       new Promise<void>((resolve) => {
-        const req = indexedDB.open("rb_workspace_drafts_v1", 2);
+        const req = indexedDB.open("rb_workspace_drafts_v1");
         req.onupgradeneeded = () => {
           const db = req.result;
           const s = db.objectStoreNames.contains("resume_drafts")
@@ -535,11 +535,18 @@ test.describe("Wave 4.2 — Adversarial Persistence & Timing Races", () => {
       });
       (window as unknown as Record<string, unknown>).__releaseHydration = release;
       const origOpen = IDBFactory.prototype.open;
-      let delayedFirstOpen = false;
+      let openCount = 0;
+      let delayedHydrationOpen = false;
       IDBFactory.prototype.open = function (...args: Parameters<IDBFactory["open"]>) {
         const req = origOpen.apply(this, args);
-        if (!delayedFirstOpen && args[0] === "rb_workspace_drafts_v1") {
-          delayedFirstOpen = true;
+        if (args[0] === "rb_workspace_drafts_v1") {
+          openCount += 1;
+        }
+        // Open #1 belongs to AuthProvider session-fence activation; pause Open #2
+        // (the hydration sequence in useResumeDraft) so saveLocalResumeDraft (#3) hits
+        // QuotaExceededError and 401 arrives strictly BEFORE hydration finishes.
+        if (!delayedHydrationOpen && args[0] === "rb_workspace_drafts_v1" && openCount === 2) {
+          delayedHydrationOpen = true;
           const origOnSuccessSetter = Object.getOwnPropertyDescriptor(
             IDBRequest.prototype,
             "onsuccess"
@@ -613,11 +620,18 @@ test.describe("Wave 4.2 — Adversarial Persistence & Timing Races", () => {
       });
       (window as unknown as Record<string, unknown>).__releaseHydration = release;
       const origOpen = IDBFactory.prototype.open;
-      let delayedFirstOpen = false;
+      let openCount = 0;
+      let delayedHydrationOpen = false;
       IDBFactory.prototype.open = function (...args: Parameters<IDBFactory["open"]>) {
         const req = origOpen.apply(this, args);
-        if (!delayedFirstOpen && args[0] === "rb_workspace_drafts_v1") {
-          delayedFirstOpen = true;
+        if (args[0] === "rb_workspace_drafts_v1") {
+          openCount += 1;
+        }
+        // Open #1 belongs to AuthProvider session-fence activation; pause Open #2
+        // (the hydration sequence in useResumeDraft) so saveLocalResumeDraft (#3) hits
+        // QuotaExceededError and 401 arrives strictly BEFORE hydration finishes.
+        if (!delayedHydrationOpen && args[0] === "rb_workspace_drafts_v1" && openCount === 2) {
+          delayedHydrationOpen = true;
           const origOnSuccessSetter = Object.getOwnPropertyDescriptor(
             IDBRequest.prototype,
             "onsuccess"
@@ -828,11 +842,18 @@ test.describe("Wave 4.2 — Adversarial Persistence & Timing Races", () => {
       });
       (window as unknown as Record<string, unknown>).__releaseHydration = release;
       const origOpen = IDBFactory.prototype.open;
-      let delayedFirstOpen = false;
+      let openCount = 0;
+      let delayedHydrationOpen = false;
       IDBFactory.prototype.open = function (...args: Parameters<IDBFactory["open"]>) {
         const req = origOpen.apply(this, args);
-        if (!delayedFirstOpen && args[0] === "rb_workspace_drafts_v1") {
-          delayedFirstOpen = true;
+        if (args[0] === "rb_workspace_drafts_v1") {
+          openCount += 1;
+        }
+        // Open #1 belongs to AuthProvider session-fence activation; pause Open #2
+        // (the hydration sequence in useResumeDraft) so saveLocalResumeDraft (#3) hits
+        // QuotaExceededError and 401 arrives strictly BEFORE hydration finishes.
+        if (!delayedHydrationOpen && args[0] === "rb_workspace_drafts_v1" && openCount === 2) {
+          delayedHydrationOpen = true;
           const origOnSuccessSetter = Object.getOwnPropertyDescriptor(
             IDBRequest.prototype,
             "onsuccess"

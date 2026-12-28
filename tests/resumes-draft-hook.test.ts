@@ -263,7 +263,10 @@ describe("Draft Sync & 409 Conflict Recovery", () => {
         payloadHash: "h1",
         draft: resumeV1,
       });
-      expect(res).toEqual({ ok: false, reason: "error" });
+      expect(res).toEqual({
+        ok: false,
+        reason: failTx === "throw_put" ? "quota" : "error",
+      });
       expect(await writeOnboardingDraft(createEmptyOnboardingDraft("user-1"))).toBe(false);
     }
 
