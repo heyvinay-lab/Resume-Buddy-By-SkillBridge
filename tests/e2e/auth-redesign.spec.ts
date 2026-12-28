@@ -1,9 +1,7 @@
-import { mkdirSync } from "node:fs";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-
-const SCREENSHOT_DIR = path.join(process.cwd(), "docs", "auth-review");
-mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const VIEWPORTS = [
   { width: 320, height: 640 },
@@ -268,6 +266,8 @@ test.describe("Authentication Experience Redesign — Full E2E, Visual, A11y & N
   test("verifies dedicated 3-column header geometry, single logo, mode switches, validation, reset flow, and captures desktop + mobile screenshots", async ({
     page,
   }) => {
+    const SCREENSHOT_DIR = mkdtempSync(path.join(tmpdir(), "rb-auth-review-"));
+    console.log("Auth screenshots", SCREENSHOT_DIR);
     const consoleErrors: string[] = [];
     const pageErrors: string[] = [];
     page.on("console", (msg) => {

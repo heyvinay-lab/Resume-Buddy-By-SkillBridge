@@ -2,7 +2,9 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 
-const SCREENSHOT_DIR = path.join(process.cwd(), "docs", "onboarding-review", "after");
+const SCREENSHOT_DIR =
+  process.env.E2E_ONBOARDING_SHOTS_DIR ||
+  path.join(process.cwd(), "docs", "onboarding-review", "after");
 mkdirSync(SCREENSHOT_DIR, { recursive: true });
 
 const RESPONSIVE_VIEWPORTS = [
