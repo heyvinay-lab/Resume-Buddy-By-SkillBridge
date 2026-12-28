@@ -311,13 +311,13 @@ export default async function GuideDetailPage({ params }: Props) {
           {relatedGuides.length > 0 ? (
             <div className="border-t border-border/80 pt-3 dark:border-white/[0.08]">
               <p className="text-xs font-semibold text-ink">Related guides</p>
-              <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1.5 text-xs">
+              <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-2.5 text-xs">
                 {relatedGuides.map((rel) => (
                   <li key={rel.slug}>
                     <Link
                       href={`/guides/${rel.slug}`}
                       prefetch={false}
-                      className="font-medium text-ink underline-offset-4 hover:text-accent hover:underline dark:hover:text-emerald-300"
+                      className="inline-flex min-h-6 items-center font-medium text-ink underline-offset-4 hover:text-accent hover:underline dark:hover:text-emerald-300"
                     >
                       {rel.title}
                     </Link>

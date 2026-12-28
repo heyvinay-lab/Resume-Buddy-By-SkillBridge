@@ -41,6 +41,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .from("resume_publications")
       .select("slug, updated_at, settings")
       .eq("published", true)
+      .contains("settings", { index: true })
+      .order("updated_at", { ascending: false })
       .limit(500);
 
     if (result.error || !result.data) return baseEntries;

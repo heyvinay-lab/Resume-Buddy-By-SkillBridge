@@ -206,7 +206,7 @@ describe("Auth Redesign — Dedicated Navbar, Card Structure & Theme Integration
     const gateHtml = renderToStaticMarkup(
       createElement(Wrap, null, createElement(AuthGateView))
     );
-    expect(gateHtml.match(/aria-label="Resume Buddy home"/g)?.length).toBe(1);
+    expect(gateHtml.match(/<span class="sr-only"> home<\/span>/g)?.length).toBe(1);
     expect(gateHtml.match(/>Resume Buddy</g)?.length).toBe(1);
     expect(gateHtml.match(/by SkillBridge/g)?.length).toBe(1);
     expect(gateHtml).toContain("<h1");

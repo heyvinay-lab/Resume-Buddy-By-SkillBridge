@@ -430,7 +430,6 @@ export function EditorHeader({
             type="button"
             disabled={exportingPdf}
             onClick={onExportPdf}
-            aria-label="Save as PDF"
             title="Print or Save as PDF"
             className="inline-flex min-h-11 sm:min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-surface)] transition-[background-color,transform] duration-150 hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-wait disabled:opacity-75 sm:px-3.5 lg:px-4"
           >
@@ -439,7 +438,14 @@ export function EditorHeader({
             ) : (
               <Printer aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
             )}
-            <span className="lg:hidden">{exportingPdf ? "PDF…" : "PDF"}</span>
+            <span className="lg:hidden">
+              {exportingPdf ? "PDF…" : (
+                <>
+                  <span className="sr-only">Save as </span>
+                  PDF
+                </>
+              )}
+            </span>
             <span className="hidden lg:inline">
               {exportingPdf ? "Preparing PDF…" : "Print / Save as PDF"}
             </span>

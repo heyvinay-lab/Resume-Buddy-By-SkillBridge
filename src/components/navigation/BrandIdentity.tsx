@@ -46,7 +46,11 @@ export function BrandIdentity({
           </span>
         ) : null}
       </span>
-      {srSuffix ? <span className="sr-only"> {srSuffix}</span> : null}
+      {srSuffix ? (
+        <span className="sr-only"> {srSuffix}</span>
+      ) : href === "/" ? (
+        <span className="sr-only"> home</span>
+      ) : null}
     </>
   );
 
@@ -61,7 +65,6 @@ export function BrandIdentity({
   return (
     <Link
       href={href}
-      aria-label={href === "/" && !srSuffix ? "Resume Buddy home" : undefined}
       className={`rb-brand-interactive inline-flex min-h-11 sm:min-h-10 min-w-0 items-center gap-2 rounded-xl pr-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 ${className}`}
     >
       {inner}

@@ -901,7 +901,7 @@ function StudioEditor({ initial, initialView }: { initial: TailoredResume; initi
                                 ? `ATS Compatibility ${atsScore}/100 · Job Match ${unifiedAnalysis.jobMatch.score}/100`
                                 : `ATS Compatibility ${atsScore}/100`
                             }
-                            className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-700 dark:text-emerald-300"
+                            className="rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-emerald-900 dark:text-emerald-300"
                           >
                             {atsScore}/100
                           </span>

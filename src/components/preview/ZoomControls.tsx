@@ -93,7 +93,7 @@ export function ZoomControls({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`Zoom options (${effectiveZoomPct}%)`}
+        aria-label={`${effectiveZoomPct}% — Zoom options`}
         onClick={() => setOpen((prev) => !prev)}
         className={`inline-flex ${btnHeight} min-w-[3.1rem] items-center justify-center rounded-xl px-1 text-[13px] font-medium tabular-nums text-ink transition-colors duration-150 hover:bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 dark:hover:bg-white/[0.06]`}
       >

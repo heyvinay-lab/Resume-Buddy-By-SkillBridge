@@ -19,7 +19,7 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import {
   validateDateRange,
   validateEmailField,
@@ -188,6 +188,7 @@ export function ResumeFields({
   const initialLayout = content.layout ?? DEFAULT_RESUME_LAYOUT;
   const sectionOrder = resumeSectionIds(content, template);
   const dragged = useRef<string | null>(null);
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const updateLayout = (patch: Partial<ResumeLayout>) => onChange({ ...content, layout: { ...initialLayout, ...patch } });
   const social = content.contact.social_links ?? [];
   const custom = content.custom_sections ?? [];
@@ -281,50 +282,54 @@ export function ResumeFields({
             : [...initialLayout.hidden_sections, id],
         });
 
-      return <details key={id} className="group rounded-2xl border border-border bg-surface dark:border-white/[0.08]" onDragOver={(event) => event.preventDefault()}
+      const isOpen = Boolean(expandedSections[id]);
+      const panelId = `rb-section-panel-${id}`;
+      return <div key={id} className="rounded-2xl border border-border bg-surface dark:border-white/[0.08]" onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
           if (dragged.current) updateLayout({ section_order: move(sectionOrder, sectionOrder.indexOf(dragged.current), index) });
           dragged.current = null;
         }}>
-        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-2xl px-4 py-3 font-display text-sm font-bold text-ink [&::-webkit-details-marker]:hidden">
+        <div className="flex items-center gap-1.5 rounded-2xl px-4 py-2.5">
           <span draggable onDragStart={(event) => {
             dragged.current = id;
             event.dataTransfer.effectAllowed = "move";
             event.dataTransfer.setData("text/plain", id);
           }} onDragEnd={() => { dragged.current = null; }} className="cursor-grab text-ink-muted" title="Drag to move this section"><GripVertical aria-hidden="true" className="size-4" /></span>
-          <span className={`min-w-0 truncate ${hidden ? "text-ink-muted line-through decoration-ink-muted/50" : ""}`}>{name}</span>
-          <span className="ml-auto flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={panelId}
+            onClick={() => setExpandedSections((prev) => ({ ...prev, [id]: !prev[id] }))}
+            className="flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md text-left font-display text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+          >
+            <span className={`min-w-0 truncate ${hidden ? "text-ink-muted line-through decoration-ink-muted/50" : ""}`}>{name}</span>
             {statusText ? (
-              <span className="text-[11px] font-medium text-ink-muted">
+              <span className="ml-auto shrink-0 text-[11px] font-medium text-ink-muted">
                 {hidden ? `Hidden · ${statusText}` : statusText}
               </span>
             ) : null}
-            <button
-              type="button"
-              onClick={(event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                toggleVisibility();
-              }}
-              aria-label={hidden ? `Show ${name} section` : `Hide ${name} section`}
-              aria-pressed={!hidden}
-              title={hidden ? "Show section on resume" : "Hide section from resume & PDF"}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-canvas hover:text-ink dark:hover:bg-white/[0.06]"
-            >
-              {hidden ? (
-                <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
-              ) : (
-                <Eye aria-hidden="true" className="h-3.5 w-3.5" />
-              )}
-            </button>
             <ChevronDown
               aria-hidden="true"
-              className="h-4 w-4 text-ink-muted transition-transform duration-150 group-open:rotate-180"
+              className={`${statusText ? "" : "ml-auto"} h-4 w-4 shrink-0 text-ink-muted transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
             />
-          </span>
-        </summary>
-        <div className="grid gap-3 px-4 pb-4">
+          </button>
+          <button
+            type="button"
+            onClick={toggleVisibility}
+            aria-label={hidden ? `Show ${name} section` : `Hide ${name} section`}
+            aria-pressed={!hidden}
+            title={hidden ? "Show section on resume" : "Hide section from resume & PDF"}
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 dark:hover:bg-white/[0.06]"
+          >
+            {hidden ? (
+              <EyeOff aria-hidden="true" className="h-3.5 w-3.5" />
+            ) : (
+              <Eye aria-hidden="true" className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+        {isOpen ? <div id={panelId} className="grid gap-3 px-4 pb-4">
           <div className="flex flex-wrap items-center gap-1.5">
             <OrderButtons label={name} index={index} count={sectionOrder.length} onMove={(to) => updateLayout({ section_order: move(sectionOrder, index, to) })} />
             <label className="ml-1 flex min-h-9 cursor-pointer items-center gap-2 text-xs font-medium text-ink-muted">
@@ -420,8 +425,8 @@ export function ResumeFields({
               Remove section
             </button>
           </>}
-        </div>
-      </details>;
+        </div> : null}
+      </div>;
     })}
     <button type="button" className={smallButton} disabled={custom.length >= 12} onClick={() => onChange({
       ...content, custom_sections: [...custom, { id: safeRandomUuid(), title: "Custom section", entries: [] }],
