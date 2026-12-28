@@ -1,5 +1,6 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
 import { GoogleGenAI, Type, type Schema } from "@google/genai";
 import { z } from "zod";
 
@@ -65,14 +66,110 @@ export function parseJsonWithZod<T>(rawText: string, schema: z.ZodType<T>): T {
   return schema.parse(parsed);
 }
 
-function summarizeAiError(error: unknown): string {
+type SafeAiErrorCategory =
+  | "validation_error"
+  | "syntax_error"
+  | "timeout"
+  | "rate_limited"
+  | "auth_error"
+  | "http_error"
+  | "empty_response"
+  | "config_error"
+  | "privacy_error"
+  | "network_error"
+  | "provider_error"
+  | "unknown_error";
+
+interface SafeAiErrorSummary {
+  provider: AIProviderName;
+  correlationId: string;
+  category: SafeAiErrorCategory;
+  status?: number;
+  retryable: boolean;
+  zodIssues?: string[];
+}
+
+function extractSafeHttpStatus(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const candidate = error as { status?: unknown; statusCode?: unknown; message?: unknown };
+  for (const field of [candidate.status, candidate.statusCode]) {
+    if (typeof field === "number" && Number.isInteger(field) && field >= 100 && field <= 599) {
+      return field;
+    }
+  }
+  if (typeof candidate.message === "string") {
+    const match = candidate.message.match(/(?:\bHTTP\b|\bstatus\b)\s*:?\s*(\d{3})\b/i);
+    if (match) {
+      const code = Number(match[1]);
+      if (Number.isInteger(code) && code >= 100 && code <= 599) {
+        return code;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Produces strictly PII-free operational error metadata for provider warnings.
+ * Never logs raw exception messages, request bodies, headers, tokens, or candidate content.
+ */
+function summarizeAiError(
+  error: unknown,
+  provider: AIProviderName,
+  correlationId: string
+): SafeAiErrorSummary {
   if (error instanceof z.ZodError) {
-    return `ZodError(${error.issues.slice(0, 4).map((i) => `${i.path.join(".") || "root"}:${i.code}`).join(", ")})`;
+    return {
+      provider,
+      correlationId,
+      category: "validation_error",
+      retryable: false,
+      zodIssues: error.issues.slice(0, 4).map((issue) => {
+        const safePath = issue.path
+          .filter((seg) => typeof seg === "number" || /^[a-zA-Z0-9_]+$/.test(String(seg)))
+          .join(".");
+        return `${safePath || "root"}:${issue.code}`;
+      }),
+    };
+  }
+  if (error instanceof AIProviderConfigError) {
+    return { provider, correlationId, category: "config_error", retryable: false };
+  }
+  if (error instanceof SyntaxError) {
+    return { provider, correlationId, category: "syntax_error", retryable: true };
   }
   if (error instanceof Error) {
-    return error.message.slice(0, 240);
+    const status = extractSafeHttpStatus(error);
+    if (error.name === "AiPrivacyError") {
+      return { provider, correlationId, category: "privacy_error", retryable: false };
+    }
+    if (error.name === "AbortError" || error.name === "TimeoutError" || status === 408) {
+      return { provider, correlationId, category: "timeout", ...(status ? { status } : {}), retryable: true };
+    }
+    if (status === 429) {
+      return { provider, correlationId, category: "rate_limited", status, retryable: true };
+    }
+    if (status === 401 || status === 403) {
+      return { provider, correlationId, category: "auth_error", status, retryable: false };
+    }
+    if (status !== undefined) {
+      return {
+        provider,
+        correlationId,
+        category: "http_error",
+        status,
+        retryable: status >= 500,
+      };
+    }
+    if (/empty (?:response|completion)/i.test(error.message)) {
+      return { provider, correlationId, category: "empty_response", retryable: true };
+    }
+    if (error.name === "TypeError") {
+      return { provider, correlationId, category: "network_error", retryable: true };
+    }
+    return { provider, correlationId, category: "provider_error", retryable: true };
   }
-  return "Unknown error";
+  return { provider, correlationId, category: "unknown_error", retryable: false };
 }
 
 export function formatGeminiSchemaOutline(schema: Schema, depth = 0): unknown {
@@ -198,6 +295,7 @@ export async function generateStructuredJson<T>(
   options: GenerateStructuredOptions<T>
 ): Promise<GenerateStructuredResult<T>> {
   const attempts: Array<{ provider: AIProviderName }> = [];
+  const correlationId = randomUUID().slice(0, 8);
 
   const hasGemini = Boolean(process.env.GEMINI_API_KEY?.trim());
   const hasGroq = Boolean(process.env.GROQ_API_KEY?.trim());
@@ -213,7 +311,10 @@ export async function generateStructuredJson<T>(
       return await callGeminiStructured(options);
     } catch (error) {
       attempts.push({ provider: "gemini" });
-      console.warn("[AI] Gemini request failed:", summarizeAiError(error));
+      console.warn(
+        "[AI] Provider request failed:",
+        JSON.stringify(summarizeAiError(error, "gemini", correlationId))
+      );
     }
   }
 
@@ -222,7 +323,10 @@ export async function generateStructuredJson<T>(
       return await callGroqStructured(options);
     } catch (error) {
       attempts.push({ provider: "groq" });
-      console.warn("[AI] Groq request failed:", summarizeAiError(error));
+      console.warn(
+        "[AI] Provider request failed:",
+        JSON.stringify(summarizeAiError(error, "groq", correlationId))
+      );
     }
   }
 

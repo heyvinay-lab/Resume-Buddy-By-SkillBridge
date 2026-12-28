@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ONBOARDING_ASSIST_GEMINI_SCHEMA } from "@/lib/ai/gemini-schemas";
 import { AIExecutionError, AIProviderConfigError, generateStructuredJson } from "@/lib/ai/provider";
+import { AiPrivacyError, type PiiContactContext } from "@/lib/ai/sanitize-pii";
 import { OnboardingAssistRequestSchema, OnboardingAssistResponseSchema } from "@/lib/ai/schemas";
 import { parseJsonBody } from "@/lib/api/helpers";
 import { apiErrorResponse, HttpError, verifyAuthenticatedRequest } from "@/lib/auth/verify";
@@ -28,7 +29,18 @@ export const maxDuration = 30;
 export async function POST(request: Request) {
   try {
     const authUser = await verifyAuthenticatedRequest(request);
-    const body = OnboardingAssistRequestSchema.parse(await parseJsonBody(request, 6144));
+    const body = OnboardingAssistRequestSchema.parse(await parseJsonBody(request, 8192));
+
+    const serverContact: PiiContactContext = {
+      full_name: authUser.profile.full_name || authUser.name || null,
+      email: authUser.profile.email || authUser.email || null,
+      phone: authUser.profile.phone ?? null,
+      location: authUser.profile.location ?? null,
+      linkedin_url: authUser.profile.linkedin_url ?? null,
+      github_url: authUser.profile.github_url ?? null,
+      portfolio_url: authUser.profile.portfolio_url ?? null,
+      social_links: authUser.profile.social_links ?? null,
+    };
 
     const stripped = stripPiiForOnboardingAI({
       mode: body.mode,
@@ -36,6 +48,8 @@ export async function POST(request: Request) {
       targetRole: body.target_role,
       careerStage: body.career_stage,
       contextSkills: body.skills,
+      contact: body.redaction_context,
+      secondaryContact: serverContact,
     });
 
     if (body.mode !== "suggest_summary" && !stripped.sanitizedText) {
@@ -130,6 +144,12 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "private, no-store" } }
     );
   } catch (error) {
+    if (error instanceof AiPrivacyError) {
+      return NextResponse.json(
+        { error: "Could not safely prepare this draft for AI review. Continue writing directly." },
+        { status: 422 }
+      );
+    }
     if (error instanceof AIProviderConfigError) {
       return NextResponse.json(
         { error: "AI writing help is unavailable right now. You can continue writing directly." },

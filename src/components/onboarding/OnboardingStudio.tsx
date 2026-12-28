@@ -452,6 +452,19 @@ export function OnboardingStudio({
             target_role: draft.targetRole.trim(),
             career_stage: draft.careerStage,
             skills: mergedSkills,
+            redaction_context: {
+              full_name: draft.personalInformation.full_name || null,
+              email: draft.personalInformation.email || null,
+              phone: draft.personalInformation.phone || null,
+              location: draft.personalInformation.location || null,
+              linkedin_url: draft.personalInformation.linkedin_url || null,
+              github_url: draft.personalInformation.github_url || null,
+              portfolio_url: draft.personalInformation.portfolio_url || null,
+              social_links: draft.personalInformation.social_links
+                .filter((s) => Boolean(s.url?.trim()))
+                .slice(0, 12)
+                .map((s) => ({ url: s.url })),
+            },
           },
           undefined,
           controller.signal
@@ -502,6 +515,7 @@ export function OnboardingStudio({
       draft.targetRole,
       draft.careerStage,
       draft.skills,
+      draft.personalInformation,
       setPendingAiSuggestion,
     ]
   );

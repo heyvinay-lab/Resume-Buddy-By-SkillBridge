@@ -655,6 +655,30 @@ export const OnboardingSubmitSchema = z
     }
   );
 
+export const OnboardingRedactionContextSchema = z
+  .object({
+    full_name: z.string().trim().max(160).nullable().optional(),
+    email: z.string().trim().max(200).nullable().optional(),
+    phone: z.string().trim().max(50).nullable().optional(),
+    location: z.string().trim().max(160).nullable().optional(),
+    linkedin_url: z.string().trim().max(500).nullable().optional(),
+    github_url: z.string().trim().max(500).nullable().optional(),
+    portfolio_url: z.string().trim().max(500).nullable().optional(),
+    social_links: z
+      .array(
+        z
+          .object({
+            url: z.string().trim().max(500).nullable().optional(),
+          })
+          .strict()
+      )
+      .max(12)
+      .optional(),
+  })
+  .strict();
+
+export type OnboardingRedactionContext = z.infer<typeof OnboardingRedactionContextSchema>;
+
 export const OnboardingAssistRequestSchema = z.object({
   mode: z.enum(["improve_writing", "suggest_summary", "project_bullets"]),
   objective: z
@@ -681,6 +705,7 @@ export const OnboardingAssistRequestSchema = z.object({
     .nullable()
     .optional(),
   skills: z.array(z.string().trim().min(1).max(60)).max(15).optional().default([]),
+  redaction_context: OnboardingRedactionContextSchema.optional(),
 });
 
 export const OnboardingAssistResponseSchema = z.object({

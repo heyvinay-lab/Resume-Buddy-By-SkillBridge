@@ -3,7 +3,7 @@
  * for optional V1 Onboarding writing assistance.
  */
 
-import { sanitizePiiText } from "@/lib/ai/sanitize-pii";
+import { sanitizePiiText, type PiiContactContext } from "@/lib/ai/sanitize-pii";
 import type { CareerStageId } from "../data/careerStages";
 import type { OnboardingAISuggestionMode } from "../schemas/onboardingSchema";
 
@@ -15,6 +15,21 @@ export interface StripPiiInput {
   targetRole?: string;
   careerStage?: CareerStageId | null;
   contextSkills?: string[];
+  contact?: PiiContactContext;
+  secondaryContact?: PiiContactContext;
+}
+
+function sanitizeAcrossContexts(
+  raw: string,
+  primary?: PiiContactContext,
+  secondary?: PiiContactContext
+): string {
+  const opts = { includeLocation: true } as const;
+  let value = sanitizePiiText(raw, primary, opts);
+  if (secondary) {
+    value = sanitizePiiText(value, secondary, opts);
+  }
+  return value;
 }
 
 export function stripPiiForOnboardingAI(input: StripPiiInput): {
@@ -23,17 +38,27 @@ export function stripPiiForOnboardingAI(input: StripPiiInput): {
   careerStage: CareerStageId | null;
   contextSkills: string[];
 } {
-  const sanitizedText = sanitizePiiText(input.text)
+  const sanitizedText = sanitizeAcrossContexts(
+    input.text,
+    input.contact,
+    input.secondaryContact
+  )
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 1200);
 
   return {
     sanitizedText,
-    targetRole: (input.targetRole ?? "").trim().slice(0, 120),
+    targetRole: sanitizeAcrossContexts(
+      (input.targetRole ?? "").trim(),
+      input.contact,
+      input.secondaryContact
+    ).slice(0, 120),
     careerStage: input.careerStage ?? null,
     contextSkills: (input.contextSkills ?? [])
-      .map((s) => s.trim())
+      .map((s) =>
+        sanitizeAcrossContexts(s.trim(), input.contact, input.secondaryContact)
+      )
       .filter(Boolean)
       .slice(0, 15),
   };

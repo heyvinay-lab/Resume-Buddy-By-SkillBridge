@@ -130,7 +130,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
           : undefined,
         job_context:
           goal === "tailor" && saved.data.job_description
-            ? sanitizePiiText(saved.data.job_description, content.contact).slice(0, 6000)
+            ? sanitizePiiText(saved.data.job_description, content.contact, { includeLocation: false }).slice(0, 6000)
             : undefined,
         items: sources.map(
           ({ section, entryTitle, entrySubtitle, charCount, wordCount, text }, source) => ({
@@ -138,13 +138,13 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
             section,
             ...(isConciseGoal
               ? {
-                  entry_title: entryTitle ? sanitizePiiText(entryTitle, content.contact) : null,
-                  entry_subtitle: entrySubtitle ? sanitizePiiText(entrySubtitle, content.contact) : null,
+                  entry_title: entryTitle ? sanitizePiiText(entryTitle, content.contact, { includeLocation: true }) : null,
+                  entry_subtitle: entrySubtitle ? sanitizePiiText(entrySubtitle, content.contact, { includeLocation: true }) : null,
                   char_count: charCount,
                   word_count: wordCount,
                 }
               : {}),
-            text: sanitizePiiText(text, content.contact),
+            text: sanitizePiiText(text, content.contact, { includeLocation: true }),
           })
         ),
       }),

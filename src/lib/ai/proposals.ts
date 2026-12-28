@@ -19,7 +19,7 @@ export function evidenceLedger(profile:Profile,items:MasterBankItem[]){
  const rows=[{evidenceId:'ev-summary',sectionId:'summary',rawStatement:profile.summary??'',entryId:'',index:-1},
  ...items.flatMap(item=>item.bullets.map((rawStatement,index)=>({evidenceId:'ev-'+item.id+'#'+index,sectionId:item.item_type,rawStatement,entryId:item.id,index})))]
  return rows.filter(x=>x.rawStatement.trim()).map(x=>{
-  const sanitized=sanitizePiiText(x.rawStatement,profile)
+  const sanitized=sanitizePiiText(x.rawStatement,profile,{includeLocation:true})
   return {evidenceId:x.evidenceId,sectionId:x.sectionId,originalStatement:sanitized,rawOriginalStatement:x.rawStatement,entryId:x.entryId,index:x.index,verifiedFacts:[sanitized],unverifiedFacts:['unstated audience','deployment','impact','ownership','credentials','additional tools']}
  })
 }

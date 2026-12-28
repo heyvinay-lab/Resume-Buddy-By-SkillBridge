@@ -54,4 +54,54 @@ describe("Structured provider fallback", () => {
     expect(outline.constraints.grounding_mode).toBe("strict_master_bank_only");
     expect(outline.recommended_spacing_mode).not.toContain('"');
   });
+
+  it("AI-P0-19 & AI-P0-20: fallback receives sanitized prompt and provider exception PII never leaks into console warnings", async () => {
+    vi.stubEnv("GEMINI_API_KEY", "synthetic-gemini-key");
+    vi.stubEnv("GROQ_API_KEY", "synthetic-groq-key");
+
+    gemini.mockRejectedValueOnce(
+      new Error(
+        "HTTP 429 provider echo: Zora zora.private@mail.test +91 98765 43210 Bearer secret-token-xyz"
+      )
+    );
+    const fallback = vi.fn(async () =>
+      Response.json({
+        choices: [{ message: { content: '{"ok":true}' } }],
+      })
+    );
+    vi.stubGlobal("fetch", fallback);
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const sanitizedPrompt = JSON.stringify({
+      draft_text: "[candidate] built APIs in [location]. Portfolio [link]",
+    });
+    const result = await generateStructuredJson({
+      systemPrompt: "Improve phrasing.",
+      userPrompt: sanitizedPrompt,
+      schema: z.object({ ok: z.boolean() }),
+    });
+
+    expect(result.provider).toBe("groq");
+    expect(fallback).toHaveBeenCalledTimes(1);
+    const groqBody = String((fallback.mock.calls[0] as unknown as [string, RequestInit])[1].body ?? "");
+    expect(groqBody).toContain("[candidate] built APIs in [location]. Portfolio [link]");
+    expect(groqBody).not.toContain("Zora");
+    expect(groqBody).not.toContain("zora.private@mail.test");
+    expect(groqBody).not.toContain("secret-token-xyz");
+
+    expect(warnSpy).toHaveBeenCalled();
+    const logged = warnSpy.mock.calls.map((c) => JSON.stringify(c)).join("\n");
+    for (const secret of [
+      "Zora",
+      "zora.private@mail.test",
+      "98765 43210",
+      "secret-token-xyz",
+      "Bearer",
+    ]) {
+      expect(logged, `Provider warning leaked: ${secret}`).not.toContain(secret);
+    }
+    expect(logged).toContain("429");
+    expect(logged.toLowerCase()).toContain("rate");
+    expect(logged.toLowerCase()).toContain("retry");
+  });
 });

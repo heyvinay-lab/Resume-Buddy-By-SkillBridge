@@ -493,6 +493,17 @@ export type OnboardingWritingObjectivePayload =
   | "stronger_verbs"
   | "make_professional";
 
+export interface OnboardingRedactionContextPayload {
+  full_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  location?: string | null;
+  linkedin_url?: string | null;
+  github_url?: string | null;
+  portfolio_url?: string | null;
+  social_links?: Array<{ url?: string | null }>;
+}
+
 export interface OnboardingAssistPayload {
   mode: "improve_writing" | "suggest_summary" | "project_bullets";
   objective?: OnboardingWritingObjectivePayload;
@@ -500,6 +511,7 @@ export interface OnboardingAssistPayload {
   target_role?: string;
   career_stage?: string | null;
   skills?: string[];
+  redaction_context?: OnboardingRedactionContextPayload;
 }
 
 export interface OnboardingAssistApiResponse {

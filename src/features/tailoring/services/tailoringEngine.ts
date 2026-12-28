@@ -380,7 +380,13 @@ export async function runTailoringGeneration(
 
   const effectiveProfile: Profile = {
     ...input.profile,
-    ...original.contact,
+    full_name: original.contact.full_name?.trim() || input.profile.full_name,
+    email: original.contact.email?.trim() || input.profile.email,
+    phone: original.contact.phone?.trim() || input.profile.phone,
+    location: original.contact.location?.trim() || input.profile.location,
+    linkedin_url: original.contact.linkedin_url?.trim() || input.profile.linkedin_url,
+    github_url: original.contact.github_url?.trim() || input.profile.github_url,
+    portfolio_url: original.contact.portfolio_url?.trim() || input.profile.portfolio_url,
     summary: hidden.has("summary") ? "" : original.summary,
     languages: hidden.has("languages") ? [] : original.languages,
   };
