@@ -54,10 +54,16 @@ describe("Homepage Restored Background, Auth-Aware Heading & Design Preservation
       createElement(ThemeProvider, null, createElement(HomePage))
     );
 
-    expect(html).toContain('id="main-content" class="relative isolate overflow-x-clip"');
-    expect(html).toContain("rb-home-hero-backdrop");
-    expect(html).toContain("rb-home-orbital-ring");
-    expect(html).toContain("rb-home-orbital-ring-accent");
+    expect(html).toContain("rb-home-scope relative isolate min-h-screen overflow-x-clip");
+    expect(html).toContain('id="main-content" class="relative overflow-x-clip"');
+    const headerIdx = html.indexOf("<header");
+    expect(headerIdx).toBeGreaterThan(-1);
+    expect(html.indexOf("rb-home-hero-backdrop")).toBeGreaterThan(-1);
+    expect(html.indexOf("rb-home-hero-backdrop")).toBeLessThan(headerIdx);
+    expect(html.indexOf("rb-home-orbital-ring")).toBeGreaterThan(-1);
+    expect(html.indexOf("rb-home-orbital-ring")).toBeLessThan(headerIdx);
+    expect(html.indexOf("rb-home-orbital-ring-accent")).toBeGreaterThan(-1);
+    expect(html.indexOf("rb-home-orbital-ring-accent")).toBeLessThan(headerIdx);
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain("pointer-events-none");
     expect(html).toContain("print:hidden");

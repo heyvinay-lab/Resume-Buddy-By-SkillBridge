@@ -8,7 +8,7 @@ import { BrandIdentity } from "@/components/navigation/BrandIdentity";
 import { ContextualPageHeader } from "@/components/navigation/ContextualPageHeader";
 import { HeaderFrame } from "@/components/navigation/HeaderFrame";
 import { MarketingHeader } from "@/components/navigation/MarketingHeader";
-import { MARKETING_NAV_LINKS } from "@/components/navigation/MarketingNavClient";
+import { MARKETING_NAV_LINKS } from "@/components/navigation/SharedHeader";
 import { PublicResumeHeader } from "@/components/navigation/PublicResumeHeader";
 import {
   WORKSPACE_NAV_ITEMS,

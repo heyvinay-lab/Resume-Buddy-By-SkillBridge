@@ -47,25 +47,26 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="rb-home-scope min-h-screen bg-canvas text-ink selection:bg-primary selection:text-primary-ink">
+    <div className="rb-home-scope relative isolate min-h-screen overflow-x-clip bg-canvas text-ink selection:bg-primary selection:text-primary-ink">
+      {/* Quiet editorial top radial illumination & delicate drafting rings (continuous behind header and hero) */}
+      <div
+        aria-hidden="true"
+        className="rb-home-hero-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[640px] print:hidden"
+      />
+      <div
+        aria-hidden="true"
+        className="rb-home-orbital-ring pointer-events-none absolute top-[-140px] left-1/2 -z-10 h-[720px] w-[720px] -translate-x-1/2 rounded-full border print:hidden sm:h-[980px] sm:w-[980px]"
+      />
+      <div
+        aria-hidden="true"
+        className="rb-home-orbital-ring-accent pointer-events-none absolute top-[-60px] left-1/2 -z-10 hidden h-[640px] w-[640px] -translate-x-1/2 rounded-full border print:hidden lg:block"
+      />
+
       <JsonLd data={schemaGraph} />
 
       <HomeHeader />
 
-      <main id="main-content" className="relative isolate overflow-x-clip">
-        {/* Quiet editorial top radial illumination & delicate drafting rings */}
-        <div
-          aria-hidden="true"
-          className="rb-home-hero-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] print:hidden"
-        />
-        <div
-          aria-hidden="true"
-          className="rb-home-orbital-ring pointer-events-none absolute top-[-140px] left-1/2 -z-10 h-[720px] w-[720px] -translate-x-1/2 rounded-full border print:hidden sm:h-[980px] sm:w-[980px]"
-        />
-        <div
-          aria-hidden="true"
-          className="rb-home-orbital-ring-accent pointer-events-none absolute top-[-60px] left-1/2 -z-10 hidden h-[640px] w-[640px] -translate-x-1/2 rounded-full border print:hidden lg:block"
-        />
+      <main id="main-content" className="relative overflow-x-clip">
         {/* 1. Product-focused Hero + Direct Workspace Access */}
         <section
           aria-labelledby="hero-heading"

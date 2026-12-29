@@ -10,6 +10,7 @@ import {
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   reload,
+  sendEmailVerification,
   EmailAuthProvider,
   getAuth,
   GoogleAuthProvider,
@@ -35,6 +36,10 @@ import {
   isFirebaseClientConfigured,
   isFirebaseEmulatorConfigured,
 } from "@/lib/firebase/config";
+import {
+  clearVerificationEmailCooldown,
+  recordVerificationEmailSent,
+} from "@/lib/auth/email-verification";
 import { markPerf, PERF_MARKS } from "@/lib/perf/user-timing";
 
 export {
@@ -61,6 +66,21 @@ function connectLocalEmulator(auth: Auth) {
 }
 
 let cachedAuth: Auth | null = null;
+let authLifecycleEpoch = 0;
+
+export function bumpAuthLifecycleEpoch(): number {
+  authLifecycleEpoch += 1;
+  return authLifecycleEpoch;
+}
+
+export function getAuthLifecycleEpoch(): number {
+  return authLifecycleEpoch;
+}
+
+export interface AuthLifecycleGuard {
+  expectedUid?: string;
+  isCurrent?: () => boolean;
+}
 
 function createInitializedAuth(app: FirebaseApp): Auth {
   if (cachedAuth) return cachedAuth;
@@ -182,7 +202,9 @@ export async function signInWithGoogle(): Promise<UserCredential> {
   const auth = getFirebaseClientAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
-  return signInWithPopup(auth, provider, browserPopupRedirectResolver);
+  const credential = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
+  bumpAuthLifecycleEpoch();
+  return credential;
 }
 
 export async function signInWithGoogleCredential(
@@ -193,7 +215,9 @@ export async function signInWithGoogleCredential(
   const credential = rawNonce
     ? new OAuthProvider("google.com").credential({ idToken, rawNonce })
     : GoogleAuthProvider.credential(idToken);
-  return signInWithCredential(auth, credential);
+  const signedIn = await signInWithCredential(auth, credential);
+  bumpAuthLifecycleEpoch();
+  return signedIn;
 }
 
 export async function signInWithEmail(
@@ -201,7 +225,9 @@ export async function signInWithEmail(
   password: string
 ): Promise<UserCredential> {
   const auth = getFirebaseClientAuth();
-  return signInWithEmailAndPassword(auth, email, password);
+  const credential = await signInWithEmailAndPassword(auth, email, password);
+  bumpAuthLifecycleEpoch();
+  return credential;
 }
 
 export async function signUpWithEmail(
@@ -209,7 +235,120 @@ export async function signUpWithEmail(
   password: string
 ): Promise<UserCredential> {
   const auth = getFirebaseClientAuth();
-  return createUserWithEmailAndPassword(auth, email, password);
+  const credential = await createUserWithEmailAndPassword(auth, email, password);
+  const signupEpoch = bumpAuthLifecycleEpoch();
+  const createdUser = credential.user;
+  const createdUid = createdUser.uid;
+  if (createdUser.email && !createdUser.emailVerified) {
+    try {
+      await sendEmailVerification(createdUser);
+      const current = auth.currentUser;
+      if (
+        authLifecycleEpoch === signupEpoch &&
+        current !== null &&
+        !current.isAnonymous &&
+        current === createdUser &&
+        current.uid === createdUid
+      ) {
+        recordVerificationEmailSent(createdUid);
+      }
+    } catch {
+      // Non-fatal: keep the newly created account usable and allow resend from UI.
+    }
+  }
+  return credential;
+}
+
+export async function sendCurrentUserEmailVerification(
+  guard?: AuthLifecycleGuard
+): Promise<{ alreadyVerified: boolean; stale: boolean }> {
+  const auth = getFirebaseClientAuth();
+  const originatingUser = auth.currentUser;
+  if (!originatingUser || originatingUser.isAnonymous || !originatingUser.email) {
+    throw new Error("Sign in with an email address before verifying your email.");
+  }
+  const originatingUid = originatingUser.uid;
+  if (guard?.expectedUid && guard.expectedUid !== originatingUid) {
+    return { alreadyVerified: false, stale: true };
+  }
+  const startEpoch = authLifecycleEpoch;
+  const isStillCurrent = () => {
+    if (guard?.isCurrent && !guard.isCurrent()) return false;
+    if (authLifecycleEpoch !== startEpoch) return false;
+    const current = auth.currentUser;
+    return (
+      current !== null &&
+      !current.isAnonymous &&
+      current === originatingUser &&
+      current.uid === originatingUid
+    );
+  };
+  if (!isStillCurrent()) {
+    return { alreadyVerified: false, stale: true };
+  }
+  if (originatingUser.emailVerified) {
+    clearVerificationEmailCooldown(originatingUid);
+    return { alreadyVerified: true, stale: false };
+  }
+  await sendEmailVerification(originatingUser);
+  if (!isStillCurrent()) {
+    return { alreadyVerified: false, stale: true };
+  }
+  recordVerificationEmailSent(originatingUid);
+  return { alreadyVerified: false, stale: false };
+}
+
+export async function refreshEmailVerificationStatus(
+  guard?: AuthLifecycleGuard
+): Promise<User | null> {
+  const auth = getFirebaseClientAuth();
+  const originatingUser = auth.currentUser;
+  if (!originatingUser || originatingUser.isAnonymous) return null;
+  const originatingUid = originatingUser.uid;
+  if (guard?.expectedUid && guard.expectedUid !== originatingUid) {
+    return null;
+  }
+  const startEpoch = authLifecycleEpoch;
+  const isStillCurrent = () => {
+    if (guard?.isCurrent && !guard.isCurrent()) return false;
+    if (authLifecycleEpoch !== startEpoch) return false;
+    const current = auth.currentUser;
+    return (
+      current !== null &&
+      !current.isAnonymous &&
+      current === originatingUser &&
+      current.uid === originatingUid
+    );
+  };
+
+  if (!isStillCurrent()) {
+    return null;
+  }
+
+  await reload(originatingUser);
+  if (!isStillCurrent()) {
+    return null;
+  }
+
+  const current = auth.currentUser;
+  if (
+    current === null ||
+    current.isAnonymous ||
+    current !== originatingUser ||
+    current.uid !== originatingUid
+  ) {
+    return null;
+  }
+
+  if (current.emailVerified) {
+    clearVerificationEmailCooldown(originatingUid);
+    await current.getIdToken(true);
+    if (!isStillCurrent()) {
+      return null;
+    }
+  }
+
+  return auth.currentUser === originatingUser ? auth.currentUser : null;
 }
 
 export async function sendPasswordReset(email: string): Promise<void> {
@@ -218,8 +357,10 @@ export async function sendPasswordReset(email: string): Promise<void> {
 }
 
 export async function signOutFirebase(): Promise<void> {
+  bumpAuthLifecycleEpoch();
   const auth = getFirebaseClientAuth();
   await signOut(auth);
+  bumpAuthLifecycleEpoch();
 }
 
 export async function getFirebaseIdToken(

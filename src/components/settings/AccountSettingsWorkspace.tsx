@@ -35,6 +35,8 @@ export function AccountSettingsWorkspace() {
     linkPassword,
     changePassword,
     resetPassword,
+    sendVerificationEmail,
+    refreshEmailVerification,
   } = useAuth();
   const { showToast } = useToast();
   const router = useRouter();
@@ -205,6 +207,7 @@ export function AccountSettingsWorkspace() {
           ) : null}
 
           <AccountIdentityCard
+            uid={user?.uid}
             displayName={user?.displayName}
             email={user?.email}
             photoURL={user?.photoURL}
@@ -214,6 +217,15 @@ export function AccountSettingsWorkspace() {
             hasPassword={hasPassword}
             signingOut={signingOut}
             onSignOut={handleSignOut}
+            onSendVerification={sendVerificationEmail}
+            onRefreshVerification={refreshEmailVerification}
+            onEmailVerified={() => {
+              setAccountInfo((prev) =>
+                prev ? { ...prev, emailVerified: true } : prev
+              );
+              showToast({ type: "success", message: "Email verified." });
+              void loadAccountOverview();
+            }}
           />
 
           <SecuritySettings

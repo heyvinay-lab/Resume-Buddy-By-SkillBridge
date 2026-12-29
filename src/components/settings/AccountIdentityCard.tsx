@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, KeyRound, LogOut } from "lucide-react";
+import { AlertCircle, CheckCircle2, KeyRound, LogOut } from "lucide-react";
+import { EmailVerificationControl } from "@/components/settings/EmailVerificationControl";
 import { GoogleIcon } from "@/components/ui/GoogleIcon";
+import { needsEmailVerification } from "@/lib/auth/email-verification";
 
 function getInitials(
   name: string | null | undefined,
@@ -17,6 +19,7 @@ function getInitials(
 }
 
 export function AccountIdentityCard({
+  uid,
   displayName,
   email,
   photoURL,
@@ -26,7 +29,11 @@ export function AccountIdentityCard({
   hasPassword,
   signingOut,
   onSignOut,
+  onSendVerification,
+  onRefreshVerification,
+  onEmailVerified,
 }: {
+  uid?: string | null;
   displayName: string | null | undefined;
   email: string | null | undefined;
   photoURL: string | null | undefined;
@@ -36,8 +43,16 @@ export function AccountIdentityCard({
   hasPassword: boolean;
   signingOut: boolean;
   onSignOut: () => void;
+  onSendVerification?: () => Promise<{ alreadyVerified: boolean; stale?: boolean }>;
+  onRefreshVerification?: () => Promise<boolean | null>;
+  onEmailVerified?: () => void;
 }) {
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const showUnverified = needsEmailVerification({
+    email,
+    emailVerified,
+    isAnonymous,
+  });
 
   const primaryName =
     displayName?.trim() ||
@@ -87,6 +102,11 @@ export function AccountIdentityCard({
                   <CheckCircle2 aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                   Verified
                 </span>
+              ) : showUnverified ? (
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
+                  <AlertCircle aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                  Not verified
+                </span>
               ) : null}
             </div>
           </div>
@@ -102,6 +122,16 @@ export function AccountIdentityCard({
           <span>{signingOut ? "Signing out…" : "Sign out"}</span>
         </button>
       </div>
+
+      {showUnverified && email && onSendVerification && onRefreshVerification ? (
+        <EmailVerificationControl
+          uid={uid}
+          email={email}
+          onSendVerification={onSendVerification}
+          onRefreshVerification={onRefreshVerification}
+          onVerified={onEmailVerified}
+        />
+      ) : null}
 
       <div className="mt-5 border-t border-border/80 pt-4 dark:border-white/[0.08]">
         <h3 className="text-xs font-semibold text-ink-muted">

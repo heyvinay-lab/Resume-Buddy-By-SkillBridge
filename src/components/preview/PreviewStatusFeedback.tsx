@@ -176,7 +176,7 @@ export function PreviewStatusFeedback({
         aria-label={`${compactMetric} — fit status details: ${status.label}`}
         title={status.label}
         onClick={() => setOpen((prev) => !prev)}
-        className={`inline-flex h-8 items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 ${
+        className={`inline-flex h-8 items-center justify-center gap-1 rounded-lg px-1.5 text-[11px] font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/60 xl:min-w-[84px] ${
           status.kind === "overflow"
             ? "bg-warning-soft text-warning hover:opacity-90"
             : status.kind === "failed"

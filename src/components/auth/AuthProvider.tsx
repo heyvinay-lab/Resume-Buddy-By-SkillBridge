@@ -29,6 +29,10 @@ import {
   clearAllOnboardingDrafts,
   clearUserOnboardingDraft,
 } from "@/features/onboarding/services/onboardingPersistence";
+import {
+  clearVerificationEmailCooldown,
+  clearVerificationNoticeDismissal,
+} from "@/lib/auth/email-verification";
 import { SETTINGS_RETURN_STORAGE_KEY } from "@/lib/auth/return-path";
 import { isFirebaseClientConfigured } from "@/lib/firebase/config";
 import {
@@ -78,6 +82,8 @@ export interface AuthContextValue {
   signInEmail: (email: string, password: string) => Promise<void>;
   signUpEmail: (email: string, password: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  sendVerificationEmail: () => Promise<{ alreadyVerified: boolean; stale?: boolean }>;
+  refreshEmailVerification: () => Promise<boolean | null>;
   linkPassword: (newPassword: string) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -98,6 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => isConfigured && !isPublicDeferredAuthPath(pathname)
   );
   const prevUidRef = useRef<string | null>(null);
+  const prevEmailVerifiedRef = useRef<boolean | null>(null);
+  const authSessionEpochRef = useRef(0);
   const logoutInFlightRef = useRef<Promise<void> | null>(null);
   const unsubscribeRef = useRef<(() => void) | null>(null);
   const mountedRef = useRef(true);
@@ -173,6 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               const prevUid = prevUidRef.current;
               const prevGen = getActiveLocalSessionFence()?.generation;
               prevUidRef.current = null;
+              authSessionEpochRef.current += 1;
               invalidateLocalSessionInMemory(prevGen);
               if (prevUid) {
                 await wipeUserSessionState(prevUid, { expectedGeneration: prevGen });
@@ -189,6 +198,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
             const prevUid = prevUidRef.current;
             const nextUid = nextUser?.uid ?? null;
+            if (prevUid !== nextUid) {
+              authSessionEpochRef.current += 1;
+            }
             if (prevUid && prevUid !== nextUid) {
               const prevGen = getActiveLocalSessionFence()?.generation;
               invalidateLocalSessionInMemory(prevGen);
@@ -205,6 +217,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
             // Note: prevUid === nextUid (ordinary token refresh SG-25) leaves session_meta completely untouched.
             prevUidRef.current = nextUid;
+            prevEmailVerifiedRef.current = nextUser ? Boolean(nextUser.emailVerified) : null;
             if (!mountedRef.current) return;
 
             setUser(nextUser);
@@ -303,6 +316,71 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await fb.sendPasswordReset(email);
   }, []);
 
+  const sendVerificationEmail = useCallback(async () => {
+    const expectedUid = prevUidRef.current;
+    const expectedEpoch = authSessionEpochRef.current;
+    if (!expectedUid) {
+      return { alreadyVerified: false, stale: true };
+    }
+    const isCurrent = () =>
+      mountedRef.current &&
+      authSessionEpochRef.current === expectedEpoch &&
+      prevUidRef.current === expectedUid;
+
+    const fb = await loadFirebaseClient();
+    if (!isCurrent()) {
+      return { alreadyVerified: false, stale: true };
+    }
+    const result = await fb.sendCurrentUserEmailVerification({
+      expectedUid,
+      isCurrent,
+    });
+    if (result.stale || !isCurrent()) {
+      return { alreadyVerified: false, stale: true };
+    }
+    if (result.alreadyVerified) {
+      const refreshed = await fb.refreshEmailVerificationStatus({
+        expectedUid,
+        isCurrent,
+      });
+      if (refreshed && isCurrent()) {
+        const nextVerified = Boolean(refreshed.emailVerified);
+        if (prevEmailVerifiedRef.current !== nextVerified) {
+          prevEmailVerifiedRef.current = nextVerified;
+          setUser(refreshed);
+          setAuthRevision((r) => r + 1);
+        }
+      }
+    }
+    return result;
+  }, []);
+
+  const refreshEmailVerification = useCallback(async (): Promise<boolean | null> => {
+    const expectedUid = prevUidRef.current;
+    const expectedEpoch = authSessionEpochRef.current;
+    if (!expectedUid) return null;
+    const isCurrent = () =>
+      mountedRef.current &&
+      authSessionEpochRef.current === expectedEpoch &&
+      prevUidRef.current === expectedUid;
+
+    const fb = await loadFirebaseClient();
+    if (!isCurrent()) return null;
+    const refreshed = await fb.refreshEmailVerificationStatus({
+      expectedUid,
+      isCurrent,
+    });
+    if (!refreshed || !isCurrent()) return null;
+
+    const nextVerified = Boolean(refreshed.emailVerified);
+    if (prevEmailVerifiedRef.current !== nextVerified) {
+      prevEmailVerifiedRef.current = nextVerified;
+      setUser(refreshed);
+      setAuthRevision((r) => r + 1);
+    }
+    return nextVerified;
+  }, []);
+
   const refreshUser = useCallback(async () => {
     const fb = await loadFirebaseClient();
     const refreshed = await fb.reloadCurrentUser();
@@ -338,9 +416,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const activeUid = prevUidRef.current ?? user?.uid ?? null;
       const expectedGeneration = getActiveLocalSessionFence()?.generation;
       prevUidRef.current = null;
+      prevEmailVerifiedRef.current = null;
+      authSessionEpochRef.current += 1;
       invalidateLocalSessionInMemory(expectedGeneration);
       if (expectedGeneration !== undefined) {
         broadcastLocalSessionEvent({ type: "terminated", generation: expectedGeneration });
+      }
+      if (activeUid) {
+        clearVerificationEmailCooldown(activeUid);
+        clearVerificationNoticeDismissal(activeUid);
       }
       disableGoogleOneTapAutoSelect();
       setOneTapCooldown(ONE_TAP_SIGNOUT_COOLDOWN_MS);
@@ -381,6 +465,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInEmail,
       signUpEmail,
       resetPassword,
+      sendVerificationEmail,
+      refreshEmailVerification,
       linkPassword,
       changePassword,
       refreshUser,
@@ -397,6 +483,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInEmail,
       signUpEmail,
       resetPassword,
+      sendVerificationEmail,
+      refreshEmailVerification,
       linkPassword,
       changePassword,
       refreshUser,

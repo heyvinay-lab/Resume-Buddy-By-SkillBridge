@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthHeader } from "@/components/navigation/AuthHeader";
+import "@/components/home/home-redesign.css";
 
 export function AuthGateView({
   themeLayoutId = "authgate-theme-pill",
@@ -14,7 +15,7 @@ export function AuthGateView({
   children?: ReactNode;
 }) {
   return (
-    <div className="relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink">
+    <div className="rb-home-scope relative isolate flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink">
       <div
         aria-hidden="true"
         className="rb-home-hero-backdrop pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] print:hidden"

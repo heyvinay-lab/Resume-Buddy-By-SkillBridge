@@ -177,7 +177,7 @@ export function TemplateWorkspaceHeader({
               href={useTemplateHref}
               prefetch={false}
               onClick={onUseTemplateClick}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-primary px-3 py-2.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-surface)] transition-[background-color,transform] duration-150 hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 max-[359px]:px-2.5 sm:text-sm lg:px-4"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 py-2.5 text-xs font-semibold text-primary-ink shadow-[var(--shadow-surface)] transition-[background-color,transform] duration-150 hover:bg-primary-hover active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 max-[359px]:px-2.5 sm:text-sm lg:px-4"
             >
               <span className="hidden lg:inline">Use this template</span>
               <span className="lg:hidden">Use template</span>
