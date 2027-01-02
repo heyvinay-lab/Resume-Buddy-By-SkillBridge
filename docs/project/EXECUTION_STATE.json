@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "project": "Resume Buddy by SkillBridge",
+  "mode": "single-agent-autonomous-local",
+  "branch": "performance/resume-buddy-optimization",
+  "baseCommit": "60a8193",
+  "canonicalSource": "src/",
+  "historicalQaSnapshot": "qa/phase3/.app/",
+  "releaseStatus": "HOLD",
+  "reviewStatus": "LOCAL_ENGINEERING_COMPLETE",
+  "budget": "zero-additional-expenditure",
+  "currentSprint": "AWAITING_OWNER_REVIEWED_CHECKPOINT",
+  "startedAt": "2026-12-24T21:30:00+05:30",
+  "updatedAt": "2026-12-29T03:37:58+05:30",
+  "localAcceptance": {
+    "report": "docs/release-audit/final-v1/12-LOCAL-CHECKPOINT.md",
+    "buildId": "ufJo5v56kSkrSvgBYkKT7",
+    "sessionRegression": "PASS",
+    "chromium": "77_OF_77_SINGLE_BATCH",
+    "evidence": "session-p0-evidence/closure-20261229-033230",
+    "staging": "AWAITING_OWNER_APPROVAL"
+  },
+  "sessionLifecycleClosure": {
+    "report": "docs/release-audit/final-v1/11-SESSION-GENERATION-CLOSURE.md",
+    "verdict": "ACCEPTED_IN_LOCAL_ACCEPTANCE",
+    "buildId": "TnsZOyF51F-FnMuB62RXj",
+    "idbVersion": 4,
+    "sessionStore": "session_meta",
+    "watermarkStore": "discard_watermarks",
+    "commitABHashesIntact": "23_OF_23_MISMATCHES_0",
+    "redEvidence": "session-p0-evidence/red-sg01.log",
+    "rawEvidenceDir": "C:\\Users\\vinay\\.gemini\\antigravity\\brain\\0723d7f8-49f4-40d5-8a98-7983b3a41668\\session-p0-evidence",
+    "modelBasedVerification": {
+      "watermarkTransitions": 42000,
+      "sessionTransitions": 54000,
+      "invariants": "INV-01..INV-18_AND_INV-S01..INV-S08",
+      "violations": 0
+    },
+    "integratedRun": {
+      "lint": "0_ERR_2_WARN",
+      "typecheck": "0_ERR",
+      "build": "EXIT_0_TnsZOyF51F-FnMuB62RXj",
+      "unit": "47_FILES_330_OF_330",
+      "qa": "7_FILES_56_PASS_1_SKIP",
+      "qa3": "1_FILE_3_OF_3",
+      "sgRepeat5": "15_OF_15_07C_LOG",
+      "e2e21Specs": "76_OF_77_08D_AND_08E_WINDOWS_PNG_LOCK_AUTH_REDESIGN",
+      "authRedesignRerun": "4_OF_4_09_LOG"
+    }
+  },
+  "durableWatermarkClosure": {
+    "report": "docs/release-audit/final-v1/10-DURABLE-WATERMARK-CLOSURE.md",
+    "verdict": "READY_FOR_INDEPENDENT_WATERMARK_ACCEPTANCE",
+    "buildId": "36F6HJDsvKsOHDCPwHauX",
+    "idbVersion": 3,
+    "watermarkStore": "discard_watermarks",
+    "commitABHashesIntact": "23_OF_23_MISMATCHES_0",
+    "e2eRunner": "scripts/run-e2e-mocked.mjs",
+    "redEvidence": "watermark-p0-evidence/red-dw01.log",
+    "rawEvidenceDir": "C:\\Users\\vinay\\.gemini\\antigravity\\brain\\0723d7f8-49f4-40d5-8a98-7983b3a41668\\watermark-p0-evidence",
+    "modelBasedVerification": {
+      "seeds": 1500,
+      "stepsPerSeed": 28,
+      "totalTransitions": 42000,
+      "invariants": "INV-01..INV-18",
+      "violations": 0
+    },
+    "integratedRun": {
+      "lint": "0_ERR_1_PREEXISTING_WARN",
+      "typecheck": "0_ERR",
+      "build": "EXIT_0_36F6HJDsvKsOHDCPwHauX",
+      "unit": "47_FILES_326_OF_326",
+      "qa": "7_FILES_56_PASS_1_SKIP",
+      "qa3": "1_FILE_3_OF_3",
+      "initialDwRepeat5": "15_OF_25_07_LOG_2_TEST_SETUP_FIXES",
+      "cleanDwRepeat5": "25_OF_25_1_5M_07B_LOG",
+      "cleanE2e20Specs": "74_OF_74_4_1M_08B_LOG"
+    }
+  },
+  "finalP0DiscardClosure": {
+    "report": "docs/release-audit/final-v1/09-DISCARD-PERSISTENCE-CLOSURE.md",
+    "verdict": "READY_FOR_INDEPENDENT_DISCARD_ACCEPTANCE",
+    "buildId": "bbqlPnlqTVBK4vBBWTbbz",
+    "commitABHashesIntact": "23_OF_23_MISMATCHES_0",
+    "redEvidence": "discard-p0-evidence/red-ds01.log",
+    "rawEvidenceDir": "C:\\Users\\vinay\\.gemini\\antigravity\\brain\\0723d7f8-49f4-40d5-8a98-7983b3a41668\\discard-p0-evidence",
+    "integratedRun": {
+      "lint": "0_ERR_1_PREEXISTING_WARN",
+      "typecheck": "0_ERR",
+      "build": "45_OF_45",
+      "unit": "46_FILES_319_OF_319",
+      "qa": "7_FILES_56_PASS_1_SKIP",
+      "qa3": "1_FILE_3_OF_3",
+      "firstE2e19Specs": "66_OF_69_07_LOG_3_TEST_SCRIPT_FIXES",
+      "finalCleanE2e19Specs": "69_OF_69_3_7M_08_LOG"
+    }
+  },
+  "finalP0CorrectnessClosure": {
+    "report": "docs/release-audit/final-v1/08-P0-CORRECTNESS-CLOSURE.md",
+    "verdict": "READY_FOR_INDEPENDENT_P0_ACCEPTANCE",
+    "commitAHashesIntact": true,
+    "privacyOnboardingP0": "VERIFIED_PASS_17_ROUTE_3_PROVIDER_6_TAILORING_AFTER_RED",
+    "persistenceDurabilityP0": "VERIFIED_PASS_OPTION_A_NON_DESTRUCTIVE_AFTER_RED_0_RECORDS",
+    "conflictDialogA11y": "VERIFIED_PASS_AXE_0_LIGHT_0_DARK",
+    "matchingRegression": "VERIFIED_PASS_91_INBAND_92_STRATEGY_0_LEAKS_13_ANOMALIES",
+    "integratedRun": {
+      "lint": "0_ERR_1_PREEXISTING_WARN",
+      "typecheck": "0_ERR",
+      "build": "45_OF_45",
+      "unit": "45_FILES_314_OF_314",
+      "qa": "7_FILES_56_PASS_1_SKIP",
+      "qa3": "1_FILE_3_OF_3",
+      "intermediateE2e18Specs": "56_OF_64_8_FAILED_FIXED_AND_REPORTED_SEPARATELY",
+      "finalUnbrokenE2e18Specs": "64_OF_64_3_5M_0_RERUNS"
+    }
+  },
+  "finalStabilizationRC": {
+    "report": "docs/release-audit/final-v1/07-FINAL-STABILIZATION.md",
+    "commitAHashesIntact": true,
+    "privacyAi01": "VERIFIED_PASS_6_OF_6_AFTER_5_OF_6_RED",
+    "persistenceW4301": "VERIFIED_PASS_7_UNIT_AND_18_OF_18_PERSISTENCE_E2E",
+    "docxFinal01": "VERIFIED_PASS_8_FIXTURES_84_CHECKS_VISUAL_NOT_TESTED",
+    "pdfFinal01": "PARTIALLY_VERIFIED_TYPE3_CHARPROCS_TOUNICODE_YES_1_TYPE0_EMBEDDED",
+    "perfFinal01": "VERIFIED_PASS_5_RUN_SOLO_MED_31_3MS_TWO_RAF_0_LONG_TASKS_0_CLS",
+    "webkitCorsDiag": "VERIFIED_PASS_MOCK_HARNESS_CORS_FIXED_0_PAGEERRORS",
+    "firefoxCspDiag": "VERIFIED_PASS_0_CSP_WARNINGS_ON_STUDIO_FLOW",
+    "sitemapCap": "VERIFIED_PASS_6_OF_6_0_1_499_500_501_1000",
+    "a11yPostW43": "VERIFIED_PASS_0_VIOLATIONS_STUDIO_AND_CONFLICT_DIALOG",
+    "matchingRegression": "VERIFIED_PASS_91_INBAND_92_STRATEGY_0_LEAKS_13_ANOMALIES",
+    "integratedRun": {
+      "lint": "0_ERR_1_PREEXISTING_WARN",
+      "typecheck": "0_ERR",
+      "build": "45_OF_45",
+      "unit": "43_FILES_290_OF_290",
+      "qa": "7_FILES_56_PASS_1_SKIP",
+      "qa3": "1_FILE_3_OF_3",
+      "e2e17SpecsFirstRun": "56_OF_57_1_TRANSIENT_WINDOWS_PNG_LOCK_V1_ONBOARDING_714",
+      "e2eV1OnboardingRerun": "3_OF_3_14_1S"
+    }
+  },
+  "finalNonProdVerification": {
+    "report": "docs/release-audit/final-v1/06-FINAL-NONPROD-VERIFICATION.md",
+    "axeCore414": "0_VIOLATIONS_22_OF_22_AUDITS_PLUS_FINAL_PREVIEW",
+    "firefox159": "PASS_8_8_PUB_6_6_AUTH_6_6_FUNC_80_80_SIM_VP_0_OVERFLOW_7_ZOD_CSP_PROBES",
+    "webkit272": "PARTIAL_8_8_PUB_6_6_AUTH_6_6_FUNC_80_80_SIM_VP_0_OVERFLOW_2_MOCK_CORS_PAGEERRORS",
+    "linuxPoppler": "PASS_35_OF_35_6_PDFS",
+    "db010Local": "PASS_3_OF_3_INDEXES_CREATED_AND_USED_RECOMMEND_CONCURRENTLY_PROD",
+    "liveSharingRevocation": "PASS_18_OF_18_INCLUDING_SITEMAP_FIX",
+    "affectedE2E": "PASS_14_OF_14",
+    "unitTests": "PASS_40_OF_40_271_TESTS"
+  },
+  "liveDockerVerification": {
+    "status": "PASS",
+    "dockerVersion": "29.8.2",
+    "localDbRoundTrip": "PASS_EXIT_0_2026-12-24T20:50:09Z",
+    "workspaceSpecE2E": "PASS_9_OF_9_22_6S_VIA_PROD_EMULATOR_BRIDGE",
+    "note": "Ran against next start with HTTPS->local Auth Emulator bridge because existing npm run dev (PID 17888) held .next/dev/lock."
+  },
+  "postWcagVisualCheck": {
+    "status": "PASS",
+    "shots": 13,
+    "consoleErrors": 0,
+    "themeToggleRaf": { "frameCount": 41, "avgDeltaMs": 9.4, "maxDeltaMs": 24.9 },
+    "artifacts": "sprintb-screenshots/after-wcag/"
+  },
+  "sprints": {
+    "pre_b_waves_1_to_4_2": {
+      "status": "COMPLETE_DO_NOT_REOPEN",
+      "commit": "f30afae",
+      "notes": "Wave 4.1 + Wave 4.2 persistence closure verified (40/40 unit, 53/53 mocked E2E, local DB round-trip, 5-run perf)."
+    },
+    "B_waves_5_6_7": {
+      "status": "COMPLETE_VERIFIED",
+      "subtasks": {
+        "visualBaseline": "DONE_BEFORE_AND_AFTER_INSPECTED",
+        "tokensAndPreviewHex": "DONE_ZERO_UI_CHROME_HEX_LEFT",
+        "pageLevelPolish": "DONE_CTA_BORDER_THUMBNAIL_CHIPS_TOAST_TOUCH",
+        "uxPatterns30Audit": "DONE_CLASSIFIED_IN_FINAL_PACKAGE",
+        "helpBackFlake": "FIXED_DEFERRED_AUTH_HINT_FALLBACK",
+        "accessibilityAndMotion": "DONE_PHYSICAL_SR_NOT_TESTED",
+        "responsive18Viewports": "PASS_216_OF_216_ZERO_OVERFLOW_ZERO_ZOOM200",
+        "performanceProfile": "PASS_5_RUN_SOLO_BENCHMARK"
+      }
+    },
+    "C_wave_8": {
+      "status": "COMPLETE_VERIFIED",
+      "subtasks": {
+        "metadataAndCanonicals": "PASS_18_OF_18_ZERO_DUP_BRAND",
+        "ogImageAndStructuredData": "PASS_1200x630_PNG_VALID_JSONLD",
+        "publicTrustAndGuides": "VERIFIED_8_GUIDES_HONEST_COPY",
+        "internalLinksAndNoindex": "PASS_ZERO_BROKEN_LINKS_PRIVATE_NOINDEX"
+      }
+    },
+    "D_waves_9_10_prep": {
+      "status": "COMPLETE_WITH_DOCKER_BLOCKER",
+      "subtasks": {
+        "fullAutomatedSuites": "PASS_LINT_TYPECHECK_BUILD_270_UNIT_56_QA_3_QA3",
+        "matchingEngineRegression": "PASS_91_92_91_0_LEAKS_8_OF_8_HOLDOUT",
+        "mockedE2E16Specs": "PASS_53_OF_53_ZERO_FLAKY_3_7M",
+        "workspaceSpecLiveEmulator": "PASS_9_OF_9_LIVE_POSTGRES_AUTH_EMULATOR",
+        "pdfAndDocxExports": "PASS_14_OF_14_UNPDF_10_OF_10_DOCX_UNIT",
+        "finalReleasePackage": "DONE_DOCS_RELEASE_AUDIT_FINAL_V1"
+      }
+    }
+  },
+  "activeBlockers": [
+    { "id": "AI-02", "reason": "Live Gemini/Groq generation not authorized" },
+    { "id": "DB-010", "reason": "Production migration 010_performance_indexes.sql not authorized" },
+    { "id": "WS-E2E-DOCKER", "reason": "com.docker.service Stopped (Manual) post-restart; workspace.spec.ts requires live Postgres + Auth Emulator" },
+    { "id": "DEPLOY-PROD", "reason": "Production deployment held pending owner release sign-off" },
+    { "id": "CROSS-BROWSER-HW", "reason": "Only Chromium 1243 installed locally; physical devices and screen readers require hardware/owner access" }
+  ],
+  "notes": [
+    "New Text Document.txt left untouched (untracked duplicate of project_analyzer.py).",
+    "qa/phase3/.app/ left untouched (historical snapshot).",
+    "package.json diff empty (zero unapproved dependencies).",
+    "Zero stray open ports or Docker containers created."
+  ]
+}

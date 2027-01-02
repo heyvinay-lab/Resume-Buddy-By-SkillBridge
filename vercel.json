@@ -3,7 +3,9 @@
   "git": {
     "deploymentEnabled": {
       "codex/production-upgrade": false,
-      "codex/restore-visual-identity": false
+      "codex/restore-visual-identity": false,
+      "performance/resume-buddy-optimization": false,
+      "release/resume-buddy-v1-candidate": false
     }
   }
 }

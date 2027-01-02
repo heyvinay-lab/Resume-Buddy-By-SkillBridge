@@ -1,56 +1,81 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { ArrowRight, Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthGateView } from "@/components/auth/AuthGateView";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { actionClass } from "@/components/home/MarketingChrome";
-import { resolvePostAuthDestination } from "@/lib/auth/resolve-post-auth-client";
+import { useAuthRedirect } from "@/features/auth/hooks/useAuthRedirect";
+import type { AuthScreenMode } from "@/features/auth/schemas/authSchemas";
+import type { AuthSessionReason } from "@/features/auth/services/authContextCopy";
 
-export function SignInPage({ returnTo }: { returnTo: string }) {
-  const router = useRouter();
-  const { user } = useAuth();
-  const [routing, setRouting] = useState(false);
+export function SignInPage({
+  returnTo,
+  initialMode = "signin",
+  sessionReason = null,
+}: {
+  returnTo: string;
+  initialMode?: AuthScreenMode;
+  sessionReason?: AuthSessionReason;
+}) {
+  const { user, loading } = useAuth();
+  const { redirecting, navigateAfterAuth } = useAuthRedirect(returnTo);
+  const autoRedirectedRef = useRef(false);
 
-  const navigateAfterAuth = async () => {
-    setRouting(true);
-    try {
-      const destination = await resolvePostAuthDestination(returnTo);
-      router.replace(destination);
-    } finally {
-      setRouting(false);
+  // Redirect already-authenticated visitors cleanly away from /sign-in once per session
+  useEffect(() => {
+    if (!loading && user && !autoRedirectedRef.current) {
+      autoRedirectedRef.current = true;
+      void navigateAfterAuth();
     }
-  };
+  }, [loading, user, navigateAfterAuth]);
 
   return (
     <AuthGateView themeLayoutId="signin-theme-pill">
-      <h1 className="sr-only">Sign in to Resume Buddy</h1>
       {user ? (
-        <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm dark:border-white/[0.08]">
-          <h2 className="mb-2 font-display text-xl font-bold">
-            Your Resume Buddy workspace
-          </h2>
-          <p className="text-sm text-ink-muted">
-            Continue to your profile, tailored drafts, and live A4 exports.
+        <div className="w-full rounded-[24px] border border-border/90 bg-surface p-6 shadow-xs sm:p-8 dark:border-white/[0.1]">
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">
+            Opening your workspace
+          </h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+            You&apos;re already signed in. Taking you back to Resume Buddy.
           </p>
-          <button
-            type="button"
-            disabled={routing}
-            className={`${actionClass} mt-4 w-full justify-between disabled:opacity-60`}
-            onClick={() => void navigateAfterAuth()}
-          >
-            <span>{routing ? "Opening workspace..." : "Open my workspace"}</span>
-            {routing ? (
-              <Loader2 aria-hidden="true" className="size-4 animate-spin" />
-            ) : (
-              <ArrowRight aria-hidden="true" className="size-4" />
-            )}
-          </button>
+          <div className="mt-5 flex flex-col gap-2">
+            <button
+              type="button"
+              disabled={redirecting}
+              onClick={() => void navigateAfterAuth()}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-[15px] font-semibold text-primary-ink shadow-xs transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:opacity-60"
+            >
+              {redirecting ? (
+                <>
+                  <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  <span>Redirecting...</span>
+                </>
+              ) : (
+                <>
+                  <span>Continue to workspace</span>
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </>
+              )}
+            </button>
+            <Link
+              href="/dashboard"
+              className="text-center text-xs font-medium text-ink-muted hover:text-ink"
+            >
+              Go to My Resumes
+            </Link>
+          </div>
         </div>
       ) : (
-        <AuthCard onSuccess={navigateAfterAuth} />
+        <AuthCard
+          headingLevel="h1"
+          returnTo={returnTo}
+          initialMode={initialMode}
+          sessionReason={sessionReason}
+          onSuccess={navigateAfterAuth}
+        />
       )}
     </AuthGateView>
   );

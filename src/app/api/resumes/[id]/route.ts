@@ -9,8 +9,15 @@ import {
   verifyAuthenticatedRequest,
 } from "@/lib/auth/verify";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  attachAnalysisSnapshot,
+  buildSyncedResumePersistencePayload,
+  extractAnalysisSnapshot,
+  resolveResumeAnalysis,
+} from "@/lib/resume/analysis-engine";
 import { resolveEffectiveSpacingMode } from "@/lib/resume/spacing-preference";
 import { syncContentFitMode, withSpacingModeFallback } from "@/lib/supabase/spacing-fallback";
+import { runWithServerTimer, ServerTimer } from "@/lib/perf/server-timing";
 import type { TailoredResume, TailoredResumeContent } from "@/types/resume";
 
 export const runtime = "nodejs";
@@ -20,18 +27,24 @@ interface RouteContext {
 }
 
 export async function GET(request: Request, context: RouteContext) {
-  try {
-    const authUser = await verifyAuthenticatedRequest(request);
+  const timer = new ServerTimer();
+  return runWithServerTimer(timer, async () => {
+    try {
+      const authUser = await verifyAuthenticatedRequest(request, {
+        includeProfile: false,
+      });
     const { id } = await context.params;
     const resumeId = parseUuidParam(id, "tailored resume");
 
     const supabase = getSupabaseServerClient();
-    const { data: resume, error } = await supabase
-      .from("tailored_resumes")
-      .select("*")
-      .eq("id", resumeId)
-      .eq("user_id", authUser.uid)
-      .maybeSingle<TailoredResume>();
+    const { data: resume, error } = await timer.time("db_resume", () =>
+      supabase
+        .from("tailored_resumes")
+        .select("*")
+        .eq("id", resumeId)
+        .eq("user_id", authUser.uid)
+        .maybeSingle<TailoredResume>()
+    );
 
     if (error) {
       throw new Error(`Failed to fetch tailored resume: ${error.message}`);
@@ -40,15 +53,46 @@ export async function GET(request: Request, context: RouteContext) {
       throw new HttpError("Tailored resume not found.", 404);
     }
 
-    return NextResponse.json({ status: "ok", resume });
-  } catch (error) {
-    return apiErrorResponse(error);
-  }
+    const hydratedResume =
+      !resume.tailored_content || extractAnalysisSnapshot(resume.tailored_content)
+        ? resume
+        : (() => {
+          const analysis = resolveResumeAnalysis({
+            resumeId: resume.id,
+            resumeVersion: resume.revision,
+            content: resume.tailored_content,
+            templateId: resume.template_id,
+            spacingMode: resume.spacing_mode,
+            jobDescription: resume.job_description,
+            baselineContent: resume.analysis_source,
+          });
+          return {
+            ...resume,
+            tailored_content: attachAnalysisSnapshot(resume.tailored_content, analysis),
+            ats_score_after:
+              analysis.jobMatch !== null
+                ? analysis.jobMatch.score
+                : analysis.atsCompatibility.score,
+          };
+        })();
+
+    const res = NextResponse.json(
+      { status: "ok", resume: hydratedResume },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
+      timer.applyToHeaders(res.headers);
+      return res;
+    } catch (error) {
+      return apiErrorResponse(error, timer);
+    }
+  });
 }
 
 export async function PATCH(request: Request, context: RouteContext) {
   try {
-    const authUser = await verifyAuthenticatedRequest(request);
+    const authUser = await verifyAuthenticatedRequest(request, {
+      includeProfile: false,
+    });
     const { id } = await context.params;
     const resumeId = parseUuidParam(id, "tailored resume");
 
@@ -95,10 +139,38 @@ export async function PATCH(request: Request, context: RouteContext) {
       if (requested.size !== existing.diff_items.length || existing.diff_items.some((proposal) => !requested.has(proposal.id))) {
         throw new HttpError("Suggestions changed. Reload the resume before reviewing them.", 409);
       }
+      const allowedCorpus = [
+        existing.tailored_content.summary,
+        existing.analysis_source?.summary ?? "",
+        ...(existing.tailored_content.experience ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.analysis_source?.experience ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.tailored_content.projects ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.analysis_source?.projects ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.tailored_content.education ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.tailored_content.skills ?? []).flatMap((e) => [e.title, ...e.tags]),
+        ...(existing.tailored_content.certifications ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+        ...(existing.tailored_content.achievements ?? []).flatMap((e) => [e.title, e.subtitle ?? "", ...e.bullets, ...e.tags]),
+      ].join(" ");
       updates.diff_items = existing.diff_items.map((stored) => {
         const decision = requested.get(stored.id)!;
         if (decision.status === stored.status && decision.edited_text === stored.edited_text) return stored;
-        if (decision.status === "accepted" && !supportedWording(stored.original_text, stored.suggested_text)) {
+        const isBulletRemoval =
+          stored.section !== "summary" &&
+          stored.suggested_text.trim().length === 0 &&
+          stored.original_text.trim().length > 0;
+        const isCompression =
+          stored.suggested_text.trim().length > 0 &&
+          stored.suggested_text.trim().length < stored.original_text.trim().length;
+        if (
+          decision.status === "accepted" &&
+          !isBulletRemoval &&
+          !supportedWording(
+            stored.original_text,
+            stored.suggested_text,
+            stored.section === "summary" ? allowedCorpus : "",
+            { mode: isCompression ? "concise" : "standard" }
+          )
+        ) {
           throw new HttpError("A legacy suggestion needs manual review. Edit it directly in your resume.", 422);
         }
         const next = { ...stored, status: decision.status, edited_text: decision.status === "edited" ? decision.edited_text : null };
@@ -138,6 +210,23 @@ export async function PATCH(request: Request, context: RouteContext) {
       }
     }
 
+    const resolvedTemplateId = updates.template_id ?? existing.template_id;
+    const resolvedSpacingMode = resolveEffectiveSpacingMode(
+      updates.spacing_mode ?? existing.spacing_mode,
+      (updates.tailored_content ?? existing.tailored_content).layout
+    );
+    const nextContentBase = updates.tailored_content ?? existing.tailored_content;
+    const syncedAnalysis = buildSyncedResumePersistencePayload({
+      resumeId: existing.id,
+      resumeVersion: (existing.revision ?? 0) + 1,
+      content: nextContentBase,
+      templateId: resolvedTemplateId,
+      spacingMode: resolvedSpacingMode,
+      jobDescription: existing.job_description,
+      baselineContent: existing.analysis_source,
+    });
+    updates.tailored_content = syncedAnalysis.tailoredContent;
+
     const {
       data: updated,
       error: updateError,
@@ -149,6 +238,7 @@ export async function PATCH(request: Request, context: RouteContext) {
           .from("tailored_resumes")
           .update({
             ...updates,
+            ats_score_after: syncedAnalysis.atsScoreAfter,
             ...(updates.spacing_mode !== undefined
               ? { spacing_mode: effectiveMode }
               : {}),
@@ -167,11 +257,14 @@ export async function PATCH(request: Request, context: RouteContext) {
       );
     }
 
-    return NextResponse.json({
-      status: "ok",
-      resume: updated,
-      spacing_fallback: fellBack,
-    });
+    return NextResponse.json(
+      {
+        status: "ok",
+        resume: updated,
+        spacing_fallback: fellBack,
+      },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     return apiErrorResponse(error);
   }
@@ -179,7 +272,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
 export async function DELETE(request: Request, context: RouteContext) {
   try {
-    const authUser = await verifyAuthenticatedRequest(request);
+    const authUser = await verifyAuthenticatedRequest(request, { includeProfile: false, checkRevoked: true });
     const { id } = await context.params;
     const resumeId = parseUuidParam(id, "tailored resume");
 
@@ -199,7 +292,10 @@ export async function DELETE(request: Request, context: RouteContext) {
       throw new HttpError("Tailored resume not found.", 404);
     }
 
-    return NextResponse.json({ status: "ok", deleted_id: deleted.id });
+    return NextResponse.json(
+      { status: "ok", deleted_id: deleted.id },
+      { headers: { "Cache-Control": "private, no-store" } }
+    );
   } catch (error) {
     return apiErrorResponse(error);
   }

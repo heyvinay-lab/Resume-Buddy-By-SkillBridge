@@ -1,0 +1,2547 @@
+{
+  "people": [
+    {
+      "id": 0,
+      "role": "Student",
+      "skill": "React",
+      "summary": "Student — Used React for 2 reports."
+    },
+    {
+      "id": 1,
+      "role": "Student",
+      "skill": "Angular",
+      "summary": "Student — Used Angular for 3 reports."
+    },
+    {
+      "id": 2,
+      "role": "Student",
+      "skill": "Looker",
+      "summary": "Student — Used Looker for 4 reports."
+    },
+    {
+      "id": 3,
+      "role": "Student",
+      "skill": "Kotlin",
+      "summary": "Student — Used Kotlin for 5 reports."
+    },
+    {
+      "id": 4,
+      "role": "Student",
+      "skill": "MySQL",
+      "summary": "Student — Used MySQL for 6 reports."
+    },
+    {
+      "id": 5,
+      "role": "New graduate",
+      "skill": "Azure",
+      "summary": "New graduate — Used Azure for 7 reports."
+    },
+    {
+      "id": 6,
+      "role": "New graduate",
+      "skill": "Jira Service Management",
+      "summary": "New graduate — Used Jira Service Management for 8 reports."
+    },
+    {
+      "id": 7,
+      "role": "New graduate",
+      "skill": "Cypress",
+      "summary": "New graduate — Used Cypress for 9 reports."
+    },
+    {
+      "id": 8,
+      "role": "New graduate",
+      "skill": "Figma",
+      "summary": "New graduate — Used Figma for 10 reports."
+    },
+    {
+      "id": 9,
+      "role": "New graduate",
+      "skill": "Power BI",
+      "summary": "New graduate — Used Power BI for 11 reports."
+    },
+    {
+      "id": 10,
+      "role": "Professional",
+      "skill": "React",
+      "summary": "Professional — Used React for 12 reports."
+    },
+    {
+      "id": 11,
+      "role": "Professional",
+      "skill": "Angular",
+      "summary": "Professional — Used Angular for 13 reports."
+    },
+    {
+      "id": 12,
+      "role": "Professional",
+      "skill": "Looker",
+      "summary": "Professional — Used Looker for 14 reports."
+    },
+    {
+      "id": 13,
+      "role": "Professional",
+      "skill": "Kotlin",
+      "summary": "Professional — Used Kotlin for 15 reports."
+    },
+    {
+      "id": 14,
+      "role": "Professional",
+      "skill": "MySQL",
+      "summary": "Professional — Used MySQL for 16 reports."
+    },
+    {
+      "id": 15,
+      "role": "Career switcher",
+      "skill": "Azure",
+      "summary": "Career switcher — Used Azure for 17 reports."
+    },
+    {
+      "id": 16,
+      "role": "Career switcher",
+      "skill": "Jira Service Management",
+      "summary": "Career switcher — Used Jira Service Management for 18 reports."
+    },
+    {
+      "id": 17,
+      "role": "Career switcher",
+      "skill": "Cypress",
+      "summary": "Career switcher — Used Cypress for 19 reports."
+    },
+    {
+      "id": 18,
+      "role": "Career switcher",
+      "skill": "Figma",
+      "summary": "Career switcher — Used Figma for 20 reports."
+    },
+    {
+      "id": 19,
+      "role": "Career switcher",
+      "skill": "Power BI",
+      "summary": "Career switcher — Used Power BI for 21 reports."
+    },
+    {
+      "id": 20,
+      "role": "Returning worker",
+      "skill": "React",
+      "summary": "Returning worker — Used React for 22 reports."
+    },
+    {
+      "id": 21,
+      "role": "Returning worker",
+      "skill": "Angular",
+      "summary": "Returning worker — Used Angular for 23 reports."
+    },
+    {
+      "id": 22,
+      "role": "Returning worker",
+      "skill": "Looker",
+      "summary": "Returning worker — Used Looker for 24 reports."
+    },
+    {
+      "id": 23,
+      "role": "Returning worker",
+      "skill": "Kotlin",
+      "summary": "Returning worker — Used Kotlin for 25 reports."
+    },
+    {
+      "id": 24,
+      "role": "Returning worker",
+      "skill": "MySQL",
+      "summary": "Returning worker — Used MySQL for 26 reports."
+    },
+    {
+      "id": 25,
+      "role": "Developer",
+      "skill": "Azure",
+      "summary": "Developer — Used Azure for 27 reports."
+    },
+    {
+      "id": 26,
+      "role": "Developer",
+      "skill": "Jira Service Management",
+      "summary": "Developer — Used Jira Service Management for 28 reports."
+    },
+    {
+      "id": 27,
+      "role": "Developer",
+      "skill": "Cypress",
+      "summary": "Developer — Used Cypress for 29 reports."
+    },
+    {
+      "id": 28,
+      "role": "Developer",
+      "skill": "Figma",
+      "summary": "Developer — Used Figma for 30 reports."
+    },
+    {
+      "id": 29,
+      "role": "Developer",
+      "skill": "Power BI",
+      "summary": "Developer — Used Power BI for 31 reports."
+    },
+    {
+      "id": 30,
+      "role": "Designer",
+      "skill": "React",
+      "summary": "Designer — Used React for 32 reports."
+    },
+    {
+      "id": 31,
+      "role": "Designer",
+      "skill": "Angular",
+      "summary": "Designer — Used Angular for 33 reports."
+    },
+    {
+      "id": 32,
+      "role": "Designer",
+      "skill": "Looker",
+      "summary": "Designer — Used Looker for 34 reports."
+    },
+    {
+      "id": 33,
+      "role": "Designer",
+      "skill": "Kotlin",
+      "summary": "Designer — Used Kotlin for 35 reports."
+    },
+    {
+      "id": 34,
+      "role": "Designer",
+      "skill": "MySQL",
+      "summary": "Designer — Used MySQL for 36 reports."
+    },
+    {
+      "id": 35,
+      "role": "BPO professional",
+      "skill": "Azure",
+      "summary": "BPO professional — Handled inbound calls. Used Azure for 37 reports."
+    },
+    {
+      "id": 36,
+      "role": "BPO professional",
+      "skill": "Jira Service Management",
+      "summary": "BPO professional — Handled inbound calls. Used Jira Service Management for 38 reports."
+    },
+    {
+      "id": 37,
+      "role": "BPO professional",
+      "skill": "Cypress",
+      "summary": "BPO professional — Handled inbound calls. Used Cypress for 39 reports."
+    },
+    {
+      "id": 38,
+      "role": "BPO professional",
+      "skill": "Figma",
+      "summary": "BPO professional — Handled inbound calls. Used Figma for 40 reports."
+    },
+    {
+      "id": 39,
+      "role": "BPO professional",
+      "skill": "Power BI",
+      "summary": "BPO professional — Handled inbound calls. Used Power BI for 41 reports."
+    },
+    {
+      "id": 40,
+      "role": "Freelancer",
+      "skill": "React",
+      "summary": "Freelancer — Used React for 42 reports."
+    },
+    {
+      "id": 41,
+      "role": "Freelancer",
+      "skill": "Angular",
+      "summary": "Freelancer — Used Angular for 43 reports."
+    },
+    {
+      "id": 42,
+      "role": "Freelancer",
+      "skill": "Looker",
+      "summary": "Freelancer — Used Looker for 44 reports."
+    },
+    {
+      "id": 43,
+      "role": "Freelancer",
+      "skill": "Kotlin",
+      "summary": "Freelancer — Used Kotlin for 45 reports."
+    },
+    {
+      "id": 44,
+      "role": "Freelancer",
+      "skill": "MySQL",
+      "summary": "Freelancer — Used MySQL for 46 reports."
+    },
+    {
+      "id": 45,
+      "role": "No documented experience",
+      "skill": "Azure",
+      "summary": ""
+    },
+    {
+      "id": 46,
+      "role": "No documented experience",
+      "skill": "Jira Service Management",
+      "summary": ""
+    },
+    {
+      "id": 47,
+      "role": "No documented experience",
+      "skill": "Cypress",
+      "summary": ""
+    },
+    {
+      "id": 48,
+      "role": "No documented experience",
+      "skill": "Figma",
+      "summary": ""
+    },
+    {
+      "id": 49,
+      "role": "No documented experience",
+      "skill": "Power BI",
+      "summary": ""
+    }
+  ],
+  "jobs": [
+    {
+      "id": 0,
+      "skill": "React",
+      "text": "Position 0\nRequired: React"
+    },
+    {
+      "id": 1,
+      "skill": "Vue",
+      "text": "Position 1\nRequired: Vue"
+    },
+    {
+      "id": 2,
+      "skill": "RN license",
+      "text": "Position 2\nRequired: RN license"
+    },
+    {
+      "id": 3,
+      "skill": "Angular",
+      "text": "Position 3\nRequired: Angular"
+    },
+    {
+      "id": 4,
+      "skill": "React",
+      "text": "Position 4\nRequired: React"
+    },
+    {
+      "id": 5,
+      "skill": "RN license",
+      "text": "Position 5\nRequired: RN license"
+    },
+    {
+      "id": 6,
+      "skill": "Looker",
+      "text": "Position 6\nRequired: Looker"
+    },
+    {
+      "id": 7,
+      "skill": "Tableau",
+      "text": "Position 7\nRequired: Tableau"
+    },
+    {
+      "id": 8,
+      "skill": "RN license",
+      "text": "Position 8\nRequired: RN license"
+    },
+    {
+      "id": 9,
+      "skill": "Kotlin",
+      "text": "Position 9\nRequired: Kotlin"
+    },
+    {
+      "id": 10,
+      "skill": "Java",
+      "text": "Position 10\nRequired: Java"
+    },
+    {
+      "id": 11,
+      "skill": "RN license",
+      "text": "Position 11\nRequired: RN license"
+    },
+    {
+      "id": 12,
+      "skill": "MySQL",
+      "text": "Position 12\nRequired: MySQL"
+    },
+    {
+      "id": 13,
+      "skill": "PostgreSQL",
+      "text": "Position 13\nRequired: PostgreSQL"
+    },
+    {
+      "id": 14,
+      "skill": "RN license",
+      "text": "Position 14\nRequired: RN license"
+    },
+    {
+      "id": 15,
+      "skill": "Azure",
+      "text": "Position 15\nRequired: Azure"
+    },
+    {
+      "id": 16,
+      "skill": "AWS",
+      "text": "Position 16\nRequired: AWS"
+    },
+    {
+      "id": 17,
+      "skill": "RN license",
+      "text": "Position 17\nRequired: RN license"
+    },
+    {
+      "id": 18,
+      "skill": "Jira Service Management",
+      "text": "Position 18\nRequired: Jira Service Management"
+    },
+    {
+      "id": 19,
+      "skill": "Zendesk",
+      "text": "Position 19\nRequired: Zendesk"
+    },
+    {
+      "id": 20,
+      "skill": "RN license",
+      "text": "Position 20\nRequired: RN license"
+    },
+    {
+      "id": 21,
+      "skill": "Cypress",
+      "text": "Position 21\nRequired: Cypress"
+    },
+    {
+      "id": 22,
+      "skill": "Playwright",
+      "text": "Position 22\nRequired: Playwright"
+    },
+    {
+      "id": 23,
+      "skill": "RN license",
+      "text": "Position 23\nRequired: RN license"
+    },
+    {
+      "id": 24,
+      "skill": "Figma",
+      "text": "Position 24\nRequired: Figma"
+    },
+    {
+      "id": 25,
+      "skill": "Sketch",
+      "text": "Position 25\nRequired: Sketch"
+    },
+    {
+      "id": 26,
+      "skill": "RN license",
+      "text": "Position 26\nRequired: RN license"
+    },
+    {
+      "id": 27,
+      "skill": "Power BI",
+      "text": "Position 27\nRequired: Power BI"
+    },
+    {
+      "id": 28,
+      "skill": "Looker",
+      "text": "Position 28\nRequired: Looker"
+    },
+    {
+      "id": 29,
+      "skill": "RN license",
+      "text": "Position 29\nRequired: RN license"
+    }
+  ],
+  "labels": [
+    {
+      "candidate": 0,
+      "job": 0,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 0,
+      "job": 1,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 0,
+      "job": 2,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 1,
+      "job": 3,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 1,
+      "job": 4,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 1,
+      "job": 5,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 2,
+      "job": 6,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 2,
+      "job": 7,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 2,
+      "job": 8,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 3,
+      "job": 9,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 3,
+      "job": 10,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 3,
+      "job": 11,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 4,
+      "job": 12,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 4,
+      "job": 13,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 4,
+      "job": 14,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 5,
+      "job": 15,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 5,
+      "job": 16,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 5,
+      "job": 17,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 6,
+      "job": 18,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 6,
+      "job": 19,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 6,
+      "job": 20,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 7,
+      "job": 21,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 7,
+      "job": 22,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 7,
+      "job": 23,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 8,
+      "job": 24,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 8,
+      "job": 25,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 8,
+      "job": 26,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 9,
+      "job": 27,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 9,
+      "job": 28,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 9,
+      "job": 29,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 10,
+      "job": 0,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 10,
+      "job": 1,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 10,
+      "job": 2,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 11,
+      "job": 3,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 11,
+      "job": 4,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 11,
+      "job": 5,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 12,
+      "job": 6,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 12,
+      "job": 7,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 12,
+      "job": 8,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 13,
+      "job": 9,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 13,
+      "job": 10,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 13,
+      "job": 11,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 14,
+      "job": 12,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 14,
+      "job": 13,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 14,
+      "job": 14,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 15,
+      "job": 15,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 15,
+      "job": 16,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 15,
+      "job": 17,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 16,
+      "job": 18,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 16,
+      "job": 19,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 16,
+      "job": 20,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 17,
+      "job": 21,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 17,
+      "job": 22,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 17,
+      "job": 23,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 18,
+      "job": 24,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 18,
+      "job": 25,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 18,
+      "job": 26,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 19,
+      "job": 27,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 19,
+      "job": 28,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 19,
+      "job": 29,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 20,
+      "job": 0,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 20,
+      "job": 1,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 20,
+      "job": 2,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 21,
+      "job": 3,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 21,
+      "job": 4,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 21,
+      "job": 5,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 22,
+      "job": 6,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 22,
+      "job": 7,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 22,
+      "job": 8,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 23,
+      "job": 9,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 23,
+      "job": 10,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 23,
+      "job": 11,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 24,
+      "job": 12,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 24,
+      "job": 13,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 24,
+      "job": 14,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 25,
+      "job": 15,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 25,
+      "job": 16,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 25,
+      "job": 17,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 26,
+      "job": 18,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 26,
+      "job": 19,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 26,
+      "job": 20,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 27,
+      "job": 21,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 27,
+      "job": 22,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 27,
+      "job": 23,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 28,
+      "job": 24,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 28,
+      "job": 25,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 28,
+      "job": 26,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 29,
+      "job": 27,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 29,
+      "job": 28,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 29,
+      "job": 29,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 30,
+      "job": 0,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 30,
+      "job": 1,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 30,
+      "job": 2,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 31,
+      "job": 3,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 31,
+      "job": 4,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 31,
+      "job": 5,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 32,
+      "job": 6,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 32,
+      "job": 7,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 32,
+      "job": 8,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 33,
+      "job": 9,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 33,
+      "job": 10,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 33,
+      "job": 11,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 34,
+      "job": 12,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 34,
+      "job": 13,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 34,
+      "job": 14,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 35,
+      "job": 15,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 35,
+      "job": 16,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 35,
+      "job": 17,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 36,
+      "job": 18,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 36,
+      "job": 19,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 36,
+      "job": 20,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 37,
+      "job": 21,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 37,
+      "job": 22,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 37,
+      "job": 23,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 38,
+      "job": 24,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 38,
+      "job": 25,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 38,
+      "job": 26,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 39,
+      "job": 27,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 39,
+      "job": 28,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 39,
+      "job": 29,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 40,
+      "job": 0,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 40,
+      "job": 1,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 40,
+      "job": 2,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 41,
+      "job": 3,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 41,
+      "job": 4,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 41,
+      "job": 5,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 42,
+      "job": 6,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 42,
+      "job": 7,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 42,
+      "job": 8,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 43,
+      "job": 9,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 43,
+      "job": 10,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 43,
+      "job": 11,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 44,
+      "job": 12,
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "candidate": 44,
+      "job": 13,
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 44,
+      "job": 14,
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 45,
+      "job": 15,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 45,
+      "job": 16,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 45,
+      "job": 17,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 46,
+      "job": 18,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 46,
+      "job": 19,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 46,
+      "job": 20,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 47,
+      "job": 21,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 47,
+      "job": 22,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 47,
+      "job": 23,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 48,
+      "job": 24,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 48,
+      "job": 25,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 48,
+      "job": 26,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 49,
+      "job": 27,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 49,
+      "job": 28,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "candidate": 49,
+      "job": 29,
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    }
+  ],
+  "holdout": [
+    {
+      "id": 0,
+      "group": "direct",
+      "text": "Built 3 samples using React.",
+      "jd": "Vacancy 0\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 1,
+      "group": "direct",
+      "text": "Built 4 samples using Angular.",
+      "jd": "Vacancy 1\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 2,
+      "group": "direct",
+      "text": "Built 5 samples using Looker.",
+      "jd": "Vacancy 2\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 3,
+      "group": "direct",
+      "text": "Built 6 samples using Kotlin.",
+      "jd": "Vacancy 3\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 4,
+      "group": "direct",
+      "text": "Built 7 samples using MySQL.",
+      "jd": "Vacancy 4\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 5,
+      "group": "direct",
+      "text": "Built 8 samples using Azure.",
+      "jd": "Vacancy 5\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 6,
+      "group": "direct",
+      "text": "Built 9 samples using Jira Service Management.",
+      "jd": "Vacancy 6\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 7,
+      "group": "direct",
+      "text": "Built 10 samples using Cypress.",
+      "jd": "Vacancy 7\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 8,
+      "group": "direct",
+      "text": "Built 11 samples using Figma.",
+      "jd": "Vacancy 8\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 9,
+      "group": "direct",
+      "text": "Built 12 samples using Power BI.",
+      "jd": "Vacancy 9\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 10,
+      "group": "direct",
+      "text": "Built 13 samples using React.",
+      "jd": "Vacancy 10\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 11,
+      "group": "direct",
+      "text": "Built 14 samples using Angular.",
+      "jd": "Vacancy 11\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 12,
+      "group": "direct",
+      "text": "Built 15 samples using Looker.",
+      "jd": "Vacancy 12\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 13,
+      "group": "direct",
+      "text": "Built 16 samples using Kotlin.",
+      "jd": "Vacancy 13\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 14,
+      "group": "direct",
+      "text": "Built 17 samples using MySQL.",
+      "jd": "Vacancy 14\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 15,
+      "group": "direct",
+      "text": "Built 18 samples using Azure.",
+      "jd": "Vacancy 15\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 16,
+      "group": "direct",
+      "text": "Built 19 samples using Jira Service Management.",
+      "jd": "Vacancy 16\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 17,
+      "group": "direct",
+      "text": "Built 20 samples using Cypress.",
+      "jd": "Vacancy 17\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 18,
+      "group": "direct",
+      "text": "Built 21 samples using Figma.",
+      "jd": "Vacancy 18\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 19,
+      "group": "direct",
+      "text": "Built 22 samples using Power BI.",
+      "jd": "Vacancy 19\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 20,
+      "group": "transferable",
+      "text": "Built 23 samples using Vue.",
+      "jd": "Vacancy 20\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 21,
+      "group": "transferable",
+      "text": "Built 24 samples using React.",
+      "jd": "Vacancy 21\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 22,
+      "group": "transferable",
+      "text": "Built 25 samples using Tableau.",
+      "jd": "Vacancy 22\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 23,
+      "group": "transferable",
+      "text": "Built 26 samples using Java.",
+      "jd": "Vacancy 23\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 24,
+      "group": "transferable",
+      "text": "Built 27 samples using PostgreSQL.",
+      "jd": "Vacancy 24\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 25,
+      "group": "transferable",
+      "text": "Built 28 samples using AWS.",
+      "jd": "Vacancy 25\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 26,
+      "group": "transferable",
+      "text": "Built 29 samples using Zendesk.",
+      "jd": "Vacancy 26\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 27,
+      "group": "transferable",
+      "text": "Built 30 samples using Playwright.",
+      "jd": "Vacancy 27\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 28,
+      "group": "transferable",
+      "text": "Built 31 samples using Sketch.",
+      "jd": "Vacancy 28\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 29,
+      "group": "transferable",
+      "text": "Built 32 samples using Looker.",
+      "jd": "Vacancy 29\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 30,
+      "group": "transferable",
+      "text": "Built 33 samples using Vue. Learning React.",
+      "jd": "Vacancy 30\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 31,
+      "group": "transferable",
+      "text": "Built 34 samples using React. Learning Angular.",
+      "jd": "Vacancy 31\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 32,
+      "group": "transferable",
+      "text": "Built 35 samples using Tableau. Learning Looker.",
+      "jd": "Vacancy 32\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 33,
+      "group": "transferable",
+      "text": "Built 36 samples using Java. Learning Kotlin.",
+      "jd": "Vacancy 33\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 34,
+      "group": "transferable",
+      "text": "Built 37 samples using PostgreSQL. Learning MySQL.",
+      "jd": "Vacancy 34\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 35,
+      "group": "transferable",
+      "text": "Built 38 samples using AWS. Learning Azure.",
+      "jd": "Vacancy 35\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 36,
+      "group": "transferable",
+      "text": "Built 39 samples using Zendesk. Learning Jira Service Management.",
+      "jd": "Vacancy 36\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 37,
+      "group": "transferable",
+      "text": "Built 40 samples using Playwright. Learning Cypress.",
+      "jd": "Vacancy 37\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 38,
+      "group": "transferable",
+      "text": "Built 41 samples using Sketch. Learning Figma.",
+      "jd": "Vacancy 38\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 39,
+      "group": "transferable",
+      "text": "Built 42 samples using Looker. Learning Power BI.",
+      "jd": "Vacancy 39\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 40,
+      "group": "transferable",
+      "text": "Built 43 samples using Vue.",
+      "jd": "Vacancy 40\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 41,
+      "group": "transferable",
+      "text": "Built 44 samples using React.",
+      "jd": "Vacancy 41\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 42,
+      "group": "transferable",
+      "text": "Built 45 samples using Tableau.",
+      "jd": "Vacancy 42\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 43,
+      "group": "transferable",
+      "text": "Built 46 samples using Java.",
+      "jd": "Vacancy 43\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 44,
+      "group": "transferable",
+      "text": "Built 47 samples using PostgreSQL.",
+      "jd": "Vacancy 44\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 45,
+      "group": "transferable",
+      "text": "Built 48 samples using AWS.",
+      "jd": "Vacancy 45\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 46,
+      "group": "transferable",
+      "text": "Built 49 samples using Zendesk.",
+      "jd": "Vacancy 46\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 47,
+      "group": "transferable",
+      "text": "Built 50 samples using Playwright.",
+      "jd": "Vacancy 47\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 48,
+      "group": "transferable",
+      "text": "Built 51 samples using Sketch.",
+      "jd": "Vacancy 48\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 49,
+      "group": "transferable",
+      "text": "Built 52 samples using Looker.",
+      "jd": "Vacancy 49\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 50,
+      "group": "mismatch",
+      "text": "Built 53 samples using ceramics.",
+      "jd": "Vacancy 50\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 51,
+      "group": "mismatch",
+      "text": "Built 54 samples using ceramics.",
+      "jd": "Vacancy 51\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 52,
+      "group": "mismatch",
+      "text": "Built 55 samples using ceramics.",
+      "jd": "Vacancy 52\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 53,
+      "group": "mismatch",
+      "text": "Built 56 samples using ceramics.",
+      "jd": "Vacancy 53\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 54,
+      "group": "mismatch",
+      "text": "Built 57 samples using ceramics.",
+      "jd": "Vacancy 54\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 55,
+      "group": "mismatch",
+      "text": "Built 58 samples using ceramics.",
+      "jd": "Vacancy 55\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 56,
+      "group": "mismatch",
+      "text": "Built 59 samples using ceramics.",
+      "jd": "Vacancy 56\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 57,
+      "group": "mismatch",
+      "text": "Built 60 samples using ceramics.",
+      "jd": "Vacancy 57\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 58,
+      "group": "mismatch",
+      "text": "Built 61 samples using ceramics.",
+      "jd": "Vacancy 58\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 59,
+      "group": "mismatch",
+      "text": "Built 62 samples using ceramics.",
+      "jd": "Vacancy 59\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 60,
+      "group": "mismatch",
+      "text": "Built 63 samples using ceramics. No experience with React.",
+      "jd": "Vacancy 60\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 61,
+      "group": "mismatch",
+      "text": "Built 64 samples using ceramics. No experience with Angular.",
+      "jd": "Vacancy 61\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 62,
+      "group": "mismatch",
+      "text": "Built 65 samples using ceramics. No experience with Looker.",
+      "jd": "Vacancy 62\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 63,
+      "group": "mismatch",
+      "text": "Built 66 samples using ceramics. No experience with Kotlin.",
+      "jd": "Vacancy 63\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 64,
+      "group": "mismatch",
+      "text": "Built 67 samples using ceramics. No experience with MySQL.",
+      "jd": "Vacancy 64\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 65,
+      "group": "mismatch",
+      "text": "Built 68 samples using ceramics. No experience with Azure.",
+      "jd": "Vacancy 65\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 66,
+      "group": "mismatch",
+      "text": "Built 69 samples using ceramics. No experience with Jira Service Management.",
+      "jd": "Vacancy 66\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 67,
+      "group": "mismatch",
+      "text": "Built 70 samples using ceramics. No experience with Cypress.",
+      "jd": "Vacancy 67\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 68,
+      "group": "mismatch",
+      "text": "Built 71 samples using ceramics. No experience with Figma.",
+      "jd": "Vacancy 68\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 69,
+      "group": "mismatch",
+      "text": "Built 72 samples using ceramics. No experience with Power BI.",
+      "jd": "Vacancy 69\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 70,
+      "group": "conflict",
+      "text": "Built 73 samples using React.",
+      "jd": "Vacancy 70\nRequired: React\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 71,
+      "group": "conflict",
+      "text": "Built 74 samples using Angular.",
+      "jd": "Vacancy 71\nRequired: Angular\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 72,
+      "group": "conflict",
+      "text": "Built 75 samples using Looker.",
+      "jd": "Vacancy 72\nRequired: Looker\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 73,
+      "group": "conflict",
+      "text": "Built 76 samples using Kotlin.",
+      "jd": "Vacancy 73\nRequired: Kotlin\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 74,
+      "group": "conflict",
+      "text": "Built 77 samples using MySQL.",
+      "jd": "Vacancy 74\nRequired: MySQL\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 75,
+      "group": "conflict",
+      "text": "Built 78 samples using Azure.",
+      "jd": "Vacancy 75\nRequired: Azure\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 76,
+      "group": "conflict",
+      "text": "Built 79 samples using Jira Service Management.",
+      "jd": "Vacancy 76\nRequired: Jira Service Management\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 77,
+      "group": "conflict",
+      "text": "Built 80 samples using Cypress.",
+      "jd": "Vacancy 77\nRequired: Cypress\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 78,
+      "group": "conflict",
+      "text": "Built 81 samples using Figma.",
+      "jd": "Vacancy 78\nRequired: Figma\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 79,
+      "group": "conflict",
+      "text": "Built 82 samples using Power BI.",
+      "jd": "Vacancy 79\nRequired: Power BI\nFreshers only. Minimum 4 years required.",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "direct",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": 80,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 80\nRequired: React",
+      "mandatory": [
+        "React"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 81,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 81\nRequired: Angular",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 82,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 82\nRequired: Looker",
+      "mandatory": [
+        "Looker"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 83,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 83\nRequired: Kotlin",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 84,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 84\nRequired: MySQL",
+      "mandatory": [
+        "MySQL"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 85,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 85\nRequired: Azure",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 86,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 86\nRequired: Jira Service Management",
+      "mandatory": [
+        "Jira Service Management"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 87,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 87\nRequired: Cypress",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 88,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 88\nRequired: Figma",
+      "mandatory": [
+        "Figma"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 89,
+      "group": "empty",
+      "text": "",
+      "jd": "Vacancy 89\nRequired: Power BI",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "insufficient_information",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": 90,
+      "group": "compound",
+      "text": "Built 93 samples using React.",
+      "jd": "Vacancy 90\nRequired: React and Docker",
+      "mandatory": [
+        "React",
+        "Docker"
+      ],
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": 91,
+      "group": "compound",
+      "text": "Built 94 samples using Angular.",
+      "jd": "Vacancy 91\nRequired: Angular or Docker",
+      "mandatory": [
+        "Angular"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 92,
+      "group": "compound",
+      "text": "Built 95 samples using Looker.",
+      "jd": "Vacancy 92\nRequired: Looker and Docker",
+      "mandatory": [
+        "Looker",
+        "Docker"
+      ],
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": 93,
+      "group": "compound",
+      "text": "Built 96 samples using Kotlin.",
+      "jd": "Vacancy 93\nRequired: Kotlin or Docker",
+      "mandatory": [
+        "Kotlin"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 94,
+      "group": "compound",
+      "text": "Built 97 samples using MySQL.",
+      "jd": "Vacancy 94\nRequired: MySQL and Docker",
+      "mandatory": [
+        "MySQL",
+        "Docker"
+      ],
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": 95,
+      "group": "compound",
+      "text": "Built 98 samples using Azure.",
+      "jd": "Vacancy 95\nRequired: Azure or Docker",
+      "mandatory": [
+        "Azure"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 96,
+      "group": "compound",
+      "text": "Built 99 samples using Jira Service Management.",
+      "jd": "Vacancy 96\nRequired: Jira Service Management and Docker",
+      "mandatory": [
+        "Jira Service Management",
+        "Docker"
+      ],
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": 97,
+      "group": "compound",
+      "text": "Built 100 samples using Cypress.",
+      "jd": "Vacancy 97\nRequired: Cypress or Docker",
+      "mandatory": [
+        "Cypress"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    },
+    {
+      "id": 98,
+      "group": "compound",
+      "text": "Built 101 samples using Figma.",
+      "jd": "Vacancy 98\nRequired: Figma and Docker",
+      "mandatory": [
+        "Figma",
+        "Docker"
+      ],
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": 99,
+      "group": "compound",
+      "text": "Built 102 samples using Power BI.",
+      "jd": "Vacancy 99\nRequired: Power BI or Docker",
+      "mandatory": [
+        "Power BI"
+      ],
+      "strategy": "direct",
+      "eligibility": "supported"
+    }
+  ],
+  "reviewed": [
+    {
+      "id": "gt-022",
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": "gt-024",
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-029",
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-071",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-072",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-074",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-075",
+      "strategy": "mismatch",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": "gt-078",
+      "strategy": "transferable",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": "gt-079",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-080",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-081",
+      "strategy": "direct",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-082",
+      "strategy": "transferable",
+      "eligibility": "conflicting_requirements"
+    },
+    {
+      "id": "gt-084",
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": "gt-089",
+      "strategy": "transferable",
+      "eligibility": "needs_confirmation"
+    },
+    {
+      "id": "gt-093",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    },
+    {
+      "id": "gt-094",
+      "strategy": "transferable",
+      "eligibility": "partially_supported"
+    }
+  ]
+}

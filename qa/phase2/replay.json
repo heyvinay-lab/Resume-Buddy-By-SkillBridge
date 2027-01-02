@@ -1,0 +1,62 @@
+[
+  {
+    "id": "R1",
+    "provider": "gemini",
+    "rejected": [
+      {
+        "field": "summary",
+        "proposedText": "Independent project completed with hands-on experience in SQL database queries and structured documentation for team review.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      },
+      {
+        "field": "project:00000000-0000-4000-8000-000000000001#0",
+        "proposedText": "Reconciled warehouse inventory counts using SQL and documented the data analysis process for formal team review.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      }
+    ],
+    "summary": "Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.",
+    "bullets": [
+      "Reconciled warehouse counts using SQL. Documented the work for team review."
+    ]
+  },
+  {
+    "id": "R1",
+    "provider": "groq",
+    "rejected": [
+      {
+        "field": "summary",
+        "proposedText": "Completed an independent project reconciling warehouse inventory counts with SQL and documenting the process for team review.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      },
+      {
+        "field": "project:00000000-0000-4000-8000-000000000001#0",
+        "proposedText": "Reconciled warehouse inventory counts with SQL and documented procedures for team review.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      }
+    ],
+    "summary": "Completed a project. Reconciled warehouse counts using SQL. Documented the work for team review.",
+    "bullets": [
+      "Reconciled warehouse counts using SQL. Documented the work for team review."
+    ]
+  },
+  {
+    "id": "R11",
+    "provider": "groq",
+    "rejected": [
+      {
+        "field": "summary",
+        "proposedText": "Delivered an independent data visualization project, creating interactive Tableau dashboards for end‑user insights.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      },
+      {
+        "field": "project:00000000-0000-4000-8000-000000000011#0",
+        "proposedText": "Developed interactive Tableau dashboards.",
+        "reason": "Proposed wording introduced unverified skills, facts, or role inflation beyond candidate evidence."
+      }
+    ],
+    "summary": "Completed a project. Built dashboards in Tableau.",
+    "bullets": [
+      "Built dashboards in Tableau."
+    ]
+  }
+]

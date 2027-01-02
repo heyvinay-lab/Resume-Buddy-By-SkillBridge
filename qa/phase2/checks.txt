@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/vinay/Downloads/Resume Buddy By SkillBridge
+
+
+ Test Files  2 passed (2)
+      Tests  9 passed | 1 skipped (10)
+   Start at  18:43:46
+   Duration  1.10s (import 51%, tests 31%, transform 17%, worker 1%)
+

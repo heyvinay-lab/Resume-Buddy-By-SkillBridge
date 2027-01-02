@@ -1,0 +1,75 @@
+[
+  {
+    "fact": "Rust",
+    "need": "Rust",
+    "expected": "direct",
+    "actual": "direct",
+    "requirements": [
+      "DIRECT_MATCH"
+    ]
+  },
+  {
+    "fact": "FastAPI",
+    "need": "FastAPI",
+    "expected": "direct",
+    "actual": "direct",
+    "requirements": [
+      "DIRECT_MATCH"
+    ]
+  },
+  {
+    "fact": "Django",
+    "need": "Django",
+    "expected": "direct",
+    "actual": "direct",
+    "requirements": [
+      "DIRECT_MATCH"
+    ]
+  },
+  {
+    "fact": "Vue",
+    "need": "Angular",
+    "expected": "transferable",
+    "actual": "transferable",
+    "requirements": [
+      "TRANSFERABLE"
+    ]
+  },
+  {
+    "fact": "Looker",
+    "need": "Tableau",
+    "expected": "transferable",
+    "actual": "transferable",
+    "requirements": [
+      "TRANSFERABLE"
+    ]
+  },
+  {
+    "fact": "Knitting",
+    "need": "ICU nursing license",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "requirements": [
+      "UNVERIFIED",
+      "UNVERIFIED"
+    ]
+  },
+  {
+    "fact": "Bookbinding",
+    "need": "Voice BPO",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "requirements": [
+      "UNVERIFIED"
+    ]
+  },
+  {
+    "fact": "Illustration",
+    "need": "Freight dispatch",
+    "expected": "mismatch",
+    "actual": "mismatch",
+    "requirements": [
+      "UNVERIFIED"
+    ]
+  }
+]

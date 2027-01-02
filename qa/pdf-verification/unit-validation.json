@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-12-24T05:56:27.210Z",
+  "records": [
+    {
+      "id": "UPLOAD-01",
+      "description": "All 7 unsafe/corrupt/scanned file checks reject deterministically",
+      "passed": true,
+      "detail": "415/413/422/400 confirmed"
+    },
+    {
+      "id": "FILENAME-01",
+      "description": "Filename sanitization strips traversal & HTML symbols",
+      "passed": true,
+      "detail": {
+        "name1": "etc_passwd_script_alert1_script_Backend_Dev_Resume",
+        "name2": "Jordan_Avery_Resume"
+      }
+    },
+    {
+      "id": "DOCX-ALL-23-FIXTURES",
+      "description": "All 23 section/Unicode/stress fixtures export to valid DOCX and round-trip extract cleanly",
+      "passed": true,
+      "detail": [
+        {
+          "id": "SUMMARY-001",
+          "bytes": 10711,
+          "extractedChars": 441,
+          "preservedName": true
+        },
+        {
+          "id": "SUMMARY-002",
+          "bytes": 10850,
+          "extractedChars": 643,
+          "preservedName": true
+        },
+        {
+          "id": "SUMMARY-003",
+          "bytes": 10644,
+          "extractedChars": 376,
+          "preservedName": true
+        },
+        {
+          "id": "EXPERIENCE-001",
+          "bytes": 10927,
+          "extractedChars": 686,
+          "preservedName": true
+        },
+        {
+          "id": "EXPERIENCE-002",
+          "bytes": 11040,
+          "extractedChars": 1426,
+          "preservedName": true
+        },
+        {
+          "id": "EXPERIENCE-003",
+          "bytes": 10971,
+          "extractedChars": 738,
+          "preservedName": true
+        },
+        {
+          "id": "EXPERIENCE-004",
+          "bytes": 10821,
+          "extractedChars": 559,
+          "preservedName": true
+        },
+        {
+          "id": "EXPERIENCE-005",
+          "bytes": 10943,
+          "extractedChars": 640,
+          "preservedName": true
+        },
+        {
+          "id": "EDUCATION-001",
+          "bytes": 10729,
+          "extractedChars": 462,
+          "preservedName": true
+        },
+        {
+          "id": "EDUCATION-002",
+          "bytes": 10650,
+          "extractedChars": 419,
+          "preservedName": true
+        },
+        {
+          "id": "EDUCATION-003",
+          "bytes": 10743,
+          "extractedChars": 554,
+          "preservedName": true
+        },
+        {
+          "id": "SKILLS-001",
+          "bytes": 10720,
+          "extractedChars": 462,
+          "preservedName": true
+        },
+        {
+          "id": "SKILLS-002",
+          "bytes": 10868,
+          "extractedChars": 627,
+          "preservedName": true
+        },
+        {
+          "id": "SKILLS-003",
+          "bytes": 10863,
+          "extractedChars": 1700,
+          "preservedName": true
+        },
+        {
+          "id": "PROJECTS-001",
+          "bytes": 11009,
+          "extractedChars": 661,
+          "preservedName": true
+        },
+        {
+          "id": "PROJECTS-002",
+          "bytes": 10894,
+          "extractedChars": 896,
+          "preservedName": true
+        },
+        {
+          "id": "PROJECTS-003",
+          "bytes": 11043,
+          "extractedChars": 763,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-001",
+          "bytes": 10473,
+          "extractedChars": 344,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-002",
+          "bytes": 10937,
+          "extractedChars": 682,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-003",
+          "bytes": 11017,
+          "extractedChars": 748,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-004",
+          "bytes": 10724,
+          "extractedChars": 462,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-005",
+          "bytes": 10875,
+          "extractedChars": 502,
+          "preservedName": true
+        },
+        {
+          "id": "CERTIFICATION-006",
+          "bytes": 11698,
+          "extractedChars": 4402,
+          "preservedName": true
+        }
+      ]
+    },
+    {
+      "id": "PDF-VALIDATOR-01",
+      "description": "Post-export validator cleanly separates scanned vs selectable A4 PDFs",
+      "passed": true,
+      "detail": {
+        "scannedScore": 0,
+        "cleanScore": 93
+      }
+    }
+  ]
+}

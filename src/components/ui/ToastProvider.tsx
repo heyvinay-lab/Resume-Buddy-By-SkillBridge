@@ -45,7 +45,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
       setToasts((prev) => [
-        ...prev.slice(-3),
+        ...prev.filter((item) => item.message !== message).slice(-2),
         { id, type, message, durationMs, actionLabel, onAction },
       ]);
 
@@ -63,7 +63,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:bottom-5 sm:w-full sm:max-w-sm print:hidden"
+        className="pointer-events-none fixed inset-x-4 bottom-24 z-50 flex flex-col gap-2 sm:inset-x-auto sm:right-4 sm:bottom-20 sm:w-full sm:max-w-sm print:hidden"
       >
         {toasts.map((toast) => {
           const styles =
@@ -84,7 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               ) : toast.type === "success" ? (
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
               ) : (
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent dark:text-purple-300" />
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent dark:text-emerald-300" />
               )}
               <div className="flex-1 space-y-1">
                 <p className="text-xs leading-relaxed font-medium">
@@ -107,7 +107,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 type="button"
                 onClick={() => dismissToast(toast.id)}
                 aria-label="Dismiss notification"
-                className="rounded p-0.5 opacity-60 transition hover:opacity-100"
+                className="-m-1.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg opacity-70 transition hover:bg-black/5 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current/40 sm:h-8 sm:w-8 dark:hover:bg-white/10"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -117,6 +117,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       </div>
     </ToastContext.Provider>
   );
+}
+
+export function useOptionalToast(): ToastContextValue | null {
+  return useContext(ToastContext);
 }
 
 export function useToast(): ToastContextValue {

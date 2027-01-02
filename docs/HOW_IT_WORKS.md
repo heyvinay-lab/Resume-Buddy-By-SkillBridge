@@ -4,15 +4,15 @@
 
 Firebase supplies identity and token revocation checks. App Router API handlers validate signed ID tokens before using the Supabase server client. Ownership follows the Firebase UID. RLS and database grants deny direct anonymous and authenticated Supabase access to application tables.
 
-Anonymous users can create and save private drafts immediately. Linking an unused Google or email credential keeps the same UID. A collision uses a second Firebase session to prove ownership of the existing account and transfers guest data in one database transaction. Destination profile fields take priority. The guest is retired after transfer. Account deletion cascades through application data and resumes, revokes public links, and retries Firebase deletion when a provider call fails.
+Authenticated members sign in with Google (including Google One Tap) or email and password to store a private career profile and independent resumes. Account deletion cascades through application data and resumes, revokes public links, and retries Firebase deletion when a provider call fails.
 
 ## Career profile and documents
 
-The career profile maintains reusable facts. Each resume persists a document snapshot with its own editing history, template, layout, and optional job context. Undo and redo operate in an editor session. Saves include the last known revision to prevent overwriting another tab's changes. Import accepts selectable PDFs, Word DOCX files, and pasted text. The parser validates sizes and formats, sends the extracted source to the AI provider, and checks extracted facts against that source.
+The career profile maintains reusable facts across 12 sections. Each resume persists a document snapshot with its own editing history, layout settings, and optional job context. Undo and redo operate in an editor session. Saves include the last known revision to prevent overwriting another tab's changes. Import accepts selectable PDFs, Word DOCX files up to 4 MiB, and pasted text. The parser validates sizes and formats, sends the extracted source to the AI provider, and checks extracted facts against that source.
 
 ## Templates and sharing
 
-The editor and public view use the same A4 renderer. Choose an eight-template gallery, adjust typography and spacing, and save a selectable PDF from the browser print dialog. Long content flows across A4 print pages.
+The editor and public view use the same canonical Portfolio Classic A4 renderer. Adjust Smart Auto Fit, Compact Fit, or Manual typography and spacing, switch A4/US Letter paper sizes, and save a selectable PDF from the browser print dialog or download an editable `.docx`. Long content flows cleanly across multi-page A4 print outputs.
 
 A permanent account can publish a fixed version or a live link to an individual draft. The default public projection includes the visible resume and display name. Owners choose additional contact fields. Review free text before publishing because details typed directly into an experience description or summary remain visible. Fixed versions retain the published document until republished. A privacy setting can narrow a fixed snapshot immediately. Republish the latest version to add fields to a fixed snapshot that previously excluded them.
 

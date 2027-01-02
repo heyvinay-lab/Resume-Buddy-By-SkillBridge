@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { AuthCard } from "@/components/auth/AuthCard";
-import { AuthProvider, useAuth } from "@/components/auth/AuthProvider";
+import { AuthProvider, useAuth, useOptionalAuth } from "@/components/auth/AuthProvider";
+import { BrandLoader } from "@/components/ui/BrandLoader";
 import { MotionRoot } from "@/components/ui/MotionPrimitives";
 import { ToastProvider } from "@/components/ui/ToastProvider";
 import { resolvePostAuthDestination } from "@/lib/auth/resolve-post-auth-client";
@@ -28,12 +29,12 @@ function WorkspaceAccess() {
 
   if (routing) {
     return (
-      <div
-        role="status"
-        className="flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-3xl border border-border/90 bg-surface/95 p-6 text-center shadow-lg shadow-black/5 dark:border-white/[0.09] dark:shadow-black/30"
-      >
-        <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-accent" />
-        <p className="text-sm font-semibold text-ink">Opening your Resume Studio…</p>
+      <div className="flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-border/90 bg-surface/95 p-6 text-center shadow-lg shadow-black/5 dark:border-white/[0.09] dark:shadow-black/30">
+        <BrandLoader
+          variant="card"
+          size={30}
+          label="Opening your Resume Studio…"
+        />
       </div>
     );
   }
@@ -52,12 +53,12 @@ function WorkspaceAccess() {
         {user && (
           <CheckCircle2
             aria-hidden="true"
-            className="mt-0.5 size-5 shrink-0 text-accent dark:text-purple-300"
+            className="mt-0.5 size-5 shrink-0 text-accent dark:text-emerald-300"
           />
         )}
         <div>
           <h2 className="font-display text-2xl font-bold tracking-tight">
-            {user ? "Welcome back" : "Your Resume Buddy workspace"}
+            {user ? "Your workspace is ready" : "Your Resume Buddy workspace"}
           </h2>
           <p className="mt-1 text-sm leading-6 text-ink-muted">
             Access your career profile, tailored resumes, and shared links.
@@ -76,6 +77,11 @@ function WorkspaceAccess() {
 }
 
 export function LandingAccess() {
+  const existingAuth = useOptionalAuth();
+  if (existingAuth) {
+    return <WorkspaceAccess />;
+  }
+
   return (
     <MotionRoot>
       <ToastProvider>

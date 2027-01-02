@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-12-24T05:56:27.040Z",
+  "metamorphicResults": [
+    {
+      "id": "INV-01",
+      "name": "Bullet order invariance",
+      "passed": true,
+      "detail": {
+        "s1": 85,
+        "s2": 85
+      }
+    },
+    {
+      "id": "INV-02",
+      "name": "Entry order invariance for experience",
+      "passed": true,
+      "detail": {
+        "m1": 42,
+        "m2": 42
+      }
+    },
+    {
+      "id": "INV-03",
+      "name": "Unrelated achievement monotonicity",
+      "passed": true,
+      "detail": {
+        "before": 85,
+        "after": 85
+      }
+    },
+    {
+      "id": "INV-04/05",
+      "name": "Spacing & paper independence",
+      "passed": true,
+      "detail": {
+        "a": 97,
+        "c": 97
+      }
+    },
+    {
+      "id": "INV-06",
+      "name": "Hidden section excludes evidence",
+      "passed": true,
+      "detail": {
+        "vis": 85,
+        "hid": 61
+      }
+    },
+    {
+      "id": "INV-07",
+      "name": "Satisfied skill monotonicity",
+      "passed": true,
+      "detail": {
+        "before": 85,
+        "after": 96
+      }
+    },
+    {
+      "id": "INV-08",
+      "name": "Duplicate role idempotency on elapsed months",
+      "passed": true,
+      "detail": {
+        "mBase": 42,
+        "mDup": 42
+      }
+    },
+    {
+      "id": "INV-09",
+      "name": "Date format canonical equivalence",
+      "passed": true,
+      "detail": {
+        "mNamed": 24,
+        "mIso": 24,
+        "mFull": 24
+      }
+    },
+    {
+      "id": "INV-10..15",
+      "name": "Publication redaction, hidden invariance, contradictions",
+      "passed": true,
+      "detail": {
+        "e1": 24,
+        "contradictions": 2
+      }
+    }
+  ],
+  "propertyStats": {
+    "seed": 20261222,
+    "totalCasesRun": 1200,
+    "passedCases": 1200,
+    "failures": []
+  }
+}

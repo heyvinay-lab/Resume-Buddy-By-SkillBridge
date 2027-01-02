@@ -1,0 +1,109 @@
+{
+  "project": "Resume Buddy By SkillBridge",
+  "generated_at": "2026-12-22T18:59:18",
+  "total_files": 1075,
+  "total_size": "26.01 MB",
+  "total_code_lines": 155120,
+  "git": {
+    "branch": "performance/resume-buddy-optimization",
+    "commit": "f4fdbb2",
+    "working_tree_summary": "121 files changed, 12762 insertions(+), 9197 deletions(-)",
+    "staged_summary": ""
+  },
+  "extensions": {
+    ".tsx": 332,
+    ".ts": 326,
+    ".jpg": 148,
+    ".md": 117,
+    ".png": 57,
+    ".json": 39,
+    ".pdf": 16,
+    ".sql": 10,
+    ".mjs": 9,
+    ".txt": 5,
+    ".mts": 4,
+    ".css": 4,
+    ".sh": 3,
+    "[none]": 3,
+    ".yml": 1,
+    ".tsbuildinfo": 1
+  },
+  "lines_by_extension": {
+    ".ts": 79816,
+    ".tsx": 71242,
+    ".css": 1908,
+    ".mjs": 1106,
+    ".sql": 753,
+    ".sh": 239,
+    ".mts": 56,
+    ".yml": 0,
+    ".md": 0,
+    ".jpg": 0,
+    ".json": 0,
+    ".pdf": 0,
+    ".png": 0,
+    ".txt": 0,
+    "[none]": 0,
+    ".tsbuildinfo": 0
+  },
+  "folders": {
+    ".github": {
+      "files": 1,
+      "bytes": 2465,
+      "lines": 0
+    },
+    "docs": {
+      "files": 306,
+      "bytes": 17746830,
+      "lines": 0
+    },
+    "qa": {
+      "files": 389,
+      "bytes": 5609049,
+      "lines": 70453
+    },
+    "src": {
+      "files": 300,
+      "bytes": 2379623,
+      "lines": 64621
+    },
+    "supabase": {
+      "files": 10,
+      "bytes": 32114,
+      "lines": 753
+    },
+    "tests": {
+      "files": 48,
+      "bytes": 729606,
+      "lines": 19136
+    },
+    "[root]": {
+      "files": 21,
+      "bytes": 770903,
+      "lines": 157
+    }
+  },
+  "category_counts": {
+    "Next.js Pages": 40,
+    "API Routes": 30,
+    "Layouts": 4,
+    "Components": 304,
+    "Hooks": 24,
+    "Services": 36,
+    "Utilities": 131,
+    "Database": 16,
+    "Migrations": 10,
+    "Authentication": 104,
+    "AI and LLM": 77,
+    "ATS and Matching": 53,
+    "PDF and Export": 72,
+    "Styling": 4,
+    "Testing": 442,
+    "Documentation": 117,
+    "Configuration": 53,
+    "Agent Instructions": 0,
+    "CI and Deployment": 2,
+    "Static Assets": 205
+  },
+  "scan_errors": []
+}

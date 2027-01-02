@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ClassicAtsTemplate } from "@/components/templates/ClassicAtsTemplate";
-import { PortfolioV1Template } from "@/components/templates/PortfolioV1Template";
-import { StructuredTemplate } from "@/components/templates/StructuredTemplate";
+import { DiffStudioPanel } from "@/components/resumes/DiffStudioPanel";
+import { PortfolioClassicTemplate } from "@/components/templates/PortfolioClassicTemplate";
+import { ResumeRenderer } from "@/components/templates/ResumeRenderer";
 import { ResumeLayoutSchema } from "@/lib/ai/schemas";
 import {
   A4_PAGE_BREAK_THRESHOLD_PX,
@@ -12,6 +12,7 @@ import {
   A4_TARGET_MIN_PX,
   FONT_SCALE_FLOOR,
   FONT_SCALE_MAX,
+  PAPER_DIMENSIONS,
   countExpectedSections,
   solveSmartAutoFit,
 } from "@/lib/resume/auto-fit";
@@ -21,6 +22,10 @@ import {
   newResumeEntry,
   resetFormattingLayout,
 } from "@/lib/resume/document";
+import {
+  getVisibleCustomSections,
+  getVisibleSectionEntries,
+} from "@/lib/resume/sections";
 import {
   buildLayoutCustomizationPatch,
   buildResetFormattingPatch,
@@ -238,7 +243,7 @@ describe("Smart A4 Auto Fit Engine", () => {
     });
     const result = solveSmartAutoFit(el, {
       spacingMode: "auto",
-      templateId: "portfolio-v1",
+      templateId: "classic",
     });
 
     expect(result.pageCount).toBe(1);
@@ -298,7 +303,7 @@ describe("Smart A4 Auto Fit Engine", () => {
     expect(reset.hidden_sections).toEqual(["certifications"]);
   });
 
-  it("renders all 8 templates cleanly with hidden sections and long uninterrupted URLs", () => {
+  it("renders PortfolioClassicTemplate and ResumeRenderer cleanly with hidden sections, long URLs, and legacy ID mapping", () => {
     const customContent = {
       ...emptyResume("Taylor Engineer"),
       contact: {
@@ -329,50 +334,39 @@ describe("Smart A4 Auto Fit Engine", () => {
       },
     };
 
-    expect(countExpectedSections(customContent, "portfolio-v1", true)).toBe(7);
+    expect(countExpectedSections(customContent, "classic", true)).toBe(7);
 
     const portfolioHtml = renderToStaticMarkup(
-      createElement(PortfolioV1Template, {
+      createElement(PortfolioClassicTemplate, {
         content: customContent,
         spacingMode: "auto",
       })
     );
     expect(portfolioHtml).toContain("Taylor Engineer");
-    expect(portfolioHtml).toContain('data-template="portfolio-v1"');
+    expect(portfolioHtml).toContain('data-template="classic"');
     expect(portfolioHtml).toContain("resume-page-sheet");
     expect(portfolioHtml).toContain("resume-content-measure");
     expect(portfolioHtml).not.toMatch(/\b(sm|md|lg|xl):/);
     expect(portfolioHtml).not.toContain("Hidden Cert Secret Title");
 
-    const classicHtml = renderToStaticMarkup(
-      createElement(ClassicAtsTemplate, {
-        content: customContent,
-        spacingMode: "auto",
-      })
-    );
-    expect(classicHtml).toContain("Taylor Engineer");
-    expect(classicHtml).toContain('data-template="classic-ats"');
-    expect(classicHtml).toContain("resume-page-sheet");
-    expect(classicHtml).toContain("resume-content-measure");
-    expect(classicHtml).not.toMatch(/\b(sm|md|lg|xl):/);
-    expect(classicHtml).not.toContain("Hidden Cert Secret Title");
-
-    for (const templateId of RESUME_TEMPLATE_IDS) {
-      const flowHtml = renderToStaticMarkup(
-        createElement(StructuredTemplate, {
+    for (const legacyId of ["portfolio-v1", "classic-ats", "technical"] as const) {
+      const mappedHtml = renderToStaticMarkup(
+        createElement(ResumeRenderer, {
           content: customContent,
-          templateId,
+          templateId: legacyId,
           spacingMode: "auto",
           interactiveLinks: false,
         })
       );
-      expect(flowHtml).toContain(`data-template="${templateId}"`);
-      expect(flowHtml).toContain("resume-page-sheet");
-      expect(flowHtml).toContain("resume-content-measure");
-      expect(flowHtml).toContain("Taylor Engineer");
-      expect(flowHtml).not.toMatch(/\b(sm|md|lg|xl):/);
-      expect(flowHtml).not.toContain("Hidden Cert Secret Title");
+      expect(mappedHtml).toContain('data-template="classic"');
+      expect(mappedHtml).toContain("resume-page-sheet");
+      expect(mappedHtml).toContain("resume-content-measure");
+      expect(mappedHtml).toContain("Taylor Engineer");
+      expect(mappedHtml).not.toMatch(/\b(sm|md|lg|xl):/);
+      expect(mappedHtml).not.toContain("Hidden Cert Secret Title");
     }
+
+    expect(RESUME_TEMPLATE_IDS).toEqual(["classic"]);
   });
 
   it("preserves Smart Auto Fit and Compact modes across Postgres spacing_mode fallback via layout.fit_mode", () => {
@@ -380,7 +374,7 @@ describe("Smart A4 Auto Fit Engine", () => {
       id: "00000000-0000-4000-8000-000000000099",
       user_id: "user-1",
       title: "Portfolio",
-      template_id: "portfolio-v1",
+      template_id: "classic",
       spacing_mode: "standard",
       revision: 3,
       tailored_content: { ...emptyResume("Vinay Kumar") },
@@ -429,5 +423,120 @@ describe("Smart A4 Auto Fit Engine", () => {
         tailored_content: manualPatch.tailored_content ?? base.tailored_content,
       }).spacing_mode
     ).toBe("standard");
+  });
+
+  it("FIT-01 & ARCH-01: unifies single-page ceilings, caps 2-column compression gaps, disables empty Accept pending, and preserves section visibility parity", () => {
+    expect(A4_SAFE_SINGLE_MAX_PX).toBe(1112);
+    expect(PAPER_DIMENSIONS.letter.safeSingleMaxPx).toBe(1046);
+
+    // Mock compressed 2-column layout where right column is shorter: right gap must stay tight (<= 22px)
+    const vars = new Map<string, string>();
+    const makeCol = (baseH: number, sectionsCount: number) => ({
+      getBoundingClientRect: () => {
+        const lh = Number.parseFloat(vars.get("--rb-line-height") ?? "1.42");
+        const col2 = Number.parseFloat(vars.get("--rb-col2-gap") ?? vars.get("--rb-section-gap") ?? "16");
+        const gapDelta = sectionsCount === 3 ? (col2 - 16) * 2 : 0;
+        return { height: Math.round(baseH * (lh / 1.42)) + gapDelta };
+      },
+      querySelectorAll: () => Array.from({ length: sectionsCount }),
+    });
+    const leftCol = makeCol(1165, 3);
+    const rightCol = makeCol(820, 3);
+    const mockSheet = {
+      scrollWidth: 794,
+      offsetHeight: 1122,
+      get scrollHeight() {
+        const fs = Number.parseFloat(vars.get("--rb-font-scale") ?? "1");
+        const lh = Number.parseFloat(vars.get("--rb-line-height") ?? "1.42");
+        const pad = Number.parseFloat(vars.get("--rb-page-pad-y") ?? "32");
+        const h = Math.max(leftCol.getBoundingClientRect().height, rightCol.getBoundingClientRect().height);
+        return Math.round((86 + h) * fs + (lh - 1.42) * 140 + pad * 2);
+      },
+      style: {
+        setProperty(name: string, val: string) {
+          vars.set(name, val);
+        },
+        removeProperty(name: string) {
+          vars.delete(name);
+        },
+      },
+      querySelector(sel: string) {
+        if (sel === ".resume-content-measure") return mockSheet;
+        if (sel === '[data-rb-col="left"]') return leftCol;
+        if (sel === '[data-rb-col="right"]') return rightCol;
+        return null;
+      },
+      querySelectorAll() {
+        return Array.from({ length: 6 });
+      },
+    } as unknown as HTMLElement;
+
+    const solved = solveSmartAutoFit(mockSheet, {
+      spacingMode: "auto",
+      templateId: "classic",
+      layout: DEFAULT_RESUME_LAYOUT,
+    });
+    expect(solved.pageCount).toBe(1);
+    expect(solved.colRightGapPx).toBeLessThanOrEqual(22);
+
+    // DiffStudioPanel Accept pending button must be disabled when pendingCount === 0
+    const noPendingHtml = renderToStaticMarkup(
+      createElement(DiffStudioPanel, {
+        saving: false,
+        onUpdateDiffs: async () => {},
+        diffItems: [
+          {
+            id: "d1",
+            section: "summary",
+            source_item_id: null,
+            bullet_index: null,
+            original_text: "Original summary.",
+            suggested_text: "Tighter summary.",
+            edited_text: null,
+            matched_keywords: [],
+            rationale: "Shorter.",
+            status: "accepted",
+          },
+        ],
+      })
+    );
+    expect(noPendingHtml).toMatch(/disabled=""[^>]*>.*?Accept pending/);
+
+    // ARCH-01 section visibility & empty-item filtering characterization
+    const hiddenItem = {
+      ...newResumeEntry("u1", "experience", "Hidden Role", 0),
+      metadata: { visible: false },
+    };
+    const emptyVisibleItem = newResumeEntry("u1", "experience", "", 1);
+    const populatedItem = {
+      ...newResumeEntry("u1", "experience", "Visible Role", 2),
+      bullets: ["Built modular helpers."],
+    };
+    const content = {
+      ...emptyResume("Alex"),
+      experience: [hiddenItem, emptyVisibleItem, populatedItem],
+      certifications: [newResumeEntry("u1", "certification", "AWS SAA", 0)],
+      custom_sections: [
+        {
+          id: "custom-1",
+          title: "Patents",
+          entries: [{ id: "e1", title: "Method", description: "Granted." }],
+        },
+        {
+          id: "custom-hidden",
+          title: "Hidden",
+          entries: [{ id: "e2", title: "Secret", description: "Hidden." }],
+        },
+      ],
+      layout: { ...DEFAULT_RESUME_LAYOUT, hidden_sections: ["custom-hidden"] },
+    };
+    expect(getVisibleSectionEntries(content, "experience").map((e) => e.id)).toEqual([
+      emptyVisibleItem.id,
+      populatedItem.id,
+    ]);
+    expect(
+      getVisibleSectionEntries(content, "experience", { requireContent: true }).map((e) => e.id)
+    ).toEqual([populatedItem.id]);
+    expect(getVisibleCustomSections(content).map((s) => s.id)).toEqual(["custom-1"]);
   });
 });

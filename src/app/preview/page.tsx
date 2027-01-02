@@ -1,15 +1,56 @@
 import type { Metadata } from "next";
+import { buildPublicMetadata } from "@/lib/seo/metadata";
 import { TemplatePreview } from "@/components/resume/TemplatePreview";
-import { RESUME_TEMPLATE_IDS, type ResumeTemplateId } from "@/types/resume";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_RESUME_TEMPLATE_ID } from "@/components/templates/registry";
+import { resolveValidTemplateId } from "@/lib/auth/return-path";
+import { EDITORIAL_LAST_MODIFIED } from "@/lib/config/site";
+import {
+  buildApplicationNode,
+  buildBreadcrumbNode,
+  buildOrganizationNode,
+  buildWebPageNode,
+  buildWebsiteNode,
+} from "@/lib/seo/schema";
 
-export const metadata: Metadata = {
-  title: "Resume Templates",
-  description: "Compare Resume Buddy templates and preview A4 resume layouts with sample content.",
-  alternates: { canonical: "/preview" },
-};
+const TITLE = "Resume Layout Preview";
+const DESCRIPTION =
+  "Preview Portfolio Classic A4 and US Letter layouts with Smart Auto Fit, grayscale check, selectable-text PDF export, and editable Word (.docx) download.";
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ template?: string }> }) {
+export const metadata: Metadata = buildPublicMetadata({
+  title: TITLE,
+  description: DESCRIPTION,
+  path: "/preview",
+});
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ template?: string }>;
+}) {
   const { template } = await searchParams;
-  const selected = RESUME_TEMPLATE_IDS.find((id) => id === template) as ResumeTemplateId | undefined;
-  return <TemplatePreview initialTemplate={selected ?? "classic-ats"} />;
+  const selected = resolveValidTemplateId(template) ?? DEFAULT_RESUME_TEMPLATE_ID;
+
+  const schemaGraph = [
+    buildOrganizationNode(),
+    buildWebsiteNode(),
+    buildApplicationNode(),
+    buildWebPageNode({
+      urlPath: "/preview",
+      name: TITLE,
+      description: DESCRIPTION,
+      dateModified: EDITORIAL_LAST_MODIFIED.preview,
+    }),
+    buildBreadcrumbNode("/preview", [
+      { name: "Home", path: "/" },
+      { name: "Templates Preview", path: "/preview" },
+    ]),
+  ];
+
+  return (
+    <>
+      <JsonLd data={schemaGraph} />
+      <TemplatePreview initialTemplate={selected} />
+    </>
+  );
 }

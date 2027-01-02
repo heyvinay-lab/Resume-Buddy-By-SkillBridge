@@ -1,0 +1,182 @@
+[
+  {
+    "path": "package-lock.json",
+    "extension": ".json",
+    "size_bytes": 393839,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-multipage.pdf",
+    "extension": ".pdf",
+    "size_bytes": 377108,
+    "lines": 0
+  },
+  {
+    "path": "docs/homepage-redesign-review/after-1440-light-full.jpg",
+    "extension": ".jpg",
+    "size_bytes": 358422,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-2page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 304879,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/screenshots/studio-dense-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 297688,
+    "lines": 0
+  },
+  {
+    "path": "qa/screenshots/studio-dense-1440-light.png",
+    "extension": ".png",
+    "size_bytes": 290205,
+    "lines": 0
+  },
+  {
+    "path": "tsconfig.tsbuildinfo",
+    "extension": ".tsbuildinfo",
+    "size_bytes": 272773,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/smart-autofit-1page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 254913,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-twopage-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 204429,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-multipage-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 204296,
+    "lines": 0
+  },
+  {
+    "path": "qa/pdf-verification/dense-veteran-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 189024,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/qa/pdf-verification/dense-veteran-a4.pdf",
+    "extension": ".pdf",
+    "size_bytes": 189024,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-underfilled-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 184027,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-slight-overflow-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 183592,
+    "lines": 0
+  },
+  {
+    "path": "qa/phase2/desktop-alternative.png",
+    "extension": ".png",
+    "size_bytes": 181334,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-creative-hidden-url-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 175862,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/senior-multipage-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 171871,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/ai-diff-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 165494,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/guided-projects-desktop-light.png",
+    "extension": ".png",
+    "size_bytes": 164209,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/dashboard-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 163155,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/before-underfilled-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 163153,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-creative-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 162696,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/before-underfilled-fullsheet-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 157056,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/before/ai-inline-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 154762,
+    "lines": 0
+  },
+  {
+    "path": "docs/onboarding-review/after/ai-dialog-desktop-1440.png",
+    "extension": ".png",
+    "size_bytes": 154110,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/after-compact-creative-1440.jpg",
+    "extension": ".jpg",
+    "size_bytes": 153902,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-review/public-shared-1page.pdf",
+    "extension": ".pdf",
+    "size_bytes": 153817,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-portfolio-v1-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 153247,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-portfolio-v1-1440-light.jpg",
+    "extension": ".jpg",
+    "size_bytes": 152878,
+    "lines": 0
+  },
+  {
+    "path": "docs/autofit-v2-review/studio-classic-ats-1440-dark.jpg",
+    "extension": ".jpg",
+    "size_bytes": 150026,
+    "lines": 0
+  }
+]

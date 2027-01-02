@@ -1,7 +1,5 @@
-import { ResumeDashboard } from "@/components/resumes/ResumeDashboard";
+import { redirect } from "next/navigation";
 
-export const metadata = { title: "Published Resumes" };
-
-export default function Page() {
-  return <ResumeDashboard publishedOnly />;
+export default function PublishedRedirectPage() {
+  redirect("/dashboard?filter=published");
 }

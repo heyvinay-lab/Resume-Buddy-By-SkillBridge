@@ -1,0 +1,309 @@
+{
+  "policies": [
+    "account_tombstones|t|f|f",
+    "applications|t|f|f",
+    "health_checks|t|f|f",
+    "master_bank_items|t|f|f",
+    "profiles|t|f|f",
+    "request_rate_limits|t|f|f",
+    "resume_publications|t|f|f",
+    "tailored_resumes|t|f|f"
+  ],
+  "signup": true,
+  "reauthChangeSignoutSignin": true,
+  "anonymousPasswordSetupUidPreserved": true,
+  "resetAndSwitch": true,
+  "concurrent": [
+    200,
+    409
+  ],
+  "rollback": true,
+  "manualProposal": {
+    "profilePreserved": true,
+    "basePreserved": true,
+    "importPreserved": true,
+    "score": 66,
+    "snapshot": true
+  },
+  "freshContext": {
+    "title": "Scheduling analyst — Operations and reporting",
+    "revision": 1,
+    "score": 66,
+    "sqlSnapshot": true
+  },
+  "reconnected": true,
+  "immediateBack": true,
+  "shortViewportField": {
+    "x": 29,
+    "y": 112,
+    "width": 332,
+    "height": 44
+  },
+  "lastFieldBottom": {
+    "top": 77,
+    "bottom": 191,
+    "viewport": 380,
+    "navTop": 317
+  },
+  "measurements": [
+    {
+      "route": "studio",
+      "width": 320,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 360,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 375,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 390,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 412,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 430,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 768,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 1024,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 1366,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 1440,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 1920,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "studio",
+      "width": 2560,
+      "overflow": 0,
+      "template": "classic",
+      "save": "All changes saved",
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 320,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 360,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 375,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 390,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 412,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 430,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 1024,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 1366,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 1440,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 1920,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/",
+      "width": 2560,
+      "overflow": 0,
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 320,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 360,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 375,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 390,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 412,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 430,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 768,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 1024,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 1366,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 1440,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 1920,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    },
+    {
+      "route": "/preview",
+      "width": 2560,
+      "overflow": 0,
+      "template": "classic",
+      "unlabeled": 0
+    }
+  ],
+  "publishedThenRevoked": {
+    "totalPages": 1,
+    "text": "RAE EXAMPLE\nPROFESSIONAL SUMMARY\nScheduling analytics project: built SQL reports.\nPROJECTS\nScheduling analytics\nBuilt SQL reports for scheduling."
+  },
+  "remainingDraftCount": 0,
+  "signedOutPrivateHidden": true,
+  "signedInAgain": true
+}

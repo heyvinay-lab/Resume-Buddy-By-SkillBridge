@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-12-22T12:25:15.754Z",
+  "a11yChecks": [
+    {
+      "route": "/",
+      "h1Count": 1,
+      "unlabeledButtons": 0
+    },
+    {
+      "route": "/preview",
+      "h1Count": 1,
+      "unlabeledButtons": 0
+    },
+    {
+      "route": "/help",
+      "h1Count": 1,
+      "unlabeledButtons": 0
+    },
+    {
+      "route": "/sign-in",
+      "h1Count": 1,
+      "unlabeledButtons": 0
+    }
+  ]
+}

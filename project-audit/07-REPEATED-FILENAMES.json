@@ -1,0 +1,1258 @@
+{
+  "home-1440-dark.jpg": [
+    "docs/audit/evidence/home-1440-dark.jpg",
+    "docs/onboarding-review/home-1440-dark.jpg"
+  ],
+  "home-1440-light.jpg": [
+    "docs/audit/evidence/home-1440-light.jpg",
+    "docs/onboarding-review/home-1440-light.jpg"
+  ],
+  "readme.md": [
+    "docs/audit/README.md",
+    "docs/performance/README.md",
+    "qa/phase3/.app/src/components/templates/legacy/README.md",
+    "qa/README.md",
+    "src/components/templates/legacy/README.md",
+    "README.md"
+  ],
+  "auth-performance.md": [
+    "docs/authentication/AUTH-PERFORMANCE.md",
+    "docs/performance/AUTH-PERFORMANCE.md"
+  ],
+  "implementation-status.md": [
+    "docs/authentication/IMPLEMENTATION-STATUS.md",
+    "docs/onboarding/IMPLEMENTATION-STATUS.md"
+  ],
+  "before-dashboard-1440-light.jpg": [
+    "docs/header-review/before/before-dashboard-1440-light.jpg",
+    "docs/visual-review/before-dashboard-1440-light.jpg"
+  ],
+  "before-editor-1440-light.jpg": [
+    "docs/header-review/before/before-editor-1440-light.jpg",
+    "docs/visual-review/before-editor-1440-light.jpg"
+  ],
+  "before-editor-390-dark.jpg": [
+    "docs/header-review/before/before-editor-390-dark.jpg",
+    "docs/visual-review/before-editor-390-dark.jpg"
+  ],
+  "before-home-1440-light.jpg": [
+    "docs/header-review/before/before-home-1440-light.jpg",
+    "docs/visual-review/before-home-1440-light.jpg"
+  ],
+  "before-home-390-dark.jpg": [
+    "docs/header-review/before/before-home-390-dark.jpg",
+    "docs/visual-review/before-home-390-dark.jpg"
+  ],
+  "next-session.md": [
+    "docs/memory/NEXT-SESSION.md",
+    "docs/onboarding/NEXT-SESSION.md",
+    "docs/performance/NEXT-SESSION.md"
+  ],
+  "architecture.md": [
+    "docs/onboarding/ARCHITECTURE.md",
+    "docs/performance/ARCHITECTURE.md"
+  ],
+  "cache-strategy.md": [
+    "docs/onboarding/CACHE-STRATEGY.md",
+    "docs/performance/CACHE-STRATEGY.md"
+  ],
+  "performance.md": [
+    "docs/onboarding/PERFORMANCE.md",
+    "PERFORMANCE.md"
+  ],
+  "review-desktop-1440.png": [
+    "docs/onboarding-review/after/review-desktop-1440.png",
+    "docs/onboarding-review/before/review-desktop-1440.png"
+  ],
+  "review-desktop-dark.png": [
+    "docs/onboarding-review/after/review-desktop-dark.png",
+    "docs/onboarding-review/review-desktop-dark.png"
+  ],
+  "upload-desktop-1440.png": [
+    "docs/onboarding-review/after/upload-desktop-1440.png",
+    "docs/onboarding-review/before/upload-desktop-1440.png"
+  ],
+  "welcome-desktop-dark.png": [
+    "docs/onboarding-review/after/welcome-desktop-dark.png",
+    "docs/onboarding-review/welcome-desktop-dark.png"
+  ],
+  "report.json": [
+    "qa/accessibility/report.json",
+    "qa/responsive/report.json"
+  ],
+  "results.json": [
+    "qa/ai-evaluation/results.json",
+    "qa/ats-evaluation/results.json",
+    "qa/persistence/results.json"
+  ],
+  "browser-pdf-report.json": [
+    "qa/pdf-verification/browser-pdf-report.json",
+    "qa/phase2/qa/pdf-verification/browser-pdf-report.json"
+  ],
+  "dense-veteran-a4.pdf": [
+    "qa/pdf-verification/dense-veteran-a4.pdf",
+    "qa/phase2/qa/pdf-verification/dense-veteran-a4.pdf"
+  ],
+  "preview-sample-a4.pdf": [
+    "qa/pdf-verification/preview-sample-a4.pdf",
+    "qa/phase2/qa/pdf-verification/preview-sample-a4.pdf"
+  ],
+  "preview-sample-letter.pdf": [
+    "qa/pdf-verification/preview-sample-letter.pdf",
+    "qa/phase2/qa/pdf-verification/preview-sample-letter.pdf"
+  ],
+  ".last-run.json": [
+    "qa/phase2/pdftmp/.last-run.json",
+    "qa/phase2/tmp/.last-run.json"
+  ],
+  "studio-dense-1440-light.png": [
+    "qa/phase2/qa/screenshots/studio-dense-1440-light.png",
+    "qa/screenshots/studio-dense-1440-light.png"
+  ],
+  "local.json": [
+    "qa/phase2/local.json",
+    "qa/phase3/local.json"
+  ],
+  "page.tsx": [
+    "qa/phase3/.app/src/app/(marketing)/[info]/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/create/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/dashboard/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/onboarding/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/profile/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/published/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/resumes/[id]/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/settings/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/sign-in/page.tsx",
+    "qa/phase3/.app/src/app/(workspace)/tailor/page.tsx",
+    "qa/phase3/.app/src/app/guides/[slug]/page.tsx",
+    "qa/phase3/.app/src/app/guides/page.tsx",
+    "qa/phase3/.app/src/app/help/page.tsx",
+    "qa/phase3/.app/src/app/how-it-works/page.tsx",
+    "qa/phase3/.app/src/app/master-bank/page.tsx",
+    "qa/phase3/.app/src/app/preview/page.tsx",
+    "qa/phase3/.app/src/app/r/[slug]/page.tsx",
+    "qa/phase3/.app/src/app/resume-examples/page.tsx",
+    "qa/phase3/.app/src/app/templates/page.tsx",
+    "qa/phase3/.app/src/app/page.tsx",
+    "src/app/(marketing)/[info]/page.tsx",
+    "src/app/(workspace)/create/page.tsx",
+    "src/app/(workspace)/dashboard/page.tsx",
+    "src/app/(workspace)/onboarding/page.tsx",
+    "src/app/(workspace)/profile/page.tsx",
+    "src/app/(workspace)/published/page.tsx",
+    "src/app/(workspace)/resumes/[id]/page.tsx",
+    "src/app/(workspace)/settings/page.tsx",
+    "src/app/(workspace)/sign-in/page.tsx",
+    "src/app/(workspace)/tailor/page.tsx",
+    "src/app/guides/[slug]/page.tsx",
+    "src/app/guides/page.tsx",
+    "src/app/help/page.tsx",
+    "src/app/how-it-works/page.tsx",
+    "src/app/master-bank/page.tsx",
+    "src/app/preview/page.tsx",
+    "src/app/r/[slug]/page.tsx",
+    "src/app/resume-examples/page.tsx",
+    "src/app/templates/page.tsx",
+    "src/app/page.tsx"
+  ],
+  "layout.tsx": [
+    "qa/phase3/.app/src/app/(workspace)/layout.tsx",
+    "qa/phase3/.app/src/app/layout.tsx",
+    "src/app/(workspace)/layout.tsx",
+    "src/app/layout.tsx"
+  ],
+  "loading.tsx": [
+    "qa/phase3/.app/src/app/(workspace)/loading.tsx",
+    "src/app/(workspace)/loading.tsx"
+  ],
+  "route.ts": [
+    "qa/phase3/.app/src/app/api/account/route.ts",
+    "qa/phase3/.app/src/app/api/health/route.ts",
+    "qa/phase3/.app/src/app/api/ingest-resume/route.ts",
+    "qa/phase3/.app/src/app/api/master-bank/route.ts",
+    "qa/phase3/.app/src/app/api/onboarding/assist/route.ts",
+    "qa/phase3/.app/src/app/api/onboarding/route.ts",
+    "qa/phase3/.app/src/app/api/parse-pdf/route.ts",
+    "qa/phase3/.app/src/app/api/resumes/[id]/assist/route.ts",
+    "qa/phase3/.app/src/app/api/resumes/[id]/publication/route.ts",
+    "qa/phase3/.app/src/app/api/resumes/[id]/route.ts",
+    "qa/phase3/.app/src/app/api/resumes/route.ts",
+    "qa/phase3/.app/src/app/api/tailor/analyze/route.ts",
+    "qa/phase3/.app/src/app/api/tailor/route.ts",
+    "qa/phase3/.app/src/app/api/validate-pdf/route.ts",
+    "qa/phase3/.app/src/app/llms.txt/route.ts",
+    "src/app/api/account/route.ts",
+    "src/app/api/health/route.ts",
+    "src/app/api/ingest-resume/route.ts",
+    "src/app/api/master-bank/route.ts",
+    "src/app/api/onboarding/assist/route.ts",
+    "src/app/api/onboarding/route.ts",
+    "src/app/api/parse-pdf/route.ts",
+    "src/app/api/resumes/[id]/assist/route.ts",
+    "src/app/api/resumes/[id]/publication/route.ts",
+    "src/app/api/resumes/[id]/route.ts",
+    "src/app/api/resumes/route.ts",
+    "src/app/api/tailor/analyze/route.ts",
+    "src/app/api/tailor/route.ts",
+    "src/app/api/validate-pdf/route.ts",
+    "src/app/llms.txt/route.ts"
+  ],
+  "globals.css": [
+    "qa/phase3/.app/src/app/globals.css",
+    "src/app/globals.css"
+  ],
+  "icon.tsx": [
+    "qa/phase3/.app/src/app/icon.tsx",
+    "src/app/icon.tsx"
+  ],
+  "not-found.tsx": [
+    "qa/phase3/.app/src/app/not-found.tsx",
+    "src/app/not-found.tsx"
+  ],
+  "opengraph-image.tsx": [
+    "qa/phase3/.app/src/app/opengraph-image.tsx",
+    "src/app/opengraph-image.tsx"
+  ],
+  "robots.ts": [
+    "qa/phase3/.app/src/app/robots.ts",
+    "src/app/robots.ts"
+  ],
+  "sitemap.ts": [
+    "qa/phase3/.app/src/app/sitemap.ts",
+    "src/app/sitemap.ts"
+  ],
+  "authcard.tsx": [
+    "qa/phase3/.app/src/components/auth/AuthCard.tsx",
+    "src/components/auth/AuthCard.tsx"
+  ],
+  "authgateview.tsx": [
+    "qa/phase3/.app/src/components/auth/AuthGateView.tsx",
+    "src/components/auth/AuthGateView.tsx"
+  ],
+  "authprovider.tsx": [
+    "qa/phase3/.app/src/components/auth/AuthProvider.tsx",
+    "src/components/auth/AuthProvider.tsx"
+  ],
+  "googleonetap.tsx": [
+    "qa/phase3/.app/src/components/auth/GoogleOneTap.tsx",
+    "src/components/auth/GoogleOneTap.tsx"
+  ],
+  "signinpage.tsx": [
+    "qa/phase3/.app/src/components/auth/SignInPage.tsx",
+    "src/components/auth/SignInPage.tsx"
+  ],
+  "help-data.ts": [
+    "qa/phase3/.app/src/components/help/help-data.ts",
+    "src/components/help/help-data.ts"
+  ],
+  "help-search.ts": [
+    "qa/phase3/.app/src/components/help/help-search.ts",
+    "src/components/help/help-search.ts"
+  ],
+  "help-types.ts": [
+    "qa/phase3/.app/src/components/help/help-types.ts",
+    "src/components/help/help-types.ts"
+  ],
+  "helpanswer.tsx": [
+    "qa/phase3/.app/src/components/help/HelpAnswer.tsx",
+    "src/components/help/HelpAnswer.tsx"
+  ],
+  "helpcategories.tsx": [
+    "qa/phase3/.app/src/components/help/HelpCategories.tsx",
+    "src/components/help/HelpCategories.tsx"
+  ],
+  "helpcategorycard.tsx": [
+    "qa/phase3/.app/src/components/help/HelpCategoryCard.tsx",
+    "src/components/help/HelpCategoryCard.tsx"
+  ],
+  "helpcenterworkspace.tsx": [
+    "qa/phase3/.app/src/components/help/HelpCenterWorkspace.tsx",
+    "src/components/help/HelpCenterWorkspace.tsx"
+  ],
+  "helphighlightedtext.tsx": [
+    "qa/phase3/.app/src/components/help/HelpHighlightedText.tsx",
+    "src/components/help/HelpHighlightedText.tsx"
+  ],
+  "helpsearchinput.tsx": [
+    "qa/phase3/.app/src/components/help/HelpSearchInput.tsx",
+    "src/components/help/HelpSearchInput.tsx"
+  ],
+  "helpsupportcard.tsx": [
+    "qa/phase3/.app/src/components/help/HelpSupportCard.tsx",
+    "src/components/help/HelpSupportCard.tsx"
+  ],
+  "authawarelink.tsx": [
+    "qa/phase3/.app/src/components/home/AuthAwareLink.tsx",
+    "src/components/home/AuthAwareLink.tsx"
+  ],
+  "home-redesign.css": [
+    "qa/phase3/.app/src/components/home/home-redesign.css",
+    "src/components/home/home-redesign.css"
+  ],
+  "homefooter.tsx": [
+    "qa/phase3/.app/src/components/home/HomeFooter.tsx",
+    "src/components/home/HomeFooter.tsx"
+  ],
+  "homeheader.tsx": [
+    "qa/phase3/.app/src/components/home/HomeHeader.tsx",
+    "src/components/home/HomeHeader.tsx"
+  ],
+  "homestudioshowcase.tsx": [
+    "qa/phase3/.app/src/components/home/HomeStudioShowcase.tsx",
+    "src/components/home/HomeStudioShowcase.tsx"
+  ],
+  "homethemeswitcher.tsx": [
+    "qa/phase3/.app/src/components/home/HomeThemeSwitcher.tsx",
+    "src/components/home/HomeThemeSwitcher.tsx"
+  ],
+  "landingaccess.tsx": [
+    "qa/phase3/.app/src/components/home/LandingAccess.tsx",
+    "src/components/home/LandingAccess.tsx"
+  ],
+  "marketingchrome.tsx": [
+    "qa/phase3/.app/src/components/home/MarketingChrome.tsx",
+    "src/components/home/MarketingChrome.tsx"
+  ],
+  "appshell.tsx": [
+    "qa/phase3/.app/src/components/layout/AppShell.tsx",
+    "src/components/layout/AppShell.tsx"
+  ],
+  "secondarypagelayout.tsx": [
+    "qa/phase3/.app/src/components/layout/SecondaryPageLayout.tsx",
+    "src/components/layout/SecondaryPageLayout.tsx"
+  ],
+  "masterbankitemmodal.tsx": [
+    "qa/phase3/.app/src/components/master-bank/MasterBankItemModal.tsx",
+    "src/components/master-bank/MasterBankItemModal.tsx"
+  ],
+  "profileeditorcard.tsx": [
+    "qa/phase3/.app/src/components/master-bank/ProfileEditorCard.tsx",
+    "src/components/master-bank/ProfileEditorCard.tsx"
+  ],
+  "resumeimportmodal.tsx": [
+    "qa/phase3/.app/src/components/master-bank/ResumeImportModal.tsx",
+    "src/components/master-bank/ResumeImportModal.tsx"
+  ],
+  "accountmenu.tsx": [
+    "qa/phase3/.app/src/components/navigation/AccountMenu.tsx",
+    "src/components/navigation/AccountMenu.tsx"
+  ],
+  "authheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/AuthHeader.tsx",
+    "src/components/navigation/AuthHeader.tsx"
+  ],
+  "brandidentity.tsx": [
+    "qa/phase3/.app/src/components/navigation/BrandIdentity.tsx",
+    "src/components/navigation/BrandIdentity.tsx"
+  ],
+  "contextualpageheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/ContextualPageHeader.tsx",
+    "src/components/navigation/ContextualPageHeader.tsx"
+  ],
+  "editorheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/EditorHeader.tsx",
+    "src/components/navigation/EditorHeader.tsx"
+  ],
+  "headerframe.tsx": [
+    "qa/phase3/.app/src/components/navigation/HeaderFrame.tsx",
+    "src/components/navigation/HeaderFrame.tsx"
+  ],
+  "marketingheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/MarketingHeader.tsx",
+    "src/components/navigation/MarketingHeader.tsx"
+  ],
+  "marketingnavclient.tsx": [
+    "qa/phase3/.app/src/components/navigation/MarketingNavClient.tsx",
+    "src/components/navigation/MarketingNavClient.tsx"
+  ],
+  "mobilenavigation.tsx": [
+    "qa/phase3/.app/src/components/navigation/MobileNavigation.tsx",
+    "src/components/navigation/MobileNavigation.tsx"
+  ],
+  "publicresumeheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/PublicResumeHeader.tsx",
+    "src/components/navigation/PublicResumeHeader.tsx"
+  ],
+  "sharedheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/SharedHeader.tsx",
+    "src/components/navigation/SharedHeader.tsx"
+  ],
+  "themeswitcher.tsx": [
+    "qa/phase3/.app/src/components/navigation/ThemeSwitcher.tsx",
+    "qa/phase3/.app/src/components/theme/ThemeSwitcher.tsx",
+    "src/components/navigation/ThemeSwitcher.tsx",
+    "src/components/theme/ThemeSwitcher.tsx"
+  ],
+  "workspaceheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/WorkspaceHeader.tsx",
+    "src/components/navigation/WorkspaceHeader.tsx"
+  ],
+  "workspacepreviewheader.tsx": [
+    "qa/phase3/.app/src/components/navigation/WorkspacePreviewHeader.tsx",
+    "src/components/navigation/WorkspacePreviewHeader.tsx"
+  ],
+  "aboutyousection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/sections/AboutYouSection.tsx",
+    "src/components/onboarding/sections/AboutYouSection.tsx"
+  ],
+  "additionaldetailssection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/sections/AdditionalDetailsSection.tsx",
+    "src/components/onboarding/sections/AdditionalDetailsSection.tsx"
+  ],
+  "educationsection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/sections/EducationSection.tsx",
+    "src/components/onboarding/sections/EducationSection.tsx"
+  ],
+  "projectsexperiencesection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/sections/ProjectsExperienceSection.tsx",
+    "src/components/onboarding/sections/ProjectsExperienceSection.tsx"
+  ],
+  "skillssection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/sections/SkillsSection.tsx",
+    "qa/phase3/.app/src/components/profile/sections/SkillsSection.tsx",
+    "src/components/onboarding/sections/SkillsSection.tsx",
+    "src/components/profile/sections/SkillsSection.tsx"
+  ],
+  "aireviewdialog.tsx": [
+    "qa/phase3/.app/src/components/onboarding/AIReviewDialog.tsx",
+    "src/components/onboarding/AIReviewDialog.tsx"
+  ],
+  "draftrecoverybanner.tsx": [
+    "qa/phase3/.app/src/components/onboarding/DraftRecoveryBanner.tsx",
+    "src/components/onboarding/DraftRecoveryBanner.tsx"
+  ],
+  "guidedform.tsx": [
+    "qa/phase3/.app/src/components/onboarding/GuidedForm.tsx",
+    "src/components/onboarding/GuidedForm.tsx"
+  ],
+  "methodselection.tsx": [
+    "qa/phase3/.app/src/components/onboarding/MethodSelection.tsx",
+    "src/components/onboarding/MethodSelection.tsx"
+  ],
+  "onboarding-types.ts": [
+    "qa/phase3/.app/src/components/onboarding/onboarding-types.ts",
+    "src/components/onboarding/onboarding-types.ts"
+  ],
+  "onboardingfooter.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingFooter.tsx",
+    "src/components/onboarding/OnboardingFooter.tsx"
+  ],
+  "onboardingheader.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingHeader.tsx",
+    "src/components/onboarding/OnboardingHeader.tsx"
+  ],
+  "onboardingpreviewbeat.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingPreviewBeat.tsx",
+    "src/components/onboarding/OnboardingPreviewBeat.tsx"
+  ],
+  "onboardingpreviewpanel.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingPreviewPanel.tsx",
+    "src/components/onboarding/OnboardingPreviewPanel.tsx"
+  ],
+  "onboardingshell.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingShell.tsx",
+    "src/components/onboarding/OnboardingShell.tsx"
+  ],
+  "onboardingstorybeat.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingStoryBeat.tsx",
+    "src/components/onboarding/OnboardingStoryBeat.tsx"
+  ],
+  "onboardingstudio.tsx": [
+    "qa/phase3/.app/src/components/onboarding/OnboardingStudio.tsx",
+    "src/components/onboarding/OnboardingStudio.tsx"
+  ],
+  "documentstatus.tsx": [
+    "qa/phase3/.app/src/components/preview/DocumentStatus.tsx",
+    "src/components/preview/DocumentStatus.tsx"
+  ],
+  "downloadmenu.tsx": [
+    "qa/phase3/.app/src/components/preview/DownloadMenu.tsx",
+    "src/components/preview/DownloadMenu.tsx"
+  ],
+  "fitmodeselector.tsx": [
+    "qa/phase3/.app/src/components/preview/FitModeSelector.tsx",
+    "src/components/preview/FitModeSelector.tsx"
+  ],
+  "fullscreencontrol.tsx": [
+    "qa/phase3/.app/src/components/preview/FullscreenControl.tsx",
+    "src/components/preview/FullscreenControl.tsx"
+  ],
+  "grayscaletoggle.tsx": [
+    "qa/phase3/.app/src/components/preview/GrayscaleToggle.tsx",
+    "src/components/preview/GrayscaleToggle.tsx"
+  ],
+  "manuallayoutcontrols.tsx": [
+    "qa/phase3/.app/src/components/preview/ManualLayoutControls.tsx",
+    "src/components/preview/ManualLayoutControls.tsx"
+  ],
+  "mobilepreviewsettings.tsx": [
+    "qa/phase3/.app/src/components/preview/MobilePreviewSettings.tsx",
+    "src/components/preview/MobilePreviewSettings.tsx"
+  ],
+  "papersizeselector.tsx": [
+    "qa/phase3/.app/src/components/preview/PaperSizeSelector.tsx",
+    "src/components/preview/PaperSizeSelector.tsx"
+  ],
+  "previewnavigation.tsx": [
+    "qa/phase3/.app/src/components/preview/PreviewNavigation.tsx",
+    "src/components/preview/PreviewNavigation.tsx"
+  ],
+  "previewstatusfeedback.tsx": [
+    "qa/phase3/.app/src/components/preview/PreviewStatusFeedback.tsx",
+    "src/components/preview/PreviewStatusFeedback.tsx"
+  ],
+  "resumecanvas.tsx": [
+    "qa/phase3/.app/src/components/preview/ResumeCanvas.tsx",
+    "src/components/preview/ResumeCanvas.tsx"
+  ],
+  "sampleresumepage.tsx": [
+    "qa/phase3/.app/src/components/preview/SampleResumePage.tsx",
+    "src/components/preview/SampleResumePage.tsx"
+  ],
+  "templateselector.tsx": [
+    "qa/phase3/.app/src/components/preview/TemplateSelector.tsx",
+    "src/components/preview/TemplateSelector.tsx"
+  ],
+  "templateworkspaceheader.tsx": [
+    "qa/phase3/.app/src/components/preview/TemplateWorkspaceHeader.tsx",
+    "src/components/preview/TemplateWorkspaceHeader.tsx"
+  ],
+  "zoomcontrols.tsx": [
+    "qa/phase3/.app/src/components/preview/ZoomControls.tsx",
+    "src/components/preview/ZoomControls.tsx"
+  ],
+  "languagessection.tsx": [
+    "qa/phase3/.app/src/components/profile/sections/LanguagesSection.tsx",
+    "src/components/profile/sections/LanguagesSection.tsx"
+  ],
+  "linkssection.tsx": [
+    "qa/phase3/.app/src/components/profile/sections/LinksSection.tsx",
+    "src/components/profile/sections/LinksSection.tsx"
+  ],
+  "personalinfosection.tsx": [
+    "qa/phase3/.app/src/components/profile/sections/PersonalInfoSection.tsx",
+    "src/components/profile/sections/PersonalInfoSection.tsx"
+  ],
+  "repeatableentriessection.tsx": [
+    "qa/phase3/.app/src/components/profile/sections/RepeatableEntriesSection.tsx",
+    "src/components/profile/sections/RepeatableEntriesSection.tsx"
+  ],
+  "summarysection.tsx": [
+    "qa/phase3/.app/src/components/profile/sections/SummarySection.tsx",
+    "src/components/profile/sections/SummarySection.tsx"
+  ],
+  "careerprofileheader.tsx": [
+    "qa/phase3/.app/src/components/profile/CareerProfileHeader.tsx",
+    "src/components/profile/CareerProfileHeader.tsx"
+  ],
+  "careerprofileworkspace.tsx": [
+    "qa/phase3/.app/src/components/profile/CareerProfileWorkspace.tsx",
+    "src/components/profile/CareerProfileWorkspace.tsx"
+  ],
+  "profile-sections.ts": [
+    "qa/phase3/.app/src/components/profile/profile-sections.ts",
+    "src/components/profile/profile-sections.ts"
+  ],
+  "profiledialogs.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileDialogs.tsx",
+    "src/components/profile/ProfileDialogs.tsx"
+  ],
+  "profileemptystate.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileEmptyState.tsx",
+    "src/components/profile/ProfileEmptyState.tsx"
+  ],
+  "profileentryactions.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileEntryActions.tsx",
+    "src/components/profile/ProfileEntryActions.tsx"
+  ],
+  "profileentrycard.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileEntryCard.tsx",
+    "src/components/profile/ProfileEntryCard.tsx"
+  ],
+  "profilesectionheader.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileSectionHeader.tsx",
+    "src/components/profile/ProfileSectionHeader.tsx"
+  ],
+  "profilesectionnav.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileSectionNav.tsx",
+    "src/components/profile/ProfileSectionNav.tsx"
+  ],
+  "profilesectionpagination.tsx": [
+    "qa/phase3/.app/src/components/profile/ProfileSectionPagination.tsx",
+    "src/components/profile/ProfileSectionPagination.tsx"
+  ],
+  "usecareerprofile.ts": [
+    "qa/phase3/.app/src/components/profile/useCareerProfile.ts",
+    "src/components/profile/useCareerProfile.ts"
+  ],
+  "appproviders.tsx": [
+    "qa/phase3/.app/src/components/providers/AppProviders.tsx",
+    "src/components/providers/AppProviders.tsx"
+  ],
+  "queryprovider.tsx": [
+    "qa/phase3/.app/src/components/providers/QueryProvider.tsx",
+    "src/components/providers/QueryProvider.tsx"
+  ],
+  "resumesourceinput.tsx": [
+    "qa/phase3/.app/src/components/resume/ResumeSourceInput.tsx",
+    "src/components/resume/ResumeSourceInput.tsx"
+  ],
+  "resumethumbnail.tsx": [
+    "qa/phase3/.app/src/components/resume/ResumeThumbnail.tsx",
+    "src/components/resume/ResumeThumbnail.tsx"
+  ],
+  "startworkspace.tsx": [
+    "qa/phase3/.app/src/components/resume/StartWorkspace.tsx",
+    "src/components/resume/StartWorkspace.tsx"
+  ],
+  "tailorworkspace.tsx": [
+    "qa/phase3/.app/src/components/resume/TailorWorkspace.tsx",
+    "src/components/resume/TailorWorkspace.tsx"
+  ],
+  "templatepreview.tsx": [
+    "qa/phase3/.app/src/components/resume/TemplatePreview.tsx",
+    "src/components/resume/TemplatePreview.tsx"
+  ],
+  "aieditspanel.tsx": [
+    "qa/phase3/.app/src/components/resumes/AiEditsPanel.tsx",
+    "src/components/resumes/AiEditsPanel.tsx"
+  ],
+  "atsscorepanel.tsx": [
+    "qa/phase3/.app/src/components/resumes/AtsScorePanel.tsx",
+    "src/components/resumes/AtsScorePanel.tsx"
+  ],
+  "dashboardheader.tsx": [
+    "qa/phase3/.app/src/components/resumes/DashboardHeader.tsx",
+    "src/components/resumes/DashboardHeader.tsx"
+  ],
+  "diffstudiopanel.tsx": [
+    "qa/phase3/.app/src/components/resumes/DiffStudioPanel.tsx",
+    "src/components/resumes/DiffStudioPanel.tsx"
+  ],
+  "layoutcontrolspanel.tsx": [
+    "qa/phase3/.app/src/components/resumes/LayoutControlsPanel.tsx",
+    "src/components/resumes/LayoutControlsPanel.tsx"
+  ],
+  "managesharingdialog.tsx": [
+    "qa/phase3/.app/src/components/resumes/ManageSharingDialog.tsx",
+    "src/components/resumes/ManageSharingDialog.tsx"
+  ],
+  "printresumebutton.tsx": [
+    "qa/phase3/.app/src/components/resumes/PrintResumeButton.tsx",
+    "src/components/resumes/PrintResumeButton.tsx"
+  ],
+  "publicationpanel.tsx": [
+    "qa/phase3/.app/src/components/resumes/PublicationPanel.tsx",
+    "src/components/resumes/PublicationPanel.tsx"
+  ],
+  "resumedashboard.tsx": [
+    "qa/phase3/.app/src/components/resumes/ResumeDashboard.tsx",
+    "src/components/resumes/ResumeDashboard.tsx"
+  ],
+  "resumefields.tsx": [
+    "qa/phase3/.app/src/components/resumes/ResumeFields.tsx",
+    "src/components/resumes/ResumeFields.tsx"
+  ],
+  "resumestudio.tsx": [
+    "qa/phase3/.app/src/components/resumes/ResumeStudio.tsx",
+    "src/components/resumes/ResumeStudio.tsx"
+  ],
+  "unpublishconfirmdialog.tsx": [
+    "qa/phase3/.app/src/components/resumes/UnpublishConfirmDialog.tsx",
+    "src/components/resumes/UnpublishConfirmDialog.tsx"
+  ],
+  "useresumedraft.ts": [
+    "qa/phase3/.app/src/components/resumes/useResumeDraft.ts",
+    "src/components/resumes/useResumeDraft.ts"
+  ],
+  "jsonld.tsx": [
+    "qa/phase3/.app/src/components/seo/JsonLd.tsx",
+    "src/components/seo/JsonLd.tsx"
+  ],
+  "accountidentitycard.tsx": [
+    "qa/phase3/.app/src/components/settings/AccountIdentityCard.tsx",
+    "src/components/settings/AccountIdentityCard.tsx"
+  ],
+  "accountsettingsworkspace.tsx": [
+    "qa/phase3/.app/src/components/settings/AccountSettingsWorkspace.tsx",
+    "src/components/settings/AccountSettingsWorkspace.tsx"
+  ],
+  "appearancesettings.tsx": [
+    "qa/phase3/.app/src/components/settings/AppearanceSettings.tsx",
+    "src/components/settings/AppearanceSettings.tsx"
+  ],
+  "changepassworddialog.tsx": [
+    "qa/phase3/.app/src/components/settings/ChangePasswordDialog.tsx",
+    "src/components/settings/ChangePasswordDialog.tsx"
+  ],
+  "deleteaccountdialog.tsx": [
+    "qa/phase3/.app/src/components/settings/DeleteAccountDialog.tsx",
+    "src/components/settings/DeleteAccountDialog.tsx"
+  ],
+  "deleteaccountsection.tsx": [
+    "qa/phase3/.app/src/components/settings/DeleteAccountSection.tsx",
+    "src/components/settings/DeleteAccountSection.tsx"
+  ],
+  "passwordinput.tsx": [
+    "qa/phase3/.app/src/components/settings/PasswordInput.tsx",
+    "src/components/settings/PasswordInput.tsx"
+  ],
+  "passwordrequirements.tsx": [
+    "qa/phase3/.app/src/components/settings/PasswordRequirements.tsx",
+    "src/components/settings/PasswordRequirements.tsx"
+  ],
+  "publishedlinkssettings.tsx": [
+    "qa/phase3/.app/src/components/settings/PublishedLinksSettings.tsx",
+    "src/components/settings/PublishedLinksSettings.tsx"
+  ],
+  "securitysettings.tsx": [
+    "qa/phase3/.app/src/components/settings/SecuritySettings.tsx",
+    "src/components/settings/SecuritySettings.tsx"
+  ],
+  "setpassworddialog.tsx": [
+    "qa/phase3/.app/src/components/settings/SetPasswordDialog.tsx",
+    "src/components/settings/SetPasswordDialog.tsx"
+  ],
+  "settingsheader.tsx": [
+    "qa/phase3/.app/src/components/settings/SettingsHeader.tsx",
+    "src/components/settings/SettingsHeader.tsx"
+  ],
+  "classicatstemplate.tsx": [
+    "qa/phase3/.app/src/components/templates/legacy/ClassicAtsTemplate.tsx",
+    "src/components/templates/legacy/ClassicAtsTemplate.tsx"
+  ],
+  "legacy-registry.ts": [
+    "qa/phase3/.app/src/components/templates/legacy/legacy-registry.ts",
+    "src/components/templates/legacy/legacy-registry.ts"
+  ],
+  "portfoliov1template.tsx": [
+    "qa/phase3/.app/src/components/templates/legacy/PortfolioV1Template.tsx",
+    "src/components/templates/legacy/PortfolioV1Template.tsx"
+  ],
+  "structuredtemplate.tsx": [
+    "qa/phase3/.app/src/components/templates/legacy/StructuredTemplate.tsx",
+    "src/components/templates/legacy/StructuredTemplate.tsx"
+  ],
+  "fitstatusbadge.tsx": [
+    "qa/phase3/.app/src/components/templates/FitStatusBadge.tsx",
+    "src/components/templates/FitStatusBadge.tsx"
+  ],
+  "formatters.ts": [
+    "qa/phase3/.app/src/components/templates/formatters.ts",
+    "src/components/templates/formatters.ts"
+  ],
+  "portfolioclassictemplate.tsx": [
+    "qa/phase3/.app/src/components/templates/PortfolioClassicTemplate.tsx",
+    "src/components/templates/PortfolioClassicTemplate.tsx"
+  ],
+  "registry.ts": [
+    "qa/phase3/.app/src/components/templates/registry.ts",
+    "src/components/templates/registry.ts"
+  ],
+  "resumerenderer.tsx": [
+    "qa/phase3/.app/src/components/templates/ResumeRenderer.tsx",
+    "src/components/templates/ResumeRenderer.tsx"
+  ],
+  "themeprovider.tsx": [
+    "qa/phase3/.app/src/components/theme/ThemeProvider.tsx",
+    "src/components/theme/ThemeProvider.tsx"
+  ],
+  "brandloader.tsx": [
+    "qa/phase3/.app/src/components/ui/BrandLoader.tsx",
+    "src/components/ui/BrandLoader.tsx"
+  ],
+  "googleicon.tsx": [
+    "qa/phase3/.app/src/components/ui/GoogleIcon.tsx",
+    "src/components/ui/GoogleIcon.tsx"
+  ],
+  "logo.tsx": [
+    "qa/phase3/.app/src/components/ui/Logo.tsx",
+    "src/components/ui/Logo.tsx"
+  ],
+  "motionprimitives.tsx": [
+    "qa/phase3/.app/src/components/ui/MotionPrimitives.tsx",
+    "src/components/ui/MotionPrimitives.tsx"
+  ],
+  "status-pill.tsx": [
+    "qa/phase3/.app/src/components/ui/status-pill.tsx",
+    "src/components/ui/status-pill.tsx"
+  ],
+  "toastprovider.tsx": [
+    "qa/phase3/.app/src/components/ui/ToastProvider.tsx",
+    "src/components/ui/ToastProvider.tsx"
+  ],
+  "autherror.tsx": [
+    "qa/phase3/.app/src/features/auth/components/AuthError.tsx",
+    "src/features/auth/components/AuthError.tsx"
+  ],
+  "authfooter.tsx": [
+    "qa/phase3/.app/src/features/auth/components/AuthFooter.tsx",
+    "src/features/auth/components/AuthFooter.tsx"
+  ],
+  "forgotpasswordform.tsx": [
+    "qa/phase3/.app/src/features/auth/components/ForgotPasswordForm.tsx",
+    "src/features/auth/components/ForgotPasswordForm.tsx"
+  ],
+  "googlesigninbutton.tsx": [
+    "qa/phase3/.app/src/features/auth/components/GoogleSignInButton.tsx",
+    "src/features/auth/components/GoogleSignInButton.tsx"
+  ],
+  "resetconfirmation.tsx": [
+    "qa/phase3/.app/src/features/auth/components/ResetConfirmation.tsx",
+    "src/features/auth/components/ResetConfirmation.tsx"
+  ],
+  "signinform.tsx": [
+    "qa/phase3/.app/src/features/auth/components/SignInForm.tsx",
+    "src/features/auth/components/SignInForm.tsx"
+  ],
+  "signupform.tsx": [
+    "qa/phase3/.app/src/features/auth/components/SignUpForm.tsx",
+    "src/features/auth/components/SignUpForm.tsx"
+  ],
+  "useauthform.ts": [
+    "qa/phase3/.app/src/features/auth/hooks/useAuthForm.ts",
+    "src/features/auth/hooks/useAuthForm.ts"
+  ],
+  "useauthredirect.ts": [
+    "qa/phase3/.app/src/features/auth/hooks/useAuthRedirect.ts",
+    "src/features/auth/hooks/useAuthRedirect.ts"
+  ],
+  "authschemas.ts": [
+    "qa/phase3/.app/src/features/auth/schemas/authSchemas.ts",
+    "src/features/auth/schemas/authSchemas.ts"
+  ],
+  "authcontextcopy.ts": [
+    "qa/phase3/.app/src/features/auth/services/authContextCopy.ts",
+    "src/features/auth/services/authContextCopy.ts"
+  ],
+  "autherrors.ts": [
+    "qa/phase3/.app/src/features/auth/services/authErrors.ts",
+    "src/features/auth/services/authErrors.ts"
+  ],
+  "careerroles.ts": [
+    "qa/phase3/.app/src/features/onboarding/data/careerRoles.ts",
+    "src/features/onboarding/data/careerRoles.ts"
+  ],
+  "careerstages.ts": [
+    "qa/phase3/.app/src/features/onboarding/data/careerStages.ts",
+    "src/features/onboarding/data/careerStages.ts"
+  ],
+  "institutions.ts": [
+    "qa/phase3/.app/src/features/onboarding/data/institutions.ts",
+    "src/features/onboarding/data/institutions.ts"
+  ],
+  "sectionrules.ts": [
+    "qa/phase3/.app/src/features/onboarding/data/sectionRules.ts",
+    "src/features/onboarding/data/sectionRules.ts"
+  ],
+  "skills.ts": [
+    "qa/phase3/.app/src/features/onboarding/data/skills.ts",
+    "src/features/onboarding/data/skills.ts"
+  ],
+  "useonboardingdraft.ts": [
+    "qa/phase3/.app/src/features/onboarding/hooks/useOnboardingDraft.ts",
+    "src/features/onboarding/hooks/useOnboardingDraft.ts"
+  ],
+  "useonboardingprogress.ts": [
+    "qa/phase3/.app/src/features/onboarding/hooks/useOnboardingProgress.ts",
+    "src/features/onboarding/hooks/useOnboardingProgress.ts"
+  ],
+  "useresumepreview.ts": [
+    "qa/phase3/.app/src/features/onboarding/hooks/useResumePreview.ts",
+    "src/features/onboarding/hooks/useResumePreview.ts"
+  ],
+  "onboardingschema.ts": [
+    "qa/phase3/.app/src/features/onboarding/schemas/onboardingSchema.ts",
+    "src/features/onboarding/schemas/onboardingSchema.ts"
+  ],
+  "careerprofilemerge.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/careerProfileMerge.ts",
+    "src/features/onboarding/services/careerProfileMerge.ts"
+  ],
+  "onboardingai.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/onboardingAI.ts",
+    "src/features/onboarding/services/onboardingAI.ts"
+  ],
+  "onboardingmapper.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/onboardingMapper.ts",
+    "src/features/onboarding/services/onboardingMapper.ts"
+  ],
+  "onboardingpersistence.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/onboardingPersistence.ts",
+    "src/features/onboarding/services/onboardingPersistence.ts"
+  ],
+  "onboardingvalidation.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/onboardingValidation.ts",
+    "src/features/onboarding/services/onboardingValidation.ts"
+  ],
+  "textdiff.ts": [
+    "qa/phase3/.app/src/features/onboarding/services/textDiff.ts",
+    "src/features/onboarding/services/textDiff.ts"
+  ],
+  "beforeaftercomparison.tsx": [
+    "qa/phase3/.app/src/features/tailoring/components/BeforeAfterComparison.tsx",
+    "src/features/tailoring/components/BeforeAfterComparison.tsx"
+  ],
+  "followupquestionstep.tsx": [
+    "qa/phase3/.app/src/features/tailoring/components/FollowUpQuestionStep.tsx",
+    "src/features/tailoring/components/FollowUpQuestionStep.tsx"
+  ],
+  "jobeligibilitypanel.tsx": [
+    "qa/phase3/.app/src/features/tailoring/components/JobEligibilityPanel.tsx",
+    "src/features/tailoring/components/JobEligibilityPanel.tsx"
+  ],
+  "evidencebuilder.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/evidenceBuilder.ts",
+    "src/features/tailoring/services/evidenceBuilder.ts"
+  ],
+  "evidencematcher.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/evidenceMatcher.ts",
+    "src/features/tailoring/services/evidenceMatcher.ts"
+  ],
+  "experienceengine.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/experienceEngine.ts",
+    "src/features/tailoring/services/experienceEngine.ts"
+  ],
+  "factualvalidator.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/factualValidator.ts",
+    "src/features/tailoring/services/factualValidator.ts"
+  ],
+  "jobintelligence.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/jobIntelligence.ts",
+    "src/features/tailoring/services/jobIntelligence.ts"
+  ],
+  "meaningfulchange.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/meaningfulChange.ts",
+    "src/features/tailoring/services/meaningfulChange.ts"
+  ],
+  "questionengine.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/questionEngine.ts",
+    "src/features/tailoring/services/questionEngine.ts"
+  ],
+  "skillandbudgetoptimizer.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/skillAndBudgetOptimizer.ts",
+    "src/features/tailoring/services/skillAndBudgetOptimizer.ts"
+  ],
+  "skillrelations.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/skillRelations.ts",
+    "src/features/tailoring/services/skillRelations.ts"
+  ],
+  "tailoringengine.ts": [
+    "qa/phase3/.app/src/features/tailoring/services/tailoringEngine.ts",
+    "src/features/tailoring/services/tailoringEngine.ts"
+  ],
+  "diagnostics.ts": [
+    "qa/phase3/.app/src/features/tailoring/diagnostics.ts",
+    "src/features/tailoring/diagnostics.ts"
+  ],
+  "schemas.ts": [
+    "qa/phase3/.app/src/features/tailoring/schemas.ts",
+    "qa/phase3/.app/src/lib/ai/schemas.ts",
+    "src/features/tailoring/schemas.ts",
+    "src/lib/ai/schemas.ts"
+  ],
+  "usedialoga11y.ts": [
+    "qa/phase3/.app/src/hooks/useDialogA11y.ts",
+    "src/hooks/useDialogA11y.ts"
+  ],
+  "usepreviewfullscreen.ts": [
+    "qa/phase3/.app/src/hooks/usePreviewFullscreen.ts",
+    "src/hooks/usePreviewFullscreen.ts"
+  ],
+  "usepreviewzoom.ts": [
+    "qa/phase3/.app/src/hooks/usePreviewZoom.ts",
+    "src/hooks/usePreviewZoom.ts"
+  ],
+  "useresponsivepreview.ts": [
+    "qa/phase3/.app/src/hooks/useResponsivePreview.ts",
+    "src/hooks/useResponsivePreview.ts"
+  ],
+  "gemini-schemas.ts": [
+    "qa/phase3/.app/src/lib/ai/gemini-schemas.ts",
+    "src/lib/ai/gemini-schemas.ts"
+  ],
+  "grounding.ts": [
+    "qa/phase3/.app/src/lib/ai/grounding.ts",
+    "src/lib/ai/grounding.ts"
+  ],
+  "index.ts": [
+    "qa/phase3/.app/src/lib/ai/index.ts",
+    "qa/phase3/.app/src/lib/firebase/index.ts",
+    "qa/phase3/.app/src/lib/supabase/index.ts",
+    "src/lib/ai/index.ts",
+    "src/lib/firebase/index.ts",
+    "src/lib/supabase/index.ts"
+  ],
+  "prompts.ts": [
+    "qa/phase3/.app/src/lib/ai/prompts.ts",
+    "src/lib/ai/prompts.ts"
+  ],
+  "provider.ts": [
+    "qa/phase3/.app/src/lib/ai/provider.ts",
+    "src/lib/ai/provider.ts"
+  ],
+  "verify-import.ts": [
+    "qa/phase3/.app/src/lib/ai/verify-import.ts",
+    "src/lib/ai/verify-import.ts"
+  ],
+  "verify-tailoring.ts": [
+    "qa/phase3/.app/src/lib/ai/verify-tailoring.ts",
+    "src/lib/ai/verify-tailoring.ts"
+  ],
+  "body.ts": [
+    "qa/phase3/.app/src/lib/api/body.ts",
+    "src/lib/api/body.ts"
+  ],
+  "client.ts": [
+    "qa/phase3/.app/src/lib/api/client.ts",
+    "qa/phase3/.app/src/lib/firebase/client.ts",
+    "src/lib/api/client.ts",
+    "src/lib/firebase/client.ts"
+  ],
+  "helpers.ts": [
+    "qa/phase3/.app/src/lib/api/helpers.ts",
+    "src/lib/api/helpers.ts"
+  ],
+  "lifecycle.ts": [
+    "qa/phase3/.app/src/lib/auth/lifecycle.ts",
+    "src/lib/auth/lifecycle.ts"
+  ],
+  "onboarding-status.ts": [
+    "qa/phase3/.app/src/lib/auth/onboarding-status.ts",
+    "src/lib/auth/onboarding-status.ts"
+  ],
+  "one-tap.ts": [
+    "qa/phase3/.app/src/lib/auth/one-tap.ts",
+    "src/lib/auth/one-tap.ts"
+  ],
+  "resolve-post-auth-client.ts": [
+    "qa/phase3/.app/src/lib/auth/resolve-post-auth-client.ts",
+    "src/lib/auth/resolve-post-auth-client.ts"
+  ],
+  "return-path.ts": [
+    "qa/phase3/.app/src/lib/auth/return-path.ts",
+    "src/lib/auth/return-path.ts"
+  ],
+  "session-hint.ts": [
+    "qa/phase3/.app/src/lib/auth/session-hint.ts",
+    "src/lib/auth/session-hint.ts"
+  ],
+  "verify.ts": [
+    "qa/phase3/.app/src/lib/auth/verify.ts",
+    "src/lib/auth/verify.ts"
+  ],
+  "env.ts": [
+    "qa/phase3/.app/src/lib/config/env.ts",
+    "src/lib/config/env.ts"
+  ],
+  "site.ts": [
+    "qa/phase3/.app/src/lib/config/site.ts",
+    "src/lib/config/site.ts"
+  ],
+  "case-studies.ts": [
+    "qa/phase3/.app/src/lib/content/case-studies.ts",
+    "src/lib/content/case-studies.ts"
+  ],
+  "guides.ts": [
+    "qa/phase3/.app/src/lib/content/guides.ts",
+    "src/lib/content/guides.ts"
+  ],
+  "public-facts.ts": [
+    "qa/phase3/.app/src/lib/content/public-facts.ts",
+    "src/lib/content/public-facts.ts"
+  ],
+  "admin.ts": [
+    "qa/phase3/.app/src/lib/firebase/admin.ts",
+    "src/lib/firebase/admin.ts"
+  ],
+  "config.ts": [
+    "qa/phase3/.app/src/lib/firebase/config.ts",
+    "src/lib/firebase/config.ts"
+  ],
+  "autosave-queue.ts": [
+    "qa/phase3/.app/src/lib/master-bank/autosave-queue.ts",
+    "src/lib/master-bank/autosave-queue.ts"
+  ],
+  "events.ts": [
+    "qa/phase3/.app/src/lib/master-bank/events.ts",
+    "src/lib/master-bank/events.ts"
+  ],
+  "persist.ts": [
+    "qa/phase3/.app/src/lib/master-bank/persist.ts",
+    "src/lib/master-bank/persist.ts"
+  ],
+  "extract-text.ts": [
+    "qa/phase3/.app/src/lib/pdf/extract-text.ts",
+    "qa/phase3/.app/src/lib/resume/extract-text.ts",
+    "src/lib/pdf/extract-text.ts",
+    "src/lib/resume/extract-text.ts"
+  ],
+  "inspect-pdf.ts": [
+    "qa/phase3/.app/src/lib/pdf/inspect-pdf.ts",
+    "src/lib/pdf/inspect-pdf.ts"
+  ],
+  "server-timing.ts": [
+    "qa/phase3/.app/src/lib/perf/server-timing.ts",
+    "src/lib/perf/server-timing.ts"
+  ],
+  "user-timing.ts": [
+    "qa/phase3/.app/src/lib/perf/user-timing.ts",
+    "src/lib/perf/user-timing.ts"
+  ],
+  "cache-sync.ts": [
+    "qa/phase3/.app/src/lib/query/cache-sync.ts",
+    "src/lib/query/cache-sync.ts"
+  ],
+  "query-client.ts": [
+    "qa/phase3/.app/src/lib/query/query-client.ts",
+    "src/lib/query/query-client.ts"
+  ],
+  "query-keys.ts": [
+    "qa/phase3/.app/src/lib/query/query-keys.ts",
+    "src/lib/query/query-keys.ts"
+  ],
+  "analysis-engine.ts": [
+    "qa/phase3/.app/src/lib/resume/analysis-engine.ts",
+    "src/lib/resume/analysis-engine.ts"
+  ],
+  "analysis.ts": [
+    "qa/phase3/.app/src/lib/resume/analysis.ts",
+    "src/lib/resume/analysis.ts"
+  ],
+  "auto-fit.ts": [
+    "qa/phase3/.app/src/lib/resume/auto-fit.ts",
+    "src/lib/resume/auto-fit.ts"
+  ],
+  "base-resume.ts": [
+    "qa/phase3/.app/src/lib/resume/base-resume.ts",
+    "src/lib/resume/base-resume.ts"
+  ],
+  "dashboard-filter.ts": [
+    "qa/phase3/.app/src/lib/resume/dashboard-filter.ts",
+    "src/lib/resume/dashboard-filter.ts"
+  ],
+  "document.ts": [
+    "qa/phase3/.app/src/lib/resume/document.ts",
+    "src/lib/resume/document.ts"
+  ],
+  "docx-archive.ts": [
+    "qa/phase3/.app/src/lib/resume/docx-archive.ts",
+    "src/lib/resume/docx-archive.ts"
+  ],
+  "draft-controller.ts": [
+    "qa/phase3/.app/src/lib/resume/draft-controller.ts",
+    "src/lib/resume/draft-controller.ts"
+  ],
+  "export-docx.ts": [
+    "qa/phase3/.app/src/lib/resume/export-docx.ts",
+    "src/lib/resume/export-docx.ts"
+  ],
+  "export-pdf.ts": [
+    "qa/phase3/.app/src/lib/resume/export-pdf.ts",
+    "src/lib/resume/export-pdf.ts"
+  ],
+  "ingest-handler.ts": [
+    "qa/phase3/.app/src/lib/resume/ingest-handler.ts",
+    "src/lib/resume/ingest-handler.ts"
+  ],
+  "links.ts": [
+    "qa/phase3/.app/src/lib/resume/links.ts",
+    "src/lib/resume/links.ts"
+  ],
+  "local-drafts.ts": [
+    "qa/phase3/.app/src/lib/resume/local-drafts.ts",
+    "src/lib/resume/local-drafts.ts"
+  ],
+  "pagination.ts": [
+    "qa/phase3/.app/src/lib/resume/pagination.ts",
+    "src/lib/resume/pagination.ts"
+  ],
+  "pdf-validator.ts": [
+    "qa/phase3/.app/src/lib/resume/pdf-validator.ts",
+    "src/lib/resume/pdf-validator.ts"
+  ],
+  "preview-preset.ts": [
+    "qa/phase3/.app/src/lib/resume/preview-preset.ts",
+    "src/lib/resume/preview-preset.ts"
+  ],
+  "publication.ts": [
+    "qa/phase3/.app/src/lib/resume/publication.ts",
+    "src/lib/resume/publication.ts"
+  ],
+  "spacing-preference.ts": [
+    "qa/phase3/.app/src/lib/resume/spacing-preference.ts",
+    "src/lib/resume/spacing-preference.ts"
+  ],
+  "quota.ts": [
+    "qa/phase3/.app/src/lib/security/quota.ts",
+    "src/lib/security/quota.ts"
+  ],
+  "schema.ts": [
+    "qa/phase3/.app/src/lib/seo/schema.ts",
+    "src/lib/seo/schema.ts"
+  ],
+  "server.ts": [
+    "qa/phase3/.app/src/lib/supabase/server.ts",
+    "src/lib/supabase/server.ts"
+  ],
+  "spacing-fallback.ts": [
+    "qa/phase3/.app/src/lib/supabase/spacing-fallback.ts",
+    "src/lib/supabase/spacing-fallback.ts"
+  ],
+  "motion.ts": [
+    "qa/phase3/.app/src/lib/motion.ts",
+    "src/lib/motion.ts"
+  ],
+  "sample-resume.ts": [
+    "qa/phase3/.app/src/lib/sample-resume.ts",
+    "src/lib/sample-resume.ts"
+  ],
+  "theme.ts": [
+    "qa/phase3/.app/src/lib/theme.ts",
+    "src/lib/theme.ts"
+  ],
+  "uuid.ts": [
+    "qa/phase3/.app/src/lib/uuid.ts",
+    "src/lib/uuid.ts"
+  ],
+  "resume.ts": [
+    "qa/phase3/.app/src/types/resume.ts",
+    "src/types/resume.ts"
+  ],
+  "proxy.ts": [
+    "qa/phase3/.app/src/proxy.ts",
+    "src/proxy.ts"
+  ],
+  ".gitignore": [
+    "qa/phase3/.app/.gitignore",
+    ".gitignore"
+  ],
+  "next-env.d.ts": [
+    "qa/phase3/.app/next-env.d.ts",
+    "next-env.d.ts"
+  ],
+  "next.config.ts": [
+    "qa/phase3/.app/next.config.ts",
+    "next.config.ts"
+  ],
+  "package.json": [
+    "qa/phase3/.app/package.json",
+    "package.json"
+  ],
+  "postcss.config.mjs": [
+    "qa/phase3/.app/postcss.config.mjs",
+    "postcss.config.mjs"
+  ],
+  "tsconfig.json": [
+    "qa/phase3/.app/tsconfig.json",
+    "tsconfig.json"
+  ],
+  "start.sh": [
+    "qa/phase3/start.sh",
+    "tests/local/start.sh"
+  ],
+  "vitest.config.mts": [
+    "qa/phase3/vitest.config.mts",
+    "vitest.config.mts"
+  ]
+}

@@ -8,8 +8,8 @@ import type { TailoredResume } from "@/types/resume";
 
 interface Context { params: Promise<{ id: string }> }
 
-async function ownerContext(request: Request, context: Context) {
-  const user = await verifyAuthenticatedRequest(request);
+async function ownerContext(request: Request, context: Context, checkRevoked = false) {
+  const user = await verifyAuthenticatedRequest(request, { includeProfile: false, checkRevoked });
   const id = parseUuidParam((await context.params).id, "resume");
   const db = getSupabaseServerClient();
   const owned = await db.from("tailored_resumes").select("id, template_id, spacing_mode, tailored_content")
@@ -37,7 +37,7 @@ export async function GET(request: Request, context: Context) {
 
 export async function PUT(request: Request, context: Context) {
   try {
-    const { id, db, resume, row } = await ownerContext(request, context);
+    const { id, db, resume, row } = await ownerContext(request, context, true);
     const { action, settings } = PublicationCommandSchema.parse(await parseJsonBody(request, 4096));
     if (action === "revoke") {
       if (row) {
